@@ -21,7 +21,7 @@ const DIRS=['발전','유지','조절','집중'];
 const NOTE_KINDS={check:'다음에 확인할 것',lifestyle:'생활',diet:'식단',self_train:'개인 운동',personality:'성향',general:'메모'};
 const MOVE_ITEMS=[['stability','자세 안정성'],['learning','동작 습득 속도'],['feedback','피드백 반영'],['holding','반복 시 자세 유지']];
 
-/* 역할별 기준: 논문 기준 임시값(D59). 트레이너 답(O02)이 오면 바꾼다. target·sets는 숫자를 채울 때 쓰는 값 */
+/* 세트 기준: 논문 기준 임시값(D59). 트레이너 답(O02)이 오면 바꾼다. target·sets는 숫자를 채울 때 쓰는 값 */
 const ROLE_DEFAULTS={
   '워밍업':{rmin:12,rmax:15,target:12,rir:5,sets:1,smax:2,rest:45},
   '메인':{rmin:6,rmax:10,target:8,rir:2,sets:3,smax:5,rest:150},
@@ -31,7 +31,7 @@ const ROLE_DEFAULTS={
   '유산소성 순환':{rmin:3,rmax:4,target:3,rir:1,sets:3,smax:4,rest:0,rounds:true}
 };
 
-/* 종목 사전. 단위·눈금(inc)은 예시다(O36). side=true면 '40/40kg'처럼 한쪽 무게로 적는다 */
+/* 운동 종목. 단위·눈금(inc)은 예시다(O36). side=true면 '40/40kg'처럼 한쪽 무게로 적는다 */
 const EXERCISES={
   inner:{name:'이너타이',part:'하체',unit:'',inc:2.5},
   outer:{name:'아웃타이',part:'하체',unit:'',inc:2.5},
@@ -135,7 +135,7 @@ const EXERCISES={
   stiffdl:{name:'스티프 데드리프트',part:'하체',unit:'kg',inc:2.5}
 };
 
-/* 새 계정 기본 종목 사전 (사용자 피드백 1차 F51, 2026-11-30): 수첩 기록에서 만든 사전(위)에는 '(앞 글자 판독 불가)' 같은
+/* 새 계정 기본 운동 종목 (사용자 피드백 1차 F51, 2026-11-30): 수첩 기록에서 만든 사전(위)에는 '(앞 글자 판독 불가)' 같은
    판독 메모가 붙은 이름이 있어 새 계정에는 넣지 않는다. 흔한 종목만 부위별로, 수첩 사전과 같은 종목은 같은 id를 쓴다.
    alias = 같은 종목의 다른 이름(F37). 벤치프레스의 다른 이름은 피드백 때 트레이너가 든 이름 그대로. 수첩 기록은 고치지 않는다 */
 const BASIC_EX_IDS={
