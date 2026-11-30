@@ -89,3 +89,17 @@ body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:
 #app.rt-in>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm){animation:rt-in .2s ease-out both}
 #app.rt-back>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm){animation:rt-back .2s ease-out both}
 @media (prefers-reduced-motion:reduce){#app.rt-in>*,#app.rt-back>*{animation:none!important}}
+/* 안내 글 속 기호 (D132): 앱의 진짜 클래스(.btn · .judge · .tag · .setchip)를 글줄 크기로 그린 것. 두 디자인·다크 모드를 그대로 따르고, 눌리지 않는다 */
+.sy{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;pointer-events:none;cursor:default;margin:-3px 2px 0;line-height:1.35;box-shadow:none;animation:none;white-space:nowrap}
+.sy.btn,.sy.setchip{font-size:12.5px;padding:1px 8px;height:auto;min-height:0;min-width:0;width:auto}
+.sy.btn.more{font-size:15px;line-height:1;padding:1px 8px 4px}
+.sy.judge{display:inline-flex;font-size:12px;padding:1px 8px}
+.sy.tag{font-size:11.5px}
+.sy-help{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.5px solid #0B7A80;color:#0B7A80;background:var(--panel,#fff);font-weight:800;font-size:12px;line-height:1}
+.sy-cal{gap:7px;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--ink)}
+.sy-cal i{font-style:normal;font-weight:400;font-size:15px;line-height:1;color:var(--muted)}
+.sy-day{position:relative;width:24px;height:24px;box-sizing:border-box;padding-bottom:4px;font-size:12px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.sy-day::after{content:'';position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+#device.chart:not(.apple) .sy-day::after{border-radius:0}
+/* 애플 디자인의 테두리 없는 버튼(… · 접기)은 글 속에서 말줄임표로 읽히지 않게 연한 바탕만 깐다 (앱에서 손을 올렸을 때 모양) */
+#device.apple .sy.btn.ghost{background:var(--soft)}
