@@ -63,7 +63,9 @@ function ttDraw(o){
     if(o.block!==false){const R=[[0,0,W,h.y],[0,h.y+h.h,W,H-h.y-h.h],[0,h.y,h.x,h.h],[h.x+h.w,h.y,W-h.x-h.w,h.h]];inner+=R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="ttNudge" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('')}}
   else if(o.dim) inner+=`<div class="tt-dim"${o.dimAct?` data-act="${o.dimAct}"`:''}></div>`;
   const bw=o.w||340;
-  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}</div><div class="tt-kb">${kbChar()}</div>`+(o.prog!=null?prog(o.prog):'');
+  // 따라 하기 단계 말풍선에는 늘 '건너뛰기'를 둔다. 폰에서는 아래 진행 줄이 키보드에 가려진다 (2026-11-30 이현아님)
+  const skip=o.prog!=null?'<div class="tt-skip"><button class="tt-b l" data-act="ttSkip">따라 하기 건너뛰기</button></div>':'';
+  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div><div class="tt-kb">${kbChar()}</div>`+(o.prog!=null?prog(o.prog):'');
   d.innerHTML=inner; app.appendChild(d);
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||84,kh=kw; kb.style.width=kw+'px';
   const bottomRoom=o.prog!=null?64:12;
@@ -86,17 +88,25 @@ function ttDraw(o){
   if(o.key&&UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}
   return d;
 }
-/* 창(모달)이 열린 단계: 창은 그대로 쓰게 두고, 말풍선은 창 오른쪽에. 자리가 모자라면 창을 왼쪽으로 민다 */
+/* 창(모달)이 열린 단계: 창은 그대로 쓰게 두고, 말풍선은 창 오른쪽에. 자리가 모자라면 창을 왼쪽으로 민다.
+   그래도 옆에 자리가 없으면(아이패드 세로, 폰. 2026-11-30 이현아님: 말풍선이 '넣기'를 가려 못 누름) 창을 위로 올리고 말풍선은 창 아래에 둔다.
+   아래 자리도 모자라면 말풍선의 결과 그림을 빼서(compact) 창 버튼을 절대 가리지 않는다 */
 function ttBeside(o){
   const app=document.getElementById('app'); const m=app.querySelector(':scope>.overlay .modal'); if(!m) return ttDraw(o);
   const W=app.offsetWidth; let r=ttRect(m); const bw=o.w||320;
   if(W-(r.x+r.w)<bw+36){app.classList.add('tt-side');r=ttRect(m)}
-  return ttDraw(Object.assign({},o,{hole:null,dim:false,avoid:r,at:[Math.min(W-bw-12,r.x+r.w+20),Math.max(60,r.y)],prog:o.prog}));
+  if(W-(r.x+r.w)>=bw+32) return ttDraw(Object.assign({},o,{hole:null,dim:false,avoid:r,at:[r.x+r.w+20,Math.max(60,r.y)]}));
+  app.classList.remove('tt-side');app.classList.add('tt-top');r=ttRect(m);
+  const w=Math.min(W-24,Math.max(bw,Math.min(r.w,480))), at=[Math.max(12,Math.min(W-w-12,r.x+r.w/2-w/2)),r.y+r.h+18];
+  const opt=Object.assign({},o,{w,hole:null,dim:false,avoid:r,at});
+  let d=ttDraw(opt);
+  if(ttRect(d.querySelector('.tt-bub')).y<r.y+r.h+8){d.remove();d=ttDraw(Object.assign(opt,{cls:((o.cls||'')+' compact').trim()}))}
+  return d;
 }
 
 /* ---------- 화면을 그린 뒤 (50-web guideAfter 가 먼저 부른다). 무엇을 그렸으면 true ---------- */
 function tutAfter(){
-  const app=document.getElementById('app'); app.querySelector(':scope>.tt')?.remove(); app.classList.remove('tt-side');
+  const app=document.getElementById('app'); app.querySelector(':scope>.tt')?.remove(); app.classList.remove('tt-side','tt-top');
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||!S.profile) return false;
   const P=S.profile;
   if(UI.help&&!UI.modal){drawHelp();return true}
