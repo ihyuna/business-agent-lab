@@ -18,7 +18,7 @@ const AUTH={mode:CLOUD?'cloud':'local',user:null,sb:null,offline:false,sync:'sav
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const dataKey=uid=>'jimnote-data:'+uid;
 
-function emptyState(){return {v:3,today:realToday(),exercises:clone(EXERCISES),members:[],sessions:[],settings:{restTimer:false,basis:'same',roles:clone(ROLE_DEFAULTS),exampleCx:false},profile:{}}}
+function emptyState(){return {v:3,today:realToday(),exercises:basicExercises(),members:[],sessions:[],settings:{restTimer:false,basis:'same',roles:clone(ROLE_DEFAULTS),exampleCx:false},profile:{}}}
 function webLoad(){const s=emptyState();s._fresh=true;return s}
 function notebookState(){
   const keep=S; const st=buildSeed(); st.today=realToday(); seedOthers(st.today);
@@ -136,15 +136,30 @@ async function signOut(){
 const dval=k=>{const el=document.querySelector(`#app [data-d="${k}"]`);return el?el.value:(UI.draft[k]||'')};
 ACT.goLanding=()=>{resetUI('landing');render({noSave:true})};
 ACT.goAuth=d=>{UI.route={name:'auth'};UI.cur.authTab=d.v||'login';UI.cur.authMsg='';render({noSave:true})};
-ACT.authTab=d=>{UI.cur.authTab=d.v;UI.cur.authMsg='';render({noSave:true})};
+ACT.authTab=d=>{UI.cur.authTab=d.v;UI.cur.authMsg='';for(const k of ['au-email','au-pw','au-pw2']) delete UI.cur['fm-'+k];render({noSave:true})};
+/* 가입 칸 확인 (사용자 피드백 1차 F01·F02): 칸을 떠날 때 바로 그 칸 아래에 알려 주고, '계정 만들기'를 눌러도 틀린 칸으로 데려간다 */
+const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function authCheck(k){const v=dval(k);
+  if(k==='au-email') return !v.trim()||EMAIL_RE.test(normEmail(v))?'':'이메일 모양이 아니에요. 예: trainer@gmail.com';
+  if(k==='au-pw') return !v||v.length>=8?'':`8자 이상으로 해 주세요 (지금 ${v.length}자)`;
+  if(k==='au-pw2'){const a=dval('au-pw');return !v||v===a?'':'비밀번호가 서로 달라요'}
+  return ''}
+function authShow(k,msg){UI.cur['fm-'+k]=msg;const el=document.getElementById('fm-'+k);if(el)el.textContent=msg}
+ON.auCheck=(v,d,el)=>{authShow(el.dataset.d,authCheck(el.dataset.d));if(el.dataset.d==='au-pw'&&dval('au-pw2'))authShow('au-pw2',authCheck('au-pw2'))};
+ACT.pwShow=()=>{UI.cur.pwShow=!UI.cur.pwShow;document.querySelectorAll('#app input[data-d="au-pw"],#app input[data-d="au-pw2"]').forEach(i=>i.type=UI.cur.pwShow?'text':'password');const b=document.querySelector('#app .pw-eye');if(b){b.classList.toggle('on',!!UI.cur.pwShow);b.setAttribute('aria-label',UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기')}};
 ACT.doAuth=async d=>{
   if(UI.cur.authBusy) return; const email=dval('au-email'),pw=dval('au-pw'),name=dval('au-name');
+  if(d.v==='signup'){
+    const bad=[['au-email',!EMAIL_RE.test(normEmail(email))?'이메일 모양이 아니에요. 예: trainer@gmail.com':''],['au-pw',pw.length<8?`8자 이상으로 해 주세요 (지금 ${pw.length}자)`:''],['au-pw2',dval('au-pw2')!==pw?'비밀번호가 서로 달라요':'']];
+    for(const [k,m] of bad) authShow(k,m);
+    const first=bad.find(([,m])=>m); if(first){UI.cur.authMsg='';const el=document.querySelector(`#app input[data-d="${first[0]}"]`);if(el)el.focus();return}
+  }
   UI.cur.authBusy=true; UI.cur.authMsg=''; render({noSave:true}); let r;
   try{r=d.v==='signup'?await signUp(email,pw,name):await signIn(email,pw)}catch(e){r='잘 안 됐어요. 잠깐 뒤에 다시 해 주세요'}
   UI.cur.authBusy=false;
   if(r==='CHECK_MAIL'){UI.cur.authMsg=`ok:${normEmail(email)}로 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.`;UI.cur.authTab='login';render({noSave:true});return}
   if(r){UI.cur.authMsg=r;render({noSave:true});return}
-  delete UI.draft['au-pw']; await enterAccount();
+  delete UI.draft['au-pw']; delete UI.draft['au-pw2']; for(const k of ['au-email','au-pw','au-pw2']) delete UI.cur['fm-'+k]; await enterAccount();
 };
 ACT.forgotPw=async()=>{
   if(AUTH.mode==='local'){UI.cur.authMsg='이 기기 계정은 비밀번호를 찾을 수 없어요. 새 계정을 만들어 주세요.';render({noSave:true});return}
@@ -208,8 +223,10 @@ function webSettingsSections(){
     body:()=>`<div class="st-hero"><span class="st-av big">${esc(nm.trim().slice(0,1))}</span><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')} · ${cloud?'클라우드 계정':'이 기기 계정'}</span>${syncHTML()}</div>`+
      stGroup('이름과 센터',`<div class="st-pad"><div class="row" style="flex-wrap:nowrap"><input class="ci" data-d="pf-name" value="${esc(P.name||'')}" placeholder="이름" style="width:160px"><input class="ci" data-d="pf-gym" value="${esc(P.gym||'')}" placeholder="센터 이름 (선택)" style="flex:1">${btn('저장','saveProfile',null,'small primary')}</div></div>`,'이름은 경과기록지와 회원 안내서의 서명 줄에 들어가요.')+
      (cloud&&AUTH.sync!=='saved'?stGroup('',stItem(stIcon('cloud'),'지금 저장','저장이 밀려 있으면 눌러서 바로 올려요.',btn('지금 저장','syncNow',null,'small'))):'')},
-   guide:{ic:['guide'],t:'화면 안내',sub:'처음 쓸 때 설명 다시 보기',body:()=>
-     stGroup('',stItem(stIcon('guide'),'화면 안내 다시 보기','화면마다 처음 열 때 나오는 설명을 다시 봐요. 누르면 오늘 화면부터 시작해요.',btn('다시 보기','replayCoach',null,'small')))},
+   guide:{ic:['guide'],t:'도움말',sub:'화면 안내 다시 보기 · 홈 화면에 추가',body:()=>
+     stGroup('',stItem(stIcon('guide'),'화면 안내 다시 보기','화면마다 처음 열 때 나오는 설명을 다시 봐요. 누르면 오늘 화면부터 시작해요.',btn('다시 보기','replayCoach',null,'small')))+
+     /* F05 (2026-11-30): 처음 설정에 있던 홈 화면 추가 방법을 여기로 옮김. 2묶음에서 ? 도움말이 생기면 거기서도 연다 */
+     stGroup('아이패드 홈 화면에 추가',`<div class="st-pad"><ol class="ob-steps" id="help-a2hs"><li>사파리에서 짐노트를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol></div>`,'안 해도 쓸 수 있어요. 아이콘으로 열면 앱처럼 화면이 넓어져요.')},
    data:{ic:['archive'],t:'기록 보관',sub:`백업 · 지금 ${storedKB()}KB`,body:()=>
      stGroup('',stItem(stIcon('download'),'백업 파일 내려받기',`마지막 백업: ${lb?esc(lb.slice(0,10)):'아직 없음'}`,btn('내려받기','exportData',null,'small primary'))+
        stItem(stIcon('upload'),'백업 파일 불러오기','짐노트에서 받은 .json 파일로 기록을 바꿔요.',`<label class="btn small">불러오기<input type="file" accept="application/json,.json" data-on="importFile" style="display:none"></label>${before?btn('불러오기 전으로','undoImport',null,'small ghost'):''}`),
@@ -223,10 +240,10 @@ function webSettingsSections(){
 
 /* ---------- 화면: 소개 ---------- */
 const LP_FEATS=[
-  ['지난 수업이 한눈에','회원을 누르면 지난 같은 분할의 무게·횟수, 주의사항, 오늘 확인할 것이 한 장에 모여요. 수첩을 넘기지 않아도 돼요.'],
+  ['지난 수업이 한눈에','회원을 누르면 지난 같은 루틴의 무게·횟수, 주의사항, 오늘 확인할 것이 한 장에 모여요. 수첩을 넘기지 않아도 돼요.'],
   ['오늘 숫자는 근거와 함께','지난 실제값으로 세트·무게·횟수를 미리 채우고, 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.'],
   ['수업 중에는 한 번 누르기','세트마다 \'그대로\' 한 번. 계획과 많이 다르면 남은 세트를 다시 맞춰 주고, 남은 시간도 알려 줘요.'],
-  ['마무리가 다음 수업 준비','오늘 바뀐 것과 다음 같은 분할 수업의 초안이 바로 만들어져요. 회원에게 보여 줄 안내서도 같이요.']];
+  ['마무리가 다음 수업 준비','오늘 바뀐 것과 다음 같은 루틴 수업의 초안이 바로 만들어져요. 회원에게 보여 줄 안내서도 같이요.']];
 V.landing=()=>{
   // 숫자는 트레이너 수첩의 실제 기록(이00_3 하체 9/15 → 9/22) 그대로. 지어낸 숫자를 넣지 않는다
   const mock=`<div class="lp-mock" aria-hidden="true"><div class="lp-mh"><i></i><i></i><i></i><span>PT 경과기록지</span><em>수첩 실제 기록</em></div>
@@ -256,15 +273,18 @@ V.landing=()=>{
 V.auth=()=>{
   const tab=UI.cur.authTab||'login'; const msg=UI.cur.authMsg||''; const busy=UI.cur.authBusy;
   const m=msg?`<div class="au-msg${msg.startsWith('ok:')?' ok':''}" role="alert">${esc(msg.replace(/^ok:/,''))}</div>`:'';
-  const inp=(k,label,type,ph,ac)=>`<label class="lg-f"><span>${label}</span><input data-d="${k}" type="${type}" placeholder="${ph}" autocomplete="${ac}" value="${type==='password'?'':esc(UI.draft[k]||'')}"></label>`;
-  if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password')}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
+  const signup=tab==='signup';
+  const fm=k=>signup?`<div class="fm" id="fm-${k}" role="alert">${esc(UI.cur['fm-'+k]||'')}</div>`:'';
+  const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
+  if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
   return `<div class="lg"><button class="au-back" data-act="goLanding">‹ 짐노트 소개</button><div class="lg-col">
     <div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div>
     <div class="lg-sub">${AUTH.mode==='cloud'?'어느 기기에서든 내 계정으로 들어가요':'이 기기 안에서 트레이너마다 계정을 나눠요'}</div>
     <div class="au-tabs"><button class="${tab==='login'?'on':''}" data-act="authTab" data-v="login">로그인</button><button class="${tab==='signup'?'on':''}" data-act="authTab" data-v="signup">계정 만들기</button></div>
     ${tab==='signup'?inp('au-name','이름','text','홍길동','name'):''}
-    ${inp('au-email','이메일','email','trainer@example.com','email')}
-    ${inp('au-pw','비밀번호','password',tab==='signup'?'8자 이상':'비밀번호',tab==='signup'?'new-password':'current-password')}
+    ${inp('au-email','이메일','email','trainer@example.com','email',{chk:1,hint:signup?(AUTH.mode==='cloud'?'실제로 받는 이메일을 적어 주세요. 비밀번호를 잊으면 이 메일로 찾아요.':'트레이너마다 계정을 나누는 데 써요. 이 기기 계정은 메일을 보내지 않아요.'):''})}
+    ${inp('au-pw','비밀번호','password',signup?'8자 이상':'비밀번호',signup?'new-password':'current-password',{chk:1,eye:1})}
+    ${signup?inp('au-pw2','비밀번호 확인','password','한 번 더 적어 주세요','new-password',{chk:1}):''}
     ${m}
     <button class="lg-b lg-go" data-act="doAuth" data-v="${tab}"${busy?' disabled':''}>${busy?'잠깐만요…':tab==='signup'?'계정 만들기':'로그인'}</button>
     ${tab==='login'&&AUTH.mode==='cloud'?`<button class="linkbtn lg-guest" data-act="forgotPw">비밀번호를 잊었어요</button>`:''}
@@ -273,7 +293,7 @@ V.auth=()=>{
 };
 ACT.authKey=()=>{};
 
-/* ---------- 화면: 처음 설정 (온보딩): 이름 → 홈 화면 추가. 화면 쓰는 법은 각 화면을 처음 열 때 하나씩 안내한다 ---------- */
+/* ---------- 화면: 처음 설정 (온보딩): 이름 → 어디서든 이어서 쓰기(홈 화면 추가 방법은 설정 → 도움말로, F05). 화면 쓰는 법은 각 화면을 처음 열 때 하나씩 안내한다 ---------- */
 V.onboard=()=>{
   const st=UI.cur.ob||0; const name=UI.draft.obName||'';
   const dots=`<div class="ob-dots">${[0,1].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
@@ -282,9 +302,10 @@ V.onboard=()=>{
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
     <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obNext">다음</button></div>`
-   :`<h2>아이패드에서 앱처럼 쓰기</h2>
-    <ol class="ob-steps"><li>사파리에서 이 페이지를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol>
-    <p class="ob-p">${AUTH.mode==='cloud'?'기록은 내 계정에 저장돼서, 다른 기기에서도 같은 이메일로 로그인하면 이어서 쓸 수 있어요.':'이 버전은 기록을 이 기기에만 저장해요. 기기를 바꿀 땐 설정 → 백업 파일을 옮겨 주세요.'}</p>
+   :`<h2>노트북에서도, 아이패드에서도</h2>
+    <p class="ob-p">짐노트는 인터넷 창에서 열려요. 노트북이든 아이패드든 같은 주소로 열면 돼요.</p>
+    <p class="ob-p">${AUTH.mode==='cloud'?'기록은 내 계정에 저장돼서, 다른 기기에서도 같은 이메일로 로그인하면 이어서 쓸 수 있어요.':'지금 버전은 기록을 이 기기에만 저장해요. 기기를 바꿀 땐 설정 → 기록 보관에서 백업 파일을 옮겨 주세요.'}</p>
+    <p class="ob-p tiny muted">아이패드 홈 화면에 짐노트 아이콘을 두는 방법은 설정 → 도움말에 있어요.</p>
     <p class="ob-p">시작하면 화면마다 처음 열 때 무엇이 어디 있는지 하나씩 알려 드려요.</p>
     <div class="ob-nav"><button class="lg-b lg-out ob-prev" data-act="obBack">이전</button><button class="lg-b lg-go ob-next" data-act="obFinish">짐노트 시작하기</button></div>`;
   return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div>${dots}<span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
@@ -299,7 +320,7 @@ const COACH={
   {q:'.pl-mid',t:'오늘 수업',d:'오늘 잡힌 수업이 시간순으로 있어요. 수업 칸을 누르면 그 회원의 수업 준비가 열려요.'},
   {q:'.pl-mid .blk .more',t:'수업 메뉴',d:'옮기기, 취소, 안 옴을 여기서 남겨요. 이유를 고르면 기록에 같이 남아요.'},
   {q:'.mcal',t:'달력',d:'날짜를 누르면 그날 수업을 봐요. ‹ › 로 지난달과 다음 달로 넘겨요. 점이 있는 날은 수업이 있는 날이에요.'},
-  {q:'.pl-right',t:'최근 기록',d:'최근 30일 동안 끝낸 수업, 취소, 안 옴을 모아 봐요. 위쪽 칸에서 종류별로 골라 봐요.'},
+  {q:'.pl-right',t:'지난 수업 (최근 30일)',d:'최근 30일 동안 끝낸 수업, 취소, 안 옴을 모아 봐요. 위쪽 칸에서 종류별로 골라 봐요.'},
   {q:'.tabbar [data-v="members"]',t:'회원',d:'회원 탭에서 + 회원으로 회원을 넣고, 회원 기록부에서 다음 PT를 잡아요.'}],
  members:[
   {q:'.btn',has:'+ 회원',t:'회원 넣기',d:'+ 회원을 누르고 회원 이름(또는 코드)과 목표를 적어요.'},
@@ -308,11 +329,11 @@ const COACH={
   {q:'.f-cap',has:'Ⅰ.',pair:1,t:'인적 사항',d:'첫 기록, 마지막 수업, 다음 PT, 누적 횟수와 회차를 한눈에 봐요.'},
   {q:'.f-cap',has:'Ⅱ.',pair:1,t:'특이사항 · 확인 · 목표',d:'주의사항, 다음에 확인할 것, 목표를 여기서 넣어요. 수업 준비 화면 맨 위에 같이 떠요.'},
   {q:'.f-cap',has:'Ⅲ.',pair:1,t:'지난 PT 한눈에',d:'종목마다 지난번 세트와 그 전 비교, 다음 PT에 쓸 숫자를 봐요. 오르내린 까닭은 앱이 판단하지 않아요.'},
-  {q:'.f-cap',has:'Ⅳ.',pair:1,t:'다음 PT 계획',d:'다음 PT를 잡으면 그 분할의 루틴으로 수업 준비를 미리 채워 둬요.'},
+  {q:'.f-cap',has:'Ⅳ.',pair:1,t:'다음 PT 계획',d:'다음 PT를 잡으면 그 루틴의 종목으로 수업 준비를 미리 채워 둬요.'},
   {q:'.f-cap',has:'Ⅴ.',pair:1,t:'경과 기록',d:'지난 수업 줄을 누르면 세트가 펼쳐져요. 종목을 누르면 그 숫자가 다음 PT 계획에 들어가요.'}],
  prep:[
-  {q:'.brief',t:'맨 위 한 줄',d:'지난 수업이 며칠 전인지, 열린 주의사항과 물어볼 것이 몇 개인지 봐요.'},
-  {q:'.prep-head',t:'오늘 숫자 정하기',d:'왼쪽부터 지난번 실제값, 판단(올림 · 내림 · 유지), 오늘 세트 · 무게 × 횟수예요.'},
+  {q:'.brief',t:'수업 전에 볼 것',d:'지난 수업이 며칠 전인지, 열린 주의사항과 다음에 확인할 것이 무엇인지 맨 위에 펼쳐 둬요. 다 봤으면 접기를 눌러 아래 표를 넓게 봐요.'},
+  {q:'.prep-head',t:'수업 준비',d:'왼쪽에서 오른쪽으로 읽어요. 지난번 한 것을 보고, 오늘은 무게를 올릴지·그대로 둘지·내릴지 정한 다음, 오늘 할 세트의 무게 × 횟수가 채워져요.'},
   {q:'.plan-ex',t:'종목 한 줄',d:'숫자는 지난 기록에서 가져온 제안이에요. 눌러서 고치면 고친 숫자가 남아요. 꼬리표를 누르면 어디서 가져왔는지 근거가 떠요.'},
   {q:'.btn.primary',last:1,t:'수업으로',d:'준비가 끝나면 이 버튼으로 수업 시작 화면에 가요.'}],
  start:[
@@ -326,7 +347,7 @@ const COACH={
   {q:'.sw',t:'스톱워치',d:'쉬는 시간이나 버티기 시간을 잴 때 써요. 랩을 누르면 아래에 쌓여요.'}],
  summary:[
   {q:'.f-sec',has:'수업 전',t:'수업 전',d:'수업 전에 고른 컨디션과 회원 말이에요.'},
-  {q:'.f-sec',has:'한 것',t:'오늘 한 것',d:'오늘 한 세트를 지난 같은 분할과 나란히 봐요. 줄을 누르면 고칠 수 있어요.'},
+  {q:'.f-sec',has:'한 것',t:'오늘 한 것',d:'오늘 한 세트를 지난번 같은 루틴과 나란히 봐요. 종목 줄을 누르면 고칠 수 있어요.'},
   {q:'.f-sec',has:'돌아보기',t:'돌아보기',d:'계획과 달라진 곳과 넘은 개인 기록이에요. 기댓값보다 덜 나온 세트는 까닭을 트레이너가 골라요.'},
   {q:'.btn.primary',last:1,t:'다음 PT 계획',d:'확인했으면 다음 PT 계획으로 넘어가요. 아무것도 안 눌러도 기록은 저장돼요.'}],
  nextplan:[
@@ -339,7 +360,7 @@ const COACH={
  settings:[
   {q:'.st-prof',t:'내 계정',d:'이름은 서명 줄에 들어가요. 로그아웃과 화면 안내 다시 보기도 여기 있어요.'},
   {q:'.st-row',has:'기록 보관',t:'기록 보관',d:'내 기록 전체를 백업 파일로 내려받거나 불러와요.'},
-  {q:'.st-row',has:'역할별 기준',t:'역할별 기준',d:'역할마다 횟수, 여유 횟수, 세트, 쉬는 시간 기준이에요. 지금은 논문 기준 임시값이라 트레이너 기준으로 바꿔요.'},
+  {q:'.st-row',has:'역할별 기준',t:'역할별 기준',d:'역할마다 횟수, 여유 횟수, 세트, 쉬는 시간 기준이에요. 지금 값은 논문에서 가져온 출발값이에요. 트레이너 기준이 있으면 바꿔요.'},
   {q:'.st-row',has:'종목 사전',t:'종목 사전',d:'기구 눈금과 한쪽 무게를 정해요. 숫자를 올리고 내릴 때 이 눈금을 써요.'}]
 };
 const NO_COACH=['landing','auth','onboard'];

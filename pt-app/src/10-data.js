@@ -135,6 +135,27 @@ const EXERCISES={
   stiffdl:{name:'스티프 데드리프트',part:'하체',unit:'kg',inc:2.5}
 };
 
+/* 새 계정 기본 종목 사전 (사용자 피드백 1차 F51, 2026-11-30): 수첩 기록에서 만든 사전(위)에는 '(앞 글자 판독 불가)' 같은
+   판독 메모가 붙은 이름이 있어 새 계정에는 넣지 않는다. 흔한 종목만 부위별로, 수첩 사전과 같은 종목은 같은 id를 쓴다.
+   alias = 같은 종목의 다른 이름(F37). 벤치프레스의 다른 이름은 피드백 때 트레이너가 든 이름 그대로. 수첩 기록은 고치지 않는다 */
+const BASIC_EX_IDS={
+  하체:'squat hacksq legpress legext legcurl scurl lycurl lunge goblet rdl deadlift hipthrust hipabd inner outer calf',
+  가슴:'bench incbench chestpress incdb dbchest pecdeck cablecross dips pushup',
+  등:'pullup asspull latpd seatrow tbar bbrow dbrow pullover backext shrug',
+  어깨:'ohp dbsp machsp dblat machlat frontr revpec rearfly facepull arnold',
+  팔:'bicurl hammer pushdown lyingtri',
+  복근:'crunchb plank hanglr'};
+const NEW_EX={squat:{name:'바벨 스쿼트',part:'하체',unit:'kg',inc:2.5},hipthrust:{name:'힙 쓰러스트',part:'하체',unit:'kg',inc:2.5},
+  chestpress:{name:'체스트 프레스 머신',part:'가슴',unit:'kg',inc:2.5},cablecross:{name:'케이블 크로스오버',part:'가슴',unit:'kg',inc:2.5},
+  pullup:{name:'풀업',part:'등',unit:'',inc:1},seatrow:{name:'시티드 로우',part:'등',unit:'kg',inc:2.5},tbar:{name:'티바로우',part:'등',unit:'kg',inc:2.5},dbrow:{name:'원암 덤벨 로우',part:'등',unit:'kg',inc:1},
+  machsp:{name:'머신 숄더프레스',part:'어깨',unit:'kg',inc:2.5},frontr:{name:'프론트 레이즈',part:'어깨',unit:'kg',inc:1},facepull:{name:'페이스 풀',part:'어깨',unit:'kg',inc:2.5},
+  crunchb:{name:'크런치',part:'복근',unit:'',inc:1},plank:{name:'플랭크',part:'복근',unit:'',inc:1},hanglr:{name:'행잉 레그레이즈',part:'복근',unit:'',inc:1}};
+const BASIC_ALIAS={bench:['플랫 벤치 프레스','바벨 체스트 프레스','미들 체스트 프레스','미들 바벨 체스트 프레스'],squat:['백 스쿼트'],ohp:['오버헤드 프레스','밀리터리 프레스'],
+  dblat:['덤벨 사이드 레터럴 레이즈'],machlat:['머신 사이드 레터럴 레이즈'],latpd:['랫 풀다운'],pushdown:['트라이셉 푸쉬다운'],bicurl:['바이셉 컬'],rdl:['RDL']};
+function basicExercises(){const o={};for(const ids of Object.values(BASIC_EX_IDS))for(const id of ids.split(' ')){const e=EXERCISES[id]||NEW_EX[id];o[id]={...e};if(BASIC_ALIAS[id])o[id].alias=BASIC_ALIAS[id].slice()}return o}
+const EX_PARTS=['하체','가슴','등','어깨','팔','복근','전신','기타'];
+const CAUTION_PARTS=['어깨','무릎','허리','목','손목','발목','고관절','기타'];
+
 /* ---------- 수첩 기록 → 앱 데이터 ----------
    세트 표기: "45x20-25x2" = 무게 45, 횟수 20-25, 2세트. "40x16, 40x12" = 두 세트. "50" = 무게만.
    "x30x2" = 무게 없이 30회 2세트. 앞에 W: 워밍업, T: 탑, B: 백오프, D: 드롭.
@@ -145,7 +166,7 @@ const SEED_MEMBERS=[
    {id:'t3a',name:'하체',items:[['inner','보조'],['scurl','보조'],['hacksq','메인'],['legpress','보조'],['legext','마무리 털기']]},
    {id:'t3b',name:'밀기',items:[['incdb','메인','탑세트+백오프'],['nitro','보조'],['sdbsp','보조'],['machlat','마무리 털기']]},
    {id:'t3c',name:'당기기',items:[['cybrow','메인'],['bbrow','보조'],['truet','보조'],['multirow','보조'],['shrug','마무리 털기']]},
-   {id:'t3x',name:'분할 이름 없음 (6-7월)',items:[['incbench','메인'],['bbrow','메인']]}],
+   {id:'t3x',name:'루틴 이름 없음 (6-7월)',items:[['incbench','메인'],['bbrow','메인']]}],
   exMemos:{hacksq:{setting:'발판:1, 밴드o',memo:'',date:'2026-09-15'},cybrow:{setting:'패드:4, 의자:6',memo:'날개뼈 먼저',date:'2026-09-24'},legpress:{setting:'등받이:1',memo:'',date:'2026-08-31'}},
   sessions:[
    {d:'2026-06-24',t:'t3x',memo:'날짜 줄: 6월 ~~18[?]일 가슴운동~~. 24일 / * 인클라인 벤치프레스 저중량 고반복 연습시키기 (세[?]팅유지능력)',ex:[
@@ -318,7 +339,7 @@ const SEED_MEMBERS=[
    {id:'t1e',name:'레이즈',items:[["extrot","메인"],["cabrev","보조"],["dblat","보조"],["onearmlat","보조"],["rearfly","마무리 털기"]]},
    {id:'t1f',name:'후면사슬',items:[["latpd","보조"],["truet","보조"],["deadlift","메인"],["lowrow","보조"]]},
    {id:'t1g',name:'하체',items:[["legcurl","보조"],["legext","보조"],["legpress","메인"],["stiffdl","보조"],["bulls","마무리 털기"]]},
-   {id:'t1x',name:'분할 이름 없음',items:[["bbinc","메인"],["bbrow","메인"]]}],
+   {id:'t1x',name:'루틴 이름 없음',items:[["bbinc","메인"],["bbrow","메인"]]}],
   exMemos:{},
   sessions:[
    {d:'2026-03-03',t:'t1b',ex:[

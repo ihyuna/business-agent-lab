@@ -15,7 +15,9 @@ const MUSCLE_MAP=(()=>{const o={};const put=(ids,spec)=>{for(const id of ids.spl
   put('pushdown lyingtri','triceps');put('bicurl hammer','biceps');
   put('cybrow bbrow truet multirow megat lowrow trowunk trrow highrow cstbar dyrow primerow karrow','lats traps biceps:0.5 reardelt:0.5');
   put('shrug','traps');put('panalat latpd seoullat panasibl asspull panacirc onearmcable','lats biceps:0.5');put('pullover armpd','lats');
-  put('crunch smithplank serratus','abs');
+  put('crunch smithplank serratus crunchb plank hanglr','abs');
+  put('squat','quads glutes hams:0.5 lowback:0.5');put('hipthrust','glutes hams:0.5');put('chestpress cablecross','chest frontdelt:0.5 triceps:0.5');
+  put('pullup','lats biceps:0.5');put('seatrow tbar dbrow','lats traps biceps:0.5 reardelt:0.5');put('machsp','frontdelt sidedelt:0.5 triceps:0.5');put('frontr','frontdelt');put('facepull','reardelt traps:0.5');
   return o})();
 /* 세트 수: 워밍업 빼고 숫자가 있는 세트. 숫자 없이 글로만 남은 종목은 1세트로 센다 */
 function exSetCount(x){if(x.status!=='done')return 0;const n=x.sets.filter(st=>st.kind!=='warmup'&&(st.done||st.aw!=null||st.ar!=null)).length;return n||1}
@@ -132,7 +134,7 @@ function roleTrend(m,W,H){
     <div class="tiny muted" style="margin-top:4px">선 색 = 그 세트 횟수 구간(1~5 · 6~12 · 13 이상, 논문 기준 임시값) · 점 글자 = 그날 그 종목의 역할(메인 채움 · 보조 빈 칸 · 워밍업 점선 네모) · 점 위 = 횟수 · 점 = 그날 가장 무거운 본세트(워밍업 세트 빼고) · 점을 누르면 그날 수업 상세</div>`;
 }
 
-/* ---------- D91 기댓값과 비교 (마무리) · 기댓값 소견 (회원 화면) ----------
+/* ---------- D91 기댓값과 비교 (마무리) · 기대보다 덜 나온 세트 (회원 화면, F20 2026-11-30 이름 바꿈) ----------
    세트마다 계산하고 종목 하나에 한 줄로 묶는다: 2회 이상 덜 나온 세트가 있으면 ▼(가장 많이 덜 나온 세트),
    없고 3회 이상 더 나온 세트가 있으면 ▲. 까닭 칩은 ▼ 줄에만, 종목(uid)에 하나 */
 function devGroups(m,s,onlyDone){

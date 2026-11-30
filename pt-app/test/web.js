@@ -9,9 +9,12 @@ const U='http://localhost:8765/index.html';
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++};
 async function page(ctx,errs){const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_|net::|404/.test(m.text()))errs.push('console '+m.text())});await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());return p}
 const st=p=>p.evaluate(()=>({route:__pt.UI.route.name,members:__pt.S.members.length,sessions:__pt.S.sessions.length,name:__pt.S.profile&&__pt.S.profile.name,fresh:!!__pt.S._fresh}));
-async function signup(p,name,email,pw){if(await p.$('[data-act="goAuth"][data-v="signup"]'))await p.click('[data-act="goAuth"][data-v="signup"]');else await p.click('[data-act="authTab"][data-v="signup"]');await p.fill('[data-d="au-name"]',name);await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
+async function signup(p,name,email,pw,pw2){if(await p.$('[data-act="goAuth"][data-v="signup"]'))await p.click('[data-act="goAuth"][data-v="signup"]');else await p.click('[data-act="authTab"][data-v="signup"]');await p.fill('[data-d="au-name"]',name);await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.fill('[data-d="au-pw2"]',pw2??pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
+const appText=p=>p.evaluate(()=>{const a=document.getElementById('app');return a.innerText});
+const noDnum=async(p,where)=>{const t=await appText(p);const m=t.match(/\(D\d+|\bD\d{2,3}\)|\(O\d+/);ok(!m,'화면 글에 결정 번호 없음 · '+where+(m?' → '+t.slice(Math.max(0,m.index-30),m.index+20):''))};
+const noSplit=async(p,where)=>{const t=await appText(p);const i=t.indexOf('분할');ok(i<0,'화면 글에 \'분할\' 없음 · '+where+(i>=0?' → '+t.slice(Math.max(0,i-30),i+20):''))};
 async function login(p,email,pw){if(await p.$('[data-act="goAuth"][data-v="login"]'))await p.click('[data-act="goAuth"][data-v="login"]');else await p.click('[data-act="authTab"][data-v="login"]');await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
-async function onboard(p,start,shotPrefix){if(shotPrefix)await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});await p.click('[data-act="obNext"]');await p.waitForTimeout(150);if(shotPrefix)await p.screenshot({path:out+'/'+shotPrefix+'-ob2.png'});
+async function onboard(p,start,shotPrefix){if(shotPrefix)await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});await p.click('[data-act="obNext"]');await p.waitForTimeout(150);if(shotPrefix){await p.screenshot({path:out+'/'+shotPrefix+'-ob2.png'});const t2=await appText(p);ok(/노트북에서도, 아이패드에서도/.test(t2)&&!/공유/.test(t2)&&/설정 → 도움말/.test(t2),'처음 설정 2단계: 어디서든 이어서, 홈 화면 추가 방법은 도움말로 (F05)')}
   await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
   if(start==='notebook')await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;__pt.save();__pt.ACT.home()});
   if(!shotPrefix)await noCoach(p)}
@@ -26,36 +29,95 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.goto(U);await p.waitForTimeout(400);await p.screenshot({path:out+'/w0-landing.png'});
    ok((await st(p)).route==='landing','첫 화면은 소개');
    await p.click('[data-act="goAuth"][data-v="signup"]');await p.screenshot({path:out+'/w1-signup.png'});await p.click('[data-act="goLanding"]');
-   await signup(p,'윤 트레이너','a@test.kr','short');ok(/8자/.test(await p.textContent('#app .au-msg').catch(()=>'')),'짧은 비밀번호 막음');
-   await p.fill('[data-d="au-pw"]','password-a');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
+   await signup(p,'윤 트레이너','a@test.kr','short');ok(/8자 이상으로 해 주세요 \(지금 5자\)/.test(await p.textContent('#fm-au-pw').catch(()=>''))&&(await st(p)).route==='auth','짧은 비밀번호 막음 (칸 아래 글)');
+   await p.fill('[data-d="au-email"]','abc');await p.press('[data-d="au-email"]','Tab');await p.waitForTimeout(100);ok(/이메일 모양이 아니에요/.test(await p.textContent('#fm-au-email').catch(()=>'')),'이메일 모양 확인 (칸을 떠날 때)');
+   await p.fill('[data-d="au-email"]','a@test.kr');await p.fill('[data-d="au-pw"]','password-a');await p.fill('[data-d="au-pw2"]','password-b');await p.click('[data-act="doAuth"]');await p.waitForTimeout(300);
+   ok(/서로 달라요/.test(await p.textContent('#fm-au-pw2').catch(()=>''))&&(await st(p)).route==='auth'&&await p.evaluate(()=>document.activeElement&&document.activeElement.dataset.d==='au-pw2'),'비밀번호 확인이 다르면 가입 안 됨, 그 칸으로');
+   await p.click('#app .pw-eye');ok(await p.evaluate(()=>document.querySelector('[data-d="au-pw"]').type==='text'&&document.querySelector('[data-d="au-pw2"]').type==='text'),'눈 버튼을 누르면 두 칸 글자가 보임');await p.screenshot({path:out+'/w1b-signup-check.png'});
+   await p.fill('[data-d="au-pw2"]','password-a');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
    ok((await st(p)).route==='onboard','가입 뒤 처음 설정');
    await onboard(p,'notebook','w2');
    let cm=await walkCoach(p,'today');ok(cm.length>=4,'오늘 화면 안내 '+cm.length+'개: '+cm.join(', '));
    ok(await p.evaluate(()=>__pt.S.profile.coach.today===true)&&!(await p.$('#app .cm')),'본 안내는 다시 안 뜸');
    await p.evaluate(()=>__pt.ACT.go({to:'member',mid:__pt.S.members.find(m=>m.code==='이00_3').id}));await p.waitForTimeout(200);
    cm=await walkCoach(p,'member');ok(cm.length===5,'회원 기록부 안내 '+cm.join(', '));
+   {const t=await appText(p);ok(/기대보다/.test(t)&&/덜 나온 세트/.test(t)&&!/기댓값\s*소견/.test(t),'기록부 칸 이름 기대보다 덜 나온 세트 (F20)')}
+   ok(!!(await p.$('#app > nav.tabbar [data-v="members"].on')),'회원 기록부에도 맨 위 메뉴, 회원에 불');
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);
    let s=await st(p);ok(s.route==='today'&&s.members===6&&s.name==='윤 트레이너','수첩 예시로 시작: '+JSON.stringify(s));await p.screenshot({path:out+'/w3-today.png'});
+   ok(/^지난 수업/.test((await p.textContent('#app .pl-right .pl-colhd')).trim())&&/30일 동안 몇 번/.test(await p.textContent('#app .pl-right'))&&/누르면 그날 기록이 열려요/.test(await p.textContent('#app .pl-right')),'오늘 화면 오른쪽 칸 이름 지난 수업 + 작은 제목 (F28)');
    // 다음 PT 잡고 수업 한 세트
    const sid=await p.evaluate(()=>{const m=__pt.S.members.find(m=>m.code==='이00_3');__pt.ACT.modal({type:'schedule',mid:m.id});return m.id});
    await p.fill('input[type=date]',await p.evaluate(()=>__pt.S.today));await p.fill('input[type=time]','18:00');await p.click('[data-act="saveSchedule"]');await p.waitForTimeout(200);
    const ses=await p.evaluate(()=>__pt.S.sessions.find(s=>s.status==='planned').id);
    await p.evaluate(sid=>__pt.ACT.openSession({sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'prep');ok(cm.length>=3,'수업 준비 안내 '+cm.join(', '));
+   await noDnum(p,'수업 준비');ok(/수업 준비/.test(await p.textContent('#app .top h1'))&&/예상 약 \d+분/.test(await appText(p)),'수업 준비 제목·예상 시간');
+   ok(/지난번 한 것\s*→ 오늘은\s*→ 오늘 할 세트/.test(await p.textContent('#app .prep-head')),'표 머리 화살표 순서 (F39)');
+   ok(!!(await p.$('#app > nav.tabbar')),'수업 준비에도 맨 위 메뉴');
+   {const open1=/주의사항 · 다음에 확인할 것/.test(await appText(p));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);const closed=!/주의사항 · 다음에 확인할 것/.test(await appText(p))&&/펼치기/.test(await p.textContent('#app .brief'));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);
+    ok(open1&&closed&&/주의사항 · 다음에 확인할 것/.test(await appText(p)),'수업 전에 볼 것: 처음부터 펼쳐 있고 접었다 펼 수 있음 (F26)')}
+   await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.basis({sid,uid:s.exercises[0].uid})},ses);await p.waitForTimeout(150);ok(/무게·횟수 근거/.test(await p.textContent('#app .modal h3')),'근거 창 제목');await noDnum(p,'근거 창');await p.screenshot({path:out+'/w3b-basis.png'});await p.evaluate(()=>__pt.ACT.closeModal());
    await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'start');ok(cm.length===3,'수업 시작 안내 '+cm.join(', '));
    await p.evaluate(sid=>{__pt.ACT.startSession({sid})},ses);await p.waitForTimeout(200);cm=await walkCoach(p,'live');ok(cm.length===4,'수업 중 안내 '+cm.join(', '));
    await p.evaluate(sid=>__pt.ACT.go({to:'summary',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'summary');ok(cm.length>=3,'마무리 안내 '+cm.join(', '));
    await p.evaluate(sid=>__pt.ACT.go({to:'nextplan',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'nextplan');ok(cm.length===4,'다음 PT 계획 안내 '+cm.join(', '));
-   await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await noCoach(p);await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await p.waitForTimeout(200);await p.click('#app [data-act="same"]');await p.waitForTimeout(150);await p.screenshot({path:out+'/w4-live.png'});
+   await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await noCoach(p);await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await p.waitForTimeout(200);await p.click('#app [data-act="same"]');await p.waitForTimeout(150);await p.screenshot({path:out+'/w4-live.png'});ok(!!(await p.$('#app > nav.tabbar')),'수업 중에도 맨 위 메뉴');
    ok(await p.evaluate(sid=>__pt.S.sessions.find(s=>s.id===sid).exercises.some(x=>x.sets.some(t=>t.done)),ses),'세트 기록');
    await p.reload();await p.waitForTimeout(600);s=await st(p);ok(s.route==='today'&&s.members===6,'새로고침해도 로그인·기록 유지');
    await p.evaluate(()=>{__pt.S.profile.coach.settings=false;__pt.ACT.go({to:'settings'})});await p.waitForTimeout(200);cm=await walkCoach(p,'settings');ok(cm.length===4,'설정 안내 '+cm.join(', '));await p.screenshot({path:out+'/w5-settings.png'});
+   await p.evaluate(()=>__pt.ACT.setSec({v:'guide'}));await p.waitForTimeout(120);ok(!!(await p.$('#help-a2hs'))&&/홈 화면에 추가/.test(await appText(p)),'설정 → 도움말에 홈 화면 추가 방법 (F05)');await p.evaluate(()=>__pt.ACT.setSec({v:'display'}));
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);const m0=await p.textContent('#app .mcal .hd span');await p.click('#app .mcal [data-dir="-1"]');await p.waitForTimeout(100);const m1=await p.textContent('#app .mcal .hd span');await p.screenshot({path:out+'/w5b-cal-prev.png'});
    ok(m0!==m1&&/10$/.test(m1),'달력 전달로: '+m0+' → '+m1);
    await p.evaluate(()=>__pt.ACT.go({to:'member',mid:__pt.S.members[0].id}));await p.waitForTimeout(100);ok(!(await p.textContent('#app')).includes('수업 횟수'),'회원 화면에 월별 수업 횟수 없음');
+   await noDnum(p,'회원 기록부');ok(!(await p.$('#app .top [data-type="block"]')),'기록부 위 훈련 방향 버튼 없음 (목표 칸 안에만)');
+   for(const [to,nm] of [['memberEdit','회원 정보'],['templates','루틴 틀'],['history','수업 기록']]){await p.evaluate(([to])=>__pt.ACT.go({to,mid:__pt.S.members[0].id}),[to]);await p.waitForTimeout(80);await noDnum(p,nm)}
+   for(const sec of ['roles','exercises','class']){await p.evaluate(sec=>{__pt.ACT.go({to:'settings'});__pt.ACT.setSec({v:sec})},sec);await p.waitForTimeout(80);await noDnum(p,'설정 '+sec)}
    await logout(p);ok((await st(p)).route==='landing'&&(await st(p)).members===0,'로그아웃하면 소개 화면, 기록 안 보임');
    await signup(p,'김 트레이너','b@test.kr','password-b');
    await onboard(p,'empty');s=await st(p);ok(s.members===0&&s.name==='김 트레이너','두 번째 트레이너는 빈 노트: '+JSON.stringify(s));
-   await p.evaluate(()=>__pt.ACT.newMember());await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>!Object.values(__pt.S.exercises).some(e=>/판독/.test(e.name))&&!!__pt.S.exercises.bench),'새 계정 종목 사전에 판독 메모 없음');
+   await p.evaluate(()=>__pt.ACT.tab({v:'members'}));await p.waitForTimeout(100);ok((await p.$$('#app .top .btn')).length===1,'회원 탭 위 버튼은 + 회원 하나');
+   await p.click('#app [data-act="newMember"]');await p.waitForTimeout(150);ok(await p.$eval('#nm-go',b=>b.disabled),'이름이 비면 넣기가 흐림');await p.screenshot({path:out+'/w8-newmember.png'});
+   await p.click('#app .modal [data-act="closeModal"]');await p.waitForTimeout(300);ok((await st(p)).members===0,'+ 회원 → 닫기 = 회원 안 생김');
+   await p.click('#app [data-act="newMember"]');await p.waitForTimeout(150);await p.fill('[data-d="nm-name"]','서00');await p.fill('[data-d="nm-goal"]','3개월 안에 5kg 감량');ok(!(await p.$eval('#nm-go',b=>b.disabled)),'이름을 적으면 넣기가 켜짐');
+   await p.click('#nm-go');await p.waitForTimeout(250);s=await st(p);ok(s.members===1&&s.route==='member'&&/서00/.test(await p.textContent('#app .top h1')),'+ 회원 → 넣기 = 그 회원 기록부');
+   const mid2=await p.evaluate(()=>__pt.S.members[0].id);
+   await p.evaluate(()=>__pt.ACT.back());await p.waitForTimeout(150);ok((await st(p)).route==='members','뒤로 = 회원 명부');
+   await p.evaluate(mid=>__pt.ACT.go({to:'member',mid}),mid2);await p.waitForTimeout(150);
+   await p.fill(`[data-d="cText-${mid2}"]`,'허리 아퍼');await p.click('#app [data-act="addCaution"]');await p.waitForTimeout(100);
+   await p.fill(`[data-d="cText-${mid2}"]`,'오른쪽이 좀 불편');await p.click('#app [data-act="addCaution"]');await p.waitForTimeout(100);
+   ok(await p.evaluate(mid=>{const c=__pt.S.members.find(m=>m.id===mid).cautions;return c[0].part==='허리'&&c[1].part==='기타'},mid2),'부위를 안 고르면 글에서 찾음: 허리 아퍼 → 허리, 그 밖 → 기타');
+   await p.fill(`[data-d="nCheck-${mid2}"]`,'스쿼트 무릎 각도');await p.click('#app [data-act="addNote"][data-kind="check"]');await p.waitForTimeout(100);
+   await p.fill(`[data-d="cText-${mid2}"]`,'쓰는 중');const nid=await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).notes[0].id,mid2);
+   await p.click(`#app input[type=checkbox][data-id="${nid}"]`);await p.waitForTimeout(150);
+   ok(await p.evaluate(nid=>!!document.querySelector(`#app .li.done input[data-id="${nid}"]`),nid),'체크한 줄이 줄 그어진 채 남음');ok((await p.inputValue(`[data-d="cText-${mid2}"]`))==='쓰는 중','체크해도 쓰던 글이 남음');await p.screenshot({path:out+'/w9-check-strike.png'});
+   await p.click(`#app input[type=checkbox][data-id="${nid}"]`);await p.waitForTimeout(150);ok(await p.evaluate(nid=>!document.querySelector(`#app .li.done input[data-id="${nid}"]`)&&!!document.querySelector(`#app input[data-id="${nid}"]`),nid),'다시 누르면 체크가 풀림');
+   const cid=await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).cautions[0].id,mid2);await p.click(`#app [data-act="closeCaution"][data-id="${cid}"]`);await p.waitForTimeout(150);
+   ok(/닫은 주의사항 1개/.test(await appText(p)),'다 나았어요 → 닫은 주의사항으로 접힘');
+   await noDnum(p,'새 회원 기록부');await noSplit(p,'새 회원 기록부');
+   await p.evaluate(mid=>__pt.ACT.go({to:'memberEdit',mid}),mid2);await p.waitForTimeout(100);await noDnum(p,'회원 정보');ok(!/목표와 훈련 방향/.test(await appText(p)),'회원 정보에 목표 칸 하나');
+   // 루틴 틀 (F34, F35, F42)
+   await p.evaluate(mid=>__pt.ACT.go({to:'templates',mid}),mid2);await p.waitForTimeout(100);await noSplit(p,'빈 루틴 틀');
+   await p.click('#app [data-act="tplNew"]');await p.waitForTimeout(100);ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates[0].name==='루틴 1',mid2),'새 루틴 이름 루틴 1');
+   await p.click('#app [data-act="modal"][data-type="tplPick"]');await p.waitForTimeout(120);await p.fill('[data-d="exq"]','플랫');await p.waitForTimeout(450);
+   ok(/벤치프레스/.test(await p.textContent('#app .modal')),'종목 찾기: 다른 이름(플랫 벤치 프레스)으로 벤치프레스');await p.screenshot({path:out+'/w10-expick.png'});
+   await p.click('#app .modal [data-act="pickSwap"][data-v="bench"]');await p.click('#app .modal [data-act="tplPickDo"]');await p.waitForTimeout(120);
+   ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates[0].items[0].exId==='bench',mid2),'루틴에 종목 넣기');await noSplit(p,'루틴 틀');
+   await p.click('#app [data-act="modal"][data-type="tplRemove"]');await p.waitForTimeout(100);await p.click('#app .modal [data-act="tplRemove"]');await p.waitForTimeout(150);
+   ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates.length===0,mid2)&&!!(await p.$('#app .toast [data-act="undoTpl"]')),'루틴 지우기 + 되돌리기 버튼');
+   await p.click('#app .toast [data-act="undoTpl"]');await p.waitForTimeout(120);ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates.length===1,mid2),'되돌리기');
+   // PT 연장 (F25), 다음 PT 잡기 (F53)
+   await p.evaluate(mid=>{__pt.ACT.go({to:'member',mid});__pt.ACT.modal({type:'addPkg',mid})},mid2);await p.waitForTimeout(100);await p.click('#app .modal [data-act="pkPick"][data-v="10"]');await p.waitForTimeout(80);
+   ok(/PT 연장/.test(await p.textContent('#app .modal h3'))&&/0 \/ 0 → 0 \/ 10/.test(await p.textContent('#app .modal .pkprev')),'PT 연장 미리보기');await p.click('#app .modal [data-act="addPkg"]');await p.waitForTimeout(100);
+   await p.evaluate(mid=>__pt.ACT.modal({type:'schedule',mid}),mid2);await p.waitForTimeout(100);await p.fill('#app .modal input[type=time]','19:00');await p.waitForTimeout(50);
+   ok(/19:00 ~ 20:00 \(60분\)/.test(await p.textContent('#app .modal .sc-end')),'끝나는 시각');await noSplit(p,'다음 PT 잡기');await p.screenshot({path:out+'/w11-schedule.png'});
+   await p.click('#app .modal [data-act="saveSchedule"]');await p.waitForTimeout(150);ok(/수업을 잡았어요/.test(await p.textContent('#app .toast').catch(()=>'')),'잡은 뒤 알림');
+   const ses2=await p.evaluate(()=>__pt.S.sessions.find(s=>s.status==='planned').id);await p.evaluate(sid=>__pt.ACT.openSession({sid}),ses2);await p.waitForTimeout(150);
+   ok(!!(await p.$('#app .setchip.nowt'))&&/\?kg × /.test(await appText(p)),'무게 없는 세트는 ? kg × 횟수, 점선');ok(/처음 하는 종목/.test(await appText(p)),'기록 없으면 처음 하는 종목');await noSplit(p,'수업 준비');await noDnum(p,'새 회원 수업 준비');await p.screenshot({path:out+'/w12-prep-new.png'});
+   await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.basis({sid,uid:s.exercises[0].uid})},ses2);await p.waitForTimeout(100);ok(!(await p.$('#app .modal [data-act="rebasis"]')),'고를 기준이 하나면 다른 기준 버튼 숨김');await noDnum(p,'새 회원 근거 창');await p.evaluate(()=>__pt.ACT.closeModal());
+   await p.evaluate(mid=>__pt.ACT.go({to:'history',mid}),mid2);await p.waitForTimeout(100);ok(!/대장/.test(await appText(p))&&!/루틴별로 보기/.test(await appText(p)),'수업 기록: 대장 없음, 루틴 하나면 루틴별로 보기 숨김');await noSplit(p,'수업 기록');
+   await p.evaluate(()=>{__pt.ACT.go({to:'settings'});__pt.ACT.setSec({v:'class'})});await p.waitForTimeout(80);await noSplit(p,'설정 수업');
+   ok(await p.evaluate(()=>!/분할/.test(JSON.stringify(__pt.COACH))&&!/\(D\d/.test(JSON.stringify(__pt.COACH))),'첫 안내 글에 분할·결정 번호 없음');
    await logout(p);await signup(p,'x','a@test.kr','password-zz');ok(/이미 있는/.test(await p.textContent('#app .au-msg').catch(()=>'')),'같은 이메일 가입 막음');
    await login(p,'a@test.kr','wrong-pass');ok(/맞지 않아요/.test(await p.textContent('#app .au-msg').catch(()=>'')),'틀린 비밀번호 막음');
    await p.fill('[data-d="au-pw"]','password-a');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
