@@ -2,15 +2,20 @@
 const routeKey=()=>UI.route.name+':'+(UI.route.sid||UI.route.mid||'');
 UI.scrolls={};
 function saveScroll(){const app=document.getElementById('app');if(!UI.rk)return;app.querySelectorAll('[data-sk]').forEach(el=>{UI.scrolls[UI.rk+'|'+el.dataset.sk]=el.scrollTop})}
+const NO_NAV=['landing','auth','onboard'];
+const NAV_TABS=['today','members','search','settings'];
+function navCur(r){if(NAV_TABS.includes(r.name))return r.name;return ['member','memberEdit','templates','history','detail'].includes(r.name)?'members':'today'}
 function render(o={}){
   const app=document.getElementById('app');
   if(!o.noSave) saveScroll();
   const ae=document.activeElement; const fk=ae&&app.contains(ae)?ae.dataset.k:null; let sel=null; try{if(fk&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd]}catch(e){}
   const r=UI.route; let html;
   try{html=(V[r.name]||V.today)(r);if(chartLayout()&&DOC_TITLES[r.name])html=docify(html,r)}catch(err){console.error(err);html=topBar('화면을 그리지 못했어요',esc(err.message),'',{noBack:true})+`<div class="scroll">${btn('처음 화면으로','home',null,'primary')}</div>`}
+  /* 맨 위 메뉴는 모든 화면에 (2026-11-30 이현아: 기록부 안에서 다 하고 나면 뒤로 가기밖에 없어 돌아가기 힘듦) */
+  if(!NO_NAV.includes(r.name)&&!html.includes('class="tabbar')) html+=tabBar(navCur(r));
   if(UI.modal&&MOD[UI.modal.type]){let mh;try{mh=MOD[UI.modal.type](UI.modal)}catch(err){console.error(err);mh=`<h3>창을 열지 못했어요</h3>${btn('닫기','closeModal')}`}html+=`<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true">${mh}</div></div>`}
   if(UI.ask) html+=askHTML();
-  if(UI.toast) html+=`<div class="toast" role="status">${esc(UI.toast)}</div>`;
+  if(UI.toast) html+=`<div class="toast" role="status">${esc(UI.toast)}${UI.toastAct?` <button class="toast-b" data-act="${UI.toastAct.act}">${esc(UI.toastAct.label)}</button>`:''}</div>`;
   const prevOv=app.querySelector(':scope>.overlay'), hadToast=!!app.querySelector(':scope>.toast');
   app.innerHTML=html; UI.rk=routeKey();
   sheetMotion(app,prevOv,hadToast);
@@ -35,7 +40,8 @@ function sheetMotion(app,prevOv,hadToast){
 const darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function isDark(){return (UI.theme==='dark'||(UI.theme==='auto'&&!!darkMQ&&darkMQ.matches))}
 let toastT=null;
-function toast(msg){UI.toast=msg;render();clearTimeout(toastT);toastT=setTimeout(()=>{UI.toast=null;document.querySelector('#app .toast')?.remove()},2600)}
+/* 알림. act={label,act}을 주면 알림 안에 버튼(예: 되돌리기)이 붙고, ms 동안 떠 있다 */
+function toast(msg,act,ms){UI.toast=msg;UI.toastAct=act||null;render();clearTimeout(toastT);toastT=setTimeout(()=>{UI.toast=null;UI.toastAct=null;document.querySelector('#app .toast')?.remove()},ms||2600)}
 function go(name,params){
   saveScroll();
   if(params&&params.sid){const s=SES(params.sid); if(s){
@@ -73,49 +79,75 @@ const ACT={
   noop:()=>{},
   go:d=>{const p={};if(d.mid)p.mid=d.mid;if(d.sid)p.sid=d.sid;go(d.to,p)},
   openSession:d=>{const s=SES(d.sid);go(openSessionRoute(s),{sid:s.id})},
-  newMember:()=>{const m={id:uid('m'),code:'새 회원',goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[]};S.members.push(m);save();saveScroll();UI.stack.push(UI.route);UI.route={name:'member',mid:m.id};go('memberEdit',{mid:m.id})},
+  /* '+ 회원' = 회원 넣기 창 (사용자 피드백 1차 F29). 예전에는 누르자마자 '새 회원'을 만들고 뒤로 가기 길에 기록부를 끼워 넣었다 */
+  newMember:()=>{clearDraft('nm-name','nm-goal','nm-part','nm-caution');UI.modal={type:'newMember'};UI.edit=null;render();document.querySelector('#app [data-k="nm-name"]')?.focus()},
+  addMember:()=>{const name=fv('nm-name').trim();if(!name)return toast('이름을 적어 주세요');
+    const m={id:uid('m'),code:name,goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[]};
+    const g=fv('nm-goal').trim();if(g)m.goals.push({id:uid('g'),text:g,start:todayIso()});
+    const ct=fv('nm-caution').trim();if(ct)m.cautions.push({id:uid('c'),part:fv('nm-part')||guessPart(ct),text:ct,since:todayIso(),status:'open'});
+    S.members.push(m);clearDraft('nm-name','nm-goal','nm-part','nm-caution');save();saveScroll();
+    UI.modal=null;UI.stack=[{name:'members'}];UI.route={name:'member',mid:m.id};UI.flags.hiNext=m.id;
+    toast(`${name} 회원을 넣었어요. 다음 PT를 잡아 볼까요?`,null,4000)},
   confirmReset:d=>{UI.confirmReset=d.v==='1';render()},
   reset:()=>{resetAll();toast('처음 상태로 되돌렸어요')},
-  modal:d=>{const o={...d};delete o.act;UI.modal=o;UI.edit=null;render()},
+  modal:d=>{const o={...d};delete o.act;UI.modal=o;UI.edit=null;delete UI.draft.exq;delete UI.cur.exPart;render()},
+  exPart:d=>{UI.cur.exPart=d.v;render()},
+  exqClear:()=>{delete UI.draft.exq;render();document.querySelector('#app [data-k="exq"]')?.focus()},
   closeModal:()=>{UI.modal=null;render()},
   overlay:(d,el,ev)=>{if(ev.target===el){UI.modal=null;render()}},
   toggle:d=>{UI.open[d.t]=!UI.open[d.t];render()},
   draftSet:d=>{UI.draft[d.key]=d.v;render()},
   // 회원
-  addCaution:d=>{const m=M(d.mid);const text=fv('cText-'+m.id).trim();if(!text)return toast('주의사항 내용을 적어 주세요');m.cautions.push({id:uid('c'),part:fv('cPart-'+m.id)||'기타',text,since:todayIso(),status:'open'});clearDraft('cText-'+m.id);save();render()},
-  closeCaution:d=>{const c=M(d.mid).cautions.find(c=>c.id===d.id);c.status='closed';c.closed=todayIso();save();toast('주의사항을 닫았어요. 기록은 남아요.')},
-  noteDone:d=>{const n=M(d.mid).notes.find(n=>n.id===d.id);n.done=true;n.doneAt=todayIso();save();render()},
+  /* 부위를 안 고르면 글에서 부위 낱말을 찾고, 없으면 '기타' (F46) */
+  addCaution:d=>{const m=M(d.mid);const text=fv('cText-'+m.id).trim();if(!text)return toast('주의사항 내용을 적어 주세요');m.cautions.push({id:uid('c'),part:fv('cPart-'+m.id)||guessPart(text),text,since:todayIso(),status:'open'});clearDraft('cText-'+m.id,'cPart-'+m.id);save();render()},
+  closeCaution:d=>{const c=M(d.mid).cautions.find(c=>c.id===d.id);c.status='closed';c.closed=todayIso();save();toast('다 나았다고 남겼어요. 아래 \'닫은 주의사항\'에서 다시 열 수 있어요.')},
+  reopenCaution:d=>{const c=M(d.mid).cautions.find(c=>c.id===d.id);c.status='open';delete c.closed;save();render()},
+  setCPart:d=>{const c=M(d.mid).cautions.find(c=>c.id===d.id);if(c)c.part=d.v;UI.modal=null;save();render()},
+  /* 체크하면 줄이 그어진 채 남고, 다시 누르면 풀린다 (F31) */
+  noteDone:d=>{const n=M(d.mid).notes.find(n=>n.id===d.id);n.done=!n.done;if(n.done)n.doneAt=todayIso();else delete n.doneAt;save();render()},
   addNote:d=>{const m=M(d.mid);const kind=d.kind||fv('nKind-'+m.id)||'general';const key=d.kind==='check'?'nCheck-'+m.id:'nText-'+m.id;const text=fv(key).trim();if(!text)return toast('내용을 적어 주세요');
     const s=UI.route.sid?SES(UI.route.sid):null;m.notes.push({id:uid('n'),kind,text,created:s?s.date:todayIso(),done:false});clearDraft(key);save();render()},
   delNote:d=>{const m=M(d.mid);m.notes=m.notes.filter(n=>n.id!==d.id);save();render()},
-  addGoal:d=>{const m=M(d.mid);const text=fv('gText-'+m.id).trim();if(!text)return toast('목표를 적어 주세요');m.goals.push({id:uid('g'),text,start:fv('gStart-'+m.id)});clearDraft('gText-'+m.id,'gStart-'+m.id);save();render()},
+  addGoal:d=>{const m=M(d.mid);const text=fv('gText-'+m.id).trim();if(!text)return toast('목표를 적어 주세요');m.goals.push({id:uid('g'),text,start:fv('gStart-'+m.id)||todayIso()});clearDraft('gText-'+m.id,'gStart-'+m.id);save();render()},
   endGoal:d=>{const g=M(d.mid).goals.find(g=>g.id===d.id);g.end=todayIso();save();render()},
   addBody:d=>{const m=M(d.mid);const n=k=>{const v=fv(k+'-'+m.id).trim();return v===''?null:numOr(v)};const b={date:fv('bDate-'+m.id)||todayIso(),height:n('bH'),weight:n('bW'),muscle:n('bM')};
     if(b.height==null&&b.weight==null&&b.muscle==null)return toast('숫자를 하나 이상 넣어 주세요');m.body.push(b);m.body.sort((a,c)=>a.date<c.date?-1:1);clearDraft('bDate-'+m.id,'bH-'+m.id,'bW-'+m.id,'bM-'+m.id);save();render()},
   move:d=>{const m=M(d.mid);m.move=m.move||{};m.move[d.item]=m.move[d.item]===+d.v?null:+d.v;m.move.date=todayIso();save();render()},
-  saveBlock:()=>{const m=M(UI.modal.mid);const b=curBlock(m);m.blocks.push({dir:UI.modal.dir||b?.dir||'발전',focus:fv('bl-f').trim(),start:fv('bl-s')});clearDraft('bl-f','bl-s');UI.modal=null;save();toast('훈련 방향을 바꿨어요. 지난 방향도 남아요.')},
-  pickDir:d=>{UI.modal.dir=d.v;render()},
+  saveBlock:()=>{const m=M(UI.modal.mid);const b=curBlock(m);const dir=UI.modal.dir||b?.dir;if(!dir)return;m.blocks.push({dir,focus:fv('bl-f').trim(),start:fv('bl-s')||todayIso()});clearDraft('bl-f','bl-s');UI.modal=null;save();toast('훈련 방향을 정했어요. 지난 방향도 날짜와 함께 남아요.')},
+  pickDir:d=>{UI.modal.dir=d.v;clearDraft('bl-f');render()},
   // 루틴 틀
   pickTpl:d=>{UI.cur['tpl-'+d.mid]=d.tid;render()},
-  tplNew:d=>{const m=M(d.mid);const t={id:uid('t'),name:'새 분할',items:[],versions:[{date:todayIso(),note:'만듦'}]};m.templates.push(t);UI.cur['tpl-'+m.id]=t.id;save();render()},
+  tplNew:d=>{const m=M(d.mid);let k=m.templates.length+1;while(m.templates.some(t=>t.name==='루틴 '+k))k++;const t={id:uid('t'),name:'루틴 '+k,items:[],versions:[{date:todayIso(),note:'만듦'}]};m.templates.push(t);UI.cur['tpl-'+m.id]=t.id;save();render();const el=document.querySelector(`#app [data-k="tplName-${m.id}-${t.id}"]`);if(el){el.focus();try{el.select()}catch(e){}}},
   tplMove:d=>{const t=tplOf(M(d.mid),d.tid);const i=+d.i,j=i+(+d.dir);if(j<0||j>=t.items.length)return;[t.items[i],t.items[j]]=[t.items[j],t.items[i]];tplTouched(t,'순서 바꿈');save();render()},
   tplDel:d=>{const t=tplOf(M(d.mid),d.tid);const [it]=t.items.splice(+d.i,1);tplTouched(t,EX(it.exId).name+' 뺌');save();render()},
-  tplAdd:d=>{const t=tplOf(M(d.mid),d.tid);const exId=fv('tplAdd-'+t.id)||'hacksq';t.items.push({exId,role:fv('tplAddRole-'+t.id)||'보조',structure:'스트레이트'});tplTouched(t,EX(exId).name+' 넣음');save();render()},
+  tplPickDo:()=>{const o=UI.modal;const m=M(o.mid),t=tplOf(m,o.tid);if(!o.to||!t)return;
+    if(o.i!=null&&o.i!==''){const it=t.items[+o.i];tplTouched(t,`${EX(it.exId).name} → ${EX(o.to).name}`);it.exId=o.to}
+    else{t.items.push({exId:o.to,role:fv('tplAddRole-'+t.id)||'보조',structure:'스트레이트'});tplTouched(t,EX(o.to).name+' 넣음')}
+    UI.modal=null;save();render()},
+  /* 루틴 지우기 (F35): 지난 수업이 이름을 잃지 않게 수업 쪽에 이름을 옮겨 적고 지운다. 5초 동안 되돌릴 수 있다 */
+  tplRemove:d=>{const m=M(d.mid);const i=m.templates.findIndex(t=>t.id===d.tid);if(i<0)return;const t=m.templates[i];
+    const touched=[];for(const s of msessions(m.id))if(s.templateId===t.id&&!s.splitName){s.splitName=t.name;touched.push(s.id)}
+    m.templates.splice(i,1);UI.cur['tpl-'+m.id]=m.templates[0]?.id;UI.modal=null;UI.undoTpl={mid:m.id,t,i,touched};save();
+    toast(`${t.name} 루틴을 지웠어요`,{label:'되돌리기',act:'undoTpl'},5000)},
+  undoTpl:()=>{const u=UI.undoTpl;if(!u)return;const m=M(u.mid);m.templates.splice(Math.min(u.i,m.templates.length),0,u.t);for(const s of S.sessions)if(u.touched.includes(s.id))delete s.splitName;
+    UI.cur['tpl-'+m.id]=u.t.id;UI.undoTpl=null;clearTimeout(toastT);UI.toast=null;UI.toastAct=null;save();render()},
   // 일정
   markSession:d=>{const s=SES(d.sid);const prev=s.status;s.status=d.v;UI.modal=null;
     if(d.v==='planned'&&s.example){S.sessions=S.sessions.filter(x=>x!==s);S.changes=(S.changes||[]).filter(c=>c.sid!==s.id);save();return toast('예시 칸을 지웠어요.')}
     if(d.v==='planned'){delete s.deduct;S.changes=(S.changes||[]).filter(c=>!(c.sid===s.id&&(c.kind==='cancelled'||c.kind==='no_show')));save();return toast('되돌렸어요. 다시 예정 수업이에요.')}
     s.deduct=UI.draft['cxd-'+s.id]==='1';logChange({kind:d.v,sid:s.id,mid:s.memberId,date:s.date,reason:fv('cx-'+s.id)||'',deduct:s.deduct});clearDraft('cx-'+s.id,'cxd-'+s.id);save();toast(`${statusLabel[d.v]}으로 남겼어요. 다음 목표와 확인할 것은 다음 수업으로 넘어가요.`)},
   setDeduct:d=>{const s=SES(d.sid);s.deduct=d.v==='1';save();toast(s.deduct?'차감으로 바꿨어요. 회차에 1회 들어가요.':'차감 안 함으로 바꿨어요.')},
-  addPkg:d=>{const m=M(d.mid);const n=parseInt(fv('pk-'+m.id)||UI.draft['pkn-'+m.id]||'',10);if(!(n>0))return toast('추가할 횟수를 골라 주세요');
-    m.packages=m.packages||[];m.packages.push({id:uid('k'),n,date:todayIso()});clearDraft('pk-'+m.id,'pkn-'+m.id);UI.modal=null;save();toast(`${n}회를 추가했어요. 이제 전체 ${pkgTotal(m)}회예요.`)},
+  addPkg:d=>{const m=M(d.mid);const n=parseInt(fv('pk-'+m.id)||UI.draft['pkn-'+m.id]||'',10);if(!(n>0))return toast('늘릴 횟수를 골라 주세요');
+    m.packages=m.packages||[];m.packages.push({id:uid('k'),n,date:todayIso()});clearDraft('pk-'+m.id,'pkn-'+m.id);UI.modal=null;save();toast(`${n}회 연장했어요. 회차 ${usedCount(m)} / ${pkgTotal(m)}`)},
+  pkPick:d=>{UI.draft['pkn-'+d.mid]=d.v;delete UI.draft['pk-'+d.mid];render()},
   delPkg:d=>{const m=M(d.mid);m.packages=(m.packages||[]).filter(p=>p.id!==d.id);save();render()},
   setExampleCx:d=>{S.settings.exampleCx=d.v==='1';if(S.settings.exampleCx)addExampleCx();else removeExampleCx();save();render()},
   musRange:d=>{UI.cur['mus-'+d.mid]=d.v;render()},
   recentTab:d=>{UI.cur.recentTab=d.v;render()},
   saveSchedule:()=>{const o=UI.modal;const m=M(o.mid);const date=fv('sc-d');if(!date)return toast('날짜를 골라 주세요');
     if(o.sid){const s=SES(o.sid);if(s.date!==date||(s.time||'')!==fv('sc-t'))logChange({kind:'moved',sid:s.id,mid:s.memberId,date,from:s.date,fromTime:s.time||'',toTime:fv('sc-t')||'',reason:fv('mv-r')||''});s.date=date;s.time=fv('sc-t');UI.modal=null;clearDraft('sc-d','sc-t');save();toast('날짜만 옮겼어요. 계획은 그대로예요.')}
-    else{const tid=fv('sc-s');if(!tid)return toast('루틴 틀에서 분할을 먼저 만들어 주세요');createPlanned(m,date,fv('sc-t'),tid);UI.modal=null;clearDraft('sc-d','sc-t','sc-s');save();toast('잡았어요. 수업 준비를 미리 채워 뒀어요.')}},
+    else{const tid=fv('sc-s');if(!tid)return toast('루틴 틀에서 루틴을 먼저 만들어 주세요');const time=fv('sc-t');const s=createPlanned(m,date,time,tid);UI.modal=null;if(UI.flags.hiNext===m.id)delete UI.flags.hiNext;clearDraft('sc-d','sc-t','sc-s');save();
+      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name||''} 수업을 잡았어요. 오늘 화면과 달력에도 생겼어요.`,null,3600)}},
   // 예정 루틴
   basis:d=>{UI.modal={type:'basis',sid:d.sid,uid:d.uid};UI.flags.basisSeen=true;UI.flags.basisLast=d.uid;UI.edit=null;render()},
   rebasis:d=>{const {s,x}=gx(d);refill(s,x,d.v);if(s.cond)applyCondition(s);save();render()},
@@ -152,7 +184,7 @@ const ACT={
   cond:d=>{const s=SES(d.sid);s.cond[d.item]=d.v;applyCondition(s);save();render()},
   ccheck:d=>{const s=SES(d.sid);s.cautionChecks[d.id]=d.v;save();render()},
   checkSame:d=>{const s=SES(d.sid),m=M(s.memberId);const p=prevDone(m,s.date)[0]?.cautionChecks||{};for(const c of openCautions(m))s.cautionChecks[c.id]=p[c.id]||'same';save();render()},
-  painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:'기타',text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
+  painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
   startSession:d=>{const s=SES(d.sid);if(!s.cond)s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};applyCondition(s);s.clock=START_MIN;s.extraRest=0;s.status='in_progress';s.startedAt=new Date().toISOString();s.cond.checkedAt=s.startedAt;UI.edit=null;save();saveScroll();UI.stack=[{name:'today'}];UI.route={name:'live',sid:s.id};render({noSave:true})},
   // 수업 진행
   pickEx:d=>{saveScroll();UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},
@@ -168,7 +200,7 @@ const ACT={
   swLap:()=>{const t=swNow();SW.laps.push(t-SW.lapAcc);SW.lapAcc=t;render()},
   swReset:()=>{Object.assign(SW,{on:false,acc:0,lapAcc:0,laps:[]});render()},
   // 요약
-  promote:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:'기타',text:d.text,since:s.date,status:'open',from:s.id});s.promoted=(s.promoted||[]).concat(d.text);save();render()},
+  promote:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(d.text),text:d.text,since:s.date,status:'open',from:s.id});s.promoted=(s.promoted||[]).concat(d.text);save();render()},
   tplAnswer:d=>{answerTemplate(SES(d.sid),d.v);save();render()},
   npOn:d=>{ensureNext(SES(d.sid)).np.on=d.v==='1';save();render()},
   finish:d=>{const s=SES(d.sid);const made=finishSession(s);UI.timer=null;UI.edit=null;save();home('today');toast(made?`수업을 저장했어요. ${mdw(made.date)} ${splitName(made)} 수업 준비를 미리 채웠어요.`:'수업을 저장했어요.')},
@@ -196,9 +228,9 @@ const ON={
   exSetting:(v,d)=>{gx(d).x.setting=v;save()},
   exNote:(v,d)=>{gx(d).x.note=v;save()},
   sMemo:(v,d)=>{SES(d.sid).memo=v;save()},
-  mCode:(v,d)=>{M(d.mid).code=v.trim()||'이름 없음';save()},
+  mCode:(v,d)=>{M(d.mid).code=v.trim()||'이름 없음';save();renderSoon()},
   mForce:(v,d)=>{const m=M(d.mid);m.move=m.move||{};m.move.force=v;save()},
-  tplName:(v,d)=>{const t=tplOf(M(d.mid),d.tid);t.name=v.trim()||'분할';save()},
+  tplName:(v,d)=>{const t=tplOf(M(d.mid),d.tid);t.name=v.trim()||'루틴';save();renderSoon()},
   tplEx:(v,d)=>{const t=tplOf(M(d.mid),d.tid);const it=t.items[+d.i];tplTouched(t,`${EX(it.exId).name} → ${EX(v).name}`);it.exId=v;save();render()},
   tplRole:(v,d)=>{const t=tplOf(M(d.mid),d.tid);t.items[+d.i].role=v;tplTouched(t,'역할 바꿈');save();render()},
   tplStruct:(v,d)=>{const t=tplOf(M(d.mid),d.tid);t.items[+d.i].structure=v;tplTouched(t,'세트 구성 바꿈');save();render()},
@@ -247,7 +279,13 @@ function boot(){
   let selNext=null;app.addEventListener('focusin',ev=>{const el=ev.target;if(el.matches&&el.matches('input.numin,input.ci')){try{el.select()}catch(e){}selNext=el}});
   app.addEventListener('mouseup',ev=>{if(selNext&&ev.target===selNext){ev.preventDefault()}selNext=null});
   app.addEventListener('keydown',ev=>{const el=ev.target;if(ev.key==='Enter'&&el.matches&&el.matches('input.numin,input.ci'))el.blur()});
-  app.addEventListener('input',ev=>{const el=ev.target;if(el.dataset&&el.dataset.d!=null)UI.draft[el.dataset.d]=el.value});
+  /* 쓰는 중인 글은 UI.draft에 들고 있다가 다시 그릴 때 되살린다. data-live 칸은 쓰는 대로 결과가 바뀐다(한글 조합 중에는 기다림) */
+  const liveIn=el=>{const k=el.dataset.d;
+    if(k==='nm-name'){const b=document.getElementById('nm-go');if(b)b.disabled=!el.value.trim()}
+    if(k==='sc-t'){const e=document.querySelector('#app .sc-end');if(e)e.textContent=endText(el.value)}
+    if(k==='sc-s'||el.dataset.live!=null)renderSoon()};
+  app.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset||el.dataset.d==null)return;UI.draft[el.dataset.d]=el.value;if(!ev.isComposing)liveIn(el)});
+  app.addEventListener('compositionend',ev=>{const el=ev.target;if(el.dataset&&el.dataset.d!=null){UI.draft[el.dataset.d]=el.value;liveIn(el)}});
   app.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&UI.modal){UI.modal=null;render()}});
   document.getElementById('b-orient').addEventListener('click',()=>{UI.orient=UI.orient==='land'?'port':'land';saveView();fit();render()});
   document.getElementById('b-fit').addEventListener('click',()=>{UI.fit=!UI.fit;saveView();fit();render()});

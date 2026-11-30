@@ -29,7 +29,9 @@ const msessions=mid=>S.sessions.filter(s=>s.memberId===mid).sort(byDate);
 const completed=mid=>msessions(mid).filter(s=>s.status==='completed');
 const upcoming=mid=>msessions(mid).find(s=>s.status==='planned'||s.status==='in_progress');
 const tplOf=(m,tid)=>m.templates.find(t=>t.id===tid);
-const splitName=(s)=>{const m=M(s.memberId);return tplOf(m,s.templateId)?.name||s.splitName||'분할 없음'};
+const splitName=(s)=>{const m=M(s.memberId);return tplOf(m,s.templateId)?.name||s.splitName||'루틴 없음'};
+/* 화면 글에서 결정 번호(D숫자)를 뺀다 (사용자 피드백 1차 F43). 예전에 저장된 근거 줄에도 쓴다 */
+const noD=t=>String(t??'').replace(/\s*\((?:논문 기준 임시값, )?D\d+\)/g,'').replace(/,\s*D\d+\)/g,')').replace(/논문 기준 임시값/g,'논문에서 가져온 출발값').replace(/같은 분할/g,'같은 루틴');
 const hasAct=x=>x.sets.some(st=>st.aw!=null||st.ar!=null);
 const liveEx=s=>s.exercises.filter(x=>x.status!=='removed'&&x.status!=='swapped');
 
@@ -227,26 +229,26 @@ function fillExercise(m,item,date,splitId,force,prevItems){
     for(let i=0;i<R.sets;i++) out.sets.push(mkSet('working',w,r));
     B.tag='목표';B.date=tgt.s.date;
     B.lines.push(`${md(tgt.s.date)} 수업 끝에 남긴 다음 목표: ${tgt.t.w!=null?fw(tgt.t.w,item.exId):''}${tgt.t.r!=null?' × '+tgt.t.r:''}${tgt.t.raw||tgt.t.text?` “${tgt.t.raw||tgt.t.text}”`:''}`);
-    if(tgt.t.r==null) B.lines.push(`횟수·세트는 역할(${item.role}) 기준: ${R.rmin}~${R.rmax}회 가운데 ${R.target}회 × ${R.sets}세트 (논문 기준 임시값)`);
+    if(tgt.t.r==null) B.lines.push(`횟수·세트는 역할(${item.role}) 기준: ${R.rmin}~${R.rmax}회 가운데 ${R.target}회 × ${R.sets}세트 (논문에서 가져온 출발값)`);
   } else if(mode==='same'||mode==='recent'){
     const src=mode==='same'?same:recent;
     out.sets=src.x.sets.filter(st=>st.aw!=null||st.ar!=null).map(st=>mkSet(st.kind,st.aw,st.ar));
-    B.tag=mode==='same'?'같은 분할':'최근'; B.date=src.s.date;
+    B.tag=mode==='same'?'같은 루틴':'최근'; B.date=src.s.date;
     B.lines.push(`${mdw(src.s.date)} ${splitName(src.s)} 실제값: ${fsets(src.x.sets,item.exId,'a')||'—'}`);
     // 그날 무게나 횟수가 비어 있으면: 무게는 그 전 실제 무게, 횟수는 역할 기준으로 채운다
     const noW=v=>v==null||v==='';if(out.sets.some(st=>noW(st.pw))){const lw=lastWeight(m,item.exId,src.s.date);
       if(lw){out.sets.forEach(st=>{if(noW(st.pw))st.pw=lw.w});B.lines.push(`그날 무게가 없어 그 전 ${md(lw.date)} 실제 무게 ${fw(lw.w,item.exId)}를 씀`)}
       else{B.tag='무게 찾기';B.lines.push('이 종목의 무게 기록이 없어 무게를 비워 둠')}}
-    const noR=v=>v==null||v==='';if(out.sets.some(st=>noR(st.pr))){out.sets.forEach(st=>{if(noR(st.pr))st.pr=R.target});B.lines.push(`그날 횟수가 없어 역할(${item.role}) 기준 ${R.target}회로 채움 (논문 기준 임시값)`)}
+    const noR=v=>v==null||v==='';if(out.sets.some(st=>noR(st.pr))){out.sets.forEach(st=>{if(noR(st.pr))st.pr=R.target});B.lines.push(`그날 횟수가 없어 역할(${item.role}) 기준 ${R.target}회로 채움 (논문에서 가져온 출발값)`)}
     if(src.x.role&&src.x.role!==item.role&&item.role!=='워밍업'){
       const Rs=S.settings.roles[src.x.role]||S.settings.roles['보조']; const ts=topSet(src.x);
-      B.lines.push(`그때(${md(src.s.date)}) 역할은 ${src.x.role}, 오늘은 ${item.role} → 그날 숫자를 그대로 쓰지 않고 오늘 역할 기준으로 다시 계산해요 (D90)`);
+      B.lines.push(`그때(${md(src.s.date)}) 역할은 ${src.x.role}, 오늘은 ${item.role} → 그날 숫자를 그대로 쓰지 않고 오늘 역할 기준으로 다시 계산해요`);
       let ee=null;
       if(e1){ee=e1.e;B.lines.push(`추정 1RM ${r1(e1.e)} (${md(e1.date)} ${e1.w} × ${e1.r}회, 10회 이하 세트)`)}
       else if(ts&&isNum(ts.w)&&isNum(ts.r)&&ts.r>0){const st0=src.x.sets.find(st=>st.aw===ts.w&&(st.ar===ts.r||firstNum(st.ar)===ts.r));const rs=isNum(st0&&st0.rir)?st0.rir:Rs.rir;
         ee=ts.w*(1+(ts.r+rs)/30);B.lines.push(`그날 ${fw(ts.w,item.exId)} × ${ts.r}회를 여유 ${rs}회${isNum(st0&&st0.rir)?'(기록)':`(${src.x.role} 역할 기준으로 가정, 힘을 덜 쓴 세트로 봄)`}로 보면 추정 1RM ${ts.w} × (1 + (${ts.r} + ${rs}) ÷ 30) = ${r1(ee)}${ts.r>10?' · 10회 넘는 세트로 추정해 덜 정확해요':''}`)}
       if(ee){const w=wFor(ee,R.target,R.rir,inc);out.sets=ruleSets(w);B.tag='역할 바뀜';
-        B.lines.push(`오늘 ${item.role} 기준 ${R.target}회 · 여유 ${R.rir}회 → ${r1(ee)} ÷ (1 + ${R.target+R.rir}/30) = ${r1(ee/(1+(R.target+R.rir)/30))} → 눈금 ${inc}에 맞춰 ${w} × ${R.target}회 × ${R.sets}세트 (논문 기준 임시값)`)}
+        B.lines.push(`오늘 ${item.role} 기준 ${R.target}회 · 여유 ${R.rir}회 → ${r1(ee)} ÷ (1 + ${R.target+R.rir}/30) = ${r1(ee/(1+(R.target+R.rir)/30))} → 눈금 ${inc}에 맞춰 ${w} × ${R.target}회 × ${R.sets}세트 (논문에서 가져온 출발값)`)}
       else B.lines.push('무게를 다시 계산할 기록이 없어 그날 숫자를 그대로 두었어요. 트레이너가 확인해 주세요');
     }
     const between=msessions(m.id).filter(s=>s.date<date&&s.date>src.s.date&&(mode==='recent'||s.templateId===splitId));
@@ -259,7 +261,7 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       const w=wFor(e1.e,R.target,R.rir,inc); out.sets=ruleSets(w); B.tag='규칙';
       B.lines.push(`추정 1RM = ${e1.w} × (1 + (${e1.r} + ${e1.rir}) ÷ 30) = ${Math.round(e1.e*10)/10} (${md(e1.date)} ${e1.w} × ${e1.r}회${e1.rirBlank?', 여유 횟수 기록 없음 → 0':''})`);
       B.lines.push(`목표 ${R.target}회·여유 ${R.rir}회 → ${Math.round(e1.e*10)/10} ÷ (1 + ${R.target+R.rir}/30) = ${Math.round(e1.e/(1+(R.target+R.rir)/30)*10)/10} → 눈금 ${inc}에 맞춰 ${w}`);
-      B.lines.push('공식: 무게 × (1 + (횟수 + 여유 횟수) ÷ 30), 10회 이하 세트만 (논문 기준 임시값, D59)');
+      B.lines.push('공식: 무게 × (1 + (횟수 + 여유 횟수) ÷ 30), 10회 이하 세트만 (논문에서 가져온 출발값)');
     } else {
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
@@ -273,18 +275,18 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       for(let i=1;i<out.sets.length;i++){const st=out.sets[i];st.kind='backoff';st.pr=(isNum(st.pr)?st.pr:R.target)+4;st.pw=(e1&&w0!=null)?wFor(e1.e,st.pr,R.rir,inc):(w0!=null?floorTo(w0*0.85,inc):null)}
       B.lines.push('탑세트+백오프: 백오프는 횟수 +4, 무게는 추정 1RM에서 다시 계산(없으면 탑의 85%, 예시)');
     } else if(item.structure==='드롭세트'&&w0!=null){
-      out.sets.push(mkSet('drop',floorTo(w0*0.8,inc),R.target)); B.lines.push('드롭세트: 마지막에 약 20% 내린 세트 하나 (논문 기준 임시값)');
+      out.sets.push(mkSet('drop',floorTo(w0*0.8,inc),R.target)); B.lines.push('드롭세트: 마지막에 약 20% 내린 세트 하나 (논문에서 가져온 출발값)');
     }
   }
   if(item.role!=='워밍업'&&out.sets.length){
     const today=loadOf(prevItems); let refS=null;
     if(mode==='same'||mode==='recent') refS=(mode==='same'?same:recent).s; else if(mode==='target') refS=tgt.s; else if(e1) refS=completed(m.id).find(s=>s.date===e1.date&&s.exercises.some(e=>e.exId===item.exId&&e.status==='done'));
     const ref=ctxIn(refS,item.exId);
-    B.lines.push(`앞 종목: 오늘은 이 종목 앞에 ${ctxText(today)}${ref?` / 기준으로 쓴 ${md(refS.date)}엔 ${ctxText(ref)}`:''} (D90)`);
+    if(today.mains||(ref&&ref.mains)) B.lines.push(`앞 종목: 오늘은 이 종목 앞에 ${ctxText(today)}${ref?` / 기준으로 쓴 ${md(refS.date)}엔 ${ctxText(ref)}`:''}`);
     if(ref&&(today.mains>ref.mains||today.work>=ref.work+6)){
       if(mode==='target') B.lines.push('오늘은 앞에서 더 많이 해서 지칠 수 있어요. 다만 목표는 트레이너가 정한 숫자라 그대로 둬요');
       else{const ch=harderSets(out.sets,R.rir,inc);if(ch.length){B.tag=(B.tag?B.tag+' · ':'')+'앞 종목';
-        B.lines.push(`오늘은 앞에서 더 많이 해서(${today.mains>ref.mains?'메인이 더 많음':'본세트 6개 이상 더'}) 여유 횟수를 1개 더 남기게 바꿨어요: ${ch.join(', ')}. 컨디션 조절과 같은 계산이에요 (논문 기준 임시값)`)}}
+        B.lines.push(`오늘은 앞에서 더 많이 해서(${today.mains>ref.mains?'메인이 더 많음':'본세트 6개 이상 더'}) 여유 횟수를 1개 더 남기게 바꿨어요: ${ch.join(', ')}. 컨디션 조절과 같은 계산이에요 (논문에서 가져온 출발값)`)}}
     } else if(ref&&today.mains<ref.mains&&today.work<=ref.work-6) B.lines.push('오늘은 앞이 그때보다 가벼워 여유가 더 있을 수 있어요. 숫자는 올리지 않았어요 (트레이너가 정해요)');
   }
   if(item.role==='메인'&&(mode==='target'||mode==='rule')&&!prevItems.some(p=>p.role==='워밍업')){
@@ -292,13 +294,13 @@ function fillExercise(m,item,date,splitId,force,prevItems){
     if(lw){out.sets.unshift(...lw.sets.map(st=>mkSet('warmup',st.aw,st.ar)));
       B.lines.push(`워밍업: ${md(lw.s.date)}에 실제로 한 워밍업 ${lw.sets.map(st=>fw(st.aw,item.exId)+' × '+st.ar).join(', ')}을 그대로 가져옴`);}
     else if(first){const w1=floorTo(first.pw*0.5,inc),w2=floorTo(first.pw*0.75,inc);out.sets.unshift(mkSet('warmup',w1,12),mkSet('warmup',w2,12));
-      B.lines.push(`워밍업: 지난 워밍업 기록이 없어 첫 본세트 ${fw(first.pw,item.exId)}의 50%·75% → ${fw(w1,item.exId)}, ${fw(w2,item.exId)} (계산, 논문 기준 임시값)`);}
+      B.lines.push(`워밍업: 지난 워밍업 기록이 없어 첫 본세트 ${fw(first.pw,item.exId)}의 50%·75% → ${fw(w1,item.exId)}, ${fw(w2,item.exId)} (계산, 논문에서 가져온 출발값)`);}
   }
   if(R.rounds) B.lines.push('유산소성 순환: 횟수 칸은 라운드 수로 씀');
   const lastTop=(same||recent)&&topSet(((same||recent).x));
-  if(mode!=='rule'&&lastTop&&isNum(lastTop.r)&&lastTop.r>10&&isNum(lastTop.w)) B.lines.push(`${md((same||recent).s.date)} ${fw(lastTop.w,item.exId)} × ${lastTop.r}회로 추정 1RM 공식을 쓰면 ${Math.round(lastTop.w*(1+lastTop.r/30)*10)/10}이 나오지만, 10회가 넘는 세트라 공식을 쓰지 않았어요 (공식은 10회 이하만, D59)`);
-  {const fst=out.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw)&&st.pw>0);const ex1=e1For(m,item.exId,date);if(ex1&&fst){const er=30*(ex1.e/fst.pw-1)-R.rir;if(er>=0&&er<=25)B.lines.push(`기댓값: 이 회원 ${md(ex1.date)} ${ex1.w} × ${ex1.r}회로 본 추정 1RM ${r1(ex1.e)}이면 ${fw(fst.pw,item.exId)}에서 여유 ${R.rir}회 남기고 약 ${Math.round(er)}회${ex1.hi?' · 10회 넘는 세트로 추정해 덜 정확해서 숫자 채우기에는 안 쓰고, 마무리에서 기댓값과 비교하는 데만 써요':''} (D91)`)}}
-  B.lines.push("기본 추천은 컨디션 '보통' 기준이에요. 수업 시작에서 컨디션이 다르면 바뀐 숫자를 주황색으로 보여 줘요 (D67)");
+  if(mode!=='rule'&&lastTop&&isNum(lastTop.r)&&lastTop.r>10&&isNum(lastTop.w)) B.lines.push(`${md((same||recent).s.date)} ${fw(lastTop.w,item.exId)} × ${lastTop.r}회로 추정 1RM 공식을 쓰면 ${Math.round(lastTop.w*(1+lastTop.r/30)*10)/10}이 나오지만, 10회가 넘는 세트라 공식을 쓰지 않았어요 (공식은 10회 이하만)`);
+  {const fst=out.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw)&&st.pw>0);const ex1=e1For(m,item.exId,date);if(ex1&&fst){const er=30*(ex1.e/fst.pw-1)-R.rir;if(er>=0&&er<=25)B.lines.push(`기댓값: 이 회원 ${md(ex1.date)} ${ex1.w} × ${ex1.r}회로 본 추정 1RM ${r1(ex1.e)}이면 ${fw(fst.pw,item.exId)}에서 여유 ${R.rir}회 남기고 약 ${Math.round(er)}회${ex1.hi?' · 10회 넘는 세트로 추정해 덜 정확해서 숫자 채우기에는 안 쓰고, 마무리에서 기댓값과 비교하는 데만 써요':''}`)}}
+  B.lines.push("기본 추천은 컨디션 '보통' 기준이에요. 수업 시작에서 컨디션이 다르면 바뀐 숫자를 주황색으로 보여 줘요");
   return out;
 }
 
@@ -467,7 +469,7 @@ function applyCondition(s){
         else {st.pr=shiftReps(st.pr,-1);lines.push(`무게를 한 눈금(${inc}) 내리면 여유 1개보다 많이 가벼워져서, 무게는 그대로 두고 횟수를 1개 줄였어요`)}
       } else if(st.pr!=null){st.pr=shiftReps(st.pr,-1);lines.push('10회 넘는 세트라 추정 1RM 공식을 쓰지 않고, 무게는 그대로 두고 횟수를 1개 줄였어요 (여유 1개 = 1회)')}
       else continue;
-      lines.push('수면이 부족하면 하체 근력이 평균 약 3% 낮았다는 연구가 있어요 [Craven 2022]. 고정 %로 깎지 않고, 여러 항목이 나빠도 점수 하나로 합치지 않고 여유만 1개 늘려요 (논문 기준 임시값, D59)');
+      lines.push('수면이 부족하면 하체 근력이 평균 약 3% 낮았다는 연구가 있어요 [Craven 2022]. 고정 %로 깎지 않고, 여러 항목이 나빠도 점수 하나로 합치지 않고 여유만 1개 늘려요 (논문에서 가져온 출발값)');
       lines.push('통증은 숫자를 바꾸지 않아요. 트레이너가 정해요');
       st.adj={by:'cond',from,lines};
     }
@@ -516,6 +518,9 @@ function onSetDone(s,x,i){
 }
 function exMinutes(x){const n=x.sets.filter(st=>!st.done).length;if(!n)return 0;const k=EX(x.exId).uni?2:1;return (x.sets.some(st=>st.done)?0:SWITCH_MIN)+n*(SET_MIN*k+(x.rest||60)/60)}
 function planMinutes(s){return Math.round(START_MIN+liveEx(s).reduce((a,x)=>a+SWITCH_MIN+x.sets.length*(SET_MIN*(EX(x.exId).uni?2:1)+(x.rest||60)/60),0)-SWITCH_MIN+WRAP_MIN)}
+/* 예상 시간 풀이 (사용자 피드백 1차 F40): 무게와 상관없이 세트 수와 쉬는 시간으로 어림한다 */
+function planParts(s){const xs=liveEx(s);let sets=0,setT=0,rest=0;for(const x of xs){sets+=x.sets.length;setT+=x.sets.length*SET_MIN*(EX(x.exId).uni?2:1);rest+=x.sets.length*(x.rest||60)/60}
+  return {n:xs.length,sets,setT:Math.round(setT),rest:Math.round(rest),sw:Math.max(0,xs.length-1)*SWITCH_MIN,start:START_MIN,wrap:WRAP_MIN}}
 function realMin(s){return Math.max(0,(Date.now()-Date.parse(s.startedAt))/60000)}
 function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=CLASS_MIN-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
 const DROP_ORDER=['마무리 털기','혈류 모으기','유산소성 순환','보조'];
