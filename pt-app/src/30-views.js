@@ -23,7 +23,7 @@ const NAV_IC={today:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
  search:`<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`,
  settings:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>`};
 function tabBar(cur){return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${kbIcon(26)}</div>${[['today','오늘','tab'],['members','회원','tab']].map(([v,l,a])=>`<button class="${cur===v?'on':''}" data-act="${a}" data-v="${v}">${NAV_IC[v]}${l}</button>`).join('')}
-  <button class="${cur==='search'?'on':''}" data-act="go" data-to="search">${NAV_IC.search}기록 찾기</button><span class="sp"></span><button class="${cur==='settings'?'on':''}" data-act="go" data-to="settings">${NAV_IC.settings}설정</button></nav>`}
+  <button class="${cur==='search'?'on':''}" data-act="go" data-to="search">${NAV_IC.search}검색</button><span class="sp"></span><button class="${cur==='settings'?'on':''}" data-act="go" data-to="settings">${NAV_IC.settings}설정</button></nav>`}
 /* 파스텔 꼬리표: 같은 글자는 늘 같은 색 */
 function hueOf(t){let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return 'c'+(h%6+1)}
 const pill=(t,cls)=>`<span class="pill ${cls||hueOf(t)}">${esc(t)}</span>`;
@@ -33,12 +33,12 @@ function lab(arr,v){const f=arr.find(a=>a[0]===v);return f?f[1]:'—'}
 const curBlock=m=>m.blocks[m.blocks.length-1];
 const openCautions=m=>m.cautions.filter(c=>c.status==='open');
 const checks=m=>m.notes.filter(n=>n.kind==='check'&&!n.done&&!n.due); // due가 있는 것은 그 수업의 '오늘 메모'
-const statusLabel={planned:'예정',in_progress:'진행 중',completed:'완료',plan_only:'했는지 모르는 칸',cancelled:'취소',no_show:'안 옴'};
+const statusLabel={planned:'예정',in_progress:'진행 중',completed:'완료',plan_only:'계획만',cancelled:'취소',no_show:'안 옴'};
 function exHistory(m,exId,beforeDate,n){
   const out=[]; for(const s of prevDone(m,beforeDate)){const x=s.exercises.find(e=>e.exId===exId&&e.status==='done'&&hasAct(e)); if(x) out.push({s,x}); if(out.length>=n) break}
   return out;
 }
-function blockText(b){if(!b)return '아직 안 정함';return `${b.dir}${b.focus?' · '+esc(b.focus):''}${b.start?' · '+md(b.start)+'부터':''}`}
+function blockText(b){if(!b)return '';return `${b.dir}${b.focus?' · '+esc(b.focus):''}${b.start?' · '+md(b.start)+'부터':''}`}
 function condLine(c){if(!c)return '';return COND_ITEMS.map(([k,l])=>`${l} ${lab(k==='pain'?PAIN3:COND3,c[k])}`).join(' · ')}
 function basisTag(s,x){
   if(!x.basis) return '';
@@ -76,7 +76,7 @@ function sessionRow(s,o={}){
   return `<div class="li click srow" data-act="openSession" data-sid="${s.id}">
     <div class="num" style="width:${o.date?110:70}px">${o.date?`<b>${mdw(s.date)}</b><div class="tiny muted">${esc(s.time||'시간 미정')}</div>`:(s.time?`<b>${esc(s.time)}</b>`:'<span class="faint">시간 미정</span>')}</div>
     <div style="flex:1;min-width:0"><div style="font-size:17px"><b>${esc(m.code)}</b> · ${esc(splitName(s))}</div>
-      <div class="small muted">${s.goal?'오늘 목표: '+esc(s.goal):'목표 없음'} · ${l?`마지막 수업 <b>${daysBetween(l.date,s.date)}일 전</b> (${md(l.date)} ${esc(splitName(l))})`:'첫 수업'}</div>
+      <div class="small muted">${s.goal?'오늘 목표: '+esc(s.goal)+' · ':''}${l?`마지막 수업 <b>${daysBetween(l.date,s.date)}일 전</b> (${md(l.date)} ${esc(splitName(l))})`:'첫 수업'}</div>
       ${todayMemos(m,s).map(n=>`<div class="small" style="color:var(--accent)">오늘 메모: ${esc(n.text)}</div>`).join('')}</div>
     ${cn?`<span class="tag warn">주의 ${cn}</span>`:''}${ck?`<span class="tag">확인 ${ck}</span>`:''}${st}
     ${s.status==='planned'?`<button class="btn ghost more" data-act="modal" data-type="sessMenu" data-sid="${s.id}" aria-label="수업 메뉴">…</button>`:'<span style="width:44px"></span>'}</div>`;
@@ -128,22 +128,22 @@ V.today=()=>{
   const sub=e=>e.k==='moved'?`${md(e.c.from)}${e.c.fromTime?' '+esc(e.c.fromTime):''} → ${md(e.s.date)}${e.s.time?' '+esc(e.s.time):''}`:e.c&&e.c.reason?esc(e.c.reason):esc(splitName(e.s));
   let lastD='';const recHTML=rec.map(e=>{const m=M(e.s.memberId);const hd=e.date!==lastD?`<div class="dhd">${mdw(e.date)}</div>`:'';lastD=e.date;const ago=daysBetween(e.date,d);
     return hd+`<div class="ri${e.k!=='done'?' alt':' fin'}" data-act="${e.k==='done'?'go':'go'}" data-to="${e.k==='done'?'detail':'member'}" data-sid="${e.s.id}" data-mid="${m.id}">${pillOf(e)}<b>${esc(m.code)}</b>${e.s.example?EXAMPLE('예시'):''}<span class="muted">${sub(e)}</span><span class="ago">${ago>0?ago+'일 전':ago===0?'오늘':-ago+'일 뒤'}</span></div>`}).join('')
-    ||`<div class="empty">${tab==='cx'?"취소·안 옴이 아직 없어요. 수업 '…'에서 취소나 안 옴을 누르면 여기에 쌓여요. 예시는 설정에서 다시 켤 수 있어요.":tab==='moved'?"옮긴 수업이 아직 없어요. 수업 '…' → 옮기기를 하면 여기에 남아요.":'기록이 없어요.'}</div>`;
+    ;
   const tabs=[['all','전체'],['done','완료'],['cx','취소·안 옴',evCx.length],['moved','옮김',evMv.length]].map(([v,l,n])=>`<button class="chip${tab===v?' on':''}" data-act="recentTab" data-v="${v}">${l}${n?` <b>${n}</b>`:''}</button>`).join('');
-  const stat=`<div class="rstat"><div><span>완료</span><b>${n30.done}</b></div><div><span>취소</span><b class="r">${n30.cx}</b></div><div><span>안 옴</span><b class="o">${n30.ns}</b></div><div><span>못 한 %</span><b>${rate}%</b></div></div>`;
+  const stat=`<div class="rstat"><div><span>완료</span><b>${n30.done}</b></div><div><span>취소</span><b class="r">${n30.cx}</b></div><div><span>안 옴</span><b class="o">${n30.ns}</b></div><div><span>취소율</span><b>${rate}%</b></div></div>`;
   const legend=S.members.map(m=>{const xs=msessions(m.id).filter(x=>(x.status==='cancelled'||x.status==='no_show')&&x.date<=d);const nc=xs.length;return `<div><i class="${memberHue(m)}" style="background:currentColor"></i>${esc(m.code)}${nc?` <span class="pill red" style="margin-left:4px" title="취소·안 옴 (오늘까지)">취소·안 옴 ${nc}</span>${xs.every(x=>x.example)?' '+EXAMPLE('예시'):''}`:''}</div>`}).join('');
   const nav=WEBAPP?`${d!==realToday()?btn('오늘로','setDay',{v:realToday()},'small'):''}${btn('‹','shiftDay',{dir:-1},'small')}${btn('›','shiftDay',{dir:1},'small')}`:`<span class="tiny muted">시연용 날짜</span>${btn('‹','shiftDay',{dir:-1},'small')}${btn('›','shiftDay',{dir:1},'small')}`;
-  return topBar(`플래너 <span class="muted" style="font-weight:500;font-size:14px;margin-left:6px">${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일</span>`,`오늘 수업 ${list.length}`,nav,{noBack:true})+
+  return topBar(`일정 <span class="muted" style="font-weight:500;font-size:14px;margin-left:6px">${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일</span>`,'',nav,{noBack:true})+
    `<div class="planner" style="flex:1;min-height:0">
-     <div class="pl-left"><div class="pl-colhd">달력</div>${miniCal(d)}
+     <div class="pl-left"><div class="pl-colhd">캘린더</div>${miniCal(d)}
        <div class="pl-sec">회원 ${S.members.length}</div><div class="legend2">${legend}</div><div class="tiny faint" style="margin-top:4px">숫자 = 오늘까지 취소·안 옴 횟수</div><div class="pl-key"><span><i class="k-todo"></i>남은 수업</span><span><i class="k-fin"></i>완료</span><span><i class="k-cx"></i>취소·안 옴</span></div>
        ${up.length?`<div class="pl-sec">다가오는 수업</div>${up.map(s=>`<div class="li click srow small" data-act="openSession" data-sid="${s.id}" style="padding:6px 0"><div style="flex:1"><b>${md(s.date)}</b> ${esc(M(s.memberId).code)} <span class="muted">${esc(splitName(s))}</span></div><button class="btn ghost more" data-act="modal" data-type="sessMenu" data-sid="${s.id}" aria-label="수업 메뉴">…</button></div>`).join('')}`:''}
        ${WEBAPP?'':'<div class="tiny faint" style="margin-top:12px">시간은 예시예요. 다른 회원 기록은 수첩 날짜 그대로예요.</div>'}</div>
      <div class="pl-mid" data-sk="main"><div class="pl-colhd">PT 수업 <span class="n">${list.length}</span></div>
        ${untimed.length?`<div class="untimed">${untimed.map(s=>`<div class="li click srow ${s.status==='completed'?'fin':'todo'}" data-act="openSession" data-sid="${s.id}"><span class="pill gray">시간 미정</span><b>${esc(M(s.memberId).code)}</b> ${esc(splitName(s))}<span class="sp"></span>${s.status==='completed'?'<span class="pill gray">✓ 완료</span>':s.status==='planned'?'<span class="pill blue">남음</span>':''}${s.status==='planned'?`<button class="btn ghost more" data-act="modal" data-type="sessMenu" data-sid="${s.id}" aria-label="수업 메뉴">…</button>`:''}</div>`).join('')}</div>`:''}
        <div class="tl" style="height:${(h1-h0)*HH+10}px">${grid}${blocks}</div>
-       ${list.length?'':'<div class="empty" style="padding:14px">오늘 잡힌 수업이 없어요.</div>'}</div>
-     <div class="pl-right"><div class="pl-colhd">지난 수업 <span class="n">최근 30일</span></div><div class="pl-sec" style="margin-top:2px">30일 동안 몇 번</div>${stat}<div class="pl-sec">지난 수업 목록 <span class="tiny muted" style="font-weight:500">누르면 그날 기록이 열려요</span></div><div class="row" style="gap:4px;margin:4px 0 2px">${tabs}</div><div class="recent">${recHTML}</div></div>
+       ${list.length?'':''}</div>
+     <div class="pl-right"><div class="pl-colhd">지난 수업 <span class="n">최근 30일</span></div>${stat}<div class="row" style="gap:4px;margin:4px 0 2px">${tabs}</div><div class="recent">${recHTML}</div></div>
    </div>`+tabBar('today');
 };
 
@@ -151,7 +151,7 @@ V.today=()=>{
 V.members=()=>{
   const rows=S.members.map(m=>{const u=upcoming(m.id);const l=lastSession(m);return `<div class="li click" data-act="go" data-to="member" data-mid="${m.id}">
       <div style="flex:1;min-width:0"><b>${esc(m.code)}</b> <span class="muted small">${m.goals[0]?esc(m.goals[0].text):''}</span>
-      <div class="tiny muted">다음 PT ${u?mdw(u.date)+' '+esc(splitName(u)):'없음'} · 지난 수업 ${l?md(l.date)+' '+esc(splitName(l)):'없음'} · 기록 ${completed(m.id).length}회</div></div>${openCautions(m).length?`<span class="tag warn">주의 ${openCautions(m).length}</span>`:''}<span class="faint">›</span></div>`}).join('');
+      <div class="tiny muted">${u?'다음 PT '+mdw(u.date)+' '+esc(splitName(u))+' · ':''}${l?'지난 수업 '+md(l.date)+' '+esc(splitName(l))+' · ':''}${completed(m.id).length?'기록 '+completed(m.id).length+'회':''}</div></div>${openCautions(m).length?`<span class="tag warn">주의 ${openCautions(m).length}</span>`:''}<span class="faint">›</span></div>`}).join('');
   if(chartLayout()) return topBar('회원',`${S.members.length}명 · ${WEBAPP?'이 기기에 저장된 기록':'트레이너 수첩 기록으로 채운 프로토타입'}`,btn('+ 회원','newMember',null,'primary'),{noBack:true})+
    `<div class="scroll" data-sk="main">${membersDoc()}</div>`+tabBar('members');
   return topBar('회원',`${S.members.length}명 · ${WEBAPP?'이 기기에 저장된 기록':'트레이너 수첩 기록으로 채운 프로토타입'}`,btn('+ 회원','newMember',null,'primary'),{noBack:true})+
@@ -159,7 +159,7 @@ V.members=()=>{
     ${WEBAPP?'':`<div class="card" style="margin-top:12px"><h2>이 프로토타입</h2>
       <ul class="small" style="margin:0 0 8px;padding-left:18px">
         <li>회원 기록은 트레이너 수첩의 실제 숫자이고, 이름은 성+00 코드로 바꿨어요.</li>
-        <li>역할, 여유 횟수, 쉬는 시간, 기구 눈금은 수첩에 없어서 ${EXAMPLE('예시')}나 논문에서 가져온 출발값이에요.</li>
+        <li>역할, 여유 횟수, 휴식 시간, 기구 눈금은 수첩에 없어서 ${EXAMPLE('예시')}나 기본값이에요.</li>
         <li>입력한 것은 이 브라우저에만 저장돼요.</li></ul>
       ${UI.confirmReset?`<div class="row"><span class="small">입력한 것을 모두 지우고 처음 상태로 되돌릴까요?</span>${btn('되돌리기','reset',null,'danger')}${btn('아니요','confirmReset',{v:0})}</div>`:btn('처음 상태로 되돌리기','confirmReset',{v:1},'small')}</div>`}</div>`+tabBar('members');
 };
@@ -179,12 +179,12 @@ function cautionRows(m,o={}){
   const cls=o.tag?'tag warn cpart':'pill red cpart';
   const open=openCautions(m).map(c=>`<div class="li"><button class="${cls}" data-act="modal" data-type="cPart" data-mid="${m.id}" data-id="${c.id}" title="부위 바꾸기">${esc(c.part)}</button><div style="flex:1">${esc(c.text)}<div class="tiny muted">${c.since?md(c.since)+'부터':''}</div></div>${btn('다 나았어요','closeCaution',{mid:m.id,id:c.id},'small ghost')}</div>`).join('');
   const closed=m.cautions.filter(c=>c.status!=='open');
-  return (open||'<div class="empty">열린 주의사항이 없어요.</div>')+foldLine('cclosed-'+m.id,'닫은 주의사항',closed.length,()=>closed.slice().reverse().map(c=>`<div class="li done">${pill(c.part,'gray')}<div style="flex:1"><s>${esc(c.text)}</s><div class="tiny muted">${c.since?md(c.since)+'부터 · ':''}${c.closed?md(c.closed)+' 닫음':'닫음'}</div></div>${btn('다시 열기','reopenCaution',{mid:m.id,id:c.id},'small ghost')}</div>`).join(''));
+  return (open||'')+foldLine('cclosed-'+m.id,'닫은 주의사항',closed.length,()=>closed.slice().reverse().map(c=>`<div class="li done">${pill(c.part,'gray')}<div style="flex:1"><s>${esc(c.text)}</s><div class="tiny muted">${c.since?md(c.since)+'부터 · ':''}${c.closed?md(c.closed)+' 닫음':'닫음'}</div></div>${btn('다시 열기','reopenCaution',{mid:m.id,id:c.id},'small ghost')}</div>`).join(''));
 }
 function checkRows(m){
   const all=checksAll(m), show=all.filter(n=>checkFresh(m,n)), old=all.filter(n=>!checkFresh(m,n));
   const row=n=>`<div class="li${n.done?' done':''}"><label class="ckl"><input type="checkbox" data-act="noteDone" data-mid="${m.id}" data-id="${n.id}"${n.done?' checked':''}><span>확인</span></label><div style="flex:1">${n.done?`<s>${esc(n.text)}</s>`:esc(n.text)}<div class="tiny muted">${n.created?md(n.created)+'에 남김':''}${n.done&&n.doneAt?' · '+md(n.doneAt)+' 확인':''}</div></div></div>`;
-  return ([...show.filter(n=>!n.done),...show.filter(n=>n.done)].map(row).join('')||'<div class="empty">없어요.</div>')+foldLine('ckdone-'+m.id,'확인한 것',old.length,()=>old.slice().reverse().map(row).join(''));
+  return ([...show.filter(n=>!n.done),...show.filter(n=>n.done)].map(row).join('')||'')+foldLine('ckdone-'+m.id,'확인한 것',old.length,()=>old.slice().reverse().map(row).join(''));
 }
 function cautionCard(m,n){
   return `<div class="card"><h2>${n?`<span class="n">${n}</span>`:''}주의사항</h2><div class="list">${cautionRows(m,{tag:1})}</div>
@@ -196,7 +196,7 @@ function checkCard(m,n){
 }
 function notesCard(m,kinds,title,ro){
   const list=m.notes.filter(n=>kinds.includes(n.kind));
-  const rows=list.map(n=>`<div class="li"><span class="tag">${NOTE_KINDS[n.kind]}</span><div style="flex:1" class="small">${esc(n.text)}</div>${ro?'':btn('지우기','delNote',{mid:m.id,id:n.id},'small ghost')}</div>`).join('')||'<div class="empty">없어요.</div>';
+  const rows=list.map(n=>`<div class="li"><span class="tag">${NOTE_KINDS[n.kind]}</span><div style="flex:1" class="small">${esc(n.text)}</div>${ro?'':btn('지우기','delNote',{mid:m.id,id:n.id},'small ghost')}</div>`).join('')||'';
   return `<div class="card"><h2>${title}</h2><div class="list">${rows}</div>${ro?'':`<div class="row" style="margin-top:6px;flex-wrap:nowrap">${dSel('nKind-'+m.id,kinds.map(k=>[k,NOTE_KINDS[k]]),kinds[0],{w:110})}${dIn('nText-'+m.id,'메모',{grow:1})}${btn('넣기','addNote',{mid:m.id},'small')}</div>`}</div>`;
 }
 /* 훈련 방향 한 줄 (F30·F44): 목표 칸 안에서 방향도 정한다. 기록부 위 '훈련 방향 바꾸기' 버튼은 뺐다 */
@@ -204,7 +204,7 @@ function dirLine(m){const b=curBlock(m);return `<div class="row dirln"><span cla
     ${m.blocks.length>1?`<div class="tiny muted">지난 방향: ${m.blocks.slice(0,-1).reverse().map(blockText).join(' / ')}</div>`:''}`}
 /* 월별 수업 횟수 막대 (한 계열, 마지막 달만 강조, 막대마다 툴팁) */
 function monthBars(m,W,H){
-  const done=completed(m.id); if(!done.length) return '<div class="empty">수업 기록이 없어요.</div>';
+  const done=completed(m.id); if(!done.length) return '';
   const by={};for(const s of done){const k=s.date.slice(0,7);by[k]=(by[k]||0)+1}
   const a=done[0].date.slice(0,7), b=done[done.length-1].date.slice(0,7); const ks=[];let [y,mo]=a.split('-').map(Number);
   while(true){const k=`${y}-${String(mo).padStart(2,'0')}`;ks.push(k);if(k===b||ks.length>24)break;mo++;if(mo>12){mo=1;y++}}
@@ -219,7 +219,7 @@ function monthBars(m,W,H){
 }
 function mainTrend(m,W,H){
   const cnt={};for(const s of completed(m.id))for(const x of s.exercises)if(x.status==='done'&&x.role==='메인'&&topSet(x))cnt[x.exId]=(cnt[x.exId]||0)+1;
-  const ex=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; if(!ex) return {ex:null,svg:'<div class="empty">메인 종목 무게 기록이 없어요.</div>'};
+  const ex=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; if(!ex) return {ex:null,svg:''};
   const ser=trendSeries(m,ex).slice(-10); const pts=ser.map(o=>({date:o.s.date,v:o.t.w,label:`${md(o.s.date)} ${ftop(o.t,ex)}`}));
   return {ex,svg:chartSVG(pts,W,H,p=>fw(p.v,ex),null,{fewX:1}).replace(/data-act="trendPt"/g,'').replace(`<svg class="chart" width="${W}" height="${H}"`,`<svg class="chart" width="100%" viewBox="0 0 ${W} ${H}"`)};
 }
@@ -231,7 +231,7 @@ function checkSec(m){
 }
 function goalSec(m){
   const g=m.goals.filter(g=>!g.end);
-  return `<div><h3>목표 · 훈련 방향</h3>${g.map(x=>`<div class="small">· ${esc(x.text)} <span class="tiny muted">${x.start?md(x.start)+'부터':''}</span></div>`).join('')||'<div class="empty">목표가 없어요.</div>'}
+  return `<div><h3>목표 · 훈련 방향</h3>${g.map(x=>`<div class="small">· ${esc(x.text)} <span class="tiny muted">${x.start?md(x.start)+'부터':''}</span></div>`).join('')||''}
     <div class="row" style="margin-top:6px">${dIn('gText-'+m.id,'예: 3개월 안에 5kg 감량',{grow:1})}${btn('넣기','addGoal',{mid:m.id},'small')}</div>${dirLine(m)}</div>`;
 }
 const IC_MEMO=`<svg viewBox="0 0 24 24" class="ic"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v-1h6v1M8.5 10h7M8.5 14h7"/></svg>`;
@@ -241,7 +241,7 @@ const IC_EX=`<svg viewBox="0 0 24 24" class="ic"><path d="M3 10v4M6 8v8M18 8v8M2
 function visitCard(m,s,u){
   const t=todayIso(); const ago=daysBetween(s.date,t); const can=u&&u.id!==s.id;
   const exs=s.exercises.map(x=>{const off=x.status==='removed'||x.status==='swapped';const which=s.status==='completed'?'a':'p';const txt=fsets(x.sets,x.exId,which);
-    const inner=`${IC_EX}<span class="en">${esc(EX(x.exId).name)}</span>${x.role==='메인'?'<span class="pill blue">메인</span>':''}<span class="es num">${off?(x.status==='removed'?'뺌':'바꿈'):esc(txt||'숫자 없음')}</span>`;
+    const inner=`${IC_EX}<span class="en">${esc(EX(x.exId).name)}</span>${x.role==='메인'?'<span class="pill blue">메인</span>':''}<span class="es num">${off?(x.status==='removed'?'뺌':'바꿈'):esc(txt||'')}</span>`;
     return off?`<div class="vex off" title="${esc(x.raw||'')}">${inner}</div>`:`<button class="vex" data-act="copyEx" data-sid="${s.id}" data-uid="${x.uid}" title="${esc((x.raw?'수첩: '+x.raw+'\n':'')+(can?'눌러서 '+md(u.date)+' 수업에 복사':''))}">${inner}</button>`}).join('');
   const notes=[s.memo?`<div class="vl">${IC_MEMO}<div>${esc(s.memo)}</div></div>`:'',...s.exercises.filter(x=>x.note||x.setting).slice(0,4).map(x=>`<div class="vl">${IC_PEN}<div><b>${esc(EX(x.exId).name)}</b> ${esc([x.setting,x.note].filter(Boolean).join(' · '))}</div></div>`)].join('');
   return `<div class="visit"><div class="vh"><span class="vd">${s.date} <span class="vago">(${ago>0?ago+'일 전':ago===0?'오늘':-ago+'일 뒤'})</span></span>${s.status==='completed'?'<span class="vok">✓</span>':''}<span class="sp"></span>${btn('자세히','go',{to:s.status==='planned'||s.status==='in_progress'?'prep':'detail',sid:s.id},'ghost small')}</div>
@@ -249,7 +249,7 @@ function visitCard(m,s,u){
     ${s.status==='cancelled'||s.status==='no_show'?`<div class="row small" style="margin:2px 0 8px"><span class="muted">회차에서</span>${chips([['0','차감 안 함'],['1','차감']],s.deduct?'1':'0','setDeduct',{sid:s.id})}</div>`:''}
     ${notes}
     <div class="vsec"><span>종목 ${s.exercises.length}</span><span class="sp"></span>${can&&s.status==='completed'?`<button class="lnk" data-act="copyAll" data-sid="${s.id}">전체 복사</button>`:''}</div>
-    ${exs||'<div class="empty">종목이 없어요.</div>'}
+    ${exs||''}
     ${can&&s.status==='completed'?`<div class="tiny faint" style="margin-top:6px">종목을 누르면 ${md(u.date)} 수업 계획에 그 숫자 그대로 들어가요.</div>`:''}</div>`;
 }
 /* 수업 이력 위: 회차(받은 횟수/전체) + 완료·변동·차감 + 수업 추가 */
@@ -264,8 +264,8 @@ V.member=r=>{
   const m=M(r.mid); const u=upcoming(m.id); const done=completed(m.id); const t=todayIso(); const last=done[done.length-1];
   const d30=done.filter(s=>daysBetween(s.date,t)>=0&&daysBetween(s.date,t)<30).length;
   const cn=openCautions(m).length;
-  const pbar=`<div class="pbar"><span class="chartno">차트 No. PT-${String(S.members.indexOf(m)+1).padStart(4,'0')}</span><span class="nm">${esc(m.code)}</span>${pill('회원','blue')}${cn?pill('주의 '+cn,'red'):''}${m.goals.filter(g=>!g.end).length?pill('목표 있음','green'):''}
-    <div class="vit"><span>누적 <b>${done.length}</b>회</span><span>최근 30일 <b>${d30}</b>회</span>${(()=>{const c=msessions(m.id).filter(x=>x.status==='cancelled'&&x.date<=t).length,n=msessions(m.id).filter(x=>x.status==='no_show'&&x.date<=t).length;return `<span>취소 <b style="color:${c?'var(--bad)':'inherit'}">${c}</b> · 안 옴 <b style="color:${n?'var(--warn)':'inherit'}">${n}</b></span>`})()}<span>첫 기록 <b>${done[0]?md(done[0].date):'—'}</b></span><span>마지막 <b>${last?md(last.date):'—'}</b>${last?` (${daysBetween(last.date,t)}일 전)`:''}</span><span>다음 PT <b>${u?mdw(u.date):'없음'}</b>${u?' '+esc(splitName(u)):''}</span></div></div>`;
+  const pbar=`<div class="pbar"><span class="chartno">회원 번호 PT-${String(S.members.indexOf(m)+1).padStart(4,'0')}</span><span class="nm">${esc(m.code)}</span>${pill('회원','blue')}${cn?pill('주의 '+cn,'red'):''}${m.goals.filter(g=>!g.end).length?pill('목표 있음','green'):''}
+    <div class="vit"><span>총 수업 <b>${done.length}</b>회</span><span>최근 30일 <b>${d30}</b>회</span>${(()=>{const c=msessions(m.id).filter(x=>x.status==='cancelled'&&x.date<=t).length,n=msessions(m.id).filter(x=>x.status==='no_show'&&x.date<=t).length;return `<span>취소 <b style="color:${c?'var(--bad)':'inherit'}">${c}</b> · 안 옴 <b style="color:${n?'var(--warn)':'inherit'}">${n}</b></span>`})()}<span>첫 수업 <b>${done[0]?md(done[0].date):''}</b></span><span>마지막 <b>${last?md(last.date):''}</b>${last?` (${daysBetween(last.date,t)}일 전)`:''}</span>${u?`<span>다음 PT <b>${mdw(u.date)}</b> ${esc(splitName(u))}</span>`:''}</div></div>`;
   const all=msessions(m.id).filter(s=>!(s.example&&s.date>t)).slice().sort((a,b)=>byDate(b,a));
   const open=UI.cur['hx-'+m.id]===undefined?(done[done.length-1]||{}).id:UI.cur['hx-'+m.id];
   const mv=changes().filter(c=>c.kind==='moved'&&c.mid===m.id&&SES(c.sid)).map(c=>({moved:1,date:c.from,time:c.fromTime||'',c,s:SES(c.sid)}));
@@ -276,13 +276,13 @@ V.member=r=>{
     const head=`<button class="hi${isNext?' next':''}${s.status==='cancelled'||s.status==='no_show'?' cx':''}${open===s.id?' open':''}" data-act="histOpen" data-mid="${m.id}" data-sid="${s.id}" aria-expanded="${open===s.id}"><div class="row" style="gap:6px"><span class="d">${mdw(s.date)}</span>${pill(splitName(s))}${st}<span class="sp"></span><span class="chev">${open===s.id?'⌃':'⌄'}</span></div>
       ${open===s.id?'':`<div class="x">${s.exercises.filter(x=>x.status==='done'||s.status!=='completed').slice(0,4).map(x=>EX(x.exId).name).join(', ')}${n>4?' 외':''}</div>`}</button>`;
     return head+(open===s.id?visitCard(m,s,u):'')};
-  const hist=rows.map(histRow).join('')||'<div class="empty" style="padding:12px">기록이 없어요.</div>';
+  const hist=rows.map(histRow).join('')||'';
   let next;
   if(u){const ip=u.status==='in_progress';
     next=`<div class="row"><div style="flex:1"><div style="font-size:16px;font-weight:700">${mdw(u.date)} ${esc(u.time||'')}</div><div class="muted small">${esc(splitName(u))}${u.goal?' · 오늘 목표: '+esc(u.goal):''}</div></div>${ip?pill('진행 중','green'):''}
       ${ip?btn('이어서 하기','openSession',{sid:u.id},'primary'):btn('수업 준비','openSession',{sid:u.id},'primary')+`<button class="btn ghost more" data-act="modal" data-type="sessMenu" data-sid="${u.id}" aria-label="수업 메뉴">…</button>`}</div>`;
-  } else next=`<div class="row"><span class="muted">잡힌 수업이 없어요.</span><span class="sp"></span>${btn('다음 PT 잡기','modal',{type:'schedule',mid:m.id},'primary'+(UI.flags.hiNext===m.id?' glow':''))}</div>`;
-  const mainOf=s=>{const x=s.exercises.find(e=>e.status==='done'&&e.role==='메인')||s.exercises.find(e=>e.status==='done');const tt=x&&topSet(x);return x?`${esc(EX(x.exId).name)}${tt?` <b class="num">${ftop(tt,x.exId)}</b>`:''}`:'—'};
+  } else next=`<div class="row"><span class="sp"></span>${btn('다음 PT 잡기','modal',{type:'schedule',mid:m.id},'primary'+(UI.flags.hiNext===m.id?' glow':''))}</div>`;
+  const mainOf=s=>{const x=s.exercises.find(e=>e.status==='done'&&e.role==='메인')||s.exercises.find(e=>e.status==='done');const tt=x&&topSet(x);return x?`${esc(EX(x.exId).name)}${tt?` <b class="num">${ftop(tt,x.exId)}</b>`:''}`:''};
   const mt=null;
   const notes=m.notes.filter(n=>['general','lifestyle','diet','self_train','personality'].includes(n.kind));
   if(chartLayout()) return topBar(esc(m.code),'회원 기록부',
@@ -302,7 +302,7 @@ V.member=r=>{
       <div class="cl-right">
         <h3>쓴 근육 <span class="sp"></span>${chips([['last','지난 PT'],['d30','최근 30일']],UI.cur['mus-'+m.id]||'last','musRange',{mid:m.id})}</h3>
         ${(()=>{const rg=UI.cur['mus-'+m.id]||'last';const ss=rg==='last'?(last?[last]:[]):done.filter(s=>daysBetween(s.date,t)>=0&&daysBetween(s.date,t)<30);return muscleBlock(ss,238,rg==='last'?'지난 PT':'최근 30일')})()}
-        <h3>메모</h3>${notes.map(n=>`<div class="li small" style="align-items:flex-start">${pill(NOTE_KINDS[n.kind],'gray')}<div style="flex:1">${esc(n.text)}</div>${btn('지우기','delNote',{mid:m.id,id:n.id},'small ghost')}</div>`).join('')||'<div class="empty">없어요.</div>'}
+        <h3>메모</h3>${notes.map(n=>`<div class="li small" style="align-items:flex-start">${pill(NOTE_KINDS[n.kind],'gray')}<div style="flex:1">${esc(n.text)}</div>${btn('지우기','delNote',{mid:m.id,id:n.id},'small ghost')}</div>`).join('')||''}
         <div class="row" style="margin-top:6px;flex-wrap:nowrap">${dSel('nKind-'+m.id,['general','lifestyle','diet','self_train','personality'].map(k=>[k,NOTE_KINDS[k]]),'general',{w:84})}${dIn('nText-'+m.id,'메모',{grow:1})}${btn('넣기','addNote',{mid:m.id},'small')}</div>
       </div></div>`;
 };
@@ -310,7 +310,7 @@ V.member=r=>{
 /* ---------- 회원 정보 ---------- */
 V.memberEdit=r=>{
   const m=M(r.mid); const mv=m.move||{};
-  const goals=m.goals.map(g=>`<div class="li"><div style="flex:1">${esc(g.text)} <span class="tiny muted">${g.start?md(g.start)+'부터':''}${g.end?' · '+md(g.end)+' 끝냄':''}</span></div>${g.end?'':btn('끝냄','endGoal',{mid:m.id,id:g.id},'small ghost')}</div>`).join('')||'<div class="empty">목표가 없어요.</div>';
+  const goals=m.goals.map(g=>`<div class="li"><div style="flex:1">${esc(g.text)} <span class="tiny muted">${g.start?md(g.start)+'부터':''}${g.end?' · '+md(g.end)+' 끝냄':''}</span></div>${g.end?'':btn('끝냄','endGoal',{mid:m.id,id:g.id},'small ghost')}</div>`).join('')||'';
   const body=m.body.slice().reverse().map(b=>`<tr><td class="num">${md(b.date)}</td><td class="num">${b.height??''}</td><td class="num">${b.weight??''}</td><td class="num">${b.muscle??''}</td></tr>`).join('');
   return topBar(esc(m.code)+' 회원 정보','비운 칸은 아직 모름으로 둬요')+
    `<div class="scroll" data-sk="main"><div class="grid2"><div class="col">
@@ -318,7 +318,7 @@ V.memberEdit=r=>{
      <div class="card"><h2>목표</h2><div class="list">${goals}</div><div class="row" style="margin-top:6px;flex-wrap:nowrap">${dIn('gText-'+m.id,'예: 3~4개월 안으로 10kg 감량',{grow:1})}${dIn('gStart-'+m.id,'',{type:'date',w:150})}${btn('+ 목표','addGoal',{mid:m.id},'small')}</div><div class="tiny muted" style="margin-top:4px">목표를 바꿔도 지난 목표는 날짜와 함께 남아요.</div><hr class="sep">${dirLine(m)}</div>
      ${cautionCard(m)}</div>
     <div class="col">
-     <div class="card"><h2>몸 기록</h2><table><tr><th>날짜</th><th>키</th><th>체중</th><th>골격근량</th></tr>${body||'<tr><td colspan="4" class="empty">아직 없어요.</td></tr>'}</table>
+     <div class="card"><h2>몸 기록</h2><table><tr><th>날짜</th><th>키</th><th>체중</th><th>골격근량</th></tr>${body||''}</table>
        <div class="row" style="margin-top:6px;flex-wrap:nowrap">${dIn('bDate-'+m.id,'',{type:'date',w:140})}${dIn('bH-'+m.id,'키',{w:60,im:'decimal'})}${dIn('bW-'+m.id,'체중',{w:60,im:'decimal'})}${dIn('bM-'+m.id,'골격근',{w:66,im:'decimal'})}${btn('넣기','addBody',{mid:m.id},'small')}</div></div>
      <div class="card"><h2>몸 쓰는 감각 5항목</h2><div class="tiny muted" style="margin-bottom:6px">1 못 함·통증 · 3 보상 동작 있음 · 5 깔끔. 2·4는 그 사이.</div>
        ${MOVE_ITEMS.map(([k,l])=>`<div class="row" style="margin-bottom:6px"><span style="width:120px">${l}</span>${chips([[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],mv[k],'move',{mid:m.id,item:k})}</div>`).join('')}
@@ -333,22 +333,22 @@ V.memberEdit=r=>{
 V.templates=r=>{
   const m=M(r.mid); let tid=UI.cur['tpl-'+m.id]; if(!tplOf(m,tid)) tid=m.templates[0]?.id; const t=tplOf(m,tid);
   const tabs=m.templates.map(x=>`<button class="chip${x.id===tid?' on':''}" data-act="pickTpl" data-mid="${m.id}" data-tid="${x.id}">${esc(x.name)}</button>`).join(' ');
-  let body='<div class="empty">아직 루틴이 없어요. 오른쪽 위 + 루틴으로 첫 루틴을 만들어요. 예: 하체, 밀기, 당기기</div>';
+  let body='';
   if(t){
     const rows=t.items.map((it,i)=>`<tr><td class="num">${i+1}</td><td><button class="btn small expick" data-act="modal" data-type="tplPick" data-mid="${m.id}" data-tid="${t.id}" data-i="${i}" title="다른 종목으로 바꾸기">${esc(EX(it.exId).name)} <span class="faint">▾</span></button></td>
       <td>${bSel('tplRole',pairs(ROLES),it.role,{mid:m.id,tid:t.id,i})}</td><td>${bSel('tplStruct',pairs(STRUCTS),it.structure,{mid:m.id,tid:t.id,i})}</td>
       <td style="white-space:nowrap">${btn('↑','tplMove',{mid:m.id,tid:t.id,i,dir:-1},'small',i===0)}${btn('↓','tplMove',{mid:m.id,tid:t.id,i,dir:1},'small',i===t.items.length-1)}${btn('✕','tplDel',{mid:m.id,tid:t.id,i},'small ghost')}</td></tr>`).join('');
     body=`<div class="row" style="margin-bottom:8px"><span>루틴 이름</span>${bIn('tplName',t.name,{mid:m.id,tid:t.id},{w:180,ph:'예: 하체'})}</div>
-      ${t.items.length?`<table><tr><th>#</th><th>종목</th><th>역할</th><th>세트 구성</th><th></th></tr>${rows}</table>`:'<div class="empty">아직 종목이 없어요. 아래 + 종목으로 넣어요.</div>'}
+      ${t.items.length?`<table><tr><th>#</th><th>종목</th><th>역할</th><th>세트 구성</th><th></th></tr>${rows}</table>`:''}
       <div class="row" style="margin-top:8px">${btn('+ 종목','modal',{type:'tplPick',mid:m.id,tid:t.id},'small')}
-      <span class="tiny muted">찾는 종목이 없으면 설정 › 종목 사전에서 만들어요.</span></div>
+      <span class="tiny muted">찾는 종목이 없으면 설정 › 운동 종목에서 만들어요.</span></div>
       <hr class="sep"><div class="small"><b>바뀐 날</b> <span class="tiny muted">루틴을 고치면 그날부터 새 판으로 쓰고, 지난 수업은 그때 판을 가리켜요.</span></div>
       ${t.versions.slice().reverse().map(v=>`<div class="tiny muted">· ${v.date?md(v.date):'처음'} ${esc(v.note)}</div>`).join('')}
       <div class="row" style="margin-top:10px">${btn('이 루틴 지우기','modal',{type:'tplRemove',mid:m.id,tid:t.id},'small ghost danger')}</div>`;
   }
   return topBar(esc(m.code)+' 루틴 틀','하루 수업에 할 종목 묶음(루틴)을 만들어요. 종목마다 역할과 세트 방식만 정하고, 무게·횟수는 수업 준비에서 채워요.',btn('+ 루틴','tplNew',{mid:m.id},'primary'))+
     `<div class="scroll" data-sk="main"><div class="row" style="margin-bottom:10px">${tabs}</div><div class="card">${body}</div>
-     <div class="tiny muted" style="margin-top:8px">역할마다 몇 회·몇 세트·쉬는 시간 기준은 설정 → 역할별 기준에서 바꿔요. 지금 값은 논문에서 가져온 출발값이에요.</div></div>`;
+     <div class="tiny muted" style="margin-top:8px">역할마다 몇 회·몇 세트·휴식 시간 기준은 설정 → 세트 기준에서 바꿔요. 지금 값은 기본값이에요.</div></div>`;
 };
 
 /* ---------- 수업 준비 (v3: 브리핑 + 예정 루틴 한 장) ---------- */
@@ -368,20 +368,20 @@ function prepStrip(s,m){
   const gap=last?daysBetween(last.date,s.date):null; const gapSame=lastSameS?daysBetween(lastSameS.date,s.date):null;
   const skipped=msessions(m.id).filter(p=>p.status==='plan_only'&&p.templateId===s.templateId&&p.date<s.date&&(!lastSameS||p.date>lastSameS.date));
   const lastChecks=last?last.cautionChecks||{}:{};
-  const none='<div class="small faint">남긴 것 없음</div>';
+  const none='';
   const memo=todayMemos(m,s), ck=checks(m).filter(n=>n.due!==s.id);
   const a=`<div class="card"><h2>주의사항 · 다음에 확인할 것</h2>${openCautions(m).map(c=>`<div class="small"><span class="tag warn">${esc(c.part)}</span> ${esc(c.text)}${lastChecks[c.id]?` <span class="tiny muted">지난번 ${lab(CHECK4,lastChecks[c.id])}</span>`:''}</div>`).join('')}
     ${ck.map(c=>`<div class="small">· ${esc(c.text)} <span class="tiny muted">${c.created?md(c.created):''}</span></div>`).join('')}${!openCautions(m).length&&!ck.length?none:''}
     ${memo.length?`<div class="note-box" style="margin-top:4px"><b class="tiny">오늘 메모</b> ${memo.map(n=>esc(n.text)).join(' / ')}</div>`:''}</div>`;
-  const b=`<div class="card"><h2>목표 · 훈련 방향</h2>${s.goal?`<div class="small">오늘 목표 <b>${esc(s.goal)}</b></div>`:''}${m.goals.filter(g=>!g.end).map(g=>`<div class="small">· ${esc(g.text)}</div>`).join('')||(s.goal?'':none)}<div class="tiny muted">방향: ${blockText(curBlock(m))}</div></div>`;
+  const b=`<div class="card"><h2>목표 · 훈련 방향</h2>${s.goal?`<div class="small">오늘 목표 <b>${esc(s.goal)}</b></div>`:''}${m.goals.filter(g=>!g.end).map(g=>`<div class="small">· ${esc(g.text)}</div>`).join('')||(s.goal?'':none)}${curBlock(m)?`<div class="tiny muted">방향: ${blockText(curBlock(m))}</div>`:''}</div>`;
   const c=`<div class="card"><h2>지난 수업</h2>${last?`<div class="small"><b>${gap}일 전</b> ${mdw(last.date)} ${esc(splitName(last))}${lastSameS&&lastSameS.id!==last.id?` · 지난 ${esc(splitName(s))} <b>${gapSame}일 전</b>`:''}</div>
     ${skipped.map(p=>`<div class="tiny muted">${md(p.date)} ${esc(splitName(p))} 칸은 계획만 있어 건너뜀</div>`).join('')}
-    <div class="tiny muted">${lastCond?`${md(lastCond.date)} 컨디션: ${condLine(lastCond.cond)}`:'지난 컨디션 남긴 것 없음'}</div>
+    <div class="tiny muted">${lastCond?`${md(lastCond.date)} 컨디션: ${condLine(lastCond.cond)}`:''}</div>
     ${[...new Set([...prev.slice(0,2),lastSameS].filter(Boolean))].filter(p=>p.memo).map(p=>`<div class="tiny">${md(p.date)} ${esc(splitName(p))} 메모: ${esc(p.memo)}</div>`).join('')}
     ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:'<div class="small">첫 수업이에요.</div>'}</div>`;
   return `${gap!=null&&gap>=14?`<div class="banner" style="margin-bottom:8px">${gap}일 만이에요. 무게를 낮출지는 트레이너가 정해요.</div>`:''}<div class="strip">${a}${b}${c}</div>`;
 }
-/* v4 (2026-11-05, D78), 2026-11-30 이름 '수업 준비'로 맞춤(F48). 종목마다 지난번 → 판단(올림·유지·내림) → 오늘 숫자 → 근거 한 줄. 맨 위 '수업 전에 볼 것'은 펼쳐 두고 접을 수 있다(F26) */
+/* v4 (2026-11-05, D78), 2026-11-30 이름 '수업 준비'로 맞춤(F48). 종목마다 지난번 → 판단(올림·유지·내림) → 오늘 무게·횟수 → 근거 한 줄. 맨 위 '수업 전에 볼 것'은 펼쳐 두고 접을 수 있다(F26) */
 function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}
 function actTop(x){const t=topSet(x);const n=x.sets.filter(st=>st.kind!=='warmup'&&(st.aw!=null||st.ar!=null)).length;return t?{...t,n}:null}
 function judge(x,sm){
@@ -414,7 +414,7 @@ function briefLine(s,m){
 V.prep=r=>{
   const s=SES(r.sid), m=M(s.memberId); const ro=s.status!=='planned'; let n=0;
   const rows=s.exercises.map(x=>{
-    if(x.status==='removed') return `<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-removed">${esc(EX(x.exId).name)}</span> <span class="tiny muted">뺌 (${esc(x.reason||'이유 없음')})</span></div><span class="sp"></span>${ro?'':btn('되살리기','restoreEx',{sid:s.id,uid:x.uid},'small')}</div>`;
+    if(x.status==='removed') return `<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-removed">${esc(EX(x.exId).name)}</span> <span class="tiny muted">뺌${x.reason?' ('+esc(x.reason)+')':''}</span></div><span class="sp"></span>${ro?'':btn('되살리기','restoreEx',{sid:s.id,uid:x.uid},'small')}</div>`;
     if(x.status==='swapped'){const to=s.exercises.find(e=>e.uid===x.replacedBy);return `<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-swapped">${esc(EX(x.exId).name)}</span> <span class="tiny muted">→ ${to?esc(EX(to.exId).name):''} (${x.scope==='template'?'루틴 틀에도':'오늘만'}${x.reason?', '+esc(x.reason):''})</span></div></div>`;}
     n++; const ed=UI.edit&&UI.edit.uid===x.uid&&x.sets[+UI.edit.i];
     const h=exHistory(m,x.exId,s.date,4); const sm=h.find(o=>o.s.templateId===s.templateId)||h[0]; const memo=m.exMemos[x.exId];
@@ -422,10 +422,10 @@ V.prep=r=>{
     const lastTxt=sm?`<span class="tiny muted">${md(sm.s.date)}${sm.s.templateId!==s.templateId?' '+esc(splitName(sm.s)):''}</span><br>${esc(fsets(sm.x.sets,x.exId,'a'))}`:'';
     return `<div class="plan-ex"><div class="prep-row"><span class="pe-n">${n}</span><div><b>${esc(EX(x.exId).name)}</b><div class="tiny muted">${x.role}${x.structure!=='스트레이트'?' · '+x.structure:''}</div></div>
       ${sm?`<button class="btn ghost small lastbtn" data-act="toggle" data-t="${key}" title="지난 기록 펼치기"><span class="small">${lastTxt}</span> <span class="faint">${open?'▴':'▾'}</span></button>`:'<span class="lastbtn first small faint">처음 하는 종목</span>'}
-      <button class="judge ${jc}" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}" title="근거 보기">${jt}</button><div class="pe-sets">${x.sets.map((st,i)=>ro?roChip(s,x,i):setChip(s,x,i)).join('')||'<span class="faint small">세트 없음</span>'}${ro?'':btn('+','addSet',{sid:s.id,uid:x.uid},'small ghost')}</div>
+      <button class="judge ${jc}" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}" title="근거 보기">${jt}</button><div class="pe-sets">${x.sets.map((st,i)=>ro?roChip(s,x,i):setChip(s,x,i)).join('')||''}${ro?'':btn('+','addSet',{sid:s.id,uid:x.uid},'small ghost')}</div>
       ${ro?'':`<button class="btn ghost more" data-act="modal" data-type="exMenu" data-sid="${s.id}" data-uid="${x.uid}" aria-label="종목 메뉴">…</button>`}</div>
-      <div class="pe-why"><span class="tiny muted">근거</span> <span class="small">${esc(whyShort(s,x))}</span> <button class="linkbtn" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}">계산 보기 ›</button></div>
-      ${open?`<div class="prep-hist">${h.slice().reverse().map(o=>`<div>${mdw(o.s.date)} ${esc(splitName(o.s))} · <b>${esc(fsets(o.x.sets,x.exId,'a'))}</b>${o.x.setting?` <span class="tiny muted">세팅 ${esc(o.x.setting)}</span>`:''}${o.x.raw?`<div class="dimline">수첩: ${esc(o.x.raw)}</div>`:''}</div>`).join('')||'기록 없음'}${memo&&memo.memo?`<div class="tiny muted">종목 메모 ${memo.date?md(memo.date):''}: ${esc(memo.memo)}</div>`:''}</div>`:''}
+      <div class="pe-why"><span class="tiny muted">근거</span> <span class="small">${esc(whyShort(s,x))}</span> <button class="linkbtn" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}">근거 보기 ›</button></div>
+      ${open?`<div class="prep-hist">${h.slice().reverse().map(o=>`<div>${mdw(o.s.date)} ${esc(splitName(o.s))} · <b>${esc(fsets(o.x.sets,x.exId,'a'))}</b>${o.x.setting?` <span class="tiny muted">세팅 ${esc(o.x.setting)}</span>`:''}${o.x.raw?`<div class="dimline">수첩: ${esc(o.x.raw)}</div>`:''}</div>`).join('')}${memo&&memo.memo?`<div class="tiny muted">종목 메모 ${memo.date?md(memo.date):''}: ${esc(memo.memo)}</div>`:''}</div>`:''}
       </div>`}).join('');
   const pm=planMinutes(s); const pk=planParts(s); const po=UI.open['pm-'+s.id];
   return topBar(esc(m.code)+' 수업 준비',`${mdw(s.date)} ${esc(s.time||'')} · ${esc(splitName(s))}${ro?' · 수업이 시작돼 고칠 수 없어요':''}`,ro?'':btn('+ 종목','modal',{type:'addEx',sid:s.id},'small'))+
@@ -433,7 +433,7 @@ V.prep=r=>{
     <div class="card" style="padding:4px 12px"><div class="prep-row prep-head"><span></span><span>종목</span><span>지난번 한 것</span><span>→ 오늘은</span><span>→ 오늘 할 세트 (무게 × 횟수)</span><span></span></div>${rows}</div>
     <div class="tiny muted" style="margin:8px 2px">앱이 근거를 붙여 먼저 채우고, 정하는 건 트레이너예요. 숫자를 누르면 고칠 수 있어요. 컨디션 '보통' 기준이에요.</div>
     ${ro?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`+
-   (po?`<div class="pmx"><b>예상 시간 풀이</b> 시작 준비 ${pk.start}분 + 세트 ${pk.sets}개 하는 시간 ${pk.setT}분 + 쉬는 시간 ${pk.rest}분 + 종목 옮기기 ${pk.sw}분 + 마무리 ${pk.wrap}분<div class="tiny muted">※ 시간은 세트 수와 쉬는 시간으로 어림한 값이라 무게가 없어도 나와요.</div></div>`:'')+
-   actBar(`<button class="pmbtn" data-act="toggle" data-t="pm-${s.id}" title="어떻게 나온 시간인지"><span class="small">예상 약 <b class="${pm>CLASS_MIN-SPARE_MIN?'a-cond':''}">${pm}분</b> / 수업 ${CLASS_MIN}분</span> <span class="tiny muted">${pk.n}종목 · ${pk.sets}세트 · 쉬는 시간 포함 ${po?'▴':'▾'}</span></button>`,ro?btn('수업 화면으로','openSession',{sid:s.id},'primary'):btn('수업 시작 ›','go',{to:'live',sid:s.id},'primary'));
+   (po?`<div class="pmx"><b>예상 시간 풀이</b> 시작 준비 ${pk.start}분 + 세트 ${pk.sets}개 하는 시간 ${pk.setT}분 + 휴식 시간 ${pk.rest}분 + 종목 옮기기 ${pk.sw}분 + 마무리 ${pk.wrap}분<div class="tiny muted">※ 시간은 세트 수와 휴식 시간으로 어림한 값이라 무게가 없어도 나와요.</div></div>`:'')+
+   actBar(`<button class="pmbtn" data-act="toggle" data-t="pm-${s.id}" title="어떻게 나온 시간인지"><span class="small">예상 약 <b class="${pm>CLASS_MIN-SPARE_MIN?'a-cond':''}">${pm}분</b> / 수업 ${CLASS_MIN}분</span> <span class="tiny muted">${pk.n}종목 · ${pk.sets}세트 · 휴식 시간 포함 ${po?'▴':'▾'}</span></button>`,ro?btn('수업 화면으로','openSession',{sid:s.id},'primary'):btn('수업 시작 ›','go',{to:'live',sid:s.id},'primary'));
 };
 V.briefing=V.prep; V.plan=V.prep;

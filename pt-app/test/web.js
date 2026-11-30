@@ -43,9 +43,11 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    cm=await walkCoach(p,'member');ok(cm.length===5,'회원 기록부 안내 '+cm.join(', '));
    {const t=await appText(p);ok(/기대보다/.test(t)&&/덜 나온 세트/.test(t)&&!/기댓값\s*소견/.test(t),'기록부 칸 이름 기대보다 덜 나온 세트 (F20)')}
    ok(!!(await p.$('#app > nav.tabbar [data-v="members"].on')),'회원 기록부에도 맨 위 메뉴, 회원에 불');
+   {const t=await appText(p);const bad=['경과 기록','인적 사항','소견','차트 No','누적','플래너','기록 찾기'].filter(w=>t.includes(w));ok(!bad.length&&/PT 일지/.test(t)&&/회원 정보/.test(t),'기록부 이름: 경쟁 앱 말로 (PT 일지, 회원 정보)'+(bad.length?' → 남은 말 '+bad.join(', '):''))}
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);
    let s=await st(p);ok(s.route==='today'&&s.members===6&&s.name==='윤 트레이너','수첩 예시로 시작: '+JSON.stringify(s));await p.screenshot({path:out+'/w3-today.png'});
-   ok(/^지난 수업/.test((await p.textContent('#app .pl-right .pl-colhd')).trim())&&/30일 동안 몇 번/.test(await p.textContent('#app .pl-right'))&&/누르면 그날 기록이 열려요/.test(await p.textContent('#app .pl-right')),'오늘 화면 오른쪽 칸 이름 지난 수업 + 작은 제목 (F28)');
+   ok(/^일정/.test((await p.textContent('#app .top h1')).trim())&&/검색/.test(await p.textContent('#app > nav.tabbar')),'오늘 화면 제목 일정, 메뉴 검색');
+   ok(/^지난 수업/.test((await p.textContent('#app .pl-right .pl-colhd')).trim()),'오늘 화면 오른쪽 칸 이름 지난 수업 (F28)');
    // 다음 PT 잡고 수업 한 세트
    const sid=await p.evaluate(()=>{const m=__pt.S.members.find(m=>m.code==='이00_3');__pt.ACT.modal({type:'schedule',mid:m.id});return m.id});
    await p.fill('input[type=date]',await p.evaluate(()=>__pt.S.today));await p.fill('input[type=time]','18:00');await p.click('[data-act="saveSchedule"]');await p.waitForTimeout(200);
@@ -84,6 +86,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    const mid2=await p.evaluate(()=>__pt.S.members[0].id);
    await p.evaluate(()=>__pt.ACT.back());await p.waitForTimeout(150);ok((await st(p)).route==='members','뒤로 = 회원 명부');
    await p.evaluate(mid=>__pt.ACT.go({to:'member',mid}),mid2);await p.waitForTimeout(150);
+   {const t=await appText(p);const m=t.match(/.{0,20}(없어요|없음|아직 안 정함).{0,10}/);ok(!m,'새 회원 기록부: 비어 있는 곳은 빈칸 ('+(m?m[0]:'없어요 글 없음')+')')}
    await p.fill(`[data-d="cText-${mid2}"]`,'허리 아퍼');await p.click('#app [data-act="addCaution"]');await p.waitForTimeout(100);
    await p.fill(`[data-d="cText-${mid2}"]`,'오른쪽이 좀 불편');await p.click('#app [data-act="addCaution"]');await p.waitForTimeout(100);
    ok(await p.evaluate(mid=>{const c=__pt.S.members.find(m=>m.id===mid).cautions;return c[0].part==='허리'&&c[1].part==='기타'},mid2),'부위를 안 고르면 글에서 찾음: 허리 아퍼 → 허리, 그 밖 → 기타');
