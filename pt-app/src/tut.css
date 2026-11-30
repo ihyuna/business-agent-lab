@@ -1,0 +1,76 @@
+/* ---- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (D124, 정지 화면 11장 그대로) ----
+   .tt 는 #app 안 전체를 덮는 층. 밝힌 곳(.tt-hole) 밖은 투명한 막(.tt-blk)이 눌림을 받아 말풍선을 흔든다.
+   창(모달)이 열린 단계에는 막이 없어서 창을 그대로 쓴다. */
+.tt{position:absolute;inset:0;z-index:260;pointer-events:none}
+.tt-dim{position:absolute;inset:0;background:rgba(8,22,26,.58);pointer-events:auto}
+.tt-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,22,26,.58),0 0 0 3px #ffe15a,0 0 18px 6px rgba(255,225,90,.55);pointer-events:none}
+.tt-blk{position:absolute;pointer-events:auto;background:transparent}
+.tt-kb{position:absolute;width:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));pointer-events:none}
+.tt-kb svg{width:100%;height:auto;display:block}
+.tt-bub{position:absolute;box-sizing:border-box;background:var(--panel,#fff);color:var(--ink,#14232a);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.55;pointer-events:auto;max-height:calc(100% - 70px);overflow:auto}
+.tt-bub h4{margin:0 0 6px;font-size:18px;color:#0B5C61;letter-spacing:-.01em}
+.tt-bub p{margin:0 0 8px}
+.tt-bub ul{margin:4px 0 0;padding-left:18px}.tt-bub li{margin:0 0 4px}
+.tt-bub .sm{font-size:12.5px;color:var(--muted,#5b6b72);margin:6px 0 0}
+.tt-bub mark{background:linear-gradient(transparent 45%,#ffe15a 45%);color:inherit;padding:0 1px}
+.tt-bub .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;align-items:center}
+.tt-bub .btns .sp{flex:1}
+.tt-b{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;background:#0B7A80;color:#fff;cursor:pointer}
+.tt-b.g{background:#eef4f5;color:#0B5C61}
+.tt-b.l{background:none;color:var(--muted,#5b6b72);font-weight:500;padding:9px 4px}
+.tt-b[disabled]{opacity:.45;cursor:default}
+.tt-bub.k-t,.tt-bub.k-b,.tt-bub.k-l,.tt-bub.k-r,.tt-bub.k-tr{overflow:visible}
+.tt-bub.k-t:after,.tt-bub.k-b:after,.tt-bub.k-l:after,.tt-bub.k-r:after,.tt-bub.k-tr:after{content:'';position:absolute;width:18px;height:18px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.tt-bub.k-t:after{left:var(--ax,40px);top:-7px}.tt-bub.k-tr:after{left:var(--ax,360px);top:-7px}
+.tt-bub.k-b:after{left:var(--ax,40px);bottom:-7px}
+.tt-bub.k-l:after{left:-7px;top:var(--ay,28px)}.tt-bub.k-r:after{right:-7px;top:var(--ay,28px)}
+.tt-res{margin:10px 0 2px;border:1px solid #d7e3e5;border-radius:12px;overflow:hidden;background:#f6fafa}
+.tt-res .cap{font-size:12px;font-weight:700;color:#0B5C61;padding:6px 10px;background:#e9f4f4}
+.tt-res img{display:block;width:100%;height:auto}
+.tt-res .src{font-size:11px;color:var(--muted,#5b6b72);padding:4px 10px 5px}
+.tt-prog{position:absolute;bottom:14px;right:16px;background:var(--panel,#fff);border-radius:999px;padding:7px 8px 7px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13.5px;font-weight:600;color:var(--ink,#14232a);white-space:nowrap;pointer-events:auto}
+.tt-prog b{font-weight:700}
+.tt-prog .st{display:flex;gap:6px;align-items:center}
+.tt-prog .st i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;background:#e3eced;color:#5b6b72}
+.tt-prog .st.on i{background:#0B7A80;color:#fff}.tt-prog .st.done i{background:#2f9e6a;color:#fff}
+.tt-prog .st.on{color:#0B5C61}.tt-prog .st:not(.on){color:#7b8a90;font-weight:500}
+.tt-prog .sk{border:0;background:#eef4f5;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:#5b6b72;cursor:pointer}
+.tt-ok{display:inline-block;background:#2f9e6a;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;margin-left:6px;vertical-align:2px}
+/* 맨 위 메뉴: 둘러보기 중 · ? */
+body #app .tabbar.sidenav .tt-gp{display:inline-flex;align-items:center;gap:8px;margin:auto 10px auto auto;background:#e6f3f3;color:#0B5C61;border-radius:999px;padding:4px 5px 4px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+body #app .tabbar.sidenav .tt-gp button{flex:none;height:auto;background:#0B7A80;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;box-shadow:none}
+body #app .tabbar.sidenav .tt-gp+.nav-help{margin-left:0}
+body #app .tabbar.sidenav button.nav-help{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;margin:auto 8px auto auto;border-radius:50%;border:1.5px solid #0B7A80;color:#0B7A80;background:var(--panel,#fff);font-weight:800;font-size:14px;box-shadow:none}
+body #app .tabbar.sidenav button.nav-help.on{background:#0B7A80;color:#fff}
+body #app .tabbar.sidenav button.nav-help.glow{box-shadow:0 0 0 3px #ffe15a,0 0 16px 6px rgba(255,225,90,.7)}
+body #app .tabbar.sidenav .tt-gp~.nav-help{margin-left:0}
+/* 따라 하는 동안 알림(토스트)은 말풍선이 대신 말한다 */
+#app:has(>.tt .tt-prog)>.toast{display:none}
+/* 창이 열린 단계에 말풍선 자리가 모자라면 창을 왼쪽으로 */
+#app.tt-side>.overlay{justify-content:flex-start;padding-left:40px}
+/* 소개 화면 '먼저 둘러보기' */
+.lp-btns .lp-try{border-color:#0B7A80!important;color:#0B7A80;font-weight:700}
+.lp-hero .lp-try-note{font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+.au-carry{margin:-6px 0 14px;padding:9px 12px;border-radius:3px;background:#e6f3f3;color:#0B5C61;font-size:13px;line-height:1.5}
+/* 다크 */
+#device.dark .tt-bub h4,#device.dark .tt-res .cap{color:var(--accent)}
+#device.dark .tt-bub mark{background:linear-gradient(transparent 45%,rgba(255,225,90,.38) 45%)}
+#device.dark .tt-res{background:var(--soft);border-color:var(--line2)}#device.dark .tt-res .cap{background:var(--hd,var(--soft))}
+#device.dark .tt-b.g,#device.dark .tt-prog .sk{background:var(--soft);color:var(--ink)}
+#device.dark .tt-prog .st i{background:var(--soft);color:var(--muted)}#device.dark .tt-prog .st.on{color:var(--accent)}
+#device.dark .tt-prog .st.on i{background:#0B7A80;color:#fff}#device.dark .tt-prog .st.done i{background:#2f9e6a;color:#fff}
+body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:var(--accent-soft,#16474a);color:var(--ink)}
+/* 움직임: 화면은 밝게 → 케틀벨이 오른쪽에서 쓱 → 배경이 천천히 어두워짐 → 말풍선. 다음 단계는 짧게 */
+@keyframes tt-fade{from{opacity:0}to{opacity:1}}
+@keyframes tt-in{from{opacity:0;transform:translateX(140px)}to{opacity:1;transform:none}}
+@keyframes tt-pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tt-hop{0%,100%{transform:none}40%{transform:translateY(-8px)}}
+@keyframes tt-shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.tt.anim .tt-dim,.tt.anim .tt-hole{animation:tt-fade .28s ease-out both}
+.tt.anim .tt-bub{animation:tt-pop .26s .1s ease-out both}
+.tt.anim .tt-kb{animation:tt-hop .5s .15s ease-out both}
+.tt.hello.anim .tt-kb{animation:tt-in .55s .35s cubic-bezier(.2,.9,.3,1.15) both}
+.tt.hello.anim .tt-dim{animation:tt-fade .9s .8s ease-out both}
+.tt.hello.anim .tt-bub{animation:tt-pop .32s 1.4s ease-out both}
+.tt-bub.shake{animation:tt-shake .38s ease-out}
+@media (prefers-reduced-motion:reduce){.tt *,.tt.anim *{animation:none!important}}

@@ -7,8 +7,9 @@ wc -c index.html
 # 웹앱: web/index.html (소개·로그인·처음 설정, 계정별 기록, 실제 날짜·시계, 백업, 홈 화면 추가). 시나리오 안내(35-guide)는 넣지 않는다
 { printf '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#0b7a80">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="짐노트">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" type="image/svg+xml" href="icon.svg">\n<link rel="apple-touch-icon" href="icon-180.png">\n<script src="config.js"></script>\n<style>\n'
   cat src/web.css; printf '</style>\n</head>\n<body>\n'
-  cat src/00-head.html; printf '<style>\n'; cat src/settings.css src/apple.css src/chart.css src/dark.css; printf '</style>\n<script>\n(()=>{\nconst WEBAPP=true;\n'
+  cat src/00-head.html; printf '<style>\n'; cat src/settings.css src/apple.css src/chart.css src/dark.css src/tut.css; printf '</style>\n<script>\n(()=>{\nconst WEBAPP=true;\n'
   cat src/10-data.js src/15-body.js src/20-logic.js src/30-views.js src/31-views2.js src/32-charts.js src/33-chartdoc.js src/34-docpages.js src/40-actions.js src/50-web.js
+  printf 'const COACH_IMG_SIZE='; cat web/img/coach/sizes.json; printf ';\n'; cat src/51-tut.js
   printf '\nboot();\nwindow.__pt={get S(){return S},set S(v){S=v},UI,ACT,ON,notebookState,COACH,save};\n})();\n</script>\n</body>\n</html>\n'; } > web/index.html
 wc -c web/index.html
 # app.html = 웹앱으로 바로 넘어가는 입구 (2026-11-25 이현아 "웹앱으로 바꿔줘"). 시연판은 demo.html

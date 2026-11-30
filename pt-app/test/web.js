@@ -18,7 +18,7 @@ async function onboard(p,start,shotPrefix){if(shotPrefix)await p.screenshot({pat
   await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
   if(start==='notebook')await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;__pt.save();__pt.ACT.home()});
   if(!shotPrefix)await noCoach(p)}
-async function noCoach(p){await p.evaluate(()=>{for(const k in __pt.COACH)__pt.S.profile.coach[k]=true;__pt.save();__pt.ACT.noop();__pt.UI.cm=null;__pt.ACT.home()});await p.waitForTimeout(100)}
+async function noCoach(p){await p.evaluate(()=>{for(const k in __pt.COACH)__pt.S.profile.coach[k]=true;__pt.S.profile.hello=true;__pt.save();__pt.ACT.noop();__pt.UI.cm=null;__pt.ACT.home()});await p.waitForTimeout(100)}
 async function walkCoach(p,name){const n=[];for(let k=0;k<12;k++){const c=await p.$('#app .cm');if(!c)break;if(k<2||name)await p.screenshot({path:out+`/c-${name}-${k+1}.png`});n.push(await p.textContent('#app .cm-card b'));await p.click('#app .cm-next');await p.waitForTimeout(120)}return n}
 async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitForTimeout(400)}
 
@@ -132,6 +132,58 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    s=await st(p);ok(s.members===6&&s.name==='윤 트레이너'&&s.route==='today','처음 계정 다시 로그인하면 내 기록: '+JSON.stringify(s));
    const [dl]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>__pt.ACT.exportData())]);ok(/jimnote-backup/.test(dl.suggestedFilename()),'백업 내려받기');
    await p.setViewportSize({width:810,height:1080});await logout(p);await p.waitForTimeout(300);await p.screenshot({path:out+'/w6-landing-port.png'});
+   ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
+
+  console.log('== 먼저 둘러보기 · 첫 인사 · 따라 하기 · ? 도움말 (D124)');
+  {const errs=[];const ctx=await b.newContext({viewport:{width:1080,height:810}});const p=await page(ctx,errs);
+   const bub=()=>p.textContent('#app .tt-bub').catch(()=>'');const imgsOk=()=>p.evaluate(()=>{const a=[...document.querySelectorAll('#app .tt-res img')];return a.length>0&&a.every(i=>i.complete&&i.naturalWidth>0)});
+   await p.goto(U);await p.waitForTimeout(400);
+   ok(!!(await p.$('#app .lp-btns [data-act="tryGuest"]')),'소개 화면에 먼저 둘러보기');
+   await p.click('[data-act="tryGuest"]');await p.waitForTimeout(300);
+   let s=await st(p);ok(s.route==='today'&&!s.fresh&&await p.evaluate(()=>!!__pt.S.profile.guest),'가입 없이 둘러보기 노트로 바로 시작');
+   ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 같이 해 볼래요');
+   ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
+   ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
+   await p.waitForTimeout(1800);await p.screenshot({path:out+'/t1-hello.png'});
+   await p.click('[data-act="ttStart"]');await p.waitForTimeout(200);
+   ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-hole'))&&/① 첫 회원/.test(await bub())&&/회원 넣기/.test(await p.textContent('#app .tt-prog .st.on')),'① 회원 넣기: + 회원만 밝게, 진행 표시');
+   const tr=await p.evaluate(()=>{const e=document.querySelector('#app nav.tabbar [data-v="today"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]});
+   await p.mouse.click(tr[0],tr[1]);await p.waitForTimeout(150);ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-bub.shake')),'밝힌 곳 밖을 누르면 넘어가지 않고 말풍선이 흔들림');
+   await p.click('#app [data-act="newMember"]');await p.waitForTimeout(200);
+   ok(!!(await p.$('#app .modal'))&&/이름만 있어도/.test(await bub())&&await imgsOk(),'회원 넣기 창 옆 말풍선 · 이렇게 돼요 그림');await p.screenshot({path:out+'/t2-member-modal.png'});
+   await p.fill('#app .modal [data-d="nm-name"]','회원A');await p.evaluate(()=>document.querySelector('#app .modal [data-act="addMember"]').click());await p.waitForTimeout(250);
+   s=await st(p);ok(s.route==='member'&&s.members===1&&/① 완료/.test(await bub())&&/루틴 틀/.test(await bub())&&await imgsOk(),'② 루틴 만들기: 회원 기록부에서 루틴 틀');
+   ok(!(await p.$('#app > .toast'))||!(await p.isVisible('#app > .toast')),'따라 하는 동안 알림은 숨김');
+   await p.click('#app [data-act="go"][data-to="templates"]');await p.waitForTimeout(150);
+   await p.click('#app [data-act="tplNew"]');await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>{const b=document.querySelector('#app [data-act="ttRoutineDone"]');return !!b&&b.disabled}),'종목을 넣기 전에는 다 넣었어요가 꺼져 있음');
+   await p.click('#app .scroll .card [data-type="tplPick"]');await p.waitForTimeout(200);ok(/종목을 골라요/.test(await bub()),'종목 고르기 창 옆 말풍선');
+   await p.click('#app .modal .chip >> nth=7');await p.evaluate(()=>document.querySelector('#app .modal [data-act="tplPickDo"]').click());await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>{const b=document.querySelector('#app [data-act="ttRoutineDone"]');return !!b&&!b.disabled}),'종목을 넣으면 다 넣었어요');await p.screenshot({path:out+'/t3-routine.png'});
+   await p.click('#app [data-act="ttRoutineDone"]');await p.waitForTimeout(250);
+   ok((await st(p)).route==='member'&&/② 완료/.test(await bub())&&/다음 PT 잡기/.test(await bub())&&await imgsOk(),'③ 다음 PT 잡기 · 오늘 화면 그림');
+   await p.click('#app [data-act="modal"][data-type="schedule"]');await p.waitForTimeout(200);ok(/날짜와 시간/.test(await bub()),'다음 PT 잡기 창 옆 말풍선');
+   await p.fill('#app .modal input[type=time]','19:00');await p.evaluate(()=>document.querySelector('#app [data-act="saveSchedule"]').click());await p.waitForTimeout(300);
+   s=await st(p);ok(s.route==='today'&&s.sessions===1&&!!(await p.$('#app .tt-hole'))&&/③ 완료/.test(await bub())&&await imgsOk(),'④ 오늘 화면에서 방금 잡은 수업 칸');await p.screenshot({path:out+'/t4-today.png'});
+   await p.click('#app .pl-mid .blk[data-sid]');await p.waitForTimeout(250);
+   ok((await st(p)).route==='prep'&&/다 했어요/.test(await bub())&&!!(await p.$('#app [data-act="ttEnd"][data-v="signup"]')),'끝: 수업 준비 · 계정 만들기로 이어짐');await noDnum(p,'따라 하기 끝');
+   await p.click('#app [data-act="ttEnd"]:not([data-v])');await p.waitForTimeout(200);
+   ok(!(await p.$('#app .tt'))&&await p.evaluate(()=>__pt.S.profile.tut==='done'),'계속 둘러보기 누르면 닫힘');
+   await p.reload();await p.waitForTimeout(500);s=await st(p);
+   ok(s.route==='today'&&s.members===1&&s.sessions===1&&!(await p.$('#app .tt')),'다시 열어도 둘러보기 기록이 남아 있음');
+   await p.click('#app .nav-help');await p.waitForTimeout(150);ok(/일정/.test(await p.textContent('#app .tt-bub h4'))&&!!(await p.$('#app .nav-help.on')),'? 누르면 그 화면 도움말');await p.screenshot({path:out+'/t5-help.png'});
+   await p.click('#app [data-act="helpClose"]');await p.waitForTimeout(100);ok(!(await p.$('#app .tt')),'도움말 닫기');
+   await p.click('#app .tabbar .tt-gp [data-act="goAuth"]');await p.waitForTimeout(150);
+   ok(/회원 1명과 수업 1개는 계정을 만들면 그대로 옮겨 가요/.test(await appText(p)),'가입 화면: 둘러본 기록이 옮겨 간다고 알려 줌');
+   await p.fill('[data-d="au-name"]','정 트레이너');await p.fill('[data-d="au-email"]','guest@test.kr');await p.fill('[data-d="au-pw"]','password-g');await p.fill('[data-d="au-pw2"]','password-g');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
+   ok((await st(p)).route==='onboard'&&/회원 1명과 수업 1개를 이 계정으로 옮겼어요/.test(await appText(p)),'가입하면 둘러본 기록을 옮기고 처음 설정');
+   await p.click('[data-act="obNext"]');await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
+   s=await st(p);ok(s.route==='today'&&s.members===1&&s.sessions===1&&s.name==='정 트레이너'&&await p.evaluate(()=>!__pt.S.profile.guest&&!localStorage.getItem('jimnote-guest')&&!localStorage.getItem('jimnote-carry')),'새 계정에 회원 1명 · 수업 1개 그대로, 둘러보기 노트는 비움');
+   ok(!(await p.$('#app .tt'))&&!(await p.$('#app .cm')),'옮긴 계정은 인사·따라 하기로 본 화면 안내 없이 바로');
+   ok(await p.evaluate(()=>(__pt.S.members[0].packages||[]).length===0),'새 회원에 예시 횟수권이 붙지 않음');
+   await logout(p);await p.click('[data-act="tryGuest"]');await p.waitForTimeout(300);s=await st(p);
+   ok(s.members===0&&!!(await p.$('#app .tt.hello')),'다시 둘러보기는 빈 노트에서 인사부터');
+   await p.click('[data-act="ttSolo"]');await p.waitForTimeout(150);ok(!(await p.$('#app .tt'))&&!!(await p.$('#app .cm')),'혼자 둘러볼게요 → 화면 안내');
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
 
   console.log('== 클라우드 계정 (가짜 Supabase)');
