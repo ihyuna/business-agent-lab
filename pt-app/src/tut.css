@@ -74,3 +74,18 @@ body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:
 .tt.hello.anim .tt-bub{animation:tt-pop .32s 1.4s ease-out both}
 .tt-bub.shake{animation:tt-shake .38s ease-out}
 @media (prefers-reduced-motion:reduce){.tt *,.tt.anim *{animation:none!important}}
+/* 화면 첫 안내 한 장 (D127): 정상 화면이 먼저 보인 뒤(0.7초 기다림은 51-tut) 천천히 어두워지고 → 케틀벨 → 말풍선 */
+.tt.first.anim .tt-dim,.tt.first.anim .tt-hole{animation:tt-fade .7s ease-out both}
+.tt.first.anim .tt-kb{animation:tt-in .5s .3s cubic-bezier(.2,.9,.3,1.15) both}
+.tt.first.anim .tt-bub{animation:tt-pop .3s .65s ease-out both}
+/* ? 도움말 다른 도움말 목록 */
+.tt-topics{margin-top:12px;border-top:1px solid var(--line,#e3eced);padding-top:8px}
+.tt-tp{display:flex;align-items:center;width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--ink,#14232a);padding:7px 4px;border-radius:8px;cursor:pointer;text-align:left}
+.tt-tp span{margin-left:auto;color:var(--muted,#5b6b72)}.tt-tp:hover,.tt-tp.on{background:#eef4f5;color:#0B5C61}
+#device.dark .tt-tp:hover,#device.dark .tt-tp.on{background:var(--soft);color:var(--accent)}
+/* 화면 전환 (피드백 17번): 바뀔 때만 0.2초. 메뉴·창·안내는 그대로 */
+@keyframes rt-in{from{opacity:.0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes rt-back{from{opacity:.0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+#app.rt-in>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm){animation:rt-in .2s ease-out both}
+#app.rt-back>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm){animation:rt-back .2s ease-out both}
+@media (prefers-reduced-motion:reduce){#app.rt-in>*,#app.rt-back>*{animation:none!important}}

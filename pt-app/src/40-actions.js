@@ -17,8 +17,11 @@ function render(o={}){
   if(UI.ask) html+=askHTML();
   if(UI.toast) html+=`<div class="toast" role="status">${esc(UI.toast)}${UI.toastAct?` <button class="toast-b" data-act="${UI.toastAct.act}">${esc(UI.toastAct.label)}</button>`:''}</div>`;
   const prevOv=app.querySelector(':scope>.overlay'), hadToast=!!app.querySelector(':scope>.toast');
-  app.innerHTML=html; UI.rk=routeKey();
+  const prevRk=UI.rk; app.innerHTML=html; UI.rk=routeKey();
   sheetMotion(app,prevOv,hadToast);
+  /* 화면이 바뀔 때만 짧게(0.2초) 들어온다. 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 (피드백 17번) */
+  if(prevRk&&prevRk!==UI.rk){app.classList.remove('rt-in','rt-back');void app.offsetWidth;app.classList.add(UI.navBack?'rt-back':'rt-in');clearTimeout(UI.rtT);UI.rtT=setTimeout(()=>app.classList.remove('rt-in','rt-back'),260)}
+  UI.navBack=false;
   app.querySelectorAll('[data-sk]').forEach(el=>{const v=UI.scrolls[UI.rk+'|'+el.dataset.sk];if(v!=null)el.scrollTop=v});
   if(fk){const el=app.querySelector(`[data-k="${CSS.escape(fk)}"]`);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   document.getElementById('device').classList.toggle('chart',chartLayout());document.getElementById('device').classList.toggle('apple',UI.look==='emr');document.getElementById('device').classList.toggle('dark',isDark());
@@ -51,7 +54,7 @@ function go(name,params){
   UI.stack.push(UI.route); if(UI.stack.length>60) UI.stack.shift();
   UI.route={name,...(params||{})}; UI.modal=null; UI.edit=null; UI.ask=null; UI.confirmReset=false; render({noSave:true});
 }
-function back(){saveScroll();UI.route=UI.stack.pop()||{name:'today'};UI.modal=null;UI.edit=null;UI.confirmReset=false;render({noSave:true})}
+function back(){saveScroll();UI.navBack=true;UI.route=UI.stack.pop()||{name:'today'};UI.modal=null;UI.edit=null;UI.confirmReset=false;render({noSave:true})}
 function home(name){UI.stack=[];UI.route={name:name||'today'};UI.modal=null;UI.edit=null;render({noSave:true})}
 function fv(key){if(UI.draft[key]!=null)return UI.draft[key];const el=document.querySelector(`#app [data-k="${CSS.escape(key)}"]`);return el?el.value:''}
 function clearDraft(...keys){for(const k of keys) delete UI.draft[k]}
@@ -118,6 +121,7 @@ const ACT={
   // 루틴 틀
   pickTpl:d=>{UI.cur['tpl-'+d.mid]=d.tid;render()},
   tplNew:d=>{const m=M(d.mid);let k=m.templates.length+1;while(m.templates.some(t=>t.name==='루틴 '+k))k++;const t={id:uid('t'),name:'루틴 '+k,items:[],versions:[{date:todayIso(),note:'만듦'}]};m.templates.push(t);UI.cur['tpl-'+m.id]=t.id;save();render();const el=document.querySelector(`#app [data-k="tplName-${m.id}-${t.id}"]`);if(el){el.focus();try{el.select()}catch(e){}}},
+  tplOrder:d=>{const m=M(d.mid);const i=m.templates.findIndex(t=>t.id===d.tid),j=i+(+d.dir);if(i<0||j<0||j>=m.templates.length)return;[m.templates[i],m.templates[j]]=[m.templates[j],m.templates[i]];save();render()},
   tplMove:d=>{const t=tplOf(M(d.mid),d.tid);const i=+d.i,j=i+(+d.dir);if(j<0||j>=t.items.length)return;[t.items[i],t.items[j]]=[t.items[j],t.items[i]];tplTouched(t,'순서 바꿈');save();render()},
   tplDel:d=>{const t=tplOf(M(d.mid),d.tid);const [it]=t.items.splice(+d.i,1);tplTouched(t,EX(it.exId).name+' 뺌');save();render()},
   tplPickDo:()=>{const o=UI.modal;const m=M(o.mid),t=tplOf(m,o.tid);if(!o.to||!t)return;
@@ -210,7 +214,12 @@ const ACT={
   pickRtRole:d=>{UI.cur['rtr-'+d.mid]=d.v;render()},
   pickRtPer:d=>{UI.cur['rtp-'+d.mid]=d.v;render()},
   pickHist:d=>{UI.cur['hist-'+d.mid]=d.v;render()},
-  doSearch:()=>{UI.search=fv('search');render()},
+  doSearch:()=>{const q=fv('search').trim();UI.search=q;if(!q){UI.sr=null;render();return}
+    const cond=searchParse(q,UI.route.mid);UI.sr={q,cond,busy:false};
+    // 두 낱말 이상인 문장이고 AI를 쓸 수 있으면(웹앱 클라우드 계정) AI가 찾기 조건을 다시 만든다. 안 되면 기기 안 규칙 그대로
+    if(typeof searchAI==='function'&&q.split(/\s+/).length>=2&&searchAIReady()){UI.sr.busy=true;render();
+      searchAI(q,UI.route.mid).then(c=>{const r=UI.sr;if(!r||r.q!==q)return;if(c)r.cond=c;else r.aiFail=true;r.busy=false;if(UI.route.name==='search')render()});return}
+    render()},
   // 설정
   setTimer:d=>{S.settings.restTimer=d.v==='1';if(!S.settings.restTimer)UI.timer=null;save();render()},
   setBasis:d=>{S.settings.basis=d.v;save();render()},
@@ -230,6 +239,8 @@ const ON={
   sMemo:(v,d)=>{SES(d.sid).memo=v;save()},
   mCode:(v,d)=>{M(d.mid).code=v.trim()||'이름 없음';save();renderSoon()},
   mForce:(v,d)=>{const m=M(d.mid);m.move=m.move||{};m.move.force=v;save()},
+  exAlias:(v,d)=>{const e=S.exercises[d.id];if(!e)return;const a=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(a.length)e.alias=[...new Set(a)];else delete e.alias;save()},
+  splitName:(v,d)=>{const m=M(d.mid);const t=v.trim();if(t)m.split={name:t};else delete m.split;save();renderSoon()},
   tplName:(v,d)=>{const t=tplOf(M(d.mid),d.tid);t.name=v.trim()||'루틴';save();renderSoon()},
   tplEx:(v,d)=>{const t=tplOf(M(d.mid),d.tid);const it=t.items[+d.i];tplTouched(t,`${EX(it.exId).name} → ${EX(v).name}`);it.exId=v;save();render()},
   tplRole:(v,d)=>{const t=tplOf(M(d.mid),d.tid);t.items[+d.i].role=v;tplTouched(t,'역할 바꿈');save();render()},
@@ -278,7 +289,7 @@ function boot(){
   app.addEventListener('change',ev=>{const el=ev.target.closest('[data-on]');if(!el)return;const f=ON[el.dataset.on];if(f)f(el.value,el.dataset,el)});
   let selNext=null;app.addEventListener('focusin',ev=>{const el=ev.target;if(el.matches&&el.matches('input.numin,input.ci')){try{el.select()}catch(e){}selNext=el}});
   app.addEventListener('mouseup',ev=>{if(selNext&&ev.target===selNext){ev.preventDefault()}selNext=null});
-  app.addEventListener('keydown',ev=>{const el=ev.target;if(ev.key==='Enter'&&el.matches&&el.matches('input.numin,input.ci'))el.blur()});
+  app.addEventListener('keydown',ev=>{const el=ev.target;if(ev.key==='Enter'&&el.matches&&el.matches('input.numin,input.ci'))el.blur();if(ev.key==='Enter'&&el.dataset&&el.dataset.on==='search'&&!ev.isComposing){ev.preventDefault();UI.search=el.value;ACT.doSearch()}});
   /* 쓰는 중인 글은 UI.draft에 들고 있다가 다시 그릴 때 되살린다. data-live 칸은 쓰는 대로 결과가 바뀐다(한글 조합 중에는 기다림) */
   const liveIn=el=>{const k=el.dataset.d;
     if(k==='nm-name'){const b=document.getElementById('nm-go');if(b)b.disabled=!el.value.trim()}

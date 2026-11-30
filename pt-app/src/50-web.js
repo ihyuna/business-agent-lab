@@ -26,7 +26,7 @@ function notebookState(){
   st.profile=keep&&keep.profile?keep.profile:{};
   return st;
 }
-function resetUI(route){clearTimeout(askT);Object.assign(UI,{ask:null,stack:[],route:{name:route||'today'},modal:null,draft:{},cur:{},open:{},search:'',timer:null,confirmReset:false,scrolls:{},edit:null,flags:{}})}
+function resetUI(route){clearTimeout(askT);Object.assign(UI,{ask:null,stack:[],route:{name:route||'today'},modal:null,draft:{},cur:{},open:{},search:'',timer:null,confirmReset:false,scrolls:{},edit:null,flags:{},first:null,help:false,cm:null})}
 function storedKB(){return Math.round(JSON.stringify(S).length*2/1024)}
 function fileName(){return `jimnote-backup-${realToday()}.json`}
 
@@ -228,9 +228,11 @@ function webSettingsSections(){
     body:()=>`<div class="st-hero"><span class="st-av big">${esc(nm.trim().slice(0,1))}</span><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')} · ${cloud?'클라우드 계정':'이 기기 계정'}</span>${syncHTML()}</div>`+
      stGroup('이름과 센터',`<div class="st-pad"><div class="row" style="flex-wrap:nowrap"><input class="ci" data-d="pf-name" value="${esc(P.name||'')}" placeholder="이름" style="width:160px"><input class="ci" data-d="pf-gym" value="${esc(P.gym||'')}" placeholder="센터 이름 (선택)" style="flex:1">${btn('저장','saveProfile',null,'small primary')}</div></div>`,'이름은 경과기록지와 회원 안내서의 서명 줄에 들어가요.')+
      (cloud&&AUTH.sync!=='saved'?stGroup('',stItem(stIcon('cloud'),'지금 저장','저장이 밀려 있으면 눌러서 바로 올려요.',btn('지금 저장','syncNow',null,'small'))):'')},
-   guide:{ic:['guide'],t:'도움말',sub:'화면 안내 다시 보기 · 홈 화면에 추가',body:()=>
-     stGroup('',stItem(stIcon('guide'),'화면 안내 다시 보기','화면마다 처음 열 때 나오는 설명을 다시 봐요. 누르면 오늘 화면부터 시작해요.',btn('다시 보기','replayCoach',null,'small')))+
-     /* F05 (2026-11-30): 처음 설정에 있던 홈 화면 추가 방법을 여기로 옮김. 2묶음에서 ? 도움말이 생기면 거기서도 연다 */
+   guide:{ic:['guide'],t:'도움말',sub:'따라 하기 · 화면 안내 · 홈 화면에 추가',body:()=>
+     stGroup('',stItem(stIcon('guide'),'따라 하기 처음부터','회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비를 다시 따라 해요. 넣은 회원과 수업은 실제 기록으로 남아요.',btn('따라 하기','helpTut',null,'small'))+
+       stItem(stIcon('guide'),'화면 첫 안내 다시 보기','화면마다 처음 열 때 나오는 한 장 안내를 다시 봐요. 누르면 일정 화면부터 나와요.',btn('다시 보기','replayCoach',null,'small'))+
+       stItem(stIcon('info'),'도움말 목록','어느 화면에서든 오른쪽 위 ?를 누르면 그 화면 설명과 다른 도움말 목록이 열려요.',btn('열기','help',null,'small')))+
+     /* F05 (2026-11-30): 처음 설정에 있던 홈 화면 추가 방법을 여기로 옮김. ? 도움말 목록의 '백업과 아이패드'에서도 연다 */
      stGroup('아이패드 홈 화면에 추가',`<div class="st-pad"><ol class="ob-steps" id="help-a2hs"><li>사파리에서 짐노트를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol></div>`,'안 해도 쓸 수 있어요. 아이콘으로 열면 앱처럼 화면이 넓어져요.')},
    data:{ic:['archive'],t:'백업',sub:`지금 ${storedKB()}KB`,body:()=>
      stGroup('',stItem(stIcon('download'),'백업 파일 내려받기',lb?`마지막 백업: ${esc(lb.slice(0,10))}`:'',btn('내려받기','exportData',null,'small primary'))+
@@ -298,7 +300,7 @@ V.auth=()=>{
     <div class="au-tabs"><button class="${tab==='login'?'on':''}" data-act="authTab" data-v="login">로그인</button><button class="${tab==='signup'?'on':''}" data-act="authTab" data-v="signup">계정 만들기</button></div>
     ${signup&&gc&&(gc.m||gc.s)?`<div class="au-carry">둘러보며 넣은 ${carryText(gc.m,gc.s,'은는')} 계정을 만들면 그대로 옮겨 가요.</div>`:''}
     ${tab==='signup'?inp('au-name','이름','text','홍길동','name'):''}
-    ${inp('au-email','이메일','email','trainer@example.com','email',{chk:1,hint:signup?(AUTH.mode==='cloud'?'실제로 받는 이메일을 적어 주세요. 비밀번호를 잊으면 이 메일로 찾아요.':'트레이너마다 계정을 나누는 데 써요. 이 기기 계정은 메일을 보내지 않아요.'):''})}
+    ${inp('au-email','이메일','email','trainer@example.com','email',{chk:1,hint:signup?(AUTH.mode==='cloud'?'실제로 받는 이메일을 적어 주세요. 아이패드·노트북 어디서든 이 이메일로 들어가면 기록이 그대로 있고, 비밀번호를 잊으면 이 메일로 찾아요.':'트레이너마다 계정을 나누는 데 써요. 이 기기 계정은 메일을 보내지 않아요.'):''})}
     ${inp('au-pw','비밀번호','password',signup?'8자 이상':'비밀번호',signup?'new-password':'current-password',{chk:1,eye:1})}
     ${signup?inp('au-pw2','비밀번호 확인','password','한 번 더 적어 주세요','new-password',{chk:1}):''}
     ${m}
@@ -328,34 +330,39 @@ V.onboard=()=>{
   return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div>${dots}<span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
 };
 
-/* ---------- 화면별 첫 안내 (D77, 워크플로우 5-11) ----------
-   화면을 처음 열 때 한 번만, 어두운 배경 위에 설명하는 곳만 밝게 하고 카드로 하나씩 알려 준다.
-   본 화면은 S.profile.coach 에 남긴다. 설정 → '화면 안내 다시 보기'로 다시 본다.
+/* ---------- 화면 하나씩 짚어 보기 (D77 → D127) ----------
+   예전에는 화면을 처음 열 때 저절로 여러 장이 나왔다. 2026-11-30 부터 처음에는 한 장(51-tut FIRST)만 나오고,
+   이 여러 장은 ? 도움말의 '이 화면 하나씩 짚어 보기'를 눌렀을 때만 나온다. 글은 무엇을 누르면 무엇이 생기는지까지 쓴다(피드백 58·60번).
    q = 찾을 곳, has = 그 안 글자, up = 넓혀 밝힐 상자, pair = 제목과 바로 아래 칸을 같이, last = 마지막 것 */
 const COACH={
  today:[
-  {q:'.pl-mid',t:'오늘 수업',d:'오늘 잡힌 수업이 시간순으로 있어요. 수업 칸을 누르면 그 회원의 수업 준비가 열려요.'},
-  {q:'.pl-mid .blk .more',t:'수업 메뉴',d:'옮기기, 취소, 안 옴을 여기서 남겨요. 이유를 고르면 기록에 같이 남아요.'},
-  {q:'.mcal',t:'달력',d:'날짜를 누르면 그날 수업을 봐요. ‹ › 로 지난달과 다음 달로 넘겨요. 점이 있는 날은 수업이 있는 날이에요.'},
-  {q:'.pl-right',t:'지난 수업 (최근 30일)',d:'최근 30일 동안 완료·취소·안 옴이 몇 번인지 위에서 봐요. 아래 목록에서 수업을 누르면 그날 기록이 바로 열려요. 완료 · 취소·안 옴 · 옮김 버튼으로 골라 볼 수 있어요.'},
+  {q:'.pl-mid',t:'오늘 수업',d:'오늘 잡힌 PT가 시간순으로 있어요. 수업 칸을 누르면 그 회원의 수업 준비 화면이 열려요.'},
+  {q:'.pl-mid .blk .more',t:'수업 메뉴 (…)',d:'수업 칸 오른쪽의 … 버튼을 누르면 수업을 다른 날·시간으로 옮기거나, 취소나 미출석으로 남길 수 있어요. 고른 이유도 기록에 같이 남아요.'},
+  {q:'.mcal',t:'캘린더',d:'날짜 아래에 점이 있으면 그날 PT가 잡혀 있다는 뜻이에요. 날짜를 누르면 그날 수업이 가운데에 나오고, ‹ › 버튼으로 지난달과 다음 달로 넘어가요.'},
+  {q:'.rstat',t:'최근 30일 수업 현황',d:'최근 30일 동안 수업을 완료·취소·미출석한 횟수와 취소율이에요.'},
+  {q:'.recent-sec',t:'최근 수업 기록',d:'최근 수업이 날짜순으로 있어요. 수업을 누르면 그날 기록이 바로 열려요. 위의 완료·취소·미출석·옮김 버튼을 누르면 그 상태의 수업만 남아요.'},
   {q:'.tabbar [data-v="members"]',t:'회원',d:'회원 탭에서 + 회원으로 회원을 넣고, 회원 기록부에서 다음 PT를 잡아요.'}],
  members:[
-  {q:'.btn',has:'+ 회원',t:'회원 넣기',d:'+ 회원을 누르고 회원 이름(또는 코드)과 목표를 적어요.'},
-  {q:'.f-prog, .list',t:'회원 명부',d:'줄을 누르면 그 회원의 기록부가 열려요. 다음 PT, 지난 수업, 총 수업 횟수, 주의사항 수를 한 줄로 봐요.'}],
+  {q:'.btn',has:'+ 회원',t:'회원 넣기',d:'+ 회원을 누르고 회원 이름(또는 부르는 이름)과 목표를 적은 뒤 넣기를 눌러요. 넣으면 그 회원의 기록부가 바로 생겨요.'},
+  {q:'.f-prog, .list',t:'회원 명부',d:'회원 이름을 누르면 그 회원의 기록부가 열려요. 다음 PT, 지난 수업, 총 수업 횟수, 주의사항 수를 한 줄로 봐요.'}],
  member:[
   {q:'.f-cap',has:'Ⅰ.',pair:1,t:'회원 정보',d:'첫 수업, 마지막 수업, 다음 PT, 총 수업 횟수와 회차를 한눈에 봐요.'},
-  {q:'.f-cap',has:'Ⅱ.',pair:1,t:'특이사항 · 목표',d:'주의사항, 다음에 확인할 것, 목표를 여기서 넣어요. 수업 준비 화면 맨 위에 같이 떠요.'},
-  {q:'.f-cap',has:'Ⅲ.',pair:1,t:'지난 PT 한눈에',d:'종목마다 지난번 세트와 그 전 비교, 다음 PT에 쓸 숫자를 봐요. 오르내린 까닭은 앱이 판단하지 않아요.'},
-  {q:'.f-cap',has:'Ⅳ.',pair:1,t:'다음 PT 계획',d:'다음 PT를 잡으면 그 루틴의 종목으로 수업 준비를 미리 채워 둬요.'},
-  {q:'.f-cap',has:'Ⅴ.',pair:1,t:'PT 일지',d:'지난 수업 줄을 누르면 세트가 펼쳐져요. 종목을 누르면 그 숫자가 다음 PT 계획에 들어가요.'}],
+  {q:'.f-cap',has:'Ⅱ.',pair:1,t:'특이사항 · 목표',d:'여기 적은 주의사항과 다음에 확인할 것은 수업 준비 화면 맨 위에 저절로 떠요. 확인한 것은 지워지지 않고 확인 완료로 남아요.'},
+  {q:'.f-cap',has:'Ⅲ.',pair:1,t:'지난 PT 한눈에',d:'종목별로 최근 수업의 무게·횟수·세트를 직전 수업과 비교해요. 다음 PT 계획을 세울 때 참고해요.'},
+  {q:'.rtsec',t:'무게 변화 그래프',d:'종목의 무게가 수업마다 어떻게 바뀌었는지 그래프로 봐요. 회원에게 첫 기록보다 얼마나 늘었는지 보여 줄 때 좋아요.'},
+  {q:'.musmap',up:'.f-sec, .card',t:'인체도',d:'지난 PT나 최근 30일에 쓴 근육이 세트 수만큼 진하게 칠해져요. 어느 부위를 덜 했는지 볼 때 써요.'},
+  {q:'.f-cap',has:'Ⅳ.',pair:1,t:'다음 PT 계획',d:'다음 PT 잡기로 날짜와 루틴을 고르면, 그 루틴의 종목이 다음 수업 준비에 미리 들어가요.'},
+  {q:'.f-cap',has:'Ⅴ.',pair:1,t:'PT 일지',d:'수업을 누르면 그날 종목별 세트가 펼쳐져요. 펼친 수업에서 종목을 누르면 그 종목의 무게·횟수가 다음 PT 계획에 그대로 들어가요.'}],
  prep:[
-  {q:'.brief',t:'수업 전에 볼 것',d:'지난 수업이 며칠 전인지, 열린 주의사항과 다음에 확인할 것이 무엇인지 맨 위에 펼쳐 둬요. 다 봤으면 접기를 눌러 아래 표를 넓게 봐요.'},
-  {q:'.prep-head',t:'수업 준비',d:'왼쪽에서 오른쪽으로 읽어요. 지난번 한 것을 보고, 오늘은 무게를 올릴지·그대로 둘지·내릴지 정한 다음, 오늘 할 세트의 무게 × 횟수가 채워져요.'},
-  {q:'.plan-ex',t:'종목 한 줄',d:'숫자는 지난 기록에서 가져온 제안이에요. 눌러서 고치면 고친 숫자가 남아요. 꼬리표를 누르면 어디서 가져왔는지 근거가 떠요.'},
-  {q:'.btn.primary',last:1,t:'수업으로',d:'준비가 끝나면 이 버튼으로 수업 시작 화면에 가요.'}],
+  {q:'.brief',t:'수업 전에 볼 것',d:'지난 수업이 며칠 전인지, 주의사항, 다음에 확인할 것, 목표가 맨 위에 펼쳐져 있어요. 다 봤으면 접기를 눌러 아래 표를 넓게 봐요.'},
+  {q:'.prep-head',t:'표 읽는 순서',d:'왼쪽부터 지난번 한 것 → 오늘은(무게 ↑·유지·↓) → 오늘 할 세트(무게 × 횟수)예요.'},
+  {q:'.pe-sets',t:'오늘 할 세트',d:'미리 채운 무게·횟수는 앱의 제안이에요. 숫자를 누르면 고칠 수 있고, 고친 값이 오늘의 계획이 돼요.'},
+  {q:'.pe-why',t:'근거',d:'제안이 어떤 기록에서 나왔는지 한 줄로 보여요. 근거 보기를 누르면 참고한 기록과 계산을 자세히 봐요.'},
+  {q:'.plan-ex .more',t:'더보기 (…)',d:'누르면 근거 보기, 다른 종목으로 바꾸기, 오늘 계획에서 빼기를 할 수 있어요.'},
+  {q:'.btn.primary',last:1,t:'수업 시작',d:'준비가 끝나면 이 버튼으로 수업 시작 화면에 가요.'}],
  start:[
   {q:'h2',has:'컨디션',up:'.card',t:'컨디션',d:'모두 평소로 골라져 있어요. 다를 때만 눌러요.'},
-  {q:'h2',has:'오늘 무게·횟수',up:'.card',t:'오늘 무게·횟수',d:'수면 · 피로 · 근육통이 나쁨이면 메인 · 보조 숫자가 주황색으로 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요.'},
+  {q:'h2',has:'오늘 무게·횟수',up:'.card',t:'오늘 무게·횟수',d:'수면 · 피로 · 근육통이 나쁨이면 메인 · 보조 종목의 제안이 주황색으로 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요.'},
   {q:'[data-act="startSession"]',t:'시작',d:'시작을 누른 시각부터 수업 시계가 가요.'}],
  live:[
   {q:'.sets',t:'세트 기록',d:'계획대로 했으면 그대로만 눌러요. 다르면 그 자리에서 숫자를 고쳐요. 앞 세트 결과로 남은 세트가 바뀌면 보라색이 되고, 누르면 원래 숫자로 돌릴 수 있어요.'},
@@ -365,20 +372,18 @@ const COACH={
  summary:[
   {q:'.f-sec',has:'수업 전',t:'수업 전',d:'수업 전에 고른 컨디션과 회원 말이에요.'},
   {q:'.f-sec',has:'한 것',t:'오늘 한 것',d:'오늘 한 세트를 지난번 같은 루틴과 나란히 봐요. 종목 줄을 누르면 고칠 수 있어요.'},
-  {q:'.f-sec',has:'돌아보기',t:'돌아보기',d:'계획과 다른 것과 최고 기록이에요. 기댓값보다 덜 나온 세트는 까닭을 트레이너가 골라요.'},
+  {q:'.f-sec',has:'돌아보기',t:'돌아보기',d:'계획과 다른 것과 최고 기록이에요. 기대보다 덜 나온 세트는 까닭을 트레이너가 골라요.'},
   {q:'.btn.primary',last:1,t:'다음 PT 계획',d:'확인했으면 다음 PT 계획으로 넘어가요. 아무것도 안 눌러도 기록은 저장돼요.'}],
  nextplan:[
-  {q:'h2',has:'1',up:'.card',t:'다음 숫자',d:'목표를 넘은 종목에 표시가 있어요. 표시만 하니, 올릴 종목만 눌러요.'},
+  {q:'h2',has:'1',up:'.card',t:'다음 목표',d:'목표를 넘은 종목에 표시가 있어요. 표시만 하니, 올릴 종목만 눌러요.'},
   {q:'h2',has:'다음 PT 날짜',up:'.card',t:'다음 PT 날짜',d:'다음 PT를 여기서 잡아요. 나중에 잡아도 돼요.'},
   {q:'h2',has:'확인할 것',up:'.card',t:'다음에 확인할 것',d:'다음 수업 때 확인할 것을 남기면 그 수업 준비 맨 위에 떠요.'},
   {q:'[data-act="finish"]',t:'끝내기',d:'끝내면 기록이 저장되고 다음 수업 준비가 미리 채워져요.'}],
- show:[
-  {q:'.f-cap',has:'Ⅰ.',pair:1,t:'회원에게 보여 주기',d:'회원에게 그대로 보여 주는 안내서예요. 오늘 결과와 지난번에서 바뀐 것을 담았어요.'}],
  settings:[
-  {q:'.st-prof',t:'내 계정',d:'이름은 서명 줄에 들어가요. 로그아웃과 화면 안내 다시 보기도 여기 있어요.'},
+  {q:'.st-prof',t:'내 계정',d:'이름은 서명 줄에 들어가요. 로그아웃도 여기 있어요.'},
   {q:'.st-row',has:'백업',t:'백업',d:'내 기록 전체를 백업 파일로 내려받거나 불러와요.'},
   {q:'.st-row',has:'세트 기준',t:'세트 기준',d:'역할마다 횟수, 여유 횟수, 세트, 휴식 시간 기준이에요. 지금 값은 기본값이에요. 트레이너 기준이 있으면 바꿔요.'},
-  {q:'.st-row',has:'운동 종목',t:'운동 종목',d:'기구 눈금과 한쪽 무게를 정해요. 숫자를 올리고 내릴 때 이 눈금을 써요.'}]
+  {q:'.st-row',has:'운동 종목',t:'운동 종목',d:'기구 눈금과 한쪽 무게, 종목의 다른 이름을 정해요. 다른 이름은 검색과 종목 고르기에서 같이 찾아요.'}]
 };
 const NO_COACH=['landing','auth','onboard'];
 function coachKey(){const r=UI.route.name;if(r==='live'){const s=SES(UI.route.sid);return s&&s.status==='planned'?'start':'live'}return r}
@@ -394,8 +399,11 @@ function guideAfter(){
   if(tutAfter()||(S.profile&&S.profile.tut&&typeof S.profile.tut==='object')) return;
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||UI.modal||!S.profile) return;
   const key=coachKey(); const steps=COACH[key]; S.profile.coach=S.profile.coach||{};
-  if(!steps||S.profile.coach[key]) return;
-  if(UI.cm?.key!==key) UI.cm={key,i:0};
+  if(UI.cm&&UI.cm.key!==key) UI.cm=null;
+  if(UI.first&&UI.first.key!==key){clearTimeout(UI.first.t);UI.first=null}
+  // 처음 여는 화면은 한 장만 (D127). 여러 장은 ? 에서 '이 화면 하나씩 짚어 보기'를 눌렀을 때만
+  if(!UI.cm){if(!S.profile.coach[key]) drawFirst(key); return}
+  if(!steps){UI.cm=null;return}
   const live=steps.map(st=>({st,el:coachFind(app,st)})).filter(x=>x.el);
   if(!live.length||UI.cm.i>=live.length){S.profile.coach[key]=true;save();UI.cm=null;return}
   const {st,el}=live[UI.cm.i];
@@ -413,12 +421,33 @@ function guideAfter(){
   const div=document.createElement('div');div.className='cm';
   div.innerHTML=`<div class="cm-hole" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>
    <div class="cm-card" role="dialog" aria-label="화면 안내" style="left:${cx}px;top:${cy}px;width:${CW}px"><div class="cm-n">${i+1} / ${n}</div><b>${esc(st.t)}</b><p>${esc(st.d)}</p>
-   <div class="cm-b"><button class="cm-skip" data-act="coachSkip">건너뛰기</button><span></span>${i>0?'<button class="cm-prev" data-act="coachPrev">이전</button>':''}<button class="cm-next" data-act="coachNext">${i===n-1?'시작':'다음'}</button></div></div>`;
+   <div class="cm-b"><button class="cm-skip" data-act="coachSkip">닫기</button><span></span>${i>0?'<button class="cm-prev" data-act="coachPrev">이전</button>':''}<button class="cm-next" data-act="coachNext">${i===n-1?'다 봤어요':'다음'}</button></div></div>`;
   app.appendChild(div);
 }
 ACT.coachNext=()=>{if(UI.cm)UI.cm.i++;render()};
 ACT.coachPrev=()=>{if(UI.cm)UI.cm.i=Math.max(0,UI.cm.i-1);render()};
 ACT.coachSkip=()=>{if(UI.cm){S.profile.coach[UI.cm.key]=true;save();UI.cm=null}render()};
+
+/* ---------- 기록 찾기 AI (D129) ----------
+   Supabase Edge Function 'jimnote-ask'(supabase/functions/jimnote-ask)가 Claude API 키를 서버 비밀값으로 들고 있다. 앱 코드에는 키가 없다.
+   보내는 것: 문장(회원 이름은 검색마다 새로 섞어 매긴 '회원1' 같은 표시로 바꿈), 문장에 나온 표시 목록, 운동 종목 이름 목록, 오늘 날짜.
+   보내지 않는 것: 회원 이름, 수업 기록, 메모. 돌려받은 찾기 조건은 표시를 다시 회원으로 바꾸고, 모르는 종목 id는 버린다. */
+function searchAIReady(){return AUTH.mode==='cloud'&&!!AUTH.sb&&!!AUTH.user&&!AUTH.user.guest&&!AUTH.offline&&navigator.onLine!==false&&!!(AUTH.sb.functions&&AUTH.sb.functions.invoke)}
+async function searchAI(q,fixedMid){
+  try{
+    const ids=S.members.map(m=>m.id).sort(()=>Math.random()-.5); const tag={},back={}; ids.forEach((id,i)=>{tag[id]='회원'+(i+1);back['회원'+(i+1)]=id});
+    let qq=' '+q+' '; const used=[];
+    for(const [k,m] of searchNameKeys()){if(qq.includes(k)){qq=qq.split(k).join(' '+tag[m.id]+' ');if(!used.includes(tag[m.id]))used.push(tag[m.id])}}
+    const exercises=Object.entries(S.exercises).map(([id,e])=>({id,name:e.name,alias:e.alias||[]}));
+    const {data,error}=await AUTH.sb.functions.invoke('jimnote-ask',{body:{q:qq.trim().replace(/\s+/g,' '),members:used,exercises,today:todayIso()}});
+    if(error||!data||!data.ok||!data.cond) return null;
+    const c=data.cond, okEx=a=>(Array.isArray(a)?a:[]).filter(id=>S.exercises[id]), okD=t=>/^\d{4}-\d{2}-\d{2}$/.test(t||'')?t:'';
+    const mids=(c.members||[]).map(t=>back[t]).filter(Boolean); if(fixedMid&&!mids.length) mids.push(fixedMid);
+    const exact=okEx(c.exact), similar=okEx(c.similar).filter(id=>!exact.includes(id));
+    let said=String(c.note||''); for(const [t,id] of Object.entries(back).sort((a,b)=>b[0].length-a[0].length)) said=said.split(t).join(M(id).code);
+    return {mids:[...new Set(mids)],from:okD(c.from),to:okD(c.to)||okD(c.from),exact,similar,words:(c.words||[]).map(String).filter(w=>w&&!/^회원\d+$/.test(w)).slice(0,8),how:'ai',said};
+  }catch(e){console.warn('searchAI',e);return null}
+}
 
 /* ---------- 시작 ---------- */
 function webBoot(){
