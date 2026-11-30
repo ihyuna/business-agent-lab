@@ -92,7 +92,7 @@ function seedSession(m,ss){
       return s;
 }
 
-/* 예시 취소·안 옴 (2026-11-04 이현아님 요청). 수첩에는 취소 기록이 없어 지어낸 예시다.
+/* 예시 취소·미출석 (2026-11-04 이현아님 요청). 수첩에는 취소 기록이 없어 지어낸 예시다.
    운동 기록은 없고(빈 수업), 화면마다 '예시' 표시. 설정에서 숨길 수 있다. 실제 날짜를 알면 이 목록을 바꾼다 */
 const EXAMPLE_CX=[
   ['m3','2026-10-02','19:00','cancelled','회원 사정'],
@@ -113,7 +113,7 @@ function addExampleCx(){
     s.deduct=kind==='no_show';S.sessions.push(s);logChange({kind,sid:s.id,mid,date:d,reason,example:true});S.changes[S.changes.length-1].at=d}
 }
 /* 등록 횟수(회차) · 차감 (2026-11-10 이현아님 요청). 수첩에는 등록 횟수가 없어서 처음 값은 30회 단위로 올린 '예시'다.
-   회차에 세는 것: 끝난 수업, 진행 중·예정 수업, 트레이너가 '차감'으로 정한 취소·안 옴 */
+   회차에 세는 것: 끝난 수업, 진행 중·예정 수업, 트레이너가 '차감'으로 정한 취소·미출석 */
 const deducted=s=>(s.status==='cancelled'||s.status==='no_show')&&!!s.deduct;
 const counted=s=>s.status==='completed'||s.status==='in_progress'||s.status==='planned'||deducted(s);
 function ensurePackages(){
@@ -551,7 +551,7 @@ function copyToNext(src,xs){
   }
   save(); return tgt;
 }
-/* 취소·안 옴·일정 변경 기록 (수첩에는 없음, 앱에서 누를 때만 쌓임) */
+/* 취소·미출석·일정 변경 기록 (수첩에는 없음, 앱에서 누를 때만 쌓임) */
 const CX_REASONS=['회원 사정','아픔·컨디션','일·학교','연락 없음','트레이너 사정','기타'];
 function logChange(c){S.changes=S.changes||[];S.changes.push({id:uid('c'),at:todayIso(),...c})}
 const changes=()=>S.changes||[];

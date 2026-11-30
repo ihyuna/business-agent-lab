@@ -22,7 +22,7 @@ function memberDoc(o){
   const cx=msessions(m.id).filter(x=>x.status==='cancelled'&&x.date<=t).length, ns=msessions(m.id).filter(x=>x.status==='no_show'&&x.date<=t).length;
   const goals=m.goals.filter(g=>!g.end).map(g=>esc(g.text)).join(' / ')||'';
   const id=idTable([['회원',`<b class="f-name">${esc(m.code)}</b>`],['첫 수업',done[0]?done[0].date:''],['마지막 수업',last?`${last.date} <span class="muted">(${daysBetween(last.date,t)}일 전)</span>`:''],['다음 PT',u?`${mdw(u.date)} ${esc(splitName(u))}`:''],
-    ['총 수업',`${done.length}회`],['최근 30일',`${d30}회`],['회차',`${usedCount(m)} / ${pkgTotal(m)}${(m.packages||[]).some(p=>p.example)?' '+EXAMPLE('예시'):''}`],['취소 · 안 옴',`<span${cx?' class="bad"':''}>${cx}</span> · ${ns}`],
+    ['총 수업',`${done.length}회`],['최근 30일',`${d30}회`],['회차',`${usedCount(m)} / ${pkgTotal(m)}${(m.packages||[]).some(p=>p.example)?' '+EXAMPLE('예시'):''}`],['취소 · 미출석',`<span${cx?' class="bad"':''}>${cx}</span> · ${ns}`],
     ['목표',goals,3],['훈련 방향',blockText(curBlock(m))]],4);
   const prog=all.slice(0,14).map(s=>{const open=UI.cur['hx-'+m.id]===s.id;const ok=s.status==='completed';
     const items=ok?s.exercises.filter(x=>x.status==='done').map(x=>`${esc(EX(x.exId).name)}${topLine(x)?` <span class="num">${esc(topLine(x))}</span>`:''}`).join(', '):`<span class="muted">${statusLabel[s.status]}${s.example?' (예시)':''}</span>`;
@@ -65,7 +65,7 @@ function summaryDoc(o){
     <div class="f-soap">
       ${fsec('수업 전<br><small>컨디션</small>',`<div class="f-sub">컨디션</div>${condT}`)}
       ${fsec('오늘<br><small>한 것</small>',`<div class="f-sub">오늘 운동 · 지난번과 비교</div><table class="f-res"><tr><th>종목</th><th style="width:70px">역할</th><th>오늘</th><th>지난 같은 루틴</th><th style="width:74px">최고 세트</th></tr>${res}</table>`)}
-      ${fsec('돌아<br>보기',`<div class="f-two"><div><div class="f-sub">계획과 다른 것 ${ch.length+longs.length}</div>${li(ch)}${longs.map(t=>`<div class="small" style="color:var(--warn)">· ${esc(t)}</div>`).join('')||(ch.length?'':'<div class="empty">계획대로 했어요.</div>')}</div><div><div class="f-sub">최고 기록 ${prs.length}</div>${li(prs)||''}</div></div><div class="f-sub" style="margin-top:10px">예상과 비교</div>${devBlock(m,s)}<div class="tiny muted" style="margin-top:6px">앱은 오르내린 까닭을 판단하지 않아요. 까닭은 트레이너가 적어요.</div>`)}
+      ${fsec('돌아<br>보기',`<div class="f-two"><div><div class="f-sub">계획과 다른 것 ${ch.length+longs.length}</div>${li(ch)}${longs.map(t=>`<div class="small" style="color:var(--warn)">· ${esc(t)}</div>`).join('')||(ch.length?'':'<div class="empty">계획대로 했어요.</div>')}</div><div><div class="f-sub">최고 기록 ${prs.length}</div>${li(prs)||''}</div></div><div class="f-sub" style="margin-top:10px">예상과 비교</div>${devBlock(m,s)}<div class="tiny muted" style="margin-top:6px">무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요. 까닭은 트레이너가 적어요.</div>`)}
       ${fsec('다음<br><small>계획</small>',`<div class="f-sub">주의사항에 넣을 것</div>${cands.length?`<div class="list">${candRows}</div>`:''}${tplQ?`<div style="margin-top:8px">${tplQ}</div>`:''}<div class="small muted" style="margin-top:6px">다음 숫자와 날짜는 아래 '다음 PT 계획'에서 정해요.</div>`)}
     </div>
     ${signLine('기록 확인',s.date)}

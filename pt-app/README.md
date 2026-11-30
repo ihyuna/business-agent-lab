@@ -90,10 +90,14 @@ node test/check.js   # 장면 1~7을 한 단계씩 돌리며 시간 띠·색 표
 
 Supabase 준비: 프로젝트 만들기 → SQL Editor에서 `web/supabase.sql` 실행 → Authentication → URL Configuration의 Site URL을 앱 주소로 → Project URL과 anon 키를 `config.js` 에. service_role 키는 넣지 않습니다.
 
+- **검색 AI (D129)**: 클라우드 계정으로 로그인하면 검색 문장을 Claude가 '찾기 조건'(회원 표시, 기간, 종목, 낱말)으로 바꿉니다. 회원 이름은 검색마다 새로 섞은 '회원1' 같은 표시로 바꿔 보내고 돌려받은 뒤 다시 이름으로 바꾸며, 수업 기록과 메모는 보내지 않습니다. 결과는 늘 기기에 저장된 기록만입니다. AI가 없거나 안 되면 기기 안 규칙으로 같은 문장을 읽습니다.
+  - 서버 함수: `supabase/functions/jimnote-ask/index.ts` (Deno). Supabase 대시보드 → Edge Functions → 새 함수 `jimnote-ask`에 붙여 넣고 배포, Edge Functions → Secrets에 `ANTHROPIC_API_KEY`. 키는 이 저장소와 앱 코드에 두지 않습니다.
+  - 로그인한 트레이너만, 하루 100번(`web/supabase.sql`의 `ask_usage` 표와 `jimnote_ask_tick()`), 거절되면 서버 쪽 대체 모델(`fallbacks: "default"`).
+
 ## 시연판과 다른 점
 
 - 오늘 날짜와 수업 중 시계가 실제 시각입니다(쉬는 시간 = 앞 세트를 끝낸 뒤 지난 시간).
-- 시나리오 안내, 위쪽 도구 줄, 예시 취소·안 옴이 없습니다.
+- 시나리오 안내, 위쪽 도구 줄, 예시 취소·미출석이 없습니다.
 - 새 계정은 빈 노트로 시작합니다. 기록을 옮길 때는 설정 → 백업 파일 불러오기.
 - 소개 화면의 '먼저 둘러보기'는 가입 없이 이 기기의 둘러보기 노트로 엽니다. 넣은 기록은 남고, 계정을 만들면 그 계정으로 옮겨 갑니다. 빈 노트를 처음 열면 케틀벨이 인사하고 따라 하기 4단계(회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비)를 안내합니다. 맨 위 메뉴의 ?는 그 화면 도움말입니다(D124).
 - 설정: 내 계정(이름·센터, 로그아웃, 화면 안내 다시 보기), 백업 내려받기·불러오기, 내 기록 모두 지우기. 트레이너 이름은 경과기록지와 회원 안내서의 서명 줄에 들어갑니다.
@@ -105,5 +109,5 @@ Supabase 준비: 프로젝트 만들기 → SQL Editor에서 `web/supabase.sql` 
 
 ```sh
 sh build.sh          # index.html, demo.html, web/index.html, app.html(웹앱 입구)
-node test/web.js     # 이 기기 계정 + 가짜 Supabase로 가입·처음 설정·수업·새로고침·로그아웃·계정 분리·다른 기기 로그인 확인
+node test/web.js     # 이 기기 계정 + 가짜 Supabase로 가입·처음 설정·수업·새로고침·로그아웃·계정 분리·다른 기기 로그인·문장 검색(AI에 이름을 안 보내는지) 확인
 ```

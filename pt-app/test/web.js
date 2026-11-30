@@ -12,14 +12,16 @@ const st=p=>p.evaluate(()=>({route:__pt.UI.route.name,members:__pt.S.members.len
 async function signup(p,name,email,pw,pw2){if(await p.$('[data-act="goAuth"][data-v="signup"]'))await p.click('[data-act="goAuth"][data-v="signup"]');else await p.click('[data-act="authTab"][data-v="signup"]');await p.fill('[data-d="au-name"]',name);await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.fill('[data-d="au-pw2"]',pw2??pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
 const appText=p=>p.evaluate(()=>{const a=document.getElementById('app');return a.innerText});
 const noDnum=async(p,where)=>{const t=await appText(p);const m=t.match(/\(D\d+|\bD\d{2,3}\)|\(O\d+/);ok(!m,'화면 글에 결정 번호 없음 · '+where+(m?' → '+t.slice(Math.max(0,m.index-30),m.index+20):''))};
-const noSplit=async(p,where)=>{const t=await appText(p);const i=t.indexOf('분할');ok(i<0,'화면 글에 \'분할\' 없음 · '+where+(i>=0?' → '+t.slice(Math.max(0,i-30),i+20):''))};
+const noSplit=async(p,where)=>{const t=(await appText(p)).replace(/분할법/g,'');const i=t.indexOf('분할');ok(i<0,'화면 글에 \'분할\'은 분할법으로만 (D126) · '+where+(i>=0?' → '+t.slice(Math.max(0,i-30),i+20):''))};
 async function login(p,email,pw){if(await p.$('[data-act="goAuth"][data-v="login"]'))await p.click('[data-act="goAuth"][data-v="login"]');else await p.click('[data-act="authTab"][data-v="login"]');await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
 async function onboard(p,start,shotPrefix){if(shotPrefix)await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});await p.click('[data-act="obNext"]');await p.waitForTimeout(150);if(shotPrefix){await p.screenshot({path:out+'/'+shotPrefix+'-ob2.png'});const t2=await appText(p);ok(/노트북에서도, 아이패드에서도/.test(t2)&&!/공유/.test(t2)&&/설정 → 도움말/.test(t2),'처음 설정 2단계: 어디서든 이어서, 홈 화면 추가 방법은 도움말로 (F05)')}
   await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
   if(start==='notebook')await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;__pt.save();__pt.ACT.home()});
   if(!shotPrefix)await noCoach(p)}
-async function noCoach(p){await p.evaluate(()=>{for(const k in __pt.COACH)__pt.S.profile.coach[k]=true;__pt.S.profile.hello=true;__pt.save();__pt.ACT.noop();__pt.UI.cm=null;__pt.ACT.home()});await p.waitForTimeout(100)}
-async function walkCoach(p,name){const n=[];for(let k=0;k<12;k++){const c=await p.$('#app .cm');if(!c)break;if(k<2||name)await p.screenshot({path:out+`/c-${name}-${k+1}.png`});n.push(await p.textContent('#app .cm-card b'));await p.click('#app .cm-next');await p.waitForTimeout(120)}return n}
+async function noCoach(p){await p.evaluate(()=>{for(const k of [...Object.keys(__pt.COACH),'show','history','search','memberEdit','detail','templates','members'])__pt.S.profile.coach[k]=true;__pt.S.profile.hello=true;__pt.save();__pt.ACT.noop();__pt.UI.cm=null;__pt.UI.first=null;__pt.ACT.home()});await p.waitForTimeout(100)}
+/* 화면 첫 안내 한 장 (D127): 정상 화면이 먼저 보이고 0.7초 뒤 한 장. 제목을 돌려주고 '알겠어요'로 닫는다 */
+async function firstCard(p,name){await p.waitForTimeout(1400);if(!(await p.$('#app .tt.first')))return null;if(name)await p.screenshot({path:out+`/f-${name}.png`});const t=(await p.textContent('#app .tt.first h4')).trim();await p.click('#app [data-act="firstOk"]');await p.waitForTimeout(120);return t}
+async function walkCoach(p,name){await p.evaluate(()=>__pt.ACT.helpCoach());await p.waitForTimeout(150);const n=[];for(let k=0;k<12;k++){const c=await p.$('#app .cm');if(!c)break;if(k<2||name)await p.screenshot({path:out+`/c-${name}-${k+1}.png`});n.push(await p.textContent('#app .cm-card b'));await p.click('#app .cm-next');await p.waitForTimeout(120)}return n}
 async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitForTimeout(400)}
 
 (async()=>{
@@ -37,37 +39,42 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.fill('[data-d="au-pw2"]','password-a');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
    ok((await st(p)).route==='onboard','가입 뒤 처음 설정');
    await onboard(p,'notebook','w2');
-   let cm=await walkCoach(p,'today');ok(cm.length>=4,'오늘 화면 안내 '+cm.length+'개: '+cm.join(', '));
-   ok(await p.evaluate(()=>__pt.S.profile.coach.today===true)&&!(await p.$('#app .cm')),'본 안내는 다시 안 뜸');
+   {const early=!(await p.$('#app .tt'));const f=await firstCard(p,'today');ok(early&&f==='일정','오늘 화면: 정상 화면이 먼저, 0.7초 뒤 첫 안내 한 장 (D127): '+f)}
+   await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(1300);ok(await p.evaluate(()=>__pt.S.profile.coach.today===true)&&!(await p.$('#app .tt'))&&!(await p.$('#app .cm')),'본 안내는 다시 안 뜸');
+   let cm=await walkCoach(p,'today');ok(cm.length>=5,'? → 이 화면 하나씩 짚어 보기 '+cm.length+'개: '+cm.join(', '));
    await p.evaluate(()=>__pt.ACT.go({to:'member',mid:__pt.S.members.find(m=>m.code==='이00_3').id}));await p.waitForTimeout(200);
-   cm=await walkCoach(p,'member');ok(cm.length===5,'회원 기록부 안내 '+cm.join(', '));
+   {const f=await firstCard(p,'member');ok(f==='회원 기록부','회원 기록부 첫 안내 한 장: '+f)}
+   cm=await walkCoach(p,'member');ok(cm.length>=6,'회원 기록부 하나씩 '+cm.join(', '));
    {const t=await appText(p);ok(/기대보다/.test(t)&&/덜 나온 세트/.test(t)&&!/기댓값\s*소견/.test(t),'기록부 칸 이름 기대보다 덜 나온 세트 (F20)')}
    ok(!!(await p.$('#app > nav.tabbar [data-v="members"].on')),'회원 기록부에도 맨 위 메뉴, 회원에 불');
    {const t=await appText(p);const bad=['경과 기록','인적 사항','소견','차트 No','누적','플래너','기록 찾기'].filter(w=>t.includes(w));ok(!bad.length&&/PT 일지/.test(t)&&/회원 정보/.test(t),'기록부 이름: 경쟁 앱 말로 (PT 일지, 회원 정보)'+(bad.length?' → 남은 말 '+bad.join(', '):''))}
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);
    let s=await st(p);ok(s.route==='today'&&s.members===6&&s.name==='윤 트레이너','수첩 예시로 시작: '+JSON.stringify(s));await p.screenshot({path:out+'/w3-today.png'});
    ok(/^일정/.test((await p.textContent('#app .top h1')).trim())&&/검색/.test(await p.textContent('#app > nav.tabbar')),'오늘 화면 제목 일정, 메뉴 검색');
-   ok(/^지난 수업/.test((await p.textContent('#app .pl-right .pl-colhd')).trim()),'오늘 화면 오른쪽 칸 이름 지난 수업 (F28)');
+   ok(/^최근 30일 수업 현황/.test((await p.textContent('#app .pl-right .pl-colhd')).trim())&&/최근 수업 기록/.test(await p.textContent('#app .pl-right .recent-hd')),'오늘 화면 오른쪽: 현황과 최근 수업 기록을 나눔 (피드백 18번)');
+   {const n=await p.$$eval('#app .recent .ri',a=>a.length);const all=await p.$('#app .recent-all');ok(n<=10&&!!all,'최근 수업 기록은 10개 + 전체 수업 기록 보기: '+n);if(all){await all.click();await p.waitForTimeout(100);ok((await p.$$eval('#app .recent .ri',a=>a.length))>n,'전체 수업 기록 보기 누르면 다 나옴');await p.click('#app .recent-all');await p.waitForTimeout(80)}}
+   ok(!/안 옴/.test(await appText(p))&&/미출석/.test(await appText(p)),"'안 옴' 대신 '미출석' (D128)");
    // 다음 PT 잡고 수업 한 세트
    const sid=await p.evaluate(()=>{const m=__pt.S.members.find(m=>m.code==='이00_3');__pt.ACT.modal({type:'schedule',mid:m.id});return m.id});
    await p.fill('input[type=date]',await p.evaluate(()=>__pt.S.today));await p.fill('input[type=time]','18:00');await p.click('[data-act="saveSchedule"]');await p.waitForTimeout(200);
    const ses=await p.evaluate(()=>__pt.S.sessions.find(s=>s.status==='planned').id);
-   await p.evaluate(sid=>__pt.ACT.openSession({sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'prep');ok(cm.length>=3,'수업 준비 안내 '+cm.join(', '));
+   await p.evaluate(sid=>__pt.ACT.openSession({sid}),ses);await p.waitForTimeout(200);{const f=await firstCard(p,'prep');ok(f==='수업 준비','수업 준비 첫 안내 한 장: '+f)}cm=await walkCoach(p,'prep');ok(cm.length>=5,'수업 준비 하나씩 '+cm.join(', '));
    await noDnum(p,'수업 준비');ok(/수업 준비/.test(await p.textContent('#app .top h1'))&&/예상 약 \d+분/.test(await appText(p)),'수업 준비 제목·예상 시간');
-   ok(/지난번 한 것\s*→ 오늘은\s*→ 오늘 할 세트/.test(await p.textContent('#app .prep-head')),'표 머리 화살표 순서 (F39)');
+   ok(/지난 수업 기록\s*→ 오늘은\s*→ 오늘 할 세트/.test(await p.textContent('#app .prep-head')),'표 머리 화살표 순서 (F39)');
+   {const t=await appText(p);ok(/제안/.test(t)&&/오늘의 계획/.test(t)&&!/AI/.test(t),"미리 채운 값은 '제안', 고치면 오늘의 계획, AI 말 없음 (D130)")}
    ok(!!(await p.$('#app > nav.tabbar')),'수업 준비에도 맨 위 메뉴');
    {const open1=/주의사항 · 다음에 확인할 것/.test(await appText(p));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);const closed=!/주의사항 · 다음에 확인할 것/.test(await appText(p))&&/펼치기/.test(await p.textContent('#app .brief'));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);
     ok(open1&&closed&&/주의사항 · 다음에 확인할 것/.test(await appText(p)),'수업 전에 볼 것: 처음부터 펼쳐 있고 접었다 펼 수 있음 (F26)')}
    ok(((await appText(p)).match(/일 만이에요/g)||[]).length===1,'오래 쉰 날 띠는 한 번만');
    await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.basis({sid,uid:s.exercises[0].uid})},ses);await p.waitForTimeout(150);ok(/무게·횟수 근거/.test(await p.textContent('#app .modal h3')),'근거 창 제목');await noDnum(p,'근거 창');await p.screenshot({path:out+'/w3b-basis.png'});await p.evaluate(()=>__pt.ACT.closeModal());
-   await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'start');ok(cm.length===3,'수업 시작 안내 '+cm.join(', '));
-   await p.evaluate(sid=>{__pt.ACT.startSession({sid})},ses);await p.waitForTimeout(200);cm=await walkCoach(p,'live');ok(cm.length===4,'수업 중 안내 '+cm.join(', '));
-   await p.evaluate(sid=>__pt.ACT.go({to:'summary',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'summary');ok(cm.length>=3,'마무리 안내 '+cm.join(', '));
-   await p.evaluate(sid=>__pt.ACT.go({to:'nextplan',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'nextplan');ok(cm.length===4,'다음 PT 계획 안내 '+cm.join(', '));
+   await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'start');ok(cm.length===3,'수업 시작 하나씩 '+cm.join(', '));
+   await p.evaluate(sid=>{__pt.ACT.startSession({sid})},ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'live');ok(cm.length===4,'수업 중 하나씩 '+cm.join(', '));
+   await p.evaluate(sid=>__pt.ACT.go({to:'summary',sid}),ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'summary');ok(cm.length>=3,'마무리 하나씩 '+cm.join(', '));
+   await p.evaluate(sid=>__pt.ACT.go({to:'nextplan',sid}),ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'nextplan');ok(cm.length===4,'다음 PT 계획 하나씩 '+cm.join(', '));
    await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await noCoach(p);await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await p.waitForTimeout(200);await p.click('#app [data-act="same"]');await p.waitForTimeout(150);await p.screenshot({path:out+'/w4-live.png'});ok(!!(await p.$('#app > nav.tabbar')),'수업 중에도 맨 위 메뉴');
    ok(await p.evaluate(sid=>__pt.S.sessions.find(s=>s.id===sid).exercises.some(x=>x.sets.some(t=>t.done)),ses),'세트 기록');
    await p.reload();await p.waitForTimeout(600);s=await st(p);ok(s.route==='today'&&s.members===6,'새로고침해도 로그인·기록 유지');
-   await p.evaluate(()=>{__pt.S.profile.coach.settings=false;__pt.ACT.go({to:'settings'})});await p.waitForTimeout(200);cm=await walkCoach(p,'settings');ok(cm.length===4,'설정 안내 '+cm.join(', '));await p.screenshot({path:out+'/w5-settings.png'});
+   await p.evaluate(()=>{__pt.S.profile.coach.settings=false;__pt.ACT.go({to:'settings'})});await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'settings');ok(cm.length===4,'설정 하나씩 '+cm.join(', '));await p.screenshot({path:out+'/w5-settings.png'});
    await p.evaluate(()=>__pt.ACT.setSec({v:'guide'}));await p.waitForTimeout(120);ok(!!(await p.$('#help-a2hs'))&&/홈 화면에 추가/.test(await appText(p)),'설정 → 도움말에 홈 화면 추가 방법 (F05)');await p.evaluate(()=>__pt.ACT.setSec({v:'display'}));
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);const m0=await p.textContent('#app .mcal .hd span');await p.click('#app .mcal [data-dir="-1"]');await p.waitForTimeout(100);const m1=await p.textContent('#app .mcal .hd span');await p.screenshot({path:out+'/w5b-cal-prev.png'});
    ok(m0!==m1&&/10$/.test(m1),'달력 전달로: '+m0+' → '+m1);
@@ -75,6 +82,22 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await noDnum(p,'회원 기록부');ok(!(await p.$('#app .top [data-type="block"]')),'기록부 위 훈련 방향 버튼 없음 (목표 칸 안에만)');
    for(const [to,nm] of [['memberEdit','회원 정보'],['templates','루틴 틀'],['history','수업 기록']]){await p.evaluate(([to])=>__pt.ACT.go({to,mid:__pt.S.members[0].id}),[to]);await p.waitForTimeout(80);await noDnum(p,nm)}
    for(const sec of ['roles','exercises','class']){await p.evaluate(sec=>{__pt.ACT.go({to:'settings'});__pt.ACT.setSec({v:sec})},sec);await p.waitForTimeout(80);await noDnum(p,'설정 '+sec)}
+   // 검색: 문장으로 찾기 (D129). 이 기기 계정은 AI 없이 기기 안 규칙으로 회원·기간·종목을 읽음
+   {await p.evaluate(()=>__pt.ACT.go({to:'search'}));await p.waitForTimeout(100);await firstCard(p);
+    const inp='#app input[data-on="search"]';const cond=()=>p.evaluate(()=>{const c=__pt.UI.sr.cond;return {mids:c.mids.map(id=>__pt.S.members.find(m=>m.id===id).code),from:c.from,to:c.to,exact:c.exact,similar:c.similar,words:c.words,how:c.how}});
+    const rows=()=>p.$$eval('#app .scroll .li > div:first-child > b',a=>a.map(x=>x.textContent));
+    await p.fill(inp,'이00_3 8월 핵스쿼트 기록 보여줘');await p.press(inp,'Enter');await p.waitForTimeout(150);
+    let c=await cond();let r=await rows();const t=await appText(p);
+    ok(c.mids.join()==='이00_3'&&/-08-01$/.test(c.from)&&/-08-31$/.test(c.to)&&c.exact.includes('hacksq')&&!c.words.length&&c.how==='rule','문장 읽기: 회원 이00_3 · 8월 · 핵스쿼트 · 남는 낱말 없음 '+JSON.stringify(c));
+    ok(r.length>0&&r.every(x=>x==='이00_3')&&/이렇게 알아들었어요/.test(t)&&/기기 안에서 문장을 읽었어요/.test(t),'그 회원 8월 핵스쿼트 기록만 '+r.length+'건, 알아들은 조건 칩');await p.screenshot({path:out+'/w12-search.png'});
+    await p.fill(inp,'발판');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cond();
+    ok(c.words.join()==='발판'&&(await rows()).length>0&&!!(await p.$('#app .scroll mark')),'낱말만 넣으면 메모·수첩 원문에서 찾고 표시');
+    await p.fill(inp,'이00_3 아무말대잔치');await p.press(inp,'Enter');await p.waitForTimeout(150);ok(/찾은 기록이 없어요/.test(await appText(p))&&!/없음/.test(await p.textContent('#app .scroll')),'못 찾으면 다시 찾는 방법 안내');
+    await p.evaluate(()=>{__pt.ACT.go({to:'settings'});__pt.ACT.setSec({v:'exercises'})});await p.waitForTimeout(100);
+    await p.fill('#app input[data-on="exAlias"][data-id="hacksq"]','핵 머신, 파워 스쿼트 머신');await p.press('#app input[data-on="exAlias"][data-id="hacksq"]','Tab');await p.waitForTimeout(100);
+    ok(await p.evaluate(()=>JSON.stringify(__pt.S.exercises.hacksq.alias)==='["핵 머신","파워 스쿼트 머신"]'),'운동 종목에 다른 이름 칸 (쉼표로 여러 개)');
+    await p.evaluate(()=>__pt.ACT.go({to:'search'}));await p.waitForTimeout(100);await p.fill(inp,'이00_3 핵 머신');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cond();
+    ok(c.exact.includes('hacksq')&&(await rows()).length>0,'다른 이름(핵 머신)으로 찾아도 핵스쿼트 기록');await noDnum(p,'검색')}
    await logout(p);ok((await st(p)).route==='landing'&&(await st(p)).members===0,'로그아웃하면 소개 화면, 기록 안 보임');
    await signup(p,'김 트레이너','b@test.kr','password-b');
    await onboard(p,'empty');s=await st(p);ok(s.members===0&&s.name==='김 트레이너','두 번째 트레이너는 빈 노트: '+JSON.stringify(s));
@@ -125,7 +148,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.basis({sid,uid:s.exercises[0].uid})},ses2);await p.waitForTimeout(100);ok(!(await p.$('#app .modal [data-act="rebasis"]')),'고를 기준이 하나면 다른 기준 버튼 숨김');await noDnum(p,'새 회원 근거 창');await p.evaluate(()=>__pt.ACT.closeModal());
    await p.evaluate(mid=>__pt.ACT.go({to:'history',mid}),mid2);await p.waitForTimeout(100);ok(!/대장/.test(await appText(p))&&!/루틴별로 보기/.test(await appText(p)),'수업 기록: 대장 없음, 루틴 하나면 루틴별로 보기 숨김');await noSplit(p,'수업 기록');
    await p.evaluate(()=>{__pt.ACT.go({to:'settings'});__pt.ACT.setSec({v:'class'})});await p.waitForTimeout(80);await noSplit(p,'설정 수업');
-   ok(await p.evaluate(()=>!/분할/.test(JSON.stringify(__pt.COACH))&&!/\(D\d/.test(JSON.stringify(__pt.COACH))),'첫 안내 글에 분할·결정 번호 없음');
+   ok(await p.evaluate(()=>!/분할(?!법)/.test(JSON.stringify(__pt.COACH))&&!/\(D\d/.test(JSON.stringify(__pt.COACH))),'첫 안내 글에 분할·결정 번호 없음');
    await logout(p);await signup(p,'x','a@test.kr','password-zz');ok(/이미 있는/.test(await p.textContent('#app .au-msg').catch(()=>'')),'같은 이메일 가입 막음');
    await login(p,'a@test.kr','wrong-pass');ok(/맞지 않아요/.test(await p.textContent('#app .au-msg').catch(()=>'')),'틀린 비밀번호 막음');
    await p.fill('[data-d="au-pw"]','password-a');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
@@ -183,7 +206,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(await p.evaluate(()=>(__pt.S.members[0].packages||[]).length===0),'새 회원에 예시 횟수권이 붙지 않음');
    await logout(p);await p.click('[data-act="tryGuest"]');await p.waitForTimeout(300);s=await st(p);
    ok(s.members===0&&!!(await p.$('#app .tt.hello')),'다시 둘러보기는 빈 노트에서 인사부터');
-   await p.click('[data-act="ttSolo"]');await p.waitForTimeout(150);ok(!(await p.$('#app .tt'))&&!!(await p.$('#app .cm')),'혼자 둘러볼게요 → 화면 안내');
+   await p.click('[data-act="ttSolo"]');await p.waitForTimeout(150);{const early=!(await p.$('#app .tt'));await p.waitForTimeout(1300);ok(early&&!!(await p.$('#app .tt.first')),'혼자 둘러볼게요 → 정상 화면 먼저, 그 뒤 첫 안내 한 장')}
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
 
   console.log('== 클라우드 계정 (가짜 Supabase)');
@@ -195,7 +218,9 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
        async signOut(){cur=null;localStorage.removeItem('fake-sess');return {}}};
      const from=t=>({upsert:async row=>{if(!cur||row.user_id!==cur.id)return {error:{message:'RLS'}};DB.rows[row.user_id]=JSON.parse(JSON.stringify(row));window.__pushes=(window.__pushes||0)+1;return {error:null}},
        select(){const q={eq(k,v){q.v=v;return q},async maybeSingle(){if(!cur||q.v!==cur.id)return {data:null,error:null};return {data:DB.rows[q.v]||null,error:null}}};return q}});
-     window.supabase={createClient:()=>({auth,from})};})();`;
+     const functions={async invoke(name,{body}){window.__asks=(window.__asks||[]).concat([{name,body:JSON.parse(JSON.stringify(body))}]);if(window.__askFail)return {data:null,error:{message:'down'}};const t=body.members[0];
+       return {data:{ok:true,cond:{members:t?[t]:[],from:'2026-08-01',to:'2026-08-31',exact:['hacksq','nope'],similar:['legpress','hacksq'],words:['회원3','발판'],note:(t||'')+'의 8월 핵스쿼트'}},error:null}}};
+     window.supabase={createClient:()=>({auth,from,functions})};})();`;
    const mk=async()=>{const ctx=await b.newContext({viewport:{width:1080,height:810}});await ctx.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:"window.JIMNOTE_CONFIG={supabaseUrl:'https://x.supabase.co',supabaseAnonKey:'anon'};"}));
      await ctx.exposeBinding('__dbGet',()=>DB);return ctx};
    const open=async ctx=>{const p=await page(ctx,errs);await p.addInitScript(()=>{});await p.goto(U);await p.evaluate(()=>{});return p};
@@ -206,6 +231,21 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await signup(p1,'윤 트레이너','a@test.kr','password-a');await onboard(p1,'notebook');await p1.waitForTimeout(2000);
    const db1=await p1.evaluate(()=>window.__DB);ok(Object.keys(db1.rows).length===1&&db1.rows['uuid-0'].data.members.length===6,'클라우드에 내 기록 저장');
    await p1.evaluate(()=>__pt.ACT.go({to:'settings'}));await p1.waitForTimeout(200);await p1.screenshot({path:out+'/w7-cloud-settings.png'});
+   // 검색 AI (D129): 이름은 '회원1' 같은 표시로 바꿔 보내고, 돌려받은 조건은 다시 이름으로. 기록은 안 보냄
+   {await p1.evaluate(()=>__pt.ACT.tab({v:'members'}));await p1.waitForTimeout(100);await p1.click('#app [data-act="newMember"]');await p1.waitForTimeout(150);await p1.fill('[data-d="nm-name"]','김서연');await p1.click('#nm-go');await p1.waitForTimeout(200);
+    await p1.evaluate(()=>{for(const k of ['search','member'])__pt.S.profile.coach[k]=true;__pt.UI.first=null;__pt.ACT.go({to:'search'})});await p1.waitForTimeout(150);
+    const inp='#app input[data-on="search"]';await p1.fill(inp,'이00_3 8월 핵스쿼트 발판');await p1.press(inp,'Enter');await p1.waitForTimeout(400);
+    const a=await p1.evaluate(()=>({asks:window.__asks||[],codes:__pt.S.members.map(m=>m.code),c:__pt.UI.sr.cond,mid:__pt.S.members.find(m=>m.code==='이00_3').id}));
+    const sent=JSON.stringify(a.asks.map(x=>x.body));
+    ok(a.asks.length===1&&a.asks[0].name==='jimnote-ask'&&/회원\d/.test(a.asks[0].body.q)&&!a.codes.some(k=>sent.includes(k))&&!/서연/.test(sent)&&!('sessions' in a.asks[0].body),'AI에 보낸 것: 회원 이름 대신 표시, 기록 없음 → '+(a.asks[0]&&a.asks[0].body.q));
+    ok(a.c.how==='ai'&&a.c.mids.join()===a.mid&&a.c.exact.join()==='hacksq'&&a.c.similar.join()==='legpress'&&a.c.words.join()==='발판','돌려받은 조건: 표시 → 회원, 모르는 종목 버림, 표시 낱말 버림 '+JSON.stringify({exact:a.c.exact,similar:a.c.similar,words:a.c.words}));
+    {const t=await appText(p1);ok(/AI가 문장을 찾기 조건으로 바꿨어요: 이00_3의 8월 핵스쿼트/.test(t)&&/회원 이름과 기록은 AI에 보내지 않았어요/.test(t)&&!/회원\d/.test(t),'화면에는 표시 대신 회원 이름으로');await p1.screenshot({path:out+'/w12b-search-ai.png'})}
+    await p1.fill(inp,'서연 지난달 벤치프레스');await p1.press(inp,'Enter');await p1.waitForTimeout(400);
+    {const b=await p1.evaluate(()=>window.__asks[window.__asks.length-1].body);ok(!/서연/.test(JSON.stringify(b))&&/회원\d/.test(b.q)&&b.members.length===1,'성을 뺀 이름(서연)도 표시로 바꿔 보냄: '+b.q)}
+    await p1.evaluate(()=>{window.__askFail=true});await p1.fill(inp,'이00_3 8월 핵스쿼트');await p1.press(inp,'Enter');await p1.waitForTimeout(400);
+    ok(/AI에 닿지 않아 기기 안에서 문장을 읽었어요/.test(await appText(p1))&&await p1.evaluate(()=>__pt.UI.sr.cond.how==='rule'&&__pt.UI.sr.cond.exact.includes('hacksq')),'AI가 안 되면 기기 안 규칙으로 그대로 찾음');
+    await p1.fill(inp,'발판');await p1.press(inp,'Enter');await p1.waitForTimeout(300);ok(await p1.evaluate(()=>window.__asks.length===3),'낱말 하나는 AI 없이 바로');
+    await p1.evaluate(()=>{window.__askFail=false;const m=__pt.S.members.find(m=>m.code==='김서연');__pt.S.members=__pt.S.members.filter(x=>x!==m);__pt.save()})}
    // 기기 2 (같은 DB, 다른 브라우저)
    const c2=await mk();const p2=await page(c2,errs);await p2.addInitScript(`window.__DB=${JSON.stringify(db1)};`);await p2.route(/supabase-js/,r=>r.fulfill({contentType:'text/javascript',body:fake}));
    await p2.goto(U);await p2.waitForTimeout(500);await login(p2,'a@test.kr','password-a');await p2.waitForTimeout(300);

@@ -14,3 +14,25 @@ create policy "own notebook select" on public.notebooks for select using (auth.u
 create policy "own notebook insert" on public.notebooks for insert with check (auth.uid() = user_id);
 create policy "own notebook update" on public.notebooks for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own notebook delete" on public.notebooks for delete using (auth.uid() = user_id);
+
+-- 기록 찾기 AI (D129, 2026-11-30): 트레이너마다 하루 사용 횟수. Edge Function 'jimnote-ask' 가 부를 때마다 1씩 센다.
+-- 표에는 정책이 없어 직접 읽고 쓸 수 없고, 아래 함수만 자기 줄을 센다.
+create table if not exists public.ask_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null default current_date,
+  n int not null default 0,
+  primary key (user_id, day)
+);
+alter table public.ask_usage enable row level security;
+create or replace function public.jimnote_ask_tick() returns int
+language plpgsql security definer set search_path = public as $$
+declare c int;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  insert into public.ask_usage (user_id, day, n) values (auth.uid(), current_date, 1)
+  on conflict (user_id, day) do update set n = public.ask_usage.n + 1
+  returning n into c;
+  return c;
+end $$;
+revoke all on function public.jimnote_ask_tick() from public, anon;
+grant execute on function public.jimnote_ask_tick() to authenticated;
