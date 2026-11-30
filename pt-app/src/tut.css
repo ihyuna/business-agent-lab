@@ -48,6 +48,11 @@ body #app .tabbar.sidenav .tt-gp~.nav-help{margin-left:0}
 #app:has(>.tt .tt-prog)>.toast{display:none}
 /* 창이 열린 단계에 말풍선 자리가 모자라면 창을 왼쪽으로 */
 #app.tt-side>.overlay{justify-content:flex-start;padding-left:40px}
+/* 옆에도 자리가 없으면(아이패드 세로·폰) 창을 위로, 말풍선은 창 아래에. 그래도 모자라면 결과 그림을 뺀다 */
+#app.tt-top>.overlay{align-items:flex-start;padding-top:64px}
+.tt.compact .tt-res{display:none}
+/* 따라 하기 말풍선 맨 아래 '건너뛰기' */
+.tt-skip{display:flex;justify-content:flex-start;margin:8px 0 -6px;border-top:1px solid var(--line,#e3eced);padding-top:4px}.tt-skip .tt-b.l{font-size:13px;padding:6px 2px}
 /* 소개 화면 '먼저 둘러보기' */
 .lp-btns .lp-try{border-color:#0B7A80!important;color:#0B7A80;font-weight:700}
 .lp-hero .lp-try-note{font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0 0}
