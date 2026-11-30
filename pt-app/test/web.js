@@ -58,6 +58,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app > nav.tabbar')),'수업 준비에도 맨 위 메뉴');
    {const open1=/주의사항 · 다음에 확인할 것/.test(await appText(p));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);const closed=!/주의사항 · 다음에 확인할 것/.test(await appText(p))&&/펼치기/.test(await p.textContent('#app .brief'));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);
     ok(open1&&closed&&/주의사항 · 다음에 확인할 것/.test(await appText(p)),'수업 전에 볼 것: 처음부터 펼쳐 있고 접었다 펼 수 있음 (F26)')}
+   ok(((await appText(p)).match(/일 만이에요/g)||[]).length===1,'오래 쉰 날 띠는 한 번만');
    await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.basis({sid,uid:s.exercises[0].uid})},ses);await p.waitForTimeout(150);ok(/무게·횟수 근거/.test(await p.textContent('#app .modal h3')),'근거 창 제목');await noDnum(p,'근거 창');await p.screenshot({path:out+'/w3b-basis.png'});await p.evaluate(()=>__pt.ACT.closeModal());
    await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);cm=await walkCoach(p,'start');ok(cm.length===3,'수업 시작 안내 '+cm.join(', '));
    await p.evaluate(sid=>{__pt.ACT.startSession({sid})},ses);await p.waitForTimeout(200);cm=await walkCoach(p,'live');ok(cm.length===4,'수업 중 안내 '+cm.join(', '));
@@ -109,6 +110,10 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.click('#app [data-act="modal"][data-type="tplRemove"]');await p.waitForTimeout(100);await p.click('#app .modal [data-act="tplRemove"]');await p.waitForTimeout(150);
    ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates.length===0,mid2)&&!!(await p.$('#app .toast [data-act="undoTpl"]')),'루틴 지우기 + 되돌리기 버튼');
    await p.click('#app .toast [data-act="undoTpl"]');await p.waitForTimeout(120);ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates.length===1,mid2),'되돌리기');
+   // 등록 횟수를 안 넣은 회원: 수업 칸에 '1/0 넘음' 대신 회차만
+   {await p.evaluate(mid=>__pt.ACT.modal({type:'schedule',mid}),mid2);await p.waitForTimeout(100);await p.fill('#app .modal input[type=date]',await p.evaluate(()=>__pt.S.today));await p.fill('#app .modal input[type=time]','19:00');await p.click('#app .modal [data-act="saveSchedule"]');await p.waitForTimeout(150);
+    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(150);const t=await p.textContent('#app .pl-mid');ok(/1회/.test(t)&&!/넘음|\/0/.test(t),'등록 횟수 없는 회원 수업 칸: 1회 (넘음 없음)');
+    await p.evaluate(()=>{__pt.S.sessions=__pt.S.sessions.filter(s=>s.status!=='planned');__pt.save()})}
    // PT 연장 (F25), 다음 PT 잡기 (F53)
    await p.evaluate(mid=>{__pt.ACT.go({to:'member',mid});__pt.ACT.modal({type:'addPkg',mid})},mid2);await p.waitForTimeout(100);await p.click('#app .modal [data-act="pkPick"][data-v="10"]');await p.waitForTimeout(80);
    ok(/PT 연장/.test(await p.textContent('#app .modal h3'))&&/0 \/ 0 → 0 \/ 10/.test(await p.textContent('#app .modal .pkprev')),'PT 연장 미리보기');await p.click('#app .modal [data-act="addPkg"]');await p.waitForTimeout(100);

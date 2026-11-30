@@ -89,7 +89,7 @@ function miniCal(d){
   return `<div class="mcal"><div class="hd"><button class="mnav" data-act="calMove" data-dir="-1" aria-label="전달">‹</button><span>${y}. ${mo+1}</span><button class="mnav" data-act="calMove" data-dir="1" aria-label="다음 달">›</button></div><table><tr>${DOW.map(w=>`<th>${w}</th>`).join('')}</tr>${rows}</table></div>`;
 }
 /* 회차 꼬리표: 18/30. 예정·진행 중이면 남은 횟수(이 수업 포함)로 색: 3 노랑 · 2 주황 · 1 빨강 */
-function noBadge(s){const m=M(s.memberId);const n=sessNo(s);if(!n)return '';const T=pkgTotal(m);const live=s.status==='planned'||s.status==='in_progress';
+function noBadge(s){const m=M(s.memberId);const n=sessNo(s);if(!n)return '';const T=pkgTotal(m);if(!T)return `<span class="nob">${n}회</span>`;/* 등록 횟수를 안 넣은 회원: '1/0 넘음' 대신 회차만 */const live=s.status==='planned'||s.status==='in_progress';
   const left=T-n+1;const c=live?leftCls(left):'';const ex=(m.packages||[]).some(p=>p.example);
   return `<span class="nob ${c}" title="${live?`이 수업 포함 남은 횟수 ${Math.max(left,0)}회`:''}${ex?' (등록 횟수는 예시)':''}">${n}/${T}${live&&left<=0?' 넘음':''}</span>`}
 function tlBlock(s,top,h){
@@ -379,7 +379,7 @@ function prepStrip(s,m){
     <div class="tiny muted">${lastCond?`${md(lastCond.date)} 컨디션: ${condLine(lastCond.cond)}`:''}</div>
     ${[...new Set([...prev.slice(0,2),lastSameS].filter(Boolean))].filter(p=>p.memo).map(p=>`<div class="tiny">${md(p.date)} ${esc(splitName(p))} 메모: ${esc(p.memo)}</div>`).join('')}
     ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:'<div class="small">첫 수업이에요.</div>'}</div>`;
-  return `${gap!=null&&gap>=14?`<div class="banner" style="margin-bottom:8px">${gap}일 만이에요. 무게를 낮출지는 트레이너가 정해요.</div>`:''}<div class="strip">${a}${b}${c}</div>`;
+  return `<div class="strip">${a}${b}${c}</div>`; /* 오래 쉰 날 띠는 접어도 보이도록 briefHTML 쪽에 한 번만 둔다 */
 }
 /* v4 (2026-11-05, D78), 2026-11-30 이름 '수업 준비'로 맞춤(F48). 종목마다 지난번 → 판단(올림·유지·내림) → 오늘 무게·횟수 → 근거 한 줄. 맨 위 '수업 전에 볼 것'은 펼쳐 두고 접을 수 있다(F26) */
 function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}

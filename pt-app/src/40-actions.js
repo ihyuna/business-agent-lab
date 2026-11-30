@@ -147,7 +147,7 @@ const ACT={
   saveSchedule:()=>{const o=UI.modal;const m=M(o.mid);const date=fv('sc-d');if(!date)return toast('날짜를 골라 주세요');
     if(o.sid){const s=SES(o.sid);if(s.date!==date||(s.time||'')!==fv('sc-t'))logChange({kind:'moved',sid:s.id,mid:s.memberId,date,from:s.date,fromTime:s.time||'',toTime:fv('sc-t')||'',reason:fv('mv-r')||''});s.date=date;s.time=fv('sc-t');UI.modal=null;clearDraft('sc-d','sc-t');save();toast('날짜만 옮겼어요. 계획은 그대로예요.')}
     else{const tid=fv('sc-s');if(!tid)return toast('루틴 틀에서 루틴을 먼저 만들어 주세요');const time=fv('sc-t');const s=createPlanned(m,date,time,tid);UI.modal=null;if(UI.flags.hiNext===m.id)delete UI.flags.hiNext;clearDraft('sc-d','sc-t','sc-s');save();
-      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name||''} 수업을 잡았어요. 오늘 화면과 달력에도 생겼어요.`,null,3600)}},
+      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name||''} 수업을 잡았어요. 오늘 화면과 캘린더에도 생겼어요.`,null,3600)}},
   // 예정 루틴
   basis:d=>{UI.modal={type:'basis',sid:d.sid,uid:d.uid};UI.flags.basisSeen=true;UI.flags.basisLast=d.uid;UI.edit=null;render()},
   rebasis:d=>{const {s,x}=gx(d);refill(s,x,d.v);if(s.cond)applyCondition(s);save();render()},
