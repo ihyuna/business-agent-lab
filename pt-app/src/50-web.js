@@ -330,6 +330,24 @@ V.onboard=()=>{
   return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div>${dots}<span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
 };
 
+/* ---------- 안내 글 속 기호 (D132, 2026-11-30 이현아님: '기호는 앱 안 기호와 최대한 비슷하게, 어려우면 따옴표') ----------
+   안내 글에 {{이름}}또는 {{이름:글자}}를 쓰면, 앱의 진짜 버튼·표시와 같은 클래스로 작게 그린다.
+   그래서 두 디자인(기록부·애플)과 다크 모드에서도 화면에 보이는 모양과 같다. 눌리지는 않는다(.sy).
+   앱에 없는 표시(경로 '›', 사파리 버튼 등)는 기호 대신 따옴표로 쓴다. */
+const SYM={
+ '?':()=>'<span class="sy sy-help">?</span>',
+ '…':()=>'<span class="btn ghost more sy">…</span>',
+ cal:()=>{const [y,m]=String((S&&S.today)||'').split('-');return `<span class="sy sy-cal"><i>‹</i>${y?`${+y}. ${+m}`:''}<i>›</i></span>`},
+ dot:()=>'<span class="sy sy-day">12</span>',
+ p:a=>`<span class="btn primary sy">${a}</span>`,
+ s:a=>`<span class="btn small sy">${a}</span>`,
+ fold:()=>'<span class="btn ghost small sy">접기 ▴</span>',
+ up:()=>'<span class="judge j-up sy">무게 ↑</span>', keep:()=>'<span class="judge j-keep sy">유지</span>', down:()=>'<span class="judge j-down sy">무게 ↓</span>', find:()=>'<span class="judge j-find sy">무게 찾기</span>',
+ tag:a=>`<span class="tag sy">${a}</span>`,
+ cond:a=>`<span class="setchip a-cond sy">${a}</span>`, live:a=>`<span class="setchip a-live sy">${a}</span>`,
+ qkg:()=>'<span class="setchip nowt sy"><i class="qw">?</i>kg</span>'};
+function symFill(s){return String(s).replace(/\{\{([^}:]+)(?::([^}]*))?\}\}/g,(m,k,a)=>SYM[k]?SYM[k](a):m)}
+
 /* ---------- 화면 하나씩 짚어 보기 (D77 → D127) ----------
    예전에는 화면을 처음 열 때 저절로 여러 장이 나왔다. 2026-11-30 부터 처음에는 한 장(51-tut FIRST)만 나오고,
    이 여러 장은 ? 도움말의 '이 화면 하나씩 짚어 보기'를 눌렀을 때만 나온다. 글은 무엇을 누르면 무엇이 생기는지까지 쓴다(피드백 58·60번).
@@ -337,13 +355,13 @@ V.onboard=()=>{
 const COACH={
  today:[
   {q:'.pl-mid',t:'오늘 수업',d:'오늘 잡힌 PT가 시간순으로 있어요. 수업 칸을 누르면 그 회원의 수업 준비 화면이 열려요.'},
-  {q:'.pl-mid .blk .more',t:'수업 메뉴 (…)',d:'수업 칸 오른쪽의 … 버튼을 누르면 수업을 다른 날·시간으로 옮기거나, 취소나 미출석으로 남길 수 있어요. 고른 이유도 기록에 같이 남아요.'},
-  {q:'.mcal',t:'캘린더',d:'날짜 아래에 점이 있으면 그날 PT가 잡혀 있다는 뜻이에요. 날짜를 누르면 그날 수업이 가운데에 나오고, ‹ › 버튼으로 지난달과 다음 달로 넘어가요.'},
+  {q:'.pl-mid .blk .more',t:'수업 메뉴 {{…}}',d:'수업 칸 오른쪽의 {{…}} 버튼을 누르면 수업을 다른 날·시간으로 옮기거나, 취소나 미출석으로 남길 수 있어요. 고른 이유도 기록에 같이 남아요.'},
+  {q:'.mcal',t:'캘린더',d:'날짜 아래에 {{dot}}처럼 점이 있으면 그날 PT가 잡혀 있다는 뜻이에요. 날짜를 누르면 그날 수업이 가운데에 나오고, 맨 위 {{cal}}의 양쪽 화살표로 지난달과 다음 달로 넘어가요.'},
   {q:'.rstat',t:'최근 30일 수업 현황',d:'최근 30일 동안 수업을 완료·취소·미출석한 횟수와 취소율이에요.'},
   {q:'.recent-sec',t:'최근 수업 기록',d:'최근 수업이 날짜순으로 있어요. 수업을 누르면 그날 기록이 바로 열려요. 위의 완료·취소·미출석·옮김 버튼을 누르면 그 상태의 수업만 남아요.'},
-  {q:'.tabbar [data-v="members"]',t:'회원',d:'회원 탭에서 + 회원으로 회원을 넣고, 회원 기록부에서 다음 PT를 잡아요.'}],
+  {q:'.tabbar [data-v="members"]',t:'회원',d:'회원 탭에서 {{p:+ 회원}}으로 회원을 넣고, 회원 기록부에서 다음 PT를 잡아요.'}],
  members:[
-  {q:'.btn',has:'+ 회원',t:'회원 넣기',d:'+ 회원을 누르고 회원 이름(또는 부르는 이름)과 목표를 적은 뒤 넣기를 눌러요. 넣으면 그 회원의 기록부가 바로 생겨요.'},
+  {q:'.btn',has:'+ 회원',t:'회원 넣기',d:'{{p:+ 회원}}을 누르고 회원 이름(또는 부르는 이름)과 목표를 적은 뒤 넣기를 눌러요. 넣으면 그 회원의 기록부가 바로 생겨요.'},
   {q:'.f-prog, .list',t:'회원 명부',d:'회원 이름을 누르면 그 회원의 기록부가 열려요. 다음 PT, 지난 수업, 총 수업 횟수, 주의사항 수를 한 줄로 봐요.'}],
  member:[
   {q:'.f-cap',has:'Ⅰ.',pair:1,t:'회원 정보',d:'첫 수업, 마지막 수업, 다음 PT, 총 수업 횟수와 회차를 한눈에 봐요.'},
@@ -354,18 +372,18 @@ const COACH={
   {q:'.f-cap',has:'Ⅳ.',pair:1,t:'다음 PT 계획',d:'다음 PT 잡기로 날짜와 루틴을 고르면, 그 루틴의 종목이 다음 수업 준비에 미리 들어가요.'},
   {q:'.f-cap',has:'Ⅴ.',pair:1,t:'PT 일지',d:'수업을 누르면 그날 종목별 세트가 펼쳐져요. 펼친 수업에서 종목을 누르면 그 종목의 무게·횟수가 다음 PT 계획에 그대로 들어가요.'}],
  prep:[
-  {q:'.brief',t:'수업 전에 볼 것',d:'지난 수업이 며칠 전인지, 주의사항, 다음에 확인할 것, 목표가 맨 위에 펼쳐져 있어요. 다 봤으면 접기를 눌러 아래 표를 넓게 봐요.'},
-  {q:'.prep-head',t:'표 읽는 순서',d:'왼쪽부터 지난번 한 것 → 오늘은(무게 ↑·유지·↓) → 오늘 할 세트(무게 × 횟수)예요.'},
-  {q:'.pe-sets',t:'오늘 할 세트',d:'미리 채운 무게·횟수는 앱의 제안이에요. 숫자를 누르면 고칠 수 있고, 고친 값이 오늘의 계획이 돼요.'},
+  {q:'.brief',t:'수업 전에 볼 것',d:'지난 수업이 며칠 전인지, 주의사항, 다음에 확인할 것, 목표가 맨 위에 펼쳐져 있어요. 다 봤으면 {{fold}}를 눌러 아래 표를 넓게 봐요.'},
+  {q:'.prep-head',t:'표 읽는 순서',d:'왼쪽부터 지난 수업 기록 → 오늘은 → 오늘 할 세트(무게 × 횟수) 칸이에요. \'오늘은\' 칸에는 지난번과 견준 {{up}} {{keep}} {{down}}이 보이고, 기록이 없으면 {{find}}예요.'},
+  {q:'.pe-sets',t:'오늘 할 세트',d:'미리 채운 무게·횟수는 앱의 {{tag:제안}}이에요. 숫자를 누르면 고칠 수 있고, 고친 값이 오늘의 계획이 돼요.'},
   {q:'.pe-why',t:'근거',d:'제안이 어떤 기록에서 나왔는지 한 줄로 보여요. 근거 보기를 누르면 참고한 기록과 계산을 자세히 봐요.'},
-  {q:'.plan-ex .more',t:'더보기 (…)',d:'누르면 근거 보기, 다른 종목으로 바꾸기, 오늘 계획에서 빼기를 할 수 있어요.'},
+  {q:'.plan-ex .more',t:'더보기 {{…}}',d:'누르면 근거 보기, 다른 종목으로 바꾸기, 오늘 계획에서 빼기를 할 수 있어요.'},
   {q:'.btn.primary',last:1,t:'수업 시작',d:'준비가 끝나면 이 버튼으로 수업 시작 화면에 가요.'}],
  start:[
   {q:'h2',has:'컨디션',up:'.card',t:'컨디션',d:'모두 평소로 골라져 있어요. 다를 때만 눌러요.'},
-  {q:'h2',has:'오늘 무게·횟수',up:'.card',t:'오늘 무게·횟수',d:'수면 · 피로 · 근육통이 나쁨이면 메인 · 보조 종목의 제안이 주황색으로 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요.'},
+  {q:'h2',has:'오늘 무게·횟수',up:'.card',t:'오늘 무게·횟수',d:'수면 · 피로 · 근육통이 나쁨이면 메인 · 보조 종목의 제안이 {{cond:주황색}}으로 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요.'},
   {q:'[data-act="startSession"]',t:'시작',d:'시작을 누른 시각부터 수업 시계가 가요.'}],
  live:[
-  {q:'.sets',t:'세트 기록',d:'계획대로 했으면 그대로만 눌러요. 다르면 그 자리에서 숫자를 고쳐요. 앞 세트 결과로 남은 세트가 바뀌면 보라색이 되고, 누르면 원래 숫자로 돌릴 수 있어요.'},
+  {q:'.sets',t:'세트 기록',d:'계획대로 했으면 그대로만 눌러요. 다르면 그 자리에서 숫자를 고쳐요. 앞 세트 결과로 남은 세트가 바뀌면 {{live:보라색}}이 되고, 누르면 원래 숫자로 돌릴 수 있어요.'},
   {q:'.timebar',t:'남은 시간',d:'지금 시각과 끝까지 남은 시간이에요. 빠듯하면 빨개지고, 뺄 수 있는 종목에 표시가 붙어요.'},
   {q:'.next',t:'다음 종목',d:'이 종목이 끝나면 눌러서 다음 종목으로 가요. 위쪽 종목 버튼으로 아무 종목이나 골라도 돼요.'},
   {q:'.sw',t:'스톱워치',d:'휴식 시간이나 버티기 시간을 잴 때 써요. 랩을 누르면 아래에 쌓여요.'}],
@@ -420,7 +438,7 @@ function guideAfter(){
   const n=live.length,i=UI.cm.i;
   const div=document.createElement('div');div.className='cm';
   div.innerHTML=`<div class="cm-hole" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>
-   <div class="cm-card" role="dialog" aria-label="화면 안내" style="left:${cx}px;top:${cy}px;width:${CW}px"><div class="cm-n">${i+1} / ${n}</div><b>${esc(st.t)}</b><p>${esc(st.d)}</p>
+   <div class="cm-card" role="dialog" aria-label="화면 안내" style="left:${cx}px;top:${cy}px;width:${CW}px"><div class="cm-n">${i+1} / ${n}</div><b>${symFill(esc(st.t))}</b><p>${symFill(esc(st.d))}</p>
    <div class="cm-b"><button class="cm-skip" data-act="coachSkip">닫기</button><span></span>${i>0?'<button class="cm-prev" data-act="coachPrev">이전</button>':''}<button class="cm-next" data-act="coachNext">${i===n-1?'다 봤어요':'다음'}</button></div></div>`;
   app.appendChild(div);
 }
