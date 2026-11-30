@@ -1523,6 +1523,82 @@ body #device.chart.dark:not(.apple) .lp-mrow.h{background:var(--soft)}
 body #device.chart.dark:not(.apple) :is(.lp-mh span,.lp-st b){color:var(--navy)}
 body #device.chart.dark:not(.apple) .au-msg{background:var(--bad-soft);color:var(--bad)}
 body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);color:var(--navy)}
+/* ---- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (D124, 정지 화면 11장 그대로) ----
+   .tt 는 #app 안 전체를 덮는 층. 밝힌 곳(.tt-hole) 밖은 투명한 막(.tt-blk)이 눌림을 받아 말풍선을 흔든다.
+   창(모달)이 열린 단계에는 막이 없어서 창을 그대로 쓴다. */
+.tt{position:absolute;inset:0;z-index:260;pointer-events:none}
+.tt-dim{position:absolute;inset:0;background:rgba(8,22,26,.58);pointer-events:auto}
+.tt-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,22,26,.58),0 0 0 3px #ffe15a,0 0 18px 6px rgba(255,225,90,.55);pointer-events:none}
+.tt-blk{position:absolute;pointer-events:auto;background:transparent}
+.tt-kb{position:absolute;width:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));pointer-events:none}
+.tt-kb svg{width:100%;height:auto;display:block}
+.tt-bub{position:absolute;box-sizing:border-box;background:var(--panel,#fff);color:var(--ink,#14232a);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.55;pointer-events:auto;max-height:calc(100% - 70px);overflow:auto}
+.tt-bub h4{margin:0 0 6px;font-size:18px;color:#0B5C61;letter-spacing:-.01em}
+.tt-bub p{margin:0 0 8px}
+.tt-bub ul{margin:4px 0 0;padding-left:18px}.tt-bub li{margin:0 0 4px}
+.tt-bub .sm{font-size:12.5px;color:var(--muted,#5b6b72);margin:6px 0 0}
+.tt-bub mark{background:linear-gradient(transparent 45%,#ffe15a 45%);color:inherit;padding:0 1px}
+.tt-bub .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;align-items:center}
+.tt-bub .btns .sp{flex:1}
+.tt-b{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;background:#0B7A80;color:#fff;cursor:pointer}
+.tt-b.g{background:#eef4f5;color:#0B5C61}
+.tt-b.l{background:none;color:var(--muted,#5b6b72);font-weight:500;padding:9px 4px}
+.tt-b[disabled]{opacity:.45;cursor:default}
+.tt-bub.k-t,.tt-bub.k-b,.tt-bub.k-l,.tt-bub.k-r,.tt-bub.k-tr{overflow:visible}
+.tt-bub.k-t:after,.tt-bub.k-b:after,.tt-bub.k-l:after,.tt-bub.k-r:after,.tt-bub.k-tr:after{content:'';position:absolute;width:18px;height:18px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.tt-bub.k-t:after{left:var(--ax,40px);top:-7px}.tt-bub.k-tr:after{left:var(--ax,360px);top:-7px}
+.tt-bub.k-b:after{left:var(--ax,40px);bottom:-7px}
+.tt-bub.k-l:after{left:-7px;top:var(--ay,28px)}.tt-bub.k-r:after{right:-7px;top:var(--ay,28px)}
+.tt-res{margin:10px 0 2px;border:1px solid #d7e3e5;border-radius:12px;overflow:hidden;background:#f6fafa}
+.tt-res .cap{font-size:12px;font-weight:700;color:#0B5C61;padding:6px 10px;background:#e9f4f4}
+.tt-res img{display:block;width:100%;height:auto}
+.tt-res .src{font-size:11px;color:var(--muted,#5b6b72);padding:4px 10px 5px}
+.tt-prog{position:absolute;bottom:14px;right:16px;background:var(--panel,#fff);border-radius:999px;padding:7px 8px 7px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13.5px;font-weight:600;color:var(--ink,#14232a);white-space:nowrap;pointer-events:auto}
+.tt-prog b{font-weight:700}
+.tt-prog .st{display:flex;gap:6px;align-items:center}
+.tt-prog .st i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;background:#e3eced;color:#5b6b72}
+.tt-prog .st.on i{background:#0B7A80;color:#fff}.tt-prog .st.done i{background:#2f9e6a;color:#fff}
+.tt-prog .st.on{color:#0B5C61}.tt-prog .st:not(.on){color:#7b8a90;font-weight:500}
+.tt-prog .sk{border:0;background:#eef4f5;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:#5b6b72;cursor:pointer}
+.tt-ok{display:inline-block;background:#2f9e6a;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;margin-left:6px;vertical-align:2px}
+/* 맨 위 메뉴: 둘러보기 중 · ? */
+body #app .tabbar.sidenav .tt-gp{display:inline-flex;align-items:center;gap:8px;margin:auto 10px auto auto;background:#e6f3f3;color:#0B5C61;border-radius:999px;padding:4px 5px 4px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+body #app .tabbar.sidenav .tt-gp button{flex:none;height:auto;background:#0B7A80;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;box-shadow:none}
+body #app .tabbar.sidenav .tt-gp+.nav-help{margin-left:0}
+body #app .tabbar.sidenav button.nav-help{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;margin:auto 8px auto auto;border-radius:50%;border:1.5px solid #0B7A80;color:#0B7A80;background:var(--panel,#fff);font-weight:800;font-size:14px;box-shadow:none}
+body #app .tabbar.sidenav button.nav-help.on{background:#0B7A80;color:#fff}
+body #app .tabbar.sidenav button.nav-help.glow{box-shadow:0 0 0 3px #ffe15a,0 0 16px 6px rgba(255,225,90,.7)}
+body #app .tabbar.sidenav .tt-gp~.nav-help{margin-left:0}
+/* 따라 하는 동안 알림(토스트)은 말풍선이 대신 말한다 */
+#app:has(>.tt .tt-prog)>.toast{display:none}
+/* 창이 열린 단계에 말풍선 자리가 모자라면 창을 왼쪽으로 */
+#app.tt-side>.overlay{justify-content:flex-start;padding-left:40px}
+/* 소개 화면 '먼저 둘러보기' */
+.lp-btns .lp-try{border-color:#0B7A80!important;color:#0B7A80;font-weight:700}
+.lp-hero .lp-try-note{font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+.au-carry{margin:-6px 0 14px;padding:9px 12px;border-radius:3px;background:#e6f3f3;color:#0B5C61;font-size:13px;line-height:1.5}
+/* 다크 */
+#device.dark .tt-bub h4,#device.dark .tt-res .cap{color:var(--accent)}
+#device.dark .tt-bub mark{background:linear-gradient(transparent 45%,rgba(255,225,90,.38) 45%)}
+#device.dark .tt-res{background:var(--soft);border-color:var(--line2)}#device.dark .tt-res .cap{background:var(--hd,var(--soft))}
+#device.dark .tt-b.g,#device.dark .tt-prog .sk{background:var(--soft);color:var(--ink)}
+#device.dark .tt-prog .st i{background:var(--soft);color:var(--muted)}#device.dark .tt-prog .st.on{color:var(--accent)}
+#device.dark .tt-prog .st.on i{background:#0B7A80;color:#fff}#device.dark .tt-prog .st.done i{background:#2f9e6a;color:#fff}
+body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:var(--accent-soft,#16474a);color:var(--ink)}
+/* 움직임: 화면은 밝게 → 케틀벨이 오른쪽에서 쓱 → 배경이 천천히 어두워짐 → 말풍선. 다음 단계는 짧게 */
+@keyframes tt-fade{from{opacity:0}to{opacity:1}}
+@keyframes tt-in{from{opacity:0;transform:translateX(140px)}to{opacity:1;transform:none}}
+@keyframes tt-pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tt-hop{0%,100%{transform:none}40%{transform:translateY(-8px)}}
+@keyframes tt-shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.tt.anim .tt-dim,.tt.anim .tt-hole{animation:tt-fade .28s ease-out both}
+.tt.anim .tt-bub{animation:tt-pop .26s .1s ease-out both}
+.tt.anim .tt-kb{animation:tt-hop .5s .15s ease-out both}
+.tt.hello.anim .tt-kb{animation:tt-in .55s .35s cubic-bezier(.2,.9,.3,1.15) both}
+.tt.hello.anim .tt-dim{animation:tt-fade .9s .8s ease-out both}
+.tt.hello.anim .tt-bub{animation:tt-pop .32s 1.4s ease-out both}
+.tt-bub.shake{animation:tt-shake .38s ease-out}
+@media (prefers-reduced-motion:reduce){.tt *,.tt.anim *{animation:none!important}}
 </style>
 <script>
 (()=>{
@@ -3203,7 +3279,7 @@ const NAV_IC={today:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
  search:`<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`,
  settings:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>`};
 function tabBar(cur){return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${kbIcon(26)}</div>${[['today','오늘','tab'],['members','회원','tab']].map(([v,l,a])=>`<button class="${cur===v?'on':''}" data-act="${a}" data-v="${v}">${NAV_IC[v]}${l}</button>`).join('')}
-  <button class="${cur==='search'?'on':''}" data-act="go" data-to="search">${NAV_IC.search}검색</button><span class="sp"></span><button class="${cur==='settings'?'on':''}" data-act="go" data-to="settings">${NAV_IC.settings}설정</button></nav>`}
+  <button class="${cur==='search'?'on':''}" data-act="go" data-to="search">${NAV_IC.search}검색</button><span class="sp"></span>${typeof navExtra==='function'?navExtra():''}<button class="${cur==='settings'?'on':''}" data-act="go" data-to="settings">${NAV_IC.settings}설정</button></nav>`}
 /* 파스텔 꼬리표: 같은 글자는 늘 같은 색 */
 function hueOf(t){let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return 'c'+(h%6+1)}
 const pill=(t,cls)=>`<span class="pill ${cls||hueOf(t)}">${esc(t)}</span>`;
@@ -4565,7 +4641,7 @@ const ACT={
   /* '+ 회원' = 회원 넣기 창 (사용자 피드백 1차 F29). 예전에는 누르자마자 '새 회원'을 만들고 뒤로 가기 길에 기록부를 끼워 넣었다 */
   newMember:()=>{clearDraft('nm-name','nm-goal','nm-part','nm-caution');UI.modal={type:'newMember'};UI.edit=null;render();document.querySelector('#app [data-k="nm-name"]')?.focus()},
   addMember:()=>{const name=fv('nm-name').trim();if(!name)return toast('이름을 적어 주세요');
-    const m={id:uid('m'),code:name,goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[]};
+    const m={id:uid('m'),code:name,goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[],packages:[]}; // packages:[] 이 없으면 다시 열 때 예시 30회가 붙었다
     const g=fv('nm-goal').trim();if(g)m.goals.push({id:uid('g'),text:g,start:todayIso()});
     const ct=fv('nm-caution').trim();if(ct)m.cautions.push({id:uid('c'),part:fv('nm-part')||guessPart(ct),text:ct,since:todayIso(),status:'open'});
     S.members.push(m);clearDraft('nm-name','nm-goal','nm-part','nm-caution');save();saveScroll();
@@ -4825,10 +4901,10 @@ let pushT=null;
 function webSave(){
   if(!S||S._fresh||!AUTH.user) return;
   LS.set(dataKey(AUTH.user.id),JSON.stringify(S));
-  if(AUTH.mode==='cloud'){AUTH.sync='pending';LS.set(dataKey(AUTH.user.id)+'-dirty','1');clearTimeout(pushT);pushT=setTimeout(pushCloud,1500)}
+  if(AUTH.mode==='cloud'&&!AUTH.user.guest){AUTH.sync='pending';LS.set(dataKey(AUTH.user.id)+'-dirty','1');clearTimeout(pushT);pushT=setTimeout(pushCloud,1500)}
 }
 async function pushCloud(){
-  if(AUTH.mode!=='cloud'||!AUTH.user||!AUTH.sb||!S||S._fresh) return;
+  if(AUTH.mode!=='cloud'||!AUTH.user||AUTH.user.guest||!AUTH.sb||!S||S._fresh) return;
   if(!navigator.onLine){AUTH.sync='offline';syncBadge();return}
   AUTH.sync='saving';syncBadge();
   const at=new Date().toISOString();
@@ -4838,11 +4914,11 @@ async function pushCloud(){
 }
 function syncBadge(){const el=document.querySelector('#app .sync-state');if(el)el.outerHTML=syncHTML()}
 function syncHTML(){
-  if(AUTH.mode!=='cloud') return `<span class="sync-state tiny muted">이 기기에 저장</span>`;
+  if(AUTH.mode!=='cloud'||(AUTH.user&&AUTH.user.guest)) return `<span class="sync-state tiny muted">이 기기에 저장</span>`;
   const t={saved:'클라우드에 저장됨',pending:'저장 대기',saving:'저장 중…',offline:'인터넷 없음 · 연결되면 저장',error:'저장 못 함 · 다시 시도해요'}[AUTH.sync]||'';
   return `<span class="sync-state tiny ${AUTH.sync==='error'?'bad':'muted'}">${t}</span>`;
 }
-window.addEventListener('online',()=>{if(AUTH.mode==='cloud'&&LS.get(dataKey(AUTH.user?.id)+'-dirty'))pushCloud()});
+window.addEventListener('online',()=>{if(AUTH.mode==='cloud'&&AUTH.user&&!AUTH.user.guest&&LS.get(dataKey(AUTH.user?.id)+'-dirty'))pushCloud()});
 
 /* ---------- 계정 ---------- */
 async function sha(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -4877,10 +4953,13 @@ async function loadUserData(){
   return local;
 }
 async function enterAccount(){
-  LS.set('jimnote-last-user',JSON.stringify(AUTH.user)); const nm=UI.draft.obName;
+  LS.set('jimnote-last-user',JSON.stringify(AUTH.user)); LS.del('jimnote-guest-on'); const nm=UI.draft.obName;
   const st=await loadUserData();
   if(st&&st.v===3){S=st;delete S._fresh;S.today=realToday();S.profile=S.profile||{};ensurePackages();resetUI(S.profile.onboarded?'today':'onboard')}
-  else{S=emptyState();S._fresh=true;resetUI('onboard');UI.cur.ob=0;if(nm)UI.draft.obName=nm}
+  else{const c=carryTake(); // 먼저 둘러보기에서 넣은 기록을 새 계정으로 (D124)
+    if(c){S=c;S.today=realToday();S.profile.onboarded=false;ensurePackages();save();resetUI('onboard');UI.cur.ob=0;UI.cur.carried=[S.members.length,S.sessions.length]}
+    else{S=emptyState();S._fresh=true;resetUI('onboard');UI.cur.ob=0}
+    if(nm)UI.draft.obName=nm}
   render({noSave:true});
 }
 async function signUp(email,pw,name){
@@ -4917,6 +4996,7 @@ function authErr(e){const m=String(e.message||e);
   if(/rate limit/i.test(m)) return '잠깐 뒤에 다시 해 주세요';
   return '잘 안 됐어요: '+m}
 async function signOut(){
+  if(AUTH.user&&AUTH.user.guest){LS.del('jimnote-guest-on');AUTH.user=null;S=emptyState();S._fresh=true;resetUI('landing');render({noSave:true});return} // 둘러보기 노트는 이 기기에 남는다
   clearTimeout(pushT); if(AUTH.mode==='cloud'&&AUTH.user&&LS.get(dataKey(AUTH.user.id)+'-dirty')) await pushCloud();
   if(AUTH.mode==='local') LS.del('jimnote-session'); else if(AUTH.sb) await AUTH.sb.auth.signOut();
   LS.del('jimnote-last-user'); AUTH.user=null; S=emptyState(); S._fresh=true; resetUI('landing'); render({noSave:true});
@@ -4945,8 +5025,9 @@ ACT.doAuth=async d=>{
     const first=bad.find(([,m])=>m); if(first){UI.cur.authMsg='';const el=document.querySelector(`#app input[data-d="${first[0]}"]`);if(el)el.focus();return}
   }
   UI.cur.authBusy=true; UI.cur.authMsg=''; render({noSave:true}); let r;
+  if(d.v==='signup') carryMark(email); // 둘러보기 중이면 가입한 계정으로 옮길 표시 (메일 확인 뒤 처음 로그인할 때도)
   try{r=d.v==='signup'?await signUp(email,pw,name):await signIn(email,pw)}catch(e){r='잘 안 됐어요. 잠깐 뒤에 다시 해 주세요'}
-  UI.cur.authBusy=false;
+  UI.cur.authBusy=false; if(d.v==='signup'&&r&&r!=='CHECK_MAIL') LS.del('jimnote-carry');
   if(r==='CHECK_MAIL'){UI.cur.authMsg=`ok:${normEmail(email)}로 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.`;UI.cur.authTab='login';render({noSave:true});return}
   if(r){UI.cur.authMsg=r;render({noSave:true});return}
   delete UI.draft['au-pw']; delete UI.draft['au-pw2']; for(const k of ['au-email','au-pw','au-pw2']) delete UI.cur['fm-'+k]; await enterAccount();
@@ -4968,7 +5049,7 @@ ACT.obNext=()=>{
 ACT.obBack=()=>{UI.cur.ob=0;render({noSave:true})};
 /* 처음 설정이 끝나면 빈 노트로 시작한다 (2026-11-23 이현아님: 예시 데이터 고르기 빼기). 백업은 설정에서 불러온다 */
 ACT.obFinish=()=>{
-  const prof={name:UI.draft.obName||'',gym:UI.draft.obGym||'',onboarded:true,since:realToday(),coach:{}};
+  const prof={name:UI.draft.obName||'',gym:UI.draft.obGym||'',onboarded:true,since:(S.profile&&S.profile.since)||realToday(),coach:(S.profile&&S.profile.coach)||{}}; // 둘러보기에서 옮긴 계정은 본 안내를 그대로
   if(S._fresh) S=emptyState();
   delete S._fresh; S.profile=Object.assign({},S.profile||{},prof); S.today=realToday(); ensurePackages(); save();
   resetUI('today'); render({noSave:true});
@@ -5006,8 +5087,8 @@ const WEB_SETTINGS_ORDER=['account','|','display','guide','|','class','roles','e
 function webSettingsSections(){
   const before=!!(AUTH.user&&LS.get(dataKey(AUTH.user.id)+'-before-import'));
   const lb=S.settings.lastBackup; const P=S.profile||{}; const nm=P.name||'트레이너';
-  const cloud=AUTH.mode==='cloud';
-  return {
+  const cloud=AUTH.mode==='cloud'; const guest=!!(AUTH.user&&AUTH.user.guest);
+  const o={
    account:{ic:['user'],t:'내 계정',sub:'',
     head:on=>`<button class="st-prof${on?' on':''}" data-act="setSec" data-v="account"><span class="st-av">${esc(nm.trim().slice(0,1))}</span><span class="st-tx"><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')}</span></span><span class="st-chev">›</span></button>`,
     body:()=>`<div class="st-hero"><span class="st-av big">${esc(nm.trim().slice(0,1))}</span><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')} · ${cloud?'클라우드 계정':'이 기기 계정'}</span>${syncHTML()}</div>`+
@@ -5026,6 +5107,14 @@ function webSettingsSections(){
      stGroup('',stItem('','버전',`짐노트 ${APP_VER}`)+stItem('','화면 기준','아이패드 9세대 (1080 × 810)')+stItem('','인터넷 없이','한 번 연 뒤에는 인터넷 없이도 열려요'))},
    logout:{t:'로그아웃',head:()=>`<button class="st-row st-out" data-act="logout"><span class="st-tx"><b>로그아웃</b></span></button>`}
   };
+  if(guest){ // 둘러보기 중: 계정 칸은 계정 만들기로, 로그아웃은 처음 화면으로
+   o.account={ic:['user'],t:'내 계정',sub:'',
+    head:on=>`<button class="st-prof${on?' on':''}" data-act="setSec" data-v="account"><span class="st-av">${kbIcon(22)}</span><span class="st-tx"><b>둘러보기 중</b><span>계정 없이 이 기기에 저장</span></span><span class="st-chev">›</span></button>`,
+    body:()=>`<div class="st-hero"><span class="st-av big">${kbIcon(34)}</span><b>둘러보기 중</b>${S.members.length?`<span>${carryText(S.members.length,S.sessions.length,'이가')} 이 기기에 있어요</span>`:''}</div>`+
+     stGroup('',stItem(stIcon('user'),'계정 만들기','계정을 만들면 지금까지 넣은 회원과 수업을 그대로 옮겨요. 다른 기기에서도 이어서 써요.',btn('계정 만들기','goAuth',{v:'signup'},'small primary'))+
+       stItem(stIcon('user'),'이미 계정이 있어요','로그인하면 그 계정의 기록이 열려요. 둘러보며 넣은 기록은 이 기기에 그대로 남아요.',btn('로그인','goAuth',{v:'login'},'small')),'','둘러보기 기록은 이 기기의 이 브라우저에만 있어요.')};
+   o.logout={t:'처음 화면으로',head:()=>`<button class="st-row st-out" data-act="logout"><span class="st-tx"><b>처음 화면으로</b></span></button>`}}
+  return o;
 }
 
 /* ---------- 화면: 소개 ---------- */
@@ -5049,7 +5138,8 @@ V.landing=()=>{
       <div class="lp-eye">PT 트레이너 전용 회원 기록</div>
       <h1>지난 수업 기록이<br>다음 수업의 근거가 되게</h1>
       <p>수첩에 적던 무게·횟수·메모를 그대로 옮기고, 다음 수업 숫자를 근거와 함께 정하세요. 판단은 트레이너가, 기억과 계산은 짐노트가 해요.</p>
-      <div class="lp-btns"><button class="lp-cta" data-act="goAuth" data-v="signup">시작하기</button><button class="lp-ghost" data-act="goAuth" data-v="login">이미 계정이 있어요</button></div>
+      <div class="lp-btns"><button class="lp-cta" data-act="goAuth" data-v="signup">시작하기</button><button class="lp-ghost lp-try" data-act="tryGuest">먼저 둘러보기</button><button class="lp-ghost" data-act="goAuth" data-v="login">이미 계정이 있어요</button></div>
+      <p class="lp-try-note">먼저 둘러보기는 가입 없이 바로 써 보는 거예요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.</p>
     </div>${mock}</section>
     <section class="lp-feats">${LP_FEATS.map(([t,d],i)=>`<div class="lp-f"><h3><span class="lp-n">${i+1}</span>${t}</h3><p>${d}</p></div>`).join('')}</section>
     <section class="lp-flow"><h2>수업 하나의 흐름</h2><div class="lp-steps">${[['오늘','오늘 수업과 회원별 확인할 것'],['수업 준비','지난 기록 → 오늘 무게·횟수'],['수업','컨디션 · 세트 기록 · 다시 맞추기'],['마무리','바뀐 것 · 다음 PT 초안']].map(([a,b],i)=>`<div class="lp-st"><b>${a}</b><span>${b}</span></div>${i<3?'<i>›</i>':''}`).join('')}</div></section>
@@ -5067,10 +5157,12 @@ V.auth=()=>{
   const fm=k=>signup?`<div class="fm" id="fm-${k}" role="alert">${esc(UI.cur['fm-'+k]||'')}</div>`:'';
   const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
   if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
-  return `<div class="lg"><button class="au-back" data-act="goLanding">‹ 짐노트 소개</button><div class="lg-col">
+  const gc=guestCount();
+  return `<div class="lg">${gc?'<button class="au-back" data-act="tryGuest">‹ 둘러보기로 돌아가기</button>':'<button class="au-back" data-act="goLanding">‹ 짐노트 소개</button>'}<div class="lg-col">
     <div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div>
     <div class="lg-sub">${AUTH.mode==='cloud'?'어느 기기에서든 내 계정으로 들어가요':'이 기기 안에서 트레이너마다 계정을 나눠요'}</div>
     <div class="au-tabs"><button class="${tab==='login'?'on':''}" data-act="authTab" data-v="login">로그인</button><button class="${tab==='signup'?'on':''}" data-act="authTab" data-v="signup">계정 만들기</button></div>
+    ${signup&&gc&&(gc.m||gc.s)?`<div class="au-carry">둘러보며 넣은 ${carryText(gc.m,gc.s,'은는')} 계정을 만들면 그대로 옮겨 가요.</div>`:''}
     ${tab==='signup'?inp('au-name','이름','text','홍길동','name'):''}
     ${inp('au-email','이메일','email','trainer@example.com','email',{chk:1,hint:signup?(AUTH.mode==='cloud'?'실제로 받는 이메일을 적어 주세요. 비밀번호를 잊으면 이 메일로 찾아요.':'트레이너마다 계정을 나누는 데 써요. 이 기기 계정은 메일을 보내지 않아요.'):''})}
     ${inp('au-pw','비밀번호','password',signup?'8자 이상':'비밀번호',signup?'new-password':'current-password',{chk:1,eye:1})}
@@ -5087,7 +5179,8 @@ ACT.authKey=()=>{};
 V.onboard=()=>{
   const st=UI.cur.ob||0; const name=UI.draft.obName||'';
   const dots=`<div class="ob-dots">${[0,1].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
-  const body=st===0?`<h2>반가워요! 어떻게 불러 드릴까요?</h2><p class="ob-p">경과기록지와 회원 안내서의 서명 줄에 들어가요.</p>
+  const cr=UI.cur.carried;
+  const body=st===0?`<h2>반가워요! 어떻게 불러 드릴까요?</h2>${cr?`<div class="au-msg ok" style="margin:0 0 16px">둘러보며 넣은 ${carryText(cr[0],cr[1],'을를')} 이 계정으로 옮겼어요.</div>`:''}<p class="ob-p">경과기록지와 회원 안내서의 서명 줄에 들어가요.</p>
     <label class="lg-f"><span>트레이너 이름</span><input data-d="ob-name" value="${esc(name||S.profile.name||'')}" placeholder="예: 윤 트레이너"></label>
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
@@ -5163,6 +5256,8 @@ function coachFind(app,st){
 }
 function guideAfter(){
   const app=document.getElementById('app'); app.querySelector('.cm')?.remove();
+  // 첫 인사 · 따라 하기 · ? 도움말(51-tut)이 먼저. 따라 하는 동안에는 화면 안내를 띄우지 않는다
+  if(tutAfter()||(S.profile&&S.profile.tut&&typeof S.profile.tut==='object')) return;
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||UI.modal||!S.profile) return;
   const key=coachKey(); const steps=COACH[key]; S.profile.coach=S.profile.coach||{};
   if(!steps||S.profile.coach[key]) return;
@@ -5198,12 +5293,226 @@ function webBoot(){
   UI.route={name:'landing'};
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-  authInit().then(()=>{if(AUTH.user)return enterAccount();if(/type=recovery/.test(location.hash))return;render({noSave:true})}).catch(e=>{console.error(e);render({noSave:true})});
+  authInit().then(()=>{if(AUTH.user)return enterAccount();if(LS.get('jimnote-guest-on')==='1')return enterGuest();if(/type=recovery/.test(location.hash))return;render({noSave:true})}).catch(e=>{console.error(e);render({noSave:true})});
   const roll=()=>{const t=realToday();if(t!==day){day=t;S.today=t;if(!S._fresh)save();if(!UI.modal&&!UI.edit)render()}};
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)roll();else if(AUTH.mode==='cloud'&&AUTH.user&&LS.get(dataKey(AUTH.user.id)+'-dirty')){clearTimeout(pushT);pushCloud()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)roll();else if(AUTH.mode==='cloud'&&AUTH.user&&!AUTH.user.guest&&LS.get(dataKey(AUTH.user.id)+'-dirty')){clearTimeout(pushT);pushCloud()}});
   setInterval(()=>{roll();const a=document.activeElement;if(UI.route.name==='live'&&!UI.modal&&!UI.edit&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},30000);
   document.getElementById('app').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-d^="au-"]')){const b=document.querySelector('#app [data-act="doAuth"],#app [data-act="setNewPw"]');if(b)b.click()}});
 }
+const COACH_IMG_SIZE={"today":[1147,278],"goal":[653,366],"prep":[1480,402],"tpl":[1200,660]};
+/* ---------- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (사용자 피드백 1차 F03 F07 F08 F11 F12 F16, 18절 A·C·E·F, D124) ----------
+   - 먼저 둘러보기: 가입 없이 이 기기 안 '둘러보기 노트'로 바로 시작한다. 연습용이 아니라 넣은 회원·수업이 남고,
+     계정을 만들면 그대로 그 계정으로 옮겨 간다(이현아 2026-11-30 "거기서 한거도 저장되어야지 게임 튜토리얼처럼").
+   - 첫 인사: 빈 노트를 처음 열 때 한 번, 케틀벨이 오른쪽에서 나와 인사한다. [같이 해 볼래요]를 누르면 따라 하기.
+   - 따라 하기: ① 회원 넣기 → ② 루틴 만들기 → ③ 다음 PT 잡기 → ④ 수업 준비 열기. 할 곳만 밝고 그곳만 눌린다.
+     새 회원은 루틴이 없으면 다음 PT를 잡을 수 없어서 ②를 넣었다(정지 화면 11장, 2026-11-30).
+     단계마다 '이렇게 돼요' 결과 그림(web/img/coach, 수첩 기록 이00_2로 찍음, test/coach-img.js)을 붙인다.
+   - ? 도움말: 맨 위 메뉴의 ?를 누르면 케틀벨이 그 화면에 무엇이 있는지 알려 준다.
+   상태는 S.profile.hello(첫 인사 봄), S.profile.tut({step,mid,sid} · 'done' · 'skip')에 남는다. */
+const KB_PX=[[3,4,5,6],[2,7],[2,7],[1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8],[1,8],[1,8]];
+let KB_CHAR='';
+function kbChar(){if(KB_CHAR)return KB_CHAR;let r='';KB_PX.forEach((cs,y)=>cs.forEach(x=>{let f='#0B7A80';if((y===5||y===6)&&(x===2||x===7))f='#111';if(y===8&&(x===4||x===5))f='#fff';r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
+  return KB_CHAR=`<svg viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+const TUT_STEPS=['회원 넣기','루틴 만들기','다음 PT 잡기','수업 준비 열기'];
+const isGuest=()=>!!(AUTH.user&&AUTH.user.guest);
+const coachImg=(k,cap)=>{const s=(typeof COACH_IMG_SIZE!=='undefined'&&COACH_IMG_SIZE[k])||[600,300];return `<div class="tt-res"><div class="cap">이렇게 돼요 · ${cap}</div><img src="img/coach/${k}.jpg" width="${s[0]}" height="${s[1]}" alt=""><div class="src">그림은 실제 수첩 기록(이00_2)으로 찍은 예예요.</div></div>`};
+
+/* 맨 위 메뉴 오른쪽: 둘러보기 중 표시와 ? (30-views tabBar 가 부른다) */
+function navExtra(){
+  if(!AUTH.user) return '';
+  return (isGuest()?`<span class="tt-gp">둘러보기 중 · 여기서 넣은 기록은 남아요<button data-act="goAuth" data-v="signup">계정 만들기</button></span>`:'')+
+    `<button class="nav-help${UI.help?' on':''}" data-act="help" aria-label="이 화면 도움말">?</button>`;
+}
+
+/* ---------- 먼저 둘러보기 (둘러보기 노트) ---------- */
+function guestId(){let g=LS.get('jimnote-guest');if(!g){g=uid('guest');LS.set('jimnote-guest',g)}return g}
+function enterGuest(){
+  const id=guestId(); AUTH.user={id,email:'',guest:true}; LS.set('jimnote-guest-on','1');
+  let st=null;try{st=JSON.parse(LS.get(dataKey(id))||'null')}catch(e){}
+  if(st&&st.v===3){S=st;delete S._fresh;S.today=realToday();S.profile=S.profile||{};ensurePackages()}
+  else{S=emptyState();S.profile={name:'',gym:'',onboarded:true,since:realToday(),coach:{},guest:true};save()}
+  resetUI('today'); render({noSave:true});
+}
+ACT.tryGuest=()=>enterGuest();
+/* 가입하면 둘러보기 노트를 그 계정으로 옮긴다. 메일 확인이 필요한 클라우드 가입이면 처음 로그인할 때 옮긴다 */
+function carryMark(email){if(!isGuest())return;let st=null;try{st=JSON.parse(LS.get(dataKey(AUTH.user.id))||'null')}catch(e){}
+  if(st&&(st.members.length||st.sessions.length))LS.set('jimnote-carry',JSON.stringify({gid:AUTH.user.id,email:normEmail(email)}))}
+function carryTake(){ // enterAccount 에서 새 계정(기록 없음)일 때만
+  let c=null;try{c=JSON.parse(LS.get('jimnote-carry')||'null')}catch(e){} if(!c||!AUTH.user||c.email!==normEmail(AUTH.user.email)) return null;
+  let st=null;try{st=JSON.parse(LS.get(dataKey(c.gid))||'null')}catch(e){} if(!st||st.v!==3) return null;
+  LS.del('jimnote-carry');LS.del(dataKey(c.gid));LS.del('jimnote-guest');LS.del('jimnote-guest-on');
+  delete st._fresh; st.profile=Object.assign({},st.profile||{}); delete st.profile.guest;
+  st.profile.name=UI.draft.obName||st.profile.name||''; st.profile.hello=true; return st;
+}
+function guestCount(){if(!isGuest())return null;return {m:S.members.length,s:S.sessions.length}}
+/* '회원 2명과 수업 1개는' 처럼. j = 받침 있을 때·없을 때 조사 두 글자 (은는, 을를, 이가) */
+const carryText=(m,s,j)=>m?`회원 ${m}명${s?`과 수업 ${s}개`:''}${s?j[1]:j[0]}`:'';
+
+/* ---------- 그리기 도우미 (#app 안 좌표) ---------- */
+function ttRect(el){const app=document.getElementById('app');const ar=app.getBoundingClientRect();const k=ar.width/app.offsetWidth||1;const r=el.getBoundingClientRect();return {x:(r.left-ar.left)/k,y:(r.top-ar.top)/k,w:r.width/k,h:r.height/k}}
+function ttUnion(a,b){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}}
+function ttScroll(el){const sc=el.closest('[data-sk],.scroll');if(!sc)return;const er=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.top<sr.top+8||er.bottom>sr.bottom-90)sc.scrollTop+=er.top-sr.top-Math.max(40,(sr.height-er.height)/2)}
+const ttQ=q=>{const els=[...document.querySelectorAll('#app '+q)].filter(e=>!e.closest('.tt,.cm')&&e.getClientRects().length);return els[0]||null};
+const prog=n=>`<div class="tt-prog"><b>따라 해 보기</b>${TUT_STEPS.map((t,i)=>`<span class="st ${i<n?'done':i===n?'on':''}"><i>${i<n?'✓':i+1}</i>${t}</span>`).join('')}<button class="sk" data-act="ttSkip">건너뛰기</button></div>`;
+const okTag=n=>`<span class="tt-ok">${'①②③④'[n]} 완료</span>`;
+/* o: {hole, html, w, prog, dim, side, key, block, kb} */
+function ttDraw(o){
+  const app=document.getElementById('app'); const W=app.offsetWidth,H=app.offsetHeight;
+  const d=document.createElement('div'); d.className='tt'+(o.cls?' '+o.cls:''); const P=6;
+  let h=o.hole?{x:Math.max(2,o.hole.x-P),y:Math.max(2,o.hole.y-P),w:o.hole.w+2*P,h:o.hole.h+2*P}:null;
+  let inner='';
+  if(h){inner+=`<div class="tt-hole" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`;
+    if(o.block!==false){const R=[[0,0,W,h.y],[0,h.y+h.h,W,H-h.y-h.h],[0,h.y,h.x,h.h],[h.x+h.w,h.y,W-h.x-h.w,h.h]];inner+=R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="ttNudge" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('')}}
+  else if(o.dim) inner+=`<div class="tt-dim"${o.dimAct?` data-act="${o.dimAct}"`:''}></div>`;
+  const bw=o.w||340;
+  inner+=`<div class="tt-bub" style="width:${bw}px">${o.html}</div><div class="tt-kb">${kbChar()}</div>`+(o.prog!=null?prog(o.prog):'');
+  d.innerHTML=inner; app.appendChild(d);
+  const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||84,kh=kw*1.2; kb.style.width=kw+'px';
+  const bottomRoom=o.prog!=null?64:12;
+  let bx,by,side=o.side||'auto';
+  const fitsBelow=h&&h.y+h.h+16+bh<=H-bottomRoom, fitsAbove=h&&h.y-16-bh>=56, fitsRight=h&&h.x+h.w+16+bw<=W-12, fitsLeft=h&&h.x-16-bw>=12;
+  if(o.at){bx=o.at[0];by=o.at[1];side='none'}
+  else if(!h){bx=(W-bw)/2;by=(H-bh)/2;side='none'}
+  else{if(side==='auto')side=fitsBelow?'below':fitsRight?'right':fitsLeft?'left':fitsAbove?'above':'below';
+    if(side==='below'||side==='above'){const cx=h.x+h.w/2;bx=cx>W/2?h.x+h.w-bw:h.x;by=side==='below'?h.y+h.h+16:h.y-16-bh}
+    else{bx=side==='right'?h.x+h.w+16:h.x-16-bw;by=h.y+h.h/2-bh/2}}
+  bx=Math.max(12,Math.min(W-bw-12,bx)); by=Math.max(56,Math.min(H-bh-bottomRoom,by));
+  bub.style.left=bx+'px';bub.style.top=by+'px';
+  if(h&&side!=='none'){const tail={below:'k-t',above:'k-b',right:'k-l',left:'k-r'}[side];bub.classList.add(tail);
+    if(side==='below'||side==='above')bub.style.setProperty('--ax',Math.max(22,Math.min(bw-36,h.x+h.w/2-bx-9))+'px');else bub.style.setProperty('--ay',Math.max(18,Math.min(bh-36,h.y+h.h/2-by-9))+'px')}
+  // 케틀벨: 말풍선 옆, 밝힌 곳을 가리지 않는 쪽
+  const out=(a,x,y)=>!a||x+kw<a.x||x>a.x+a.w||y+kh<a.y||y>a.y+a.h, hit=(x,y)=>out(h,x,y)&&out(o.avoid,x,y);
+  const cands=[[bx-kw-12,by+bh-kh],[bx+bw+12,by+bh-kh],[bx+bw-kw-8,by+bh+8],[bx-kw-12,by],[bx+12,by+bh+8]];
+  let kp=cands.find(([x,y])=>x>=6&&x+kw<=W-6&&y>=50&&y+kh<=H-bottomRoom&&hit(x,y))||cands[0];
+  kb.style.left=Math.max(6,Math.min(W-kw-6,kp[0]))+'px';kb.style.top=Math.max(50,Math.min(H-kh-6,kp[1]))+'px';
+  if(o.key&&UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}
+  return d;
+}
+/* 창(모달)이 열린 단계: 창은 그대로 쓰게 두고, 말풍선은 창 오른쪽에. 자리가 모자라면 창을 왼쪽으로 민다 */
+function ttBeside(o){
+  const app=document.getElementById('app'); const m=app.querySelector(':scope>.overlay .modal'); if(!m) return ttDraw(o);
+  const W=app.offsetWidth; let r=ttRect(m); const bw=o.w||320;
+  if(W-(r.x+r.w)<bw+36){app.classList.add('tt-side');r=ttRect(m)}
+  return ttDraw(Object.assign({},o,{hole:null,dim:false,avoid:r,at:[Math.min(W-bw-12,r.x+r.w+20),Math.max(60,r.y)],prog:o.prog}));
+}
+
+/* ---------- 화면을 그린 뒤 (50-web guideAfter 가 먼저 부른다). 무엇을 그렸으면 true ---------- */
+function tutAfter(){
+  const app=document.getElementById('app'); app.querySelector(':scope>.tt')?.remove(); app.classList.remove('tt-side');
+  if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||!S.profile) return false;
+  const P=S.profile;
+  if(UI.help&&!UI.modal){drawHelp();return true}
+  if(!P.hello){
+    if(S.members.length&&!UI.helloAgain){P.hello=true;save()} // 이미 기록이 있는 계정은 인사 없이
+    else if(!UI.modal){drawHello();return true}
+  }
+  const t=P.tut; if(!t||typeof t!=='object') return false;
+  // 한 일에 따라 단계를 넘긴다
+  if(t.step===0&&S.members.length){t.step=1;t.mid=S.members[S.members.length-1].id;save()}
+  const m=t.mid?M(t.mid):null; if(t.step>=1&&!m){P.tut='skip';save();return false}
+  if(t.step===2){const s=S.sessions.find(x=>x.memberId===t.mid&&x.status==='planned');
+    if(s){t.step=3;t.sid=s.id;save();if(!UI.modal){setTimeout(()=>{UI.toast=null;S.today=s.date;home('today')},0);return true}}}
+  if(t.step===3&&(UI.route.name==='prep'||UI.route.name==='live')&&UI.route.sid===t.sid){t.step=4;save()}
+  const r=UI.route.name, onM=r==='member'&&UI.route.mid===t.mid, modal=UI.modal&&UI.modal.type;
+  if(t.step===4){drawEnd();return true}
+  if(t.step===0){
+    if(modal==='newMember'){ttBeside({w:330,prog:0,key:'0m',html:`<h4>이름만 있어도 돼요</h4><p>회원 이름(또는 부르는 이름)을 적고 <mark>'넣기'</mark>를 눌러요. 목표를 적어 두면 <mark>수업 준비 맨 위에 늘 펼쳐져 있어요.</mark></p><p class="sm">※ 아픈 곳이 있으면 주의할 곳에 적어요. 나중에 회원 기록부에서 더 넣을 수 있어요.</p>${coachImg('goal','수업 준비 맨 위 목표')}`});return true}
+    if(modal) return true;
+    if(r!=='members'){const el=ttQ('nav.tabbar [data-v="members"]');if(!el)return false;ttDraw({hole:ttRect(el),prog:0,key:'0n',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>위의 <mark>'회원'</mark>을 눌러요.</p>`});return true}
+    const el=ttQ('[data-act="newMember"]'); if(!el) return false;
+    ttDraw({hole:ttRect(el),prog:0,key:'0',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>오른쪽 위 <mark>'+ 회원'</mark>을 눌러요. 지금은 이 버튼만 눌려요.</p><p class="sm">수첩 첫 장에 회원 이름을 적는 것과 같아요.</p>`});return true}
+  if(t.step===1){
+    if(modal==='tplPick'){ttBeside({w:300,prog:1,key:'1p',html:`<h4>종목을 골라요</h4><p>찾기 칸에 이름을 적거나 부위 탭에서 골라 <mark>'넣기'</mark>를 눌러요.</p><p class="sm">※ 찾는 종목이 없으면 나중에 설정 › 운동 종목에서 만들어요.</p>`});return true}
+    if(modal) return true;
+    if(r==='templates'&&UI.route.mid===t.mid){
+      if(!m.templates.length){const el=ttQ('[data-act="tplNew"]');if(!el)return false;
+        ttDraw({hole:ttRect(el),prog:1,key:'1n',html:`<h4>② 루틴을 만들어요</h4><p><mark>'+ 루틴'</mark>을 눌러요. 루틴은 하루 수업에 하는 종목 묶음이에요. 예: 하체, 상체, 전신.</p>`});return true}
+      const card=ttQ('.scroll .card'),add=ttQ('.scroll .card > .row [data-type="tplPick"]'); if(!card) return false;
+      let R=ttRect(card); if(add){const a=ttRect(add);R={x:R.x,y:R.y,w:R.w,h:a.y+a.h+8-R.y}}
+      const n=m.templates.reduce((a,x)=>a+x.items.length,0);
+      ttDraw({hole:R,prog:1,key:'1c',w:560,html:`<h4>② 루틴 이름과 종목을 넣어요</h4><p>이름을 적고 <mark>'+ 종목'</mark>으로 종목을 하나씩 넣어요. 종목마다 <mark>역할</mark>(메인·보조·마무리)과 세트 방식만 골라요.</p><p>무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록을 보고 채워져요.</p><p class="sm">※ 루틴이 여러 개면 다음 PT를 잡을 때 차례대로 다음 루틴을 골라 줘요.</p><div class="btns"><span class="sp"></span>${n?'':'<span class="sm">종목을 하나 넣으면 눌러요</span>'}<button class="tt-b" data-act="ttRoutineDone"${n?'':' disabled'}>다 넣었어요</button></div>`});return true}
+    if(onM){const el=ttQ('[data-act="go"][data-to="templates"]');if(!el)return false;
+      ttDraw({hole:ttRect(el),prog:1,key:'1',w:400,html:`<h4>잘했어요! 회원 기록부가 생겼어요 ${okTag(0)}</h4><p>② 이 회원이 하는 <mark>루틴</mark>을 만들어요. 위의 <mark>'루틴 틀'</mark>을 눌러요.</p><p>루틴은 하루 수업에 하는 종목 묶음이에요. 예: 하체, 상체, 전신.</p>${coachImg('tpl','루틴 틀')}`});return true}
+    ttDraw({dim:true,prog:1,key:'1x',html:`<h4>② 루틴을 만들 차례예요</h4><p>${esc(m.code)} 회원 기록부로 돌아가서 이어서 해요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoMember">회원 기록부로</button></div>`});return true}
+  if(t.step===2){
+    if(modal==='schedule'){ttBeside({w:300,prog:2,key:'2m',html:`<h4>날짜와 시간을 골라요</h4><p>첫 수업 날짜와 시간을 고르고 <mark>'잡기'</mark>를 눌러요. 루틴은 방금 만든 루틴이 골라져 있어요.</p><p class="sm">※ 오늘을 고르면 바로 오늘 화면에서 볼 수 있어요.</p>`});return true}
+    if(modal) return true;
+    if(onM){const el=ttQ('[data-act="modal"][data-type="schedule"]');if(!el)return false;ttScroll(el);
+      ttDraw({hole:ttRect(el),prog:2,key:'2',w:380,html:`<h4>루틴이 생겼어요 ${okTag(1)}</h4><p>③ 이제 <mark>'다음 PT 잡기'</mark>로 첫 수업 날짜를 잡아요.</p><p>잡으면 <mark>오늘 화면과 캘린더에 수업이 생기고</mark>, 그 루틴의 종목이 수업 준비에 미리 들어가요.</p>${coachImg('today','오늘 화면')}`});return true}
+    ttDraw({dim:true,prog:2,key:'2x',html:`<h4>③ 다음 PT를 잡을 차례예요</h4><p>${esc(m.code)} 회원 기록부에서 '다음 PT 잡기'를 눌러요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoMember">회원 기록부로</button></div>`});return true}
+  if(t.step===3){
+    if(modal) return true;
+    const s=SES(t.sid); if(!s||s.status!=='planned'){P.tut='done';save();return false}
+    const el=r==='today'&&S.today===s.date?ttQ(`.pl-mid .blk[data-sid="${s.id}"]`):null;
+    if(!el){ttDraw({dim:true,prog:3,key:'3x',html:`<h4>④ 수업 준비를 열 차례예요</h4><p>${md(s.date)} 수업 칸을 눌러 수업 준비를 열어요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoDay">그날 일정으로</button></div>`});return true}
+    ttScroll(el);
+    ttDraw({hole:ttRect(el),prog:3,key:'3',w:380,html:`<h4>방금 잡은 수업이에요 ${okTag(2)}</h4><p>④ 수업 칸을 눌러 <mark>수업 준비</mark>를 열어요. 지난번 한 것을 보고 오늘 무게·횟수를 정하는 곳이에요.</p>${coachImg('prep','기록이 쌓이면 수업 준비')}<p class="sm">첫 수업은 지난 기록이 없어서 무게 칸이 '?'로 비어 있어요. 수업하면서 채우면 다음부터 자동으로 들어가요.</p>`});return true}
+  return false;
+}
+function drawHello(){
+  const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:112,at:null,html:`<h4>안녕하세요, ${nm}! 👋</h4>
+   <p>저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+   <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위 ?</mark>를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
+   <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
+   ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':empty?'<p class="sm">같이 해 보기는 회원 넣기부터 첫 수업 준비까지 네 단계예요. 넣은 것은 그대로 남아요.</p>':''}`});
+  // 정지 화면 3처럼: 말풍선은 가운데, 케틀벨은 그 오른쪽에서 말한다
+  const app=document.getElementById('app'),d=app.querySelector(':scope>.tt'),b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb');
+  const W=app.offsetWidth,H=app.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight,kw=112,kh=kw*1.2;
+  const bx=Math.max(12,Math.round((W-bw-kw-24)/2)),by=Math.max(60,Math.round((H-bh)/2)+20);
+  b.style.left=bx+'px';b.style.top=by+'px';k.style.left=(bx+bw+24)+'px';k.style.top=(by+bh-kh)+'px';
+  b.classList.add('k-r');b.style.setProperty('--ay',Math.max(18,bh-kh/2-9)+'px');
+  document.querySelector('#app .nav-help')?.classList.add('glow');
+}
+function drawEnd(){
+  const g=isGuest();
+  ttDraw({dim:true,key:'end',w:420,kb:120,html:`<h4>다 했어요! 🎉</h4><p>회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비까지 해 봤어요. <mark>넣은 회원과 수업은 그대로 남아 있어요.</mark></p>
+   ${g?'<p>계정을 만들면 지금 기록을 그대로 옮기고, 다른 기기에서도 이어서 써요.</p>':'<p>수업 날이 되면 이 화면에서 무게·횟수를 확인하고 아래 \'수업 시작\'을 눌러요.</p>'}
+   <div class="btns">${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
+   <p class="sm">다음에 막히면 오른쪽 위 ?를 눌러 주세요.</p>`});
+}
+ACT.ttSolo=()=>{S.profile.hello=true;UI.helloAgain=false;save();render()};
+ACT.ttStart=()=>{S.profile.hello=true;UI.helloAgain=false;S.profile.tut={step:0};save();home('members')};
+ACT.ttSkip=()=>{S.profile.tut='skip';save();render()};
+ACT.ttEnd=d=>{S.profile.tut='done';S.profile.coach=S.profile.coach||{};for(const k of ['today','members','member','templates'])S.profile.coach[k]=true;save(); // 따라 하며 본 화면은 화면 안내를 건너뛴다
+  if(d.v==='signup'){UI.route={name:'auth'};UI.cur.authTab='signup';UI.cur.authMsg='';render({noSave:true})}else render()};
+ACT.ttRoutineDone=()=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;t.step=2;save();go('member',{mid:t.mid})};
+ACT.ttGoMember=()=>{const t=S.profile.tut;if(t&&t.mid)go('member',{mid:t.mid})};
+ACT.ttGoDay=()=>{const t=S.profile.tut;const s=t&&SES(t.sid);if(s){S.today=s.date;home('today')}};
+ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
+
+/* ---------- ? 도움말: 그 화면에 무엇이 있는지 (보이는 것을 읽지 않고 무엇을 하는 곳인지) ---------- */
+const HELP={
+ today:['일정','오늘 수업이 시간순으로 있어요.',['<b>가운데 수업 칸</b>을 누르면 그 회원의 수업 준비가 열려요','<b>왼쪽 캘린더</b>에서 다른 날을 골라요. 점이 있는 날은 수업이 있는 날이에요','<b>오른쪽 지난 수업</b>은 최근 30일이에요. 누르면 그날 기록이 열려요','수업 칸의 <b>…</b> 에서 옮기기, 취소, 안 옴을 남겨요']],
+ members:['회원','회원 명부예요.',['<b>+ 회원</b>으로 회원을 넣어요. 이름만 있어도 돼요','줄을 누르면 그 회원의 <b>회원 기록부</b>가 열려요']],
+ member:['회원 기록부','회원 한 명의 모든 것이 한 장에 있어요.',['<b>Ⅰ 회원 정보</b> 첫 수업, 회차, 다음 PT','<b>Ⅱ 특이사항 · 목표</b> 아픈 곳, 다음에 확인할 것','<b>Ⅲ 운동 기록</b> 지난 PT, 무게 변화, 쓴 근육','<b>Ⅳ 다음 PT 계획</b> · <b>Ⅴ PT 일지</b> · <b>Ⅵ 메모</b>','위 <b>루틴 틀</b>에서 루틴을 만들고, Ⅳ에서 다음 PT를 잡아요']],
+ templates:['루틴 틀','하루 수업에 할 종목 묶음(루틴)을 만들어요.',['<b>+ 루틴</b>으로 루틴을 만들고 이름을 적어요','<b>+ 종목</b>으로 종목을 넣고 역할과 세트 방식을 골라요','무게·횟수는 수업 준비에서 지난 기록으로 채워져요']],
+ prep:['수업 준비','지난번 한 것을 보고 오늘 무게·횟수를 정해요.',['맨 위에 주의사항, 다음에 확인할 것, 목표가 펼쳐져 있어요','표는 왼쪽부터 <b>지난번 한 것 → 오늘은 → 오늘 할 세트</b>예요','숫자를 누르면 고치고, <b>근거 보기</b>로 어디서 온 숫자인지 봐요','준비가 끝나면 아래 <b>수업 시작</b>을 눌러요']],
+ start:['수업 시작','수업 전에 컨디션을 골라요.',['컨디션이 나쁘면 오늘 무게·횟수가 조금 가벼워져요','<b>시작</b>을 누른 시각부터 수업 시계가 가요']],
+ live:['수업 중','세트마다 한 번씩 누르면 돼요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰져요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요']],
+ summary:['마무리','오늘 수업을 돌아봐요.',['오늘 한 것과 지난번 같은 루틴을 나란히 봐요','기대보다 덜 나온 세트는 까닭을 골라요']],
+ nextplan:['다음 PT 계획','다음 수업을 미리 정해요.',['목표를 넘은 종목에 표시가 있어요. 올릴 종목만 눌러요','다음 PT 날짜와 다음에 확인할 것을 여기서 남겨요']],
+ show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 결과와 지난번에서 바뀐 것이 있어요']],
+ history:['수업 기록','이 회원의 모든 수업이에요.',['줄을 누르면 그날 기록이 열려요','루틴별로 골라 볼 수 있어요']],
+ detail:['지난 수업','그날 한 세트와 메모예요.',['고칠 곳이 있으면 눌러서 고쳐요']],
+ search:['검색','지난 기록을 찾아요.',['회원, 종목, 메모로 찾아요']],
+ memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요']],
+ settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>도움말</b>에 아이패드 홈 화면에 두는 방법이 있어요']]};
+function drawHelp(){
+  const key=coachKey(); const h=HELP[key]||HELP[UI.route.name]||[document.querySelector('#app .top h1')?.textContent||'이 화면','',[]];
+  const q=document.querySelector('#app .nav-help'); const app=document.getElementById('app'); const W=app.offsetWidth;
+  const r=q?ttRect(q):{x:W-120,y:8,w:30,h:30};
+  const d=ttDraw({dim:true,dimAct:'helpClose',key:'help-'+key,w:430,at:[Math.max(12,Math.min(W-442,r.x+r.w-400)),r.y+r.h+14],html:`<h4>${esc(h[0])}</h4>${h[1]?`<p>${esc(h[1])}</p>`:''}${h[2].length?`<ul>${h[2].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    <div class="btns"><button class="tt-b l" data-act="helpHello">첫 인사 다시</button><button class="tt-b l" data-act="helpA2hs">홈 화면에 두기</button><span class="sp"></span>${COACH[key]?'<button class="tt-b" data-act="helpCoach">이 화면 안내 보기</button>':'<button class="tt-b" data-act="helpClose">닫기</button>'}</div>`});
+  const b=d.querySelector('.tt-bub'); b.classList.add('k-tr'); b.style.setProperty('--ax',Math.max(22,Math.min(400,r.x+r.w/2-parseFloat(b.style.left)-9))+'px');
+  const kb=d.querySelector('.tt-kb'); const br=b.getBoundingClientRect(); const bb=ttRect(b); kb.style.left=(bb.x+bb.w-96)+'px'; kb.style.top=(bb.y+bb.h+8)+'px';
+  q&&q.classList.add('on');
+}
+ACT.help=()=>{UI.help=!UI.help;UI.modal=null;render()};
+ACT.helpClose=()=>{UI.help=false;render()};
+ACT.helpHello=()=>{UI.help=false;S.profile.hello=false;UI.helloAgain=true;save();render()};
+ACT.helpA2hs=()=>{UI.help=false;go('settings');ACT.setSec&&ACT.setSec({v:'guide'})};
+ACT.helpCoach=()=>{const k=coachKey();UI.help=false;if(S.profile.coach)delete S.profile.coach[k];UI.cm=null;save();render()};
 
 boot();
 window.__pt={get S(){return S},set S(v){S=v},UI,ACT,ON,notebookState,COACH,save};

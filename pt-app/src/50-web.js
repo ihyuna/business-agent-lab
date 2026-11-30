@@ -35,10 +35,10 @@ let pushT=null;
 function webSave(){
   if(!S||S._fresh||!AUTH.user) return;
   LS.set(dataKey(AUTH.user.id),JSON.stringify(S));
-  if(AUTH.mode==='cloud'){AUTH.sync='pending';LS.set(dataKey(AUTH.user.id)+'-dirty','1');clearTimeout(pushT);pushT=setTimeout(pushCloud,1500)}
+  if(AUTH.mode==='cloud'&&!AUTH.user.guest){AUTH.sync='pending';LS.set(dataKey(AUTH.user.id)+'-dirty','1');clearTimeout(pushT);pushT=setTimeout(pushCloud,1500)}
 }
 async function pushCloud(){
-  if(AUTH.mode!=='cloud'||!AUTH.user||!AUTH.sb||!S||S._fresh) return;
+  if(AUTH.mode!=='cloud'||!AUTH.user||AUTH.user.guest||!AUTH.sb||!S||S._fresh) return;
   if(!navigator.onLine){AUTH.sync='offline';syncBadge();return}
   AUTH.sync='saving';syncBadge();
   const at=new Date().toISOString();
@@ -48,11 +48,11 @@ async function pushCloud(){
 }
 function syncBadge(){const el=document.querySelector('#app .sync-state');if(el)el.outerHTML=syncHTML()}
 function syncHTML(){
-  if(AUTH.mode!=='cloud') return `<span class="sync-state tiny muted">이 기기에 저장</span>`;
+  if(AUTH.mode!=='cloud'||(AUTH.user&&AUTH.user.guest)) return `<span class="sync-state tiny muted">이 기기에 저장</span>`;
   const t={saved:'클라우드에 저장됨',pending:'저장 대기',saving:'저장 중…',offline:'인터넷 없음 · 연결되면 저장',error:'저장 못 함 · 다시 시도해요'}[AUTH.sync]||'';
   return `<span class="sync-state tiny ${AUTH.sync==='error'?'bad':'muted'}">${t}</span>`;
 }
-window.addEventListener('online',()=>{if(AUTH.mode==='cloud'&&LS.get(dataKey(AUTH.user?.id)+'-dirty'))pushCloud()});
+window.addEventListener('online',()=>{if(AUTH.mode==='cloud'&&AUTH.user&&!AUTH.user.guest&&LS.get(dataKey(AUTH.user?.id)+'-dirty'))pushCloud()});
 
 /* ---------- 계정 ---------- */
 async function sha(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -87,10 +87,13 @@ async function loadUserData(){
   return local;
 }
 async function enterAccount(){
-  LS.set('jimnote-last-user',JSON.stringify(AUTH.user)); const nm=UI.draft.obName;
+  LS.set('jimnote-last-user',JSON.stringify(AUTH.user)); LS.del('jimnote-guest-on'); const nm=UI.draft.obName;
   const st=await loadUserData();
   if(st&&st.v===3){S=st;delete S._fresh;S.today=realToday();S.profile=S.profile||{};ensurePackages();resetUI(S.profile.onboarded?'today':'onboard')}
-  else{S=emptyState();S._fresh=true;resetUI('onboard');UI.cur.ob=0;if(nm)UI.draft.obName=nm}
+  else{const c=carryTake(); // 먼저 둘러보기에서 넣은 기록을 새 계정으로 (D124)
+    if(c){S=c;S.today=realToday();S.profile.onboarded=false;ensurePackages();save();resetUI('onboard');UI.cur.ob=0;UI.cur.carried=[S.members.length,S.sessions.length]}
+    else{S=emptyState();S._fresh=true;resetUI('onboard');UI.cur.ob=0}
+    if(nm)UI.draft.obName=nm}
   render({noSave:true});
 }
 async function signUp(email,pw,name){
@@ -127,6 +130,7 @@ function authErr(e){const m=String(e.message||e);
   if(/rate limit/i.test(m)) return '잠깐 뒤에 다시 해 주세요';
   return '잘 안 됐어요: '+m}
 async function signOut(){
+  if(AUTH.user&&AUTH.user.guest){LS.del('jimnote-guest-on');AUTH.user=null;S=emptyState();S._fresh=true;resetUI('landing');render({noSave:true});return} // 둘러보기 노트는 이 기기에 남는다
   clearTimeout(pushT); if(AUTH.mode==='cloud'&&AUTH.user&&LS.get(dataKey(AUTH.user.id)+'-dirty')) await pushCloud();
   if(AUTH.mode==='local') LS.del('jimnote-session'); else if(AUTH.sb) await AUTH.sb.auth.signOut();
   LS.del('jimnote-last-user'); AUTH.user=null; S=emptyState(); S._fresh=true; resetUI('landing'); render({noSave:true});
@@ -155,8 +159,9 @@ ACT.doAuth=async d=>{
     const first=bad.find(([,m])=>m); if(first){UI.cur.authMsg='';const el=document.querySelector(`#app input[data-d="${first[0]}"]`);if(el)el.focus();return}
   }
   UI.cur.authBusy=true; UI.cur.authMsg=''; render({noSave:true}); let r;
+  if(d.v==='signup') carryMark(email); // 둘러보기 중이면 가입한 계정으로 옮길 표시 (메일 확인 뒤 처음 로그인할 때도)
   try{r=d.v==='signup'?await signUp(email,pw,name):await signIn(email,pw)}catch(e){r='잘 안 됐어요. 잠깐 뒤에 다시 해 주세요'}
-  UI.cur.authBusy=false;
+  UI.cur.authBusy=false; if(d.v==='signup'&&r&&r!=='CHECK_MAIL') LS.del('jimnote-carry');
   if(r==='CHECK_MAIL'){UI.cur.authMsg=`ok:${normEmail(email)}로 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.`;UI.cur.authTab='login';render({noSave:true});return}
   if(r){UI.cur.authMsg=r;render({noSave:true});return}
   delete UI.draft['au-pw']; delete UI.draft['au-pw2']; for(const k of ['au-email','au-pw','au-pw2']) delete UI.cur['fm-'+k]; await enterAccount();
@@ -178,7 +183,7 @@ ACT.obNext=()=>{
 ACT.obBack=()=>{UI.cur.ob=0;render({noSave:true})};
 /* 처음 설정이 끝나면 빈 노트로 시작한다 (2026-11-23 이현아님: 예시 데이터 고르기 빼기). 백업은 설정에서 불러온다 */
 ACT.obFinish=()=>{
-  const prof={name:UI.draft.obName||'',gym:UI.draft.obGym||'',onboarded:true,since:realToday(),coach:{}};
+  const prof={name:UI.draft.obName||'',gym:UI.draft.obGym||'',onboarded:true,since:(S.profile&&S.profile.since)||realToday(),coach:(S.profile&&S.profile.coach)||{}}; // 둘러보기에서 옮긴 계정은 본 안내를 그대로
   if(S._fresh) S=emptyState();
   delete S._fresh; S.profile=Object.assign({},S.profile||{},prof); S.today=realToday(); ensurePackages(); save();
   resetUI('today'); render({noSave:true});
@@ -216,8 +221,8 @@ const WEB_SETTINGS_ORDER=['account','|','display','guide','|','class','roles','e
 function webSettingsSections(){
   const before=!!(AUTH.user&&LS.get(dataKey(AUTH.user.id)+'-before-import'));
   const lb=S.settings.lastBackup; const P=S.profile||{}; const nm=P.name||'트레이너';
-  const cloud=AUTH.mode==='cloud';
-  return {
+  const cloud=AUTH.mode==='cloud'; const guest=!!(AUTH.user&&AUTH.user.guest);
+  const o={
    account:{ic:['user'],t:'내 계정',sub:'',
     head:on=>`<button class="st-prof${on?' on':''}" data-act="setSec" data-v="account"><span class="st-av">${esc(nm.trim().slice(0,1))}</span><span class="st-tx"><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')}</span></span><span class="st-chev">›</span></button>`,
     body:()=>`<div class="st-hero"><span class="st-av big">${esc(nm.trim().slice(0,1))}</span><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')} · ${cloud?'클라우드 계정':'이 기기 계정'}</span>${syncHTML()}</div>`+
@@ -236,6 +241,14 @@ function webSettingsSections(){
      stGroup('',stItem('','버전',`짐노트 ${APP_VER}`)+stItem('','화면 기준','아이패드 9세대 (1080 × 810)')+stItem('','인터넷 없이','한 번 연 뒤에는 인터넷 없이도 열려요'))},
    logout:{t:'로그아웃',head:()=>`<button class="st-row st-out" data-act="logout"><span class="st-tx"><b>로그아웃</b></span></button>`}
   };
+  if(guest){ // 둘러보기 중: 계정 칸은 계정 만들기로, 로그아웃은 처음 화면으로
+   o.account={ic:['user'],t:'내 계정',sub:'',
+    head:on=>`<button class="st-prof${on?' on':''}" data-act="setSec" data-v="account"><span class="st-av">${kbIcon(22)}</span><span class="st-tx"><b>둘러보기 중</b><span>계정 없이 이 기기에 저장</span></span><span class="st-chev">›</span></button>`,
+    body:()=>`<div class="st-hero"><span class="st-av big">${kbIcon(34)}</span><b>둘러보기 중</b>${S.members.length?`<span>${carryText(S.members.length,S.sessions.length,'이가')} 이 기기에 있어요</span>`:''}</div>`+
+     stGroup('',stItem(stIcon('user'),'계정 만들기','계정을 만들면 지금까지 넣은 회원과 수업을 그대로 옮겨요. 다른 기기에서도 이어서 써요.',btn('계정 만들기','goAuth',{v:'signup'},'small primary'))+
+       stItem(stIcon('user'),'이미 계정이 있어요','로그인하면 그 계정의 기록이 열려요. 둘러보며 넣은 기록은 이 기기에 그대로 남아요.',btn('로그인','goAuth',{v:'login'},'small')),'','둘러보기 기록은 이 기기의 이 브라우저에만 있어요.')};
+   o.logout={t:'처음 화면으로',head:()=>`<button class="st-row st-out" data-act="logout"><span class="st-tx"><b>처음 화면으로</b></span></button>`}}
+  return o;
 }
 
 /* ---------- 화면: 소개 ---------- */
@@ -259,7 +272,8 @@ V.landing=()=>{
       <div class="lp-eye">PT 트레이너 전용 회원 기록</div>
       <h1>지난 수업 기록이<br>다음 수업의 근거가 되게</h1>
       <p>수첩에 적던 무게·횟수·메모를 그대로 옮기고, 다음 수업 숫자를 근거와 함께 정하세요. 판단은 트레이너가, 기억과 계산은 짐노트가 해요.</p>
-      <div class="lp-btns"><button class="lp-cta" data-act="goAuth" data-v="signup">시작하기</button><button class="lp-ghost" data-act="goAuth" data-v="login">이미 계정이 있어요</button></div>
+      <div class="lp-btns"><button class="lp-cta" data-act="goAuth" data-v="signup">시작하기</button><button class="lp-ghost lp-try" data-act="tryGuest">먼저 둘러보기</button><button class="lp-ghost" data-act="goAuth" data-v="login">이미 계정이 있어요</button></div>
+      <p class="lp-try-note">먼저 둘러보기는 가입 없이 바로 써 보는 거예요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.</p>
     </div>${mock}</section>
     <section class="lp-feats">${LP_FEATS.map(([t,d],i)=>`<div class="lp-f"><h3><span class="lp-n">${i+1}</span>${t}</h3><p>${d}</p></div>`).join('')}</section>
     <section class="lp-flow"><h2>수업 하나의 흐름</h2><div class="lp-steps">${[['오늘','오늘 수업과 회원별 확인할 것'],['수업 준비','지난 기록 → 오늘 무게·횟수'],['수업','컨디션 · 세트 기록 · 다시 맞추기'],['마무리','바뀐 것 · 다음 PT 초안']].map(([a,b],i)=>`<div class="lp-st"><b>${a}</b><span>${b}</span></div>${i<3?'<i>›</i>':''}`).join('')}</div></section>
@@ -277,10 +291,12 @@ V.auth=()=>{
   const fm=k=>signup?`<div class="fm" id="fm-${k}" role="alert">${esc(UI.cur['fm-'+k]||'')}</div>`:'';
   const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
   if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
-  return `<div class="lg"><button class="au-back" data-act="goLanding">‹ 짐노트 소개</button><div class="lg-col">
+  const gc=guestCount();
+  return `<div class="lg">${gc?'<button class="au-back" data-act="tryGuest">‹ 둘러보기로 돌아가기</button>':'<button class="au-back" data-act="goLanding">‹ 짐노트 소개</button>'}<div class="lg-col">
     <div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div>
     <div class="lg-sub">${AUTH.mode==='cloud'?'어느 기기에서든 내 계정으로 들어가요':'이 기기 안에서 트레이너마다 계정을 나눠요'}</div>
     <div class="au-tabs"><button class="${tab==='login'?'on':''}" data-act="authTab" data-v="login">로그인</button><button class="${tab==='signup'?'on':''}" data-act="authTab" data-v="signup">계정 만들기</button></div>
+    ${signup&&gc&&(gc.m||gc.s)?`<div class="au-carry">둘러보며 넣은 ${carryText(gc.m,gc.s,'은는')} 계정을 만들면 그대로 옮겨 가요.</div>`:''}
     ${tab==='signup'?inp('au-name','이름','text','홍길동','name'):''}
     ${inp('au-email','이메일','email','trainer@example.com','email',{chk:1,hint:signup?(AUTH.mode==='cloud'?'실제로 받는 이메일을 적어 주세요. 비밀번호를 잊으면 이 메일로 찾아요.':'트레이너마다 계정을 나누는 데 써요. 이 기기 계정은 메일을 보내지 않아요.'):''})}
     ${inp('au-pw','비밀번호','password',signup?'8자 이상':'비밀번호',signup?'new-password':'current-password',{chk:1,eye:1})}
@@ -297,7 +313,8 @@ ACT.authKey=()=>{};
 V.onboard=()=>{
   const st=UI.cur.ob||0; const name=UI.draft.obName||'';
   const dots=`<div class="ob-dots">${[0,1].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
-  const body=st===0?`<h2>반가워요! 어떻게 불러 드릴까요?</h2><p class="ob-p">경과기록지와 회원 안내서의 서명 줄에 들어가요.</p>
+  const cr=UI.cur.carried;
+  const body=st===0?`<h2>반가워요! 어떻게 불러 드릴까요?</h2>${cr?`<div class="au-msg ok" style="margin:0 0 16px">둘러보며 넣은 ${carryText(cr[0],cr[1],'을를')} 이 계정으로 옮겼어요.</div>`:''}<p class="ob-p">경과기록지와 회원 안내서의 서명 줄에 들어가요.</p>
     <label class="lg-f"><span>트레이너 이름</span><input data-d="ob-name" value="${esc(name||S.profile.name||'')}" placeholder="예: 윤 트레이너"></label>
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
@@ -373,6 +390,8 @@ function coachFind(app,st){
 }
 function guideAfter(){
   const app=document.getElementById('app'); app.querySelector('.cm')?.remove();
+  // 첫 인사 · 따라 하기 · ? 도움말(51-tut)이 먼저. 따라 하는 동안에는 화면 안내를 띄우지 않는다
+  if(tutAfter()||(S.profile&&S.profile.tut&&typeof S.profile.tut==='object')) return;
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||UI.modal||!S.profile) return;
   const key=coachKey(); const steps=COACH[key]; S.profile.coach=S.profile.coach||{};
   if(!steps||S.profile.coach[key]) return;
@@ -408,9 +427,9 @@ function webBoot(){
   UI.route={name:'landing'};
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-  authInit().then(()=>{if(AUTH.user)return enterAccount();if(/type=recovery/.test(location.hash))return;render({noSave:true})}).catch(e=>{console.error(e);render({noSave:true})});
+  authInit().then(()=>{if(AUTH.user)return enterAccount();if(LS.get('jimnote-guest-on')==='1')return enterGuest();if(/type=recovery/.test(location.hash))return;render({noSave:true})}).catch(e=>{console.error(e);render({noSave:true})});
   const roll=()=>{const t=realToday();if(t!==day){day=t;S.today=t;if(!S._fresh)save();if(!UI.modal&&!UI.edit)render()}};
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)roll();else if(AUTH.mode==='cloud'&&AUTH.user&&LS.get(dataKey(AUTH.user.id)+'-dirty')){clearTimeout(pushT);pushCloud()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)roll();else if(AUTH.mode==='cloud'&&AUTH.user&&!AUTH.user.guest&&LS.get(dataKey(AUTH.user.id)+'-dirty')){clearTimeout(pushT);pushCloud()}});
   setInterval(()=>{roll();const a=document.activeElement;if(UI.route.name==='live'&&!UI.modal&&!UI.edit&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},30000);
   document.getElementById('app').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-d^="au-"]')){const b=document.querySelector('#app [data-act="doAuth"],#app [data-act="setNewPw"]');if(b)b.click()}});
 }

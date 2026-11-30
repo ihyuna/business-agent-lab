@@ -82,7 +82,7 @@ const ACT={
   /* '+ 회원' = 회원 넣기 창 (사용자 피드백 1차 F29). 예전에는 누르자마자 '새 회원'을 만들고 뒤로 가기 길에 기록부를 끼워 넣었다 */
   newMember:()=>{clearDraft('nm-name','nm-goal','nm-part','nm-caution');UI.modal={type:'newMember'};UI.edit=null;render();document.querySelector('#app [data-k="nm-name"]')?.focus()},
   addMember:()=>{const name=fv('nm-name').trim();if(!name)return toast('이름을 적어 주세요');
-    const m={id:uid('m'),code:name,goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[]};
+    const m={id:uid('m'),code:name,goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[],packages:[]}; // packages:[] 이 없으면 다시 열 때 예시 30회가 붙었다
     const g=fv('nm-goal').trim();if(g)m.goals.push({id:uid('g'),text:g,start:todayIso()});
     const ct=fv('nm-caution').trim();if(ct)m.cautions.push({id:uid('c'),part:fv('nm-part')||guessPart(ct),text:ct,since:todayIso(),status:'open'});
     S.members.push(m);clearDraft('nm-name','nm-goal','nm-part','nm-caution');save();saveScroll();
