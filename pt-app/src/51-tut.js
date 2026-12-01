@@ -9,11 +9,46 @@
      (예전 D124: 회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비 열기)
    - ? 도움말: 맨 위 메뉴의 ?를 누르면 케틀벨이 그 화면에 무엇이 있는지 알려 준다.
    상태는 S.profile.hello(첫 인사 봄), S.profile.tut({step,mid,sid,sub,...} · 'done' · 'skip')에 남는다. */
-const KB_PX=[[3,4,5,6],[2,7],[2,7],[1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8]];
-let KB_CHAR='';
-/* 케틀벨 그림자: D139의 노랑 픽셀 그림자는 너무 진해서(2026-12-01 15:43 '시선강탈') 예전 아우라(흐린 그림자)로 돌리고 색만 노랑 계열로 (tut.css .tt-kb) */
-function kbChar(){if(KB_CHAR)return KB_CHAR;let r='';KB_PX.forEach((cs,y)=>cs.forEach(x=>{let f='#0B7A80';if((y===5||y===6)&&(x===2||x===7))f='#111';if(y===8&&(x===4||x===5))f='#fff';r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
-  return KB_CHAR=`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+/* 케틀벨 동작 (D143): 그림 자료와 kbSprite 는 51-kb.js. 말풍선 하나에 층을 겹쳐 둔다.
+   pre(먼저 잠깐: 걸어 들어옴 · 만세) → say(글씨가 나오는 동안: 옆으로 서서 말하기 · 뒤돌아 화면 가리키기) → idle(다 나오면: 앞을 보고 눈 깜빡).
+   첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
+function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`;
+  if(o.kbPose==='hello') return (isNew?L('walk','pre flip'):'')+L('hello','main');
+  if(o.kbPose==='party') return L('party','main');
+  const say=o.kbSay||'talk';
+  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre flip'):'')+L(say,'say')+L('idle','idle')}
+/* 옆·뒤 그림이 바라볼 쪽: 말하기는 말풍선 쪽, 가리키기는 밝힌 곳 쪽. 자리를 옮긴 뒤(첫 인사·도움말) 다시 부른다 */
+function kbFace(d){const k=d&&d.querySelector('.tt-kb'),b=d&&d.querySelector('.tt-bub');if(!k||!b)return;
+  const kx=parseFloat(k.style.left)+k.offsetWidth/2, h=d.querySelector('.tt-hole');
+  k.querySelectorAll('.kp').forEach(p=>{const pose=p.dataset.pose;if(pose==='walk')return;
+    const tx=pose==='look'&&h?parseFloat(h.style.left)+h.offsetWidth/2:parseFloat(b.style.left)+b.offsetWidth/2; p.classList.toggle('flip',tx<kx)})}
+
+/* 말풍선 글씨 빠른 타이핑 (D143, "케틀벨 말풍선의 글씨는 좀 빠른 타이핑으로 … 글씨가 나오는 중 아무데나 누르면 글씨가 전부 채워지게").
+   글자 수가 많아도 2.4초 안에 다 나온다. 버튼·기호·그림은 글씨가 그 자리까지 오면 보인다. '건너뛰기'는 처음부터 보이고 바로 눌린다.
+   나오는 중에 아무 데나 누르면 그 누름은 다른 일을 하지 않고 글씨만 다 채운다. 다시 그려져도(같은 말풍선) 이어서 나온다. */
+// 말풍선 픽셀 글씨체를 미리 받아 둔다(처음 말풍선이 앱 글씨로 잠깐 보였다 바뀌지 않게)
+try{document.fonts&&['15px Galmuri14','12px Galmuri11','700 24px Galmuri11'].forEach(f=>document.fonts.load(f).catch(()=>{}))}catch(e){}
+const TY={key:null,n:0,N:0,done:true,iv:0,to:0,items:null,eat:false};
+const ttTypeMs=()=>{try{return window.TT_TYPE_MS!=null?+window.TT_TYPE_MS:matchMedia('(prefers-reduced-motion: reduce)').matches?0:18}catch(e){return 18}};
+function ttTypeShow(n){let r=n;for(const it of TY.items){if(it.t){const k=Math.max(0,Math.min(it.a.length,Math.floor(r)));it.t.nodeValue=it.a.slice(0,k).join('');const pm=it.t.parentNode;if(pm&&pm.tagName==='MARK')pm.style.visibility=k?'':'hidden';r-=it.a.length}else it.e.style.visibility=r>=0?'':'hidden'}}
+function ttTypeEnd(){clearInterval(TY.iv);clearTimeout(TY.to);if(TY.items)ttTypeShow(Infinity);TY.done=true;TY.items=null;
+  const k=document.querySelector('#app>.tt .tt-kb');if(k)k.classList.remove('typing');const b=document.querySelector('#app>.tt .tt-bub');if(b)b.style.minHeight=''}
+function ttType(d,o,isNew){clearInterval(TY.iv);clearTimeout(TY.to);TY.items=null;
+  const b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb'),ms=ttTypeMs();
+  if(!b||!o.key||!ms){TY.done=true;return}
+  if(isNew){TY.key=o.key;TY.n=0;TY.done=false}else if(TY.key!==o.key||TY.done)return;
+  const items=[];const walk=el=>{for(const c of [...el.childNodes]){
+    if(c.nodeType===3){if(/\S/.test(c.nodeValue)){items.push({t:c,a:Array.from(c.nodeValue)});c.nodeValue=''}}
+    else if(c.nodeType===1){if(c.classList.contains('tt-skip'))continue;if(c.matches('button,img,svg,input,.sy,.tt-res')){items.push({e:c});c.style.visibility='hidden'}else walk(c)}}};
+  b.style.minHeight=b.offsetHeight+'px'; walk(b); TY.items=items; TY.N=items.reduce((s,i)=>s+(i.a?i.a.length:0),0);
+  if(!TY.N){ttTypeEnd();return}
+  const per=TY.N/(Math.min(2400,TY.N*ms)/16); k&&k.classList.add('typing'); ttTypeShow(TY.n);
+  const go=()=>{TY.iv=setInterval(()=>{TY.n+=per;if(TY.n>=TY.N){ttTypeEnd();return}ttTypeShow(TY.n)},16)};
+  const wait=isNew?(o.cls==='hello'?1550:o.cls==='first'?900:330):0; if(wait)TY.to=setTimeout(go,wait);else go()}
+// 나오는 중 아무 데나 누르면 다 채운다. 그 누름(과 뒤따르는 click)은 버튼을 누르지 않는다. 건너뛰기만 그대로 눌린다
+window.addEventListener('pointerdown',e=>{if(TY.done||!TY.items)return;const sk=e.target.closest&&e.target.closest('[data-act="ttSkip"]');ttTypeEnd();if(sk)return;
+  e.stopPropagation();e.preventDefault();TY.eat=true;setTimeout(()=>{TY.eat=false},700)},true);
+window.addEventListener('click',e=>{if(!TY.eat)return;TY.eat=false;e.stopPropagation();e.preventDefault()},true);
 const TUT_STEPS=['회원 넣기','PT 잡기','수업 해 보기','마무리 보기'];
 const isGuest=()=>!!(AUTH.user&&AUTH.user.guest);
 const coachImg=(k,cap)=>{const s=(typeof COACH_IMG_SIZE!=='undefined'&&COACH_IMG_SIZE[k])||[600,300];return `<div class="tt-res"><div class="cap">${cap} 예시</div><img src="img/coach/${k}.jpg" width="${s[0]}" height="${s[1]}" alt=""></div>`}; // 그림 출처 글은 굳이라 뺌 (D142)
@@ -105,9 +140,11 @@ function ttDraw(o){
   // 따라 하기 단계 말풍선에는 늘 '건너뛰기'를 둔다(글자는 '건너뛰기'만. 2026-12-01 이현아님)
   const skip=o.prog!=null?'<div class="tt-skip"><button class="tt-b l" data-act="ttSkip">건너뛰기</button></div>':'';
   const fc=o.finger&&o.hole?[o.hole.x+o.hole.w/2,o.hole.y+o.hole.h/2]:null;
-  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div><div class="tt-kb">${kbChar()}</div>`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
+  const isNew=!!o.key&&UI.ttLast!==o.key, yay=isNew&&o.prog!=null&&UI.kbProg!=null&&o.prog>UI.kbProg; if(o.prog!=null)UI.kbProg=o.prog;
+  if(!o.kbSay&&h&&!fc&&o.block===false&&o.cls!=='first')o.kbSay='look'; // 밝힌 곳을 설명할 땐 뒤돌아 그곳을 가리킨다
+  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div><div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
-  const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||84,kh=kw; kb.style.width=kw+'px';
+  const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||102,kh=kw; kb.style.width=kw+'px';
   const bottomRoom=stripH()+12, gapB=fc?44:16; // 손가락이 밝힌 곳 아래로 내려오므로 아래쪽 말풍선은 더 띄운다
   let bx,by,side=o.side||'auto';
   const fitsBelow=h&&h.y+h.h+gapB+bh<=H-bottomRoom, fitsAbove=h&&h.y-16-bh>=56, fitsRight=h&&h.x+h.w+16+bw<=W-12, fitsLeft=h&&h.x-16-bw>=12;
@@ -129,6 +166,7 @@ function ttDraw(o){
   kb.style.left=Math.max(6,Math.min(W-kw-6,kp[0]))+'px';kb.style.top=Math.max(50,Math.min(H-kh-6,kp[1]))+'px';
   if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
   if(o.key){UI.ttCurK=o.key;if(UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}}
+  kbFace(d); ttType(d,o,isNew);
   return d;
 }
 /* 말풍선 밖(밝힌 버튼 포함)을 누르면 (D138 → D142, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 그 화면을 그대로 보여 준다.
@@ -360,29 +398,29 @@ function tutWrap(t,s,r,onS,modal){
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:112,at:null,html:`<h4>안녕하세요, ${nm}! 👋</h4>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<h4>안녕하세요, ${nm}! 👋</h4>
    <p>저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
   // 정지 화면 3처럼: 말풍선은 가운데, 케틀벨은 그 오른쪽에서 말한다
   const app=document.getElementById('app'),d=app.querySelector(':scope>.tt'),b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb');
-  const W=app.offsetWidth,H=app.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight,kw=112,kh=kw;
+  const W=app.offsetWidth,H=app.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight,kw=136,kh=kw;
   const bx=Math.max(12,Math.round((W-bw-kw-24)/2)),by=Math.max(60,Math.round((H-bh)/2)+20);
   b.style.left=bx+'px';b.style.top=by+'px';k.style.left=(bx+bw+24)+'px';k.style.top=(by+bh-kh)+'px';
-  b.classList.add('k-r');b.style.setProperty('--ay',Math.max(18,bh-kh/2-9)+'px');
+  b.classList.add('k-r');b.style.setProperty('--ay',Math.max(18,bh-kh/2-9)+'px'); kbFace(d);
   document.querySelector('#app .nav-help')?.classList.add('glow');
 }
 function drawEnd(){
   const g=isGuest();
-  ttDraw({dim:true,key:'end',w:440,kb:120,html:`<h4>첫 수업 완료 🎉</h4><p>회원 넣기 → PT 잡기 → 수업 → 마무리까지 해 봤어요. <mark>넣은 회원과 오늘 수업 기록은 그대로 남아 있어요.</mark> 일정 화면의 최근 수업 기록에서 다시 볼 수 있어요.</p>
+  ttDraw({dim:true,key:'end',w:440,kb:136,kbPose:'party',html:`<h4>첫 수업 완료 🎉</h4><p>회원 넣기 → PT 잡기 → 수업 → 마무리까지 해 봤어요. <mark>넣은 회원과 오늘 수업 기록은 그대로 남아 있어요.</mark> 일정 화면의 최근 수업 기록에서 다시 볼 수 있어요.</p>
    <p>다음 수업부터는 오늘 적은 무게·횟수가 수업 준비에 미리 채워져요. 자주 하는 종목은 회원 기록부 위 '루틴 틀'에 묶어 두면 PT를 잡을 때 저절로 들어가요.</p>
    ${g?'<p>계정을 만들면 지금 기록을 그대로 옮기고, 다른 기기에서도 이어서 써요.</p>':''}
    <div class="btns">${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
    <p class="sm">다음에 막히면 오른쪽 위 {{?}}를 눌러 주세요.</p>`});
 }
 ACT.ttSolo=()=>{S.profile.hello=true;UI.helloAgain=false;save();render()};
-ACT.ttStart=()=>{S.profile.hello=true;UI.helloAgain=false;S.profile.tut={step:0};UI.ttHold=Date.now()+900;save();home('members')};
+ACT.ttStart=()=>{UI.kbProg=null;S.profile.hello=true;UI.helloAgain=false;S.profile.tut={step:0};UI.ttHold=Date.now()+900;save();home('members')};
 ACT.ttSkip=()=>{S.profile.tut='skip';save();render()};
 /* 따라 하며 본 화면은 화면 첫 안내를 건너뛴다 */
 ACT.ttEnd=d=>{S.profile.tut='done';S.profile.coach=S.profile.coach||{};for(const k of ['today','members','member','prep','start','live','summary','show','nextplan'])S.profile.coach[k]=true;save();
@@ -438,7 +476,7 @@ function drawFirst(key){
   let hole=el?ttRect(el):null;
   if(hole&&F.pair&&el.nextElementSibling) hole=ttUnion(hole,ttRect(el.nextElementSibling));
   if(hole&&hole.h>app.offsetHeight*.62) hole={x:hole.x,y:hole.y,w:hole.w,h:Math.min(hole.h,app.offsetHeight*.45)};
-  ttDraw({hole,dim:!hole,block:false,cls:'first',key:'first-'+key,w:F.w||380,kb:96,
+  ttDraw({hole,dim:!hole,block:false,cls:'first',key:'first-'+key,w:F.w||380,kb:102,
     html:`<h4>${esc(F.t)}</h4><p>${F.d}</p>${F.img?coachImg(F.img[0],F.img[1]):''}<div class="btns"><button class="tt-b g" data-act="firstMore">자세히 보기</button><span class="sp"></span><button class="tt-b" data-act="firstOk">알겠어요</button></div><p class="sm">나중에 다시 보려면 오른쪽 위 {{?}}를 눌러요.</p>`});
   document.querySelector('#app .nav-help')?.classList.add('glow');
   return true;
@@ -486,7 +524,7 @@ function drawHelp(){
   const d=ttDraw({dim:true,dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
     <div class="btns"><button class="tt-b l" data-act="helpTut">따라 하기 처음부터</button><button class="tt-b l" data-act="helpHello">첫 인사 다시</button><span class="sp"></span><button class="tt-b" data-act="helpClose">닫기</button></div>`});
   const b=d.querySelector('.tt-bub'); b.classList.add('k-tr'); b.style.setProperty('--ax',Math.max(22,Math.min(420,r.x+r.w/2-parseFloat(b.style.left)-9))+'px');
-  const kb=d.querySelector('.tt-kb'); const bb=ttRect(b); kb.style.left=Math.max(6,bb.x-96)+'px'; kb.style.top=Math.min(app.offsetHeight-110,bb.y+40)+'px';
+  const kb=d.querySelector('.tt-kb'); const bb=ttRect(b); kb.style.left=Math.max(6,bb.x-108)+'px'; kb.style.top=Math.min(app.offsetHeight-110,bb.y+30)+'px'; kbFace(d);
   q&&q.classList.add('on');
 }
 ACT.help=()=>{UI.help=UI.help?false:{};UI.first=null;UI.modal=null;render()};
@@ -495,6 +533,6 @@ ACT.helpTopic=d=>{UI.help={topic:d.v||''};render()};
 ACT.helpGo=d=>{UI.help=false;if(d.v==='settings')go('settings');else if(d.v==='search')go('search');else home(d.v)};
 ACT.helpHello=()=>{UI.help=false;S.profile.hello=false;UI.helloAgain=true;save();render()};
 /* 따라 하기 처음부터 (피드백 13번): 건너뛰었어도 언제든 다시. 따라 하며 넣은 회원·수업은 실제 기록으로 남는다(지우려면 회원 기록부에서) */
-ACT.helpTut=()=>{UI.help=false;UI.first=null;UI.cm=null;S.profile.hello=true;S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members')};
+ACT.helpTut=()=>{UI.kbProg=null;UI.help=false;UI.first=null;UI.cm=null;S.profile.hello=true;S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members')};
 ACT.helpA2hs=()=>{UI.help=false;go('settings');ACT.setSec&&ACT.setSec({v:'guide'})};
 ACT.helpCoach=()=>{const k=coachKey();UI.help=false;UI.first=null;UI.cm={key:k,i:0,on:true};render()};

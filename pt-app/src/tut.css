@@ -9,10 +9,41 @@
 .tt-dim{position:absolute;inset:0;background:rgba(8,22,26,.58);pointer-events:auto}
 .tt-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,22,26,.58),0 0 0 3px var(--g-y),0 0 18px 6px rgba(255,201,60,.55);pointer-events:none}
 .tt-blk{position:absolute;pointer-events:auto;background:transparent}
-.tt-kb{position:absolute;width:84px;filter:drop-shadow(0 6px 10px rgba(240,176,0,.42));pointer-events:none}
-.tt-kb svg{width:100%;height:auto;display:block}
+.tt-kb{position:absolute;width:102px;aspect-ratio:1;filter:drop-shadow(0 6px 10px rgba(240,176,0,.42));pointer-events:none}
+/* 케틀벨 동작 (D143): 층(.kp)을 겹치고, 한 층 안의 그림(.f0 .f1 …)을 차례로 보였다 숨긴다. 움직이는 건 픽셀 그림이 바뀌는 것뿐 */
+.tt-kb .kp{position:absolute;inset:0}
+.tt-kb .kp svg{width:100%;height:100%;display:block}
+.tt-kb .kp.flip svg{transform:scaleX(-1)}
+.tt-kb .kp.pre{opacity:0}
+.tt.anim .tt-kb .kp.pre{animation:kb-pre .9s steps(1,end) both}
+.tt.anim .tt-kb:has(.pre) .kp:not(.pre){animation:kb-post .9s steps(1,end) both}
+.tt.anim .tt-kb .kp.pre[data-pose=yay],.tt.anim .tt-kb:has(.pre[data-pose=yay]) .kp:not(.pre){animation-duration:1.35s}
+@keyframes kb-pre{0%{opacity:1}100%{opacity:0}}
+@keyframes kb-post{0%{opacity:0}100%{opacity:1}}
+.tt-kb .kp.say{visibility:hidden}.tt-kb.typing .kp.say{visibility:visible}.tt-kb.typing .kp.idle{visibility:hidden}
+.kbs .f{opacity:0}
+.kbs.n1 .f0{opacity:1}
+.kbs.n2 .f{animation:kb-f2 var(--kd,.5s) linear infinite}.kbs.n2 .f1{animation-delay:calc(var(--kd,.5s) * -.5)}
+.kbs.n4 .f{animation:kb-f4 var(--kd,1s) linear infinite}.kbs.n4 .f1{animation-delay:calc(var(--kd,1s) * -.75)}.kbs.n4 .f2{animation-delay:calc(var(--kd,1s) * -.5)}.kbs.n4 .f3{animation-delay:calc(var(--kd,1s) * -.25)}
+@keyframes kb-f2{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes kb-f4{0%,24.9%{opacity:1}25%,100%{opacity:0}}
+.kb-hello{--kd:.56s}.kb-walk{--kd:.3s}.kb-talk{--kd:.26s}.kb-look{--kd:.7s}.kb-yay{--kd:.4s}.kb-party{--kd:1.2s}
+.kbs.kb-idle .f0{animation:kb-bl0 3.6s linear infinite}.kbs.kb-idle .f1{animation:kb-bl1 3.6s linear infinite}
+@keyframes kb-bl0{0%,95.4%{opacity:1}95.5%,100%{opacity:0}}
+@keyframes kb-bl1{0%,95.4%{opacity:0}95.5%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.kbs .f0{opacity:1!important}}
 .tt-bub{position:absolute;box-sizing:border-box;background:var(--panel,#fff);color:var(--ink,#14232a);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.55;pointer-events:auto;max-height:calc(100% - 70px);overflow:auto}
 .tt-bub h4{margin:0 0 6px;font-size:18px;color:#0B5C61;letter-spacing:-.01em}
+/* 케틀벨 말풍선 글씨만 픽셀 글씨체 (D143, 2026-12-01 이현아 레퍼런스 '글씨체만'): 갈무리(Galmuri, OFL-1.1, web/fonts/OFL.md).
+   글씨가 또렷한 크기로만 쓴다: 본문 Galmuri14 15px, 제목 Galmuri11 Bold 24px, 작은 글씨 Galmuri11 12px. 버튼·기호(앱 버튼 모양)는 앱 글씨 그대로.
+   파일은 자주 쓰는 한글 2,350자 + 기호만 남겨 줄였다(없는 글자는 앱 글씨로 보임) */
+@font-face{font-family:'Galmuri14';src:url(fonts/Galmuri14.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(fonts/Galmuri11.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Galmuri11';font-weight:700;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
+.tt-bub{font-family:'Galmuri14',var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:none;font-smooth:never}
+.tt-bub h4{font-family:'Galmuri11',var(--font);font-weight:700;font-size:24px;line-height:1.25;letter-spacing:0;margin-bottom:8px}
+.tt-bub .sm{font-family:'Galmuri11',var(--font);font-size:12px}
+.tt-bub button,.tt-bub .sy,.tt-bub .tt-res .cap{font-family:var(--font);-webkit-font-smoothing:auto}
 .tt-bub p{margin:0 0 8px}
 .tt-bub ul{margin:4px 0 0;padding-left:18px}.tt-bub li{margin:0 0 4px}
 .tt-bub .sm{font-size:12.5px;color:var(--muted,#5b6b72);margin:6px 0 0}
