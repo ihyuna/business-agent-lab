@@ -57,18 +57,20 @@ function ttScroll(el){const sc=el.closest('[data-sk],.scroll');if(!sc)return;con
 const ttQ=q=>{const els=[...document.querySelectorAll('#app '+q)].filter(e=>!e.closest('.tt,.cm')&&e.getClientRects().length);return els[0]||null};
 const prog=n=>`<div class="tt-prog"><b>따라 해 보기</b>${TUT_STEPS.map((t,i)=>`<span class="st ${i<n?'done':i===n?'on':''}"><i>${i<n?'✓':i+1}</i>${t}</span>`).join('')}<button class="sk" data-act="ttSkip">건너뛰기</button></div>`;
 const okTag=n=>`<span class="tt-ok">${'①②③④'[n]} 완료</span>`;
-/* o: {hole, html, w, prog, dim, side, key, block, kb} */
+/* o: {hole, html, w, prog, dim, side, key, block, kb, blkAct, holeAct} */
 function ttDraw(o){
   const app=document.getElementById('app'); const W=app.offsetWidth,H=app.offsetHeight;
   const d=document.createElement('div'); d.className='tt'+(o.cls?' '+o.cls:''); const P=6;
   let h=o.hole?{x:Math.max(2,o.hole.x-P),y:Math.max(2,o.hole.y-P),w:o.hole.w+2*P,h:o.hole.h+2*P}:null;
   let inner='';
   if(h){inner+=`<div class="tt-hole" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`;
-    if(o.block!==false){const R=[[0,0,W,h.y],[0,h.y+h.h,W,H-h.y-h.h],[0,h.y,h.x,h.h],[h.x+h.w,h.y,W-h.x-h.w,h.h]];inner+=R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="ttNudge" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('')}}
+    if(o.block!==false){const R=[[0,0,W,h.y],[0,h.y+h.h,W,H-h.y-h.h],[0,h.y,h.x,h.h],[h.x+h.w,h.y,W-h.x-h.w,h.h]];inner+=R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="${o.blkAct||'ttNudge'}" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('');
+      // holeAct: 밝힌 곳도 막고 그 일을 한다 (① 말풍선: + 회원을 눌러도 먼저 손가락 안내로. D138)
+      if(o.holeAct)inner+=`<div class="tt-blk hole" data-act="${o.holeAct}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`}}
   else if(o.dim) inner+=`<div class="tt-dim"${o.dimAct?` data-act="${o.dimAct}"`:''}></div>`;
   const bw=o.w||340;
-  // 따라 하기 단계 말풍선에는 늘 '건너뛰기'를 둔다. 폰에서는 아래 진행 줄이 키보드에 가려진다 (2026-11-30 이현아님)
-  const skip=o.prog!=null?'<div class="tt-skip"><button class="tt-b l" data-act="ttSkip">따라 하기 건너뛰기</button></div>':'';
+  // 따라 하기 단계 말풍선에는 늘 '건너뛰기'를 둔다(글자는 '건너뛰기'만. 2026-12-01 이현아님). 폰에서는 아래 진행 줄이 키보드에 가려진다 (2026-11-30 이현아님)
+  const skip=o.prog!=null?'<div class="tt-skip"><button class="tt-b l" data-act="ttSkip">건너뛰기</button></div>':'';
   inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div><div class="tt-kb">${kbChar()}</div>`+(o.prog!=null?prog(o.prog):'');
   d.innerHTML=inner; app.appendChild(d);
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||84,kh=kw; kb.style.width=kw+'px';
@@ -96,6 +98,33 @@ function ttDraw(o){
   if(o.key&&UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}
   return d;
 }
+/* ① 말풍선 밖(+ 회원 포함)을 누르면 (D138, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 평소 회원 화면을 보여 준다.
+   + 회원 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
+   밝힌 곳은 그대로 눌려 회원 넣기 창이 열리고, 창을 닫으면 다시 이 모습. 밖을 누르면 카드가 흔들린다 */
+const HAND=['.......##.........','......#WW#........','......#WW#........','......#WW#........','......#WW###......','......#WW#WW###...','......#WW#WW#WW##.','...##.#WW#WW#WW#W#',
+ '..#WW##WWWWWWWWWW#','..#WWWWWWWWWWWWWW#','...#WWWWWWWWWWWWW#','...#WWWWWWWWWWWWW#','....#WWWWWWWWWWW#.','.....#WWWWWWWWW#..','.....#TTTTTTTTT#..','.....###########..'];
+let HAND_SVG='';
+function handSvg(){if(HAND_SVG)return HAND_SVG;let r='';HAND.forEach((row,y)=>[...row].forEach((c,x)=>{const f={'#':'#14232a',W:'#ffffff',T:'#0B7A80'}[c];if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
+  return HAND_SVG=`<svg viewBox="0 0 18 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+function ttTap(el){
+  const app=document.getElementById('app'); const W=app.offsetWidth,H=app.offsetHeight;
+  const r=ttRect(el),P=5,h={x:Math.max(2,r.x-P),y:Math.max(2,r.y-P),w:r.w+2*P,h:r.h+2*P};
+  const cx=r.x+r.w/2, cy=r.y+r.h/2, fw=48, fh=fw*16/18, CW=Math.min(270,W-24);
+  const R=[[0,0,W,h.y],[0,h.y+h.h,W,H-h.y-h.h],[0,h.y,h.x,h.h],[h.x+h.w,h.y,W-h.x-h.w,h.h]];
+  const d=document.createElement('div'); d.className='tt tt-tap';
+  d.innerHTML=`<div class="cm-hole" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`+
+    R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="ttNudge" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('')+
+    `<span class="tt-rip" style="left:${cx}px;top:${cy}px"></span><div class="tt-finger" style="left:${cx-fw*7.5/18}px;top:${cy+3}px;width:${fw}px">${handSvg()}</div>`+
+    `<div class="cm-card" role="dialog" aria-label="따라 해 보기" style="width:${CW}px"><div class="cm-n">따라 해 보기 · ① 회원 넣기</div><b>${symFill('{{p:+ 회원}}을 눌러요')}</b><p>새 회원 창이 열려요. 이름과 특이사항만 적으면 돼요.</p><div class="cm-b"><button class="cm-skip" data-act="ttSkip">건너뛰기</button><span></span></div></div>`+prog(0);
+  app.appendChild(d); el.classList.add('tt-demo');
+  const card=d.querySelector('.cm-card'), CH=card.offsetHeight;
+  // 카드: 밝힌 곳 왼쪽(손가락과 안 겹침). 자리가 없으면 손가락 아래
+  let x=h.x-16-CW, y=h.y; if(x<12){x=Math.max(12,Math.min(W-CW-12,cx-CW+24));y=cy+fh+18}
+  y=Math.max(56,Math.min(H-CH-64,y)); card.style.left=x+'px'; card.style.top=y+'px';
+  if(UI.ttLast!=='0tap'){d.classList.add('anim');UI.ttLast='0tap'}
+  return d;
+}
+ACT.tt0Tap=()=>{const t=S.profile.tut;if(t&&typeof t==='object'){t.tap0=true;save()}render()};
 /* 창(모달)이 열린 단계: 창은 그대로 쓰게 두고, 말풍선은 창 오른쪽에. 자리가 모자라면 창을 왼쪽으로 민다.
    그래도 옆에 자리가 없으면(아이패드 세로, 폰. 2026-11-30 이현아님: 말풍선이 '넣기'를 가려 못 누름) 창을 위로 올리고 말풍선은 창 아래에 둔다.
    아래 자리도 모자라면 말풍선의 결과 그림을 빼서(compact) 창 버튼을 절대 가리지 않는다 */
@@ -116,7 +145,7 @@ function ttBeside(o){
 
 /* ---------- 화면을 그린 뒤 (50-web guideAfter 가 먼저 부른다). 무엇을 그렸으면 true ---------- */
 function tutAfter(){
-  const app=document.getElementById('app'); app.querySelector(':scope>.tt')?.remove(); app.classList.remove('tt-side','tt-top');
+  const app=document.getElementById('app'); app.querySelector(':scope>.tt')?.remove(); app.classList.remove('tt-side','tt-top'); app.querySelectorAll('.tt-demo').forEach(e=>e.classList.remove('tt-demo'));
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||!S.profile) return false;
   const P=S.profile;
   if(UI.help&&!UI.modal){drawHelp();return true}
@@ -141,7 +170,11 @@ function tutAfter(){
     if(modal) return true;
     if(r!=='members'){const el=ttQ('nav.tabbar [data-v="members"]');if(!el)return false;ttDraw({hole:ttRect(el),prog:0,key:'0n',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>위의 <mark>'회원'</mark>을 눌러요.</p>`});return true}
     const el=ttQ('[data-act="newMember"]'); if(!el) return false;
-    ttDraw({hole:ttRect(el),prog:0,key:'0',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요.</p>`});return true}
+    if(t.tap0){ttTap(el);return true}
+    // 같이 해 볼래요 뒤: 회원 화면을 먼저 그대로 보여 주고(0.9초), 그 뒤에 천천히 어두워지며 케틀벨과 말풍선 (D138)
+    const wait=(UI.ttHold||0)-Date.now(); if(wait>0){clearTimeout(UI.ttHoldT);UI.ttHoldT=setTimeout(()=>{if(UI.ttHold)render({noSave:true})},wait+20);return true}
+    UI.ttHold=0;
+    ttDraw({hole:ttRect(el),prog:0,key:'0',cls:'first',blkAct:'tt0Tap',holeAct:'tt0Tap',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요.</p>`});return true}
   if(t.step===1){
     if(modal==='schedule'){ttBeside({w:300,prog:1,key:'1m',html:`<h4>지금 시간으로 잡아요</h4><p>날짜는 오늘, 시간은 지금으로 넣어 뒀어요. {{p:잡기}}를 눌러요.</p><p class="sm">※ 루틴이 없어도 잡을 수 있어요. 종목은 수업 준비나 수업 중에 넣어요.</p>`});return true}
     if(modal) return true;
@@ -275,7 +308,7 @@ function drawEnd(){
    <p class="sm">다음에 막히면 오른쪽 위 {{?}}를 눌러 주세요.</p>`});
 }
 ACT.ttSolo=()=>{S.profile.hello=true;UI.helloAgain=false;save();render()};
-ACT.ttStart=()=>{S.profile.hello=true;UI.helloAgain=false;S.profile.tut={step:0};save();home('members')};
+ACT.ttStart=()=>{S.profile.hello=true;UI.helloAgain=false;S.profile.tut={step:0};UI.ttHold=Date.now()+900;save();home('members')};
 ACT.ttSkip=()=>{S.profile.tut='skip';save();render()};
 /* 따라 하며 본 화면은 화면 첫 안내를 건너뛴다 */
 ACT.ttEnd=d=>{S.profile.tut='done';S.profile.coach=S.profile.coach||{};for(const k of ['today','members','member','prep','start','live','summary','show','nextplan'])S.profile.coach[k]=true;save();
@@ -286,7 +319,7 @@ ACT.ttGoSes=()=>{const t=S.profile.tut;const s=t&&SES(t.sid);if(!s)return;if(t.s
 ACT.ttSub=()=>{const t=S.profile.tut;if(!t||t.step!==2)return;const s=SES(t.sid);const a=s&&s.exercises.find(e=>e.uid===t.xa);
   if(!a||!a.sets.some(st=>st.done))return ACT.ttNudge();t.sub=1;t.ns=a.sets.length;save();render()};
 ACT.ttWrapNext=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;t[d.v]=(t[d.v]||0)+1;save();render()};
-ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
+ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub, #app .tt-tap .cm-card');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
 
 /* ---------- 화면별 첫 안내 한 장 (D127, 2026-11-30 이현아님 고름: '한 장만, 자세히는 ?') ----------
    처음 여는 화면에서 정상 화면이 먼저 보이고(0.7초), 천천히 어두워지며 케틀벨이 들어와 '이 화면이 무엇에 좋은지' 한 장으로 말한다.
@@ -373,6 +406,6 @@ ACT.helpTopic=d=>{UI.help={topic:d.v||''};render()};
 ACT.helpGo=d=>{UI.help=false;if(d.v==='settings')go('settings');else if(d.v==='search')go('search');else home(d.v)};
 ACT.helpHello=()=>{UI.help=false;S.profile.hello=false;UI.helloAgain=true;save();render()};
 /* 따라 하기 처음부터 (피드백 13번): 건너뛰었어도 언제든 다시. 따라 하며 넣은 회원·수업은 실제 기록으로 남는다(지우려면 회원 기록부에서) */
-ACT.helpTut=()=>{UI.help=false;UI.first=null;UI.cm=null;S.profile.hello=true;S.profile.tut={step:0,n0:S.members.length};save();home('members')};
+ACT.helpTut=()=>{UI.help=false;UI.first=null;UI.cm=null;S.profile.hello=true;S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members')};
 ACT.helpA2hs=()=>{UI.help=false;go('settings');ACT.setSec&&ACT.setSec({v:'guide'})};
 ACT.helpCoach=()=>{const k=coachKey();UI.help=false;UI.first=null;UI.cm={key:k,i:0,on:true};render()};

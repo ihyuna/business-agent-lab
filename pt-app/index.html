@@ -474,6 +474,16 @@ input,select,textarea{border-radius:6px;border-color:#dfe2e7}
 .tabbar.sidenav button svg{width:16px;height:16px}
 .tabbar.sidenav button:hover{background:var(--soft)}
 .tabbar.sidenav button.on{background:none;color:var(--accent);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+/* 일정·회원·검색 세그먼트 (D138): 키우고, 로고와 오른쪽(? · 설정) 사이를 가득 채운다 */
+#app:has(> .sidenav){padding-top:54px}
+.tabbar.sidenav{height:54px;align-items:center}
+.sidenav .nav-seg{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;gap:3px;height:40px;margin:0 16px 0 6px;padding:3px;box-sizing:border-box;background:var(--soft);border:1px solid var(--line2);border-radius:10px}
+.tabbar.sidenav .nav-seg button{flex:1 1 0;min-width:0;height:auto;justify-content:center;align-items:center;gap:7px;padding:0 6px;border-radius:7px;font-size:15px;font-weight:600;color:var(--muted);background:none;box-shadow:none;white-space:nowrap}
+.tabbar.sidenav .nav-seg button svg{width:18px;height:18px;flex:none}
+.tabbar.sidenav .nav-seg button:hover{background:rgba(127,127,127,.08);color:var(--ink)}
+.tabbar.sidenav .nav-seg button.on{background:var(--panel);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(15,23,42,.16),0 0 0 .5px rgba(15,23,42,.08)}
+.tabbar.sidenav button.nav-set{height:40px;align-self:center;border-radius:8px;font-size:14px}
+.tabbar.sidenav button.nav-set.on{box-shadow:none;background:var(--accent-soft)}
 /* 머리줄과 버튼 */
 .top{min-height:48px;padding:7px 14px;border-bottom:1px solid var(--line2)}
 .top h1{font-size:15px}
@@ -568,6 +578,13 @@ tr.click:hover td{background:var(--accent-soft)}
 #device.chart .sidenav .logo::before{background:var(--accent);border-radius:0;width:6px}
 #device.chart .sidenav .logo::after{content:'짐노트';letter-spacing:.02em}
 #device.chart .tabbar.sidenav button.on{color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+/* 기록부 모양 세그먼트: 각진 칸, 고른 칸은 진청록 채움 */
+#device.chart .tabbar.sidenav .nav-seg{background:var(--hd);border:1px solid var(--ink-line);border-radius:4px;padding:3px;gap:3px}
+#device.chart .tabbar.sidenav .nav-seg button{border-radius:2px;color:var(--ink);font-weight:600}
+#device.chart .tabbar.sidenav .nav-seg button svg{stroke:var(--accent)}
+#device.chart .tabbar.sidenav .nav-seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+#device.chart .tabbar.sidenav .nav-seg button.on svg{stroke:currentColor}
+#device.chart .tabbar.sidenav button.nav-set.on{box-shadow:none;color:var(--accent);background:var(--accent-soft)}
 #device.chart .top{background:var(--panel);border-bottom:1.5px solid var(--ink-line)}
 #device.chart .top h1{letter-spacing:.01em}
 /* 패널 = 양식 칸 */
@@ -756,7 +773,6 @@ body.full #app .hl{outline:0!important;box-shadow:none!important;animation:none!
 .lg-out i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-style:normal}
 .lg-k{background:#FEE500}
 .lg-nv{background:#03C75A;color:#fff;font:900 12px Arial,sans-serif}
-.lg-b:active{transform:translateY(1px)}
 .lg-links{text-align:center;margin-top:28px;font-size:13.5px;color:var(--muted)}
 .lg-acc{color:var(--accent)!important;font-weight:700}
 .lg-guest{margin:10px auto 0;font-size:13px;color:var(--muted)}
@@ -929,6 +945,12 @@ button.judge{border:0;cursor:pointer;font-family:inherit}
 #device.apple .tabbar.sidenav button{height:32px;padding:0 14px;border-radius:999px;font-weight:500;color:var(--ink)}
 #device.apple .tabbar.sidenav button svg{stroke:var(--accent)}
 #device.apple .tabbar.sidenav button.on{background:var(--fill);color:var(--accent);font-weight:600;box-shadow:none}
+/* 애플 모양 세그먼트 (iPadOS 분할 컨트롤): 회색 바탕 위 흰 칸이 떠 있다 */
+#device.apple .tabbar.sidenav .nav-seg{background:var(--fill);border:0;border-radius:11px;padding:3px;gap:2px;height:40px}
+#device.apple .tabbar.sidenav .nav-seg button{height:auto;padding:0 6px;border-radius:8px;font-size:15px;font-weight:550;color:var(--ink)}
+#device.apple .tabbar.sidenav .nav-seg button.on{background:var(--panel);color:var(--accent);font-weight:650;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+#device.apple.dark .tabbar.sidenav .nav-seg button.on{background:#636366;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+#device.apple .tabbar.sidenav button.nav-set{height:34px;border-radius:999px}
 #device.apple .top{background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--line)}
 #device.apple .top .sub{color:var(--muted)}
 #device.apple .pbar{background:var(--panel);border-bottom:.5px solid var(--line);gap:12px}
@@ -967,8 +989,6 @@ button.judge{border:0;cursor:pointer;font-family:inherit}
 #device.apple .btn.danger{color:var(--bad)}
 #device.apple .btn.small{border-radius:8px;padding:3px 9px}
 #device.apple .btn:hover{border-color:transparent}
-#device.apple .btn:active:not([disabled]),#device.apple .chip:active,#device.apple .setchip:active,#device.apple .tl .blk:active,#device.apple .hist .hi:active,
-#device.apple .tabbar.sidenav button:active,#device.apple .lg-b:active,#device.apple .lp-cta:active,#device.apple .lp-ghost:active,#device.apple .ob-opt:active{transform:scale(.97)}
 #device.apple .chip,#device.apple .setchip,#device.apple .tl .blk,#device.apple .hist .hi,#device.apple .tabbar.sidenav button{transition:transform 100ms ease-out,background-color 150ms ease-out}
 @media (hover:hover){
   #device.apple .btn:hover:not([disabled]){background:rgba(118,118,128,.18)}
@@ -1044,7 +1064,6 @@ body #device.apple .cm-card .cm-n{padding:0;margin:0 0 4px;background:none;borde
 body #device.apple .cm-card b{padding:0;color:var(--ink);letter-spacing:-.01em}
 body #device.apple .cm-card p,body #device.apple .cm-b{padding:0}
 body #device.apple .cm-b button{border-radius:999px!important;transition:transform 100ms ease-out}
-body #device.apple .cm-b button:active{transform:scale(.97)}
 body #device.apple .cm-prev{background:var(--fill)}
 body #device.apple .cm-next{background:var(--accent)}
 
@@ -1204,7 +1223,6 @@ body #device.apple .cm-card{padding:var(--s4) var(--s5) var(--s4)}
 #device.apple .st-row+.st-row,#device.apple .st-item+.st-item{box-shadow:inset 0 .5px 0 var(--line)}
 #device.apple .st-title{font-size:19px;letter-spacing:-.02em;line-height:1.25}
 #device.apple .st-gh{color:var(--ink);font-size:14px;font-weight:650;letter-spacing:-.01em;margin:var(--s6) 2px var(--s2)}
-#device.apple .st-row:active,#device.apple .st-prof:active,#device.apple .st-pick:active,#device.apple .st-seg button:active{transform:scale(.98)}
 #device.apple .st-pick,#device.apple .st-seg button{transition:transform 100ms ease-out}
 #device.apple .gdoc.r-settings .f-title{margin-bottom:var(--s4)}
 
@@ -1345,9 +1363,12 @@ body #device.apple.dark .lp-mock{background:var(--panel);box-shadow:0 12px 40px 
 /* 누름 반응: 누르는 순간 바로 살짝 작아짐 (애플과 같은 .97, 100ms) */
 #device.chart:not(.apple) .chip,#device.chart:not(.apple) .setchip,#device.chart:not(.apple) .tl .blk,#device.chart:not(.apple) .hist .hi,#device.chart:not(.apple) .tabbar.sidenav button,
 #device.chart:not(.apple) .st-row,#device.chart:not(.apple) .st-prof,#device.chart:not(.apple) .st-pick,#device.chart:not(.apple) .st-seg button{transition:transform 100ms ease-out,background-color 150ms ease-out}
-#device.chart:not(.apple) .btn:active:not([disabled]),#device.chart:not(.apple) .chip:active,#device.chart:not(.apple) .setchip:active,#device.chart:not(.apple) .tl .blk:active,
-#device.chart:not(.apple) .tabbar.sidenav button:active,#device.chart:not(.apple) .lg-b:active,#device.chart:not(.apple) .lp-cta:active,#device.chart:not(.apple) .lp-ghost:active,#device.chart:not(.apple) .ob-opt:active{transform:scale(.97)}
-#device.chart:not(.apple) .st-row:active,#device.chart:not(.apple) .st-prof:active,#device.chart:not(.apple) .st-pick:active,#device.chart:not(.apple) .st-seg button:active{transform:scale(.98)}
+/* 모든 버튼 누름 반응 (D138): 40-actions 가 누르는 동안 .is-press, 뗀 뒤 .is-rel 을 붙인다. 두 디자인·다크 모두 (scale 속성이라 원래 transform 과 겹치지 않음) */
+#device .is-press{scale:.94;filter:brightness(.9);transition:scale 80ms ease-out,filter 80ms ease-out!important}
+#device .is-press.is-press-lg{scale:.985}
+#device .is-rel{transition:scale 240ms cubic-bezier(.34,1.56,.64,1),filter 200ms ease-out!important}
+#device.dark .is-press{filter:brightness(1.25)}
+@media (prefers-reduced-motion:reduce){#device .is-press,#device .is-press.is-press-lg{scale:1}}
 #device.chart:not(.apple) button,#device.chart:not(.apple) [data-act],#device.chart:not(.apple) input,#device.chart:not(.apple) select,#device.chart:not(.apple) label{touch-action:manipulation}
 
 /* 시트(창): 애플과 같은 움직임. 누른 곳에서 커지며 열리고, 닫을 때 같은 길로 되돌아감 (흐림 효과는 빼고) */
@@ -3089,8 +3110,8 @@ const NAV_IC={today:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
  members:`<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 5.4"/></svg>`,
  search:`<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`,
  settings:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>`};
-function tabBar(cur){return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${kbIcon(26)}</div>${[['today','오늘','tab'],['members','회원','tab']].map(([v,l,a])=>`<button class="${cur===v?'on':''}" data-act="${a}" data-v="${v}">${NAV_IC[v]}${l}</button>`).join('')}
-  <button class="${cur==='search'?'on':''}" data-act="go" data-to="search">${NAV_IC.search}검색</button><span class="sp"></span>${typeof navExtra==='function'?navExtra():''}<button class="${cur==='settings'?'on':''}" data-act="go" data-to="settings">${NAV_IC.settings}설정</button></nav>`}
+/* 맨 위 메뉴: 일정·회원·검색은 한 덩어리 세그먼트로, 로고와 오른쪽(? · 설정) 사이를 가득 채운다 (D138, 2026-12-01 이현아님) */
+function tabBar(cur){return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${kbIcon(26)}</div><div class="nav-seg" role="tablist">${[['today','일정','tab','data-v="today"'],['members','회원','tab','data-v="members"'],['search','검색','go','data-to="search"']].map(([v,l,a,d])=>`<button role="tab" aria-selected="${cur===v}" class="${cur===v?'on':''}" data-act="${a}" ${d}>${NAV_IC[v]}<span>${l}</span></button>`).join('')}</div>${typeof navExtra==='function'?navExtra():''}<button class="nav-set${cur==='settings'?' on':''}" data-act="go" data-to="settings">${NAV_IC.settings}설정</button></nav>`}
 /* 파스텔 꼬리표: 같은 글자는 늘 같은 색 */
 function hueOf(t){let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return 'c'+(h%6+1)}
 const pill=(t,cls)=>`<span class="pill ${cls||hueOf(t)}">${esc(t)}</span>`;
@@ -3927,7 +3948,7 @@ MOD.schedule=o=>{
   const defDate=tutNow?(typeof realToday==='function'?realToday():todayIso()):s?s.date:(last?addDays(last.date,7):iso(new Date())); const defTime=tutNow?nowSlot():s?s.time:(lastT?lastT.time:'');
   const tid=dv('sc-s',last?nextTpl(m,last):m.templates[0]?.id); const tn=tplOf(m,tid)?.name||'';
   return `<h3>${s?'수업 옮기기':'다음 PT 잡기'}</h3><div class="row" style="margin-bottom:10px">${dIn('sc-d','',{type:'date',v:defDate,w:160})}${dIn('sc-t','',{type:'time',v:defTime,w:120})}<span class="small muted sc-end">${esc(endText(dv('sc-t',defTime)))}</span>${s?`<span class="small muted">${esc(splitName(s))}</span>`:m.templates.length?dSel('sc-s',m.templates.map(t=>[t.id,t.name]),tid,{w:130}):''}</div>
-   <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 오늘 화면 오른쪽 옮김에 남아요.':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
+   <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
    <div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}${btn(s?'옮기기':'잡기','saveSchedule',null,'primary')}</div>`;
 };
 /* 근거 창 (F41): 제목 '무게·횟수 근거', 결정 번호는 빼고(F43), 앞에 메인 종목이 없으면 '앞 종목' 줄은 안 보인다. 고를 기준이 하나뿐이면 '다른 기준으로 채워 보기'를 숨긴다 */
@@ -4506,7 +4527,7 @@ const OLD=[
  {t:'장면 1. 출근, 오늘',sub:'10/7 (수) 14:30 · 화면: 오늘',
   enter(){S.today='2026-10-07';save();home('today')},
   steps:[
-   {say:"앱을 열면 '오늘'이에요. '19:00 · 이00_3 · 하체' 줄에 오늘 목표(핵스쿼트 60kg 도전)와 '마지막 수업 13일 전'이 보여요. 회원이 카톡으로 \"2주 만이라 살살 해 주세요\"라고 했다고 해 봐요(가정). 줄 오른쪽 '…'을 눌러 오늘 메모 칸에 적고 '넣기'를 눌러요.",
+   {say:"앱을 열면 '일정' 화면이에요. '19:00 · 이00_3 · 하체' 줄에 오늘 목표(핵스쿼트 60kg 도전)와 '마지막 수업 13일 전'이 보여요. 회원이 카톡으로 \"2주 만이라 살살 해 주세요\"라고 했다고 해 봐요(가정). 줄 오른쪽 '…'을 눌러 오늘 메모 칸에 적고 '넣기'를 눌러요.",
     at:()=>{const s=GD.s107();if(UI.modal&&UI.modal.type==='sessMenu')return (UI.draft['tm-'+s.id]||'').trim()?'.modal [data-act="todayMemo"]':`.modal [data-d="tm-${s.id}"]`;return UI.route.name==='today'?`.srow[data-sid="${s.id}"] .more`:'.tabbar [data-v="today"]'},
     done:()=>todayMemos(GD.m(),GD.s107()).length>0,
     auto:()=>{const s=GD.s107();GD.m().notes.push({id:uid('n'),kind:'check',text:'2주 만이라 살살 해 주세요 (가정)',created:'2026-10-07',due:s.id,done:false});UI.modal=null;save();home('today')}},
@@ -4640,7 +4661,7 @@ const OLD=[
     at:()=>'[data-on="np"][data-f="date"]',
     done:()=>{const np=ensureNext(GD.s107()).np;return np.on&&np.date==='2026-10-08'&&np.tid==='t3b'},
     auto:()=>{const np=ensureNext(GD.s107()).np;Object.assign(np,{on:true,date:'2026-10-08',tid:'t3b'});save();render()}},
-   {say:"'끝내기'. 오늘 화면으로 돌아가고, 10/8 밀기 수업 준비가 미리 채워져요.",
+   {say:"'끝내기'. 일정 화면으로 돌아가고, 10/8 밀기 수업 준비가 미리 채워져요.",
     at:()=>'.actbar [data-act="finish"]',
     done:()=>GD.s107().status==='completed',
     auto:()=>ACT.finish({sid:GD.s107().id})}]},
@@ -4807,7 +4828,7 @@ const SCENES=[
    R_(5,1,"다음 목표가 52.5 × 25로 들어왔어요. 무게 칸을 60으로 고쳐요.","앱은 한 칸(2.5kg)만 올려요. 수첩에서는 다음 하체에 60kg으로 올렸어요."),
    R_(5,2,"3번 '다음에 확인할 것'에 \"원레그 핵프레스 시작 무게 다시 보기\"를 적고 '넣기'(예시).","다음 수업 브리핑에 떠서 잊지 않아요."),
    R_(5,3,"2번 다음 PT 날짜를 10/8 (목)로 바꿔요. 분할은 순서상 다음인 밀기예요.","수첩에서도 다음 날 밀기를 했어요."),
-   R_(5,4,"'끝내기'.","오늘 화면으로 돌아가고, 10/8 밀기 수업의 숫자가 미리 채워져요.")]},
+   R_(5,4,"'끝내기'.","일정 화면으로 돌아가고, 10/8 밀기 수업의 숫자가 미리 채워져요.")]},
  {t:'7. 다음 하체: 숫자가 이어지는지 보기',sub:'10/12 (월) → 10/14 (수) · 수첩 10/14 칸 그대로',
   goal:'일정이 바뀌어도 계획이 따라가고, 10/7에 정한 목표가 오늘 무게·횟수로 들어오는지 봐요.',
   sit:"10/12 (월)이에요. 10/8 밀기와 10/9 후면사슬은 수첩 기록으로 채워 뒀어요. 회원이 하체를 10/14로 미루자고 해요(예시).",
@@ -5047,7 +5068,7 @@ const ACT={
   saveSchedule:()=>{const o=UI.modal;const m=M(o.mid);const date=fv('sc-d');if(!date)return toast('날짜를 골라 주세요');
     if(o.sid){const s=SES(o.sid);if(s.date!==date||(s.time||'')!==fv('sc-t'))logChange({kind:'moved',sid:s.id,mid:s.memberId,date,from:s.date,fromTime:s.time||'',toTime:fv('sc-t')||'',reason:fv('mv-r')||''});s.date=date;s.time=fv('sc-t');UI.modal=null;clearDraft('sc-d','sc-t');save();toast('날짜만 옮겼어요. 계획은 그대로예요.')}
     else{/* 루틴이 없어도 잡는다. 종목은 수업 준비나 수업 중에 넣는다 (D134) */const tid=m.templates.length?fv('sc-s'):'';const time=fv('sc-t');const s=createPlanned(m,date,time,tid);UI.modal=null;if(UI.flags.hiNext===m.id)delete UI.flags.hiNext;clearDraft('sc-d','sc-t','sc-s');save();
-      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name?tplOf(m,tid).name+' ':''}수업을 잡았어요. 오늘 화면과 캘린더에도 생겼어요.`,null,3600)}},
+      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name?tplOf(m,tid).name+' ':''}수업을 잡았어요. 일정 화면과 캘린더에도 생겼어요.`,null,3600)}},
   // 예정 루틴
   basis:d=>{UI.modal={type:'basis',sid:d.sid,uid:d.uid};UI.flags.basisSeen=true;UI.flags.basisLast=d.uid;UI.edit=null;render()},
   rebasis:d=>{const {s,x}=gx(d);refill(s,x,d.v);if(s.cond)applyCondition(s);save();render()},
@@ -5210,6 +5231,15 @@ function boot(){
   document.addEventListener('touchstart',()=>{},{passive:true});
   try{darkMQ&&darkMQ.addEventListener('change',()=>{if(UI.theme==='auto')render()})}catch(e){}
   document.addEventListener('pointerdown',e=>{UI.pt=[e.clientX,e.clientY]},true);
+  // 모든 버튼 누름 반응 (D138, 2026-12-01 이현아님): 누르는 동안 살짝 작아지고 어두워지며(.is-press), 떼면 튕기듯 돌아온다(.is-rel).
+  // 큰 칸(목록 줄·수업 칸)은 조금만. 화면 밖 막(.tt-blk)·창 배경·입력칸은 빼고. 예전 :active 축소는 이것으로 바꿈
+  const PRESS_Q='button,a[href],[role="button"],[role="tab"],.btn,.chip,.setchip,[data-act]';
+  let pressEl=null;
+  const unpress=()=>{const el=pressEl;pressEl=null;if(!el)return;el.classList.remove('is-press');el.classList.add('is-rel');setTimeout(()=>el.classList.remove('is-rel','is-press-lg'),260)};
+  document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest&&e.target.closest(PRESS_Q);unpress();
+    if(!el||el.disabled||el.matches('input,select,textarea,label,form,.overlay,.tt-blk,.tt-dim,.tt,.cm')||!el.closest('#device'))return;
+    pressEl=el;el.classList.toggle('is-press-lg',el.offsetWidth>280||el.offsetHeight>96);el.classList.add('is-press')},true);
+  for(const t of ['pointerup','pointercancel','dragstart'])document.addEventListener(t,unpress,true);
   render(); fit();
 }
 

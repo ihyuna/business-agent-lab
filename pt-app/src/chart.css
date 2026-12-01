@@ -72,9 +72,12 @@
 /* 누름 반응: 누르는 순간 바로 살짝 작아짐 (애플과 같은 .97, 100ms) */
 #device.chart:not(.apple) .chip,#device.chart:not(.apple) .setchip,#device.chart:not(.apple) .tl .blk,#device.chart:not(.apple) .hist .hi,#device.chart:not(.apple) .tabbar.sidenav button,
 #device.chart:not(.apple) .st-row,#device.chart:not(.apple) .st-prof,#device.chart:not(.apple) .st-pick,#device.chart:not(.apple) .st-seg button{transition:transform 100ms ease-out,background-color 150ms ease-out}
-#device.chart:not(.apple) .btn:active:not([disabled]),#device.chart:not(.apple) .chip:active,#device.chart:not(.apple) .setchip:active,#device.chart:not(.apple) .tl .blk:active,
-#device.chart:not(.apple) .tabbar.sidenav button:active,#device.chart:not(.apple) .lg-b:active,#device.chart:not(.apple) .lp-cta:active,#device.chart:not(.apple) .lp-ghost:active,#device.chart:not(.apple) .ob-opt:active{transform:scale(.97)}
-#device.chart:not(.apple) .st-row:active,#device.chart:not(.apple) .st-prof:active,#device.chart:not(.apple) .st-pick:active,#device.chart:not(.apple) .st-seg button:active{transform:scale(.98)}
+/* 모든 버튼 누름 반응 (D138): 40-actions 가 누르는 동안 .is-press, 뗀 뒤 .is-rel 을 붙인다. 두 디자인·다크 모두 (scale 속성이라 원래 transform 과 겹치지 않음) */
+#device .is-press{scale:.94;filter:brightness(.9);transition:scale 80ms ease-out,filter 80ms ease-out!important}
+#device .is-press.is-press-lg{scale:.985}
+#device .is-rel{transition:scale 240ms cubic-bezier(.34,1.56,.64,1),filter 200ms ease-out!important}
+#device.dark .is-press{filter:brightness(1.25)}
+@media (prefers-reduced-motion:reduce){#device .is-press,#device .is-press.is-press-lg{scale:1}}
 #device.chart:not(.apple) button,#device.chart:not(.apple) [data-act],#device.chart:not(.apple) input,#device.chart:not(.apple) select,#device.chart:not(.apple) label{touch-action:manipulation}
 
 /* 시트(창): 애플과 같은 움직임. 누른 곳에서 커지며 열리고, 닫을 때 같은 길로 되돌아감 (흐림 효과는 빼고) */

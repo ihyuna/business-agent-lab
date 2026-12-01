@@ -51,6 +51,11 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);
    let s=await st(p);ok(s.route==='today'&&s.members===6&&s.name==='윤 트레이너','수첩 예시로 시작: '+JSON.stringify(s));await p.screenshot({path:out+'/w3-today.png'});
    ok(/^일정/.test((await p.textContent('#app .top h1')).trim())&&/검색/.test(await p.textContent('#app > nav.tabbar')),'오늘 화면 제목 일정, 메뉴 검색');
+   {const g=await p.evaluate(()=>{const n=document.querySelector('#app > nav.tabbar'),sg=n.querySelector('.nav-seg');return {l:[...sg.querySelectorAll('button')].map(b=>b.innerText.trim()),on:sg.querySelector('button.on')?.innerText.trim(),w:sg.offsetWidth/n.offsetWidth}});
+    ok(g.l.join()==='일정,회원,검색'&&g.on==='일정'&&g.w>0.4,'맨 위 메뉴: 일정·회원·검색 세그먼트가 위를 가득 채움 (D138) '+JSON.stringify(g))}
+   {const bt=await p.$('#app > nav.tabbar [data-v="members"]');const bb=await bt.boundingBox();await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.waitForTimeout(60);
+    const dn=await bt.evaluate(e=>e.classList.contains('is-press')&&getComputedStyle(e).scale!=='none'&&getComputedStyle(e).scale!=='1');await p.mouse.move(5,700);await p.mouse.up();await p.waitForTimeout(320);
+    ok(dn&&!(await bt.evaluate(e=>e.classList.contains('is-press')||e.classList.contains('is-rel'))),'버튼을 누르는 동안 눌림 반응, 떼면 돌아옴 (D138)')}
    ok(/^최근 30일 수업 현황/.test((await p.textContent('#app .pl-right .pl-colhd')).trim())&&/최근 수업 기록/.test(await p.textContent('#app .pl-right .recent-hd')),'오늘 화면 오른쪽: 현황과 최근 수업 기록을 나눔 (피드백 18번)');
    {const n=await p.$$eval('#app .recent .ri',a=>a.length);const all=await p.$('#app .recent-all');ok(n<=10&&!!all,'최근 수업 기록은 10개 + 전체 수업 기록 보기: '+n);if(all){await all.click();await p.waitForTimeout(100);ok((await p.$$eval('#app .recent .ri',a=>a.length))>n,'전체 수업 기록 보기 누르면 다 나옴');await p.click('#app .recent-all');await p.waitForTimeout(80)}}
    ok(!/안 옴/.test(await appText(p))&&/미출석/.test(await appText(p)),"'안 옴' 대신 '미출석' (D128)");
@@ -169,10 +174,15 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
    ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
    await p.waitForTimeout(1800);await p.screenshot({path:out+'/t1-hello.png'});
-   await p.click('[data-act="ttStart"]');await p.waitForTimeout(200);
+   await p.click('[data-act="ttStart"]');await p.waitForTimeout(250);
+   ok((await st(p)).route==='members'&&!(await p.$('#app .tt')),'같이 해 볼래요 → 회원 화면을 먼저 그대로 보여 줌 (D138)');await p.waitForTimeout(1500);
    ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-hole'))&&/① 첫 회원/.test(await bub())&&/회원 넣기/.test(await p.textContent('#app .tt-prog .st.on')),'① 회원 넣기: + 회원만 밝게, 진행 표시');
+   ok((await p.textContent('#app .tt-skip button')).trim()==='건너뛰기',"말풍선 아래 글자는 '건너뛰기' (D138)");
+   await p.click('#app .tt-blk.hole');await p.waitForTimeout(250);
+   ok((await st(p)).route==='members'&&!(await p.$('#app .modal'))&&!(await p.$('#app .tt-bub'))&&!!(await p.$('#app .tt-tap .cm-hole'))&&!!(await p.$('#app .tt-tap .cm-card'))&&!!(await p.$('#app .tt-finger'))&&!!(await p.$('#app [data-act="newMember"].tt-demo')),'① 말풍선에서 + 회원(또는 밖)을 누르면: 말풍선을 거두고 + 회원 코치마크 + 손가락 (D138)');
+   await p.screenshot({path:out+'/t1b-finger.png'});
    const tr=await p.evaluate(()=>{const e=document.querySelector('#app nav.tabbar [data-v="today"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]});
-   await p.mouse.click(tr[0],tr[1]);await p.waitForTimeout(150);ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-bub.shake')),'밝힌 곳 밖을 누르면 넘어가지 않고 말풍선이 흔들림');
+   await p.mouse.click(tr[0],tr[1]);await p.waitForTimeout(150);ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-tap .cm-card.shake')),'코치마크 밖을 누르면 넘어가지 않고 카드가 흔들림');
    await p.click('#app [data-act="newMember"]');await p.waitForTimeout(200);
    ok(!!(await p.$('#app .modal'))&&/이름과 특이사항/.test(await bub()),'회원 넣기 창 옆 말풍선: 이름과 특이사항만 (D134)');await p.screenshot({path:out+'/t2-member-modal.png'});
    await p.fill('#app .modal [data-d="nm-name"]','회원A');await p.fill('#app .modal [data-d="nm-caution"]','왼쪽 어깨 들 때 불편');await p.evaluate(()=>document.querySelector('#app .modal [data-act="addMember"]').click());await p.waitForTimeout(250);

@@ -409,7 +409,7 @@ MOD.schedule=o=>{
   const defDate=tutNow?(typeof realToday==='function'?realToday():todayIso()):s?s.date:(last?addDays(last.date,7):iso(new Date())); const defTime=tutNow?nowSlot():s?s.time:(lastT?lastT.time:'');
   const tid=dv('sc-s',last?nextTpl(m,last):m.templates[0]?.id); const tn=tplOf(m,tid)?.name||'';
   return `<h3>${s?'수업 옮기기':'다음 PT 잡기'}</h3><div class="row" style="margin-bottom:10px">${dIn('sc-d','',{type:'date',v:defDate,w:160})}${dIn('sc-t','',{type:'time',v:defTime,w:120})}<span class="small muted sc-end">${esc(endText(dv('sc-t',defTime)))}</span>${s?`<span class="small muted">${esc(splitName(s))}</span>`:m.templates.length?dSel('sc-s',m.templates.map(t=>[t.id,t.name]),tid,{w:130}):''}</div>
-   <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 오늘 화면 오른쪽 옮김에 남아요.':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
+   <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
    <div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}${btn(s?'옮기기':'잡기','saveSchedule',null,'primary')}</div>`;
 };
 /* 근거 창 (F41): 제목 '무게·횟수 근거', 결정 번호는 빼고(F43), 앞에 메인 종목이 없으면 '앞 종목' 줄은 안 보인다. 고를 기준이 하나뿐이면 '다른 기준으로 채워 보기'를 숨긴다 */
