@@ -1,4 +1,4 @@
--- 짐노트: Supabase SQL Editor 에 붙여 넣고 Run.
+-- 짐노트: Supabase SQL Editor 에 붙여 넣고 Run. (2026-12-01 D135: 짐노트 프로젝트 jimnote 에 이미 넣었다. 다시 넣어도 된다)
 -- 트레이너 계정마다 기록 한 줄(data = 앱 상태 전체 JSON). 행 단위 보안으로 본인 줄만 읽고 쓸 수 있다.
 create table if not exists public.notebooks (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -10,10 +10,10 @@ drop policy if exists "own notebook select" on public.notebooks;
 drop policy if exists "own notebook insert" on public.notebooks;
 drop policy if exists "own notebook update" on public.notebooks;
 drop policy if exists "own notebook delete" on public.notebooks;
-create policy "own notebook select" on public.notebooks for select using (auth.uid() = user_id);
-create policy "own notebook insert" on public.notebooks for insert with check (auth.uid() = user_id);
-create policy "own notebook update" on public.notebooks for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own notebook delete" on public.notebooks for delete using (auth.uid() = user_id);
+create policy "own notebook select" on public.notebooks for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own notebook insert" on public.notebooks for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own notebook update" on public.notebooks for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "own notebook delete" on public.notebooks for delete to authenticated using ((select auth.uid()) = user_id);
 
 -- 기록 찾기 AI (D129, 2026-11-30): 트레이너마다 하루 사용 횟수. Edge Function 'jimnote-ask' 가 부를 때마다 1씩 센다.
 -- 표에는 정책이 없어 직접 읽고 쓸 수 없고, 아래 함수만 자기 줄을 센다.
