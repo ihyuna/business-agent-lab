@@ -27,7 +27,7 @@ function kbFace(d){const k=d&&d.querySelector('.tt-kb'),b=d&&d.querySelector('.t
    글자 수가 많아도 2.4초 안에 다 나온다. 버튼·기호·그림은 글씨가 그 자리까지 오면 보인다. '건너뛰기'는 처음부터 보이고 바로 눌린다.
    나오는 중에 아무 데나 누르면 그 누름은 다른 일을 하지 않고 글씨만 다 채운다. 다시 그려져도(같은 말풍선) 이어서 나온다. */
 // 말풍선 픽셀 글씨체를 미리 받아 둔다(처음 말풍선이 앱 글씨로 잠깐 보였다 바뀌지 않게)
-try{document.fonts&&['15px Galmuri14','12px Galmuri11','700 24px Galmuri11'].forEach(f=>document.fonts.load(f).catch(()=>{}))}catch(e){}
+try{document.fonts&&['15px Galmuri14','12px Galmuri11'].forEach(f=>document.fonts.load(f).catch(()=>{}))}catch(e){}
 const TY={key:null,n:0,N:0,done:true,iv:0,to:0,items:null,eat:false};
 const ttTypeMs=()=>{try{return window.TT_TYPE_MS!=null?+window.TT_TYPE_MS:matchMedia('(prefers-reduced-motion: reduce)').matches?0:18}catch(e){return 18}};
 function ttTypeShow(n){let r=n;for(const it of TY.items){if(it.t){const k=Math.max(0,Math.min(it.a.length,Math.floor(r)));it.t.nodeValue=it.a.slice(0,k).join('');const pm=it.t.parentNode;if(pm&&pm.tagName==='MARK')pm.style.visibility=k?'':'hidden';r-=it.a.length}else it.e.style.visibility=r>=0?'':'hidden'}}
@@ -521,7 +521,7 @@ function drawHelp(){
   const list=`<div class="tt-topics"><div class="sm" style="margin:2px 0 6px">다른 도움말</div>${HELP_TOPICS.map(t=>`<button class="tt-tp${tp&&tp[0]===t[0]?' on':''}" data-act="helpTopic" data-v="${t[0]}">${esc(t[1])} <span>›</span></button>`).join('')}</div>`;
   const body=tp?`<button class="tt-b l" data-act="helpTopic" data-v="" style="padding:0 0 6px">‹ ${esc(h[0])} 도움말로</button>${helpBody(tp[1],'',tp[2],tp[4])}${tp[3]&&tp[3]!==UI.route.name?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpGo" data-v="${tp[3]}">그 화면으로 가기</button></div>`:''}`
     :helpBody(h[0],h[1],h[2],h[3])+(COACH[key]?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpCoach">이 화면 하나씩 짚어 보기</button></div>`:'');
-  const d=ttDraw({dim:true,dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
+  const d=ttDraw({dim:true,cls:'help',dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
     <div class="btns"><button class="tt-b l" data-act="helpTut">따라 하기 처음부터</button><button class="tt-b l" data-act="helpHello">첫 인사 다시</button><span class="sp"></span><button class="tt-b" data-act="helpClose">닫기</button></div>`});
   const b=d.querySelector('.tt-bub'); b.classList.add('k-tr'); b.style.setProperty('--ax',Math.max(22,Math.min(420,r.x+r.w/2-parseFloat(b.style.left)-9))+'px');
   const kb=d.querySelector('.tt-kb'); const bb=ttRect(b); kb.style.left=Math.max(6,bb.x-108)+'px'; kb.style.top=Math.min(app.offsetHeight-110,bb.y+30)+'px'; kbFace(d);

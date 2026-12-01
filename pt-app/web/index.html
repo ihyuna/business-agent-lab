@@ -1647,15 +1647,14 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 .tt-bub{position:absolute;box-sizing:border-box;background:var(--panel,#fff);color:var(--ink,#14232a);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.55;pointer-events:auto;max-height:calc(100% - 70px);overflow:auto}
 .tt-bub h4{margin:0 0 6px;font-size:18px;color:#0B5C61;letter-spacing:-.01em}
 /* 케틀벨 말풍선 글씨만 픽셀 글씨체 (D143, 2026-12-01 이현아 레퍼런스 '글씨체만'): 갈무리(Galmuri, OFL-1.1, web/fonts/OFL.md).
-   글씨가 또렷한 크기로만 쓴다: 본문 Galmuri14 15px, 제목 Galmuri11 Bold 24px, 작은 글씨 Galmuri11 12px. 버튼·기호(앱 버튼 모양)는 앱 글씨 그대로.
+   글씨가 또렷한 크기로만 쓴다: 본문 Galmuri14 15px, 작은 글씨 Galmuri11 12px. 버튼·기호(앱 버튼 모양)는 앱 글씨 그대로.
+   D144 (17:35 '소제목과 제목 부분 가시성, 가독성이 너무 떨어져', ? 도움말 두 화면은 '기존꺼'): 제목·굵은 글씨는 앱 글씨, ? 도움말 말풍선(.tt.help)은 전부 앱 글씨.
    파일은 자주 쓰는 한글 2,350자 + 기호만 남겨 줄였다(없는 글자는 앱 글씨로 보임) */
 @font-face{font-family:'Galmuri14';src:url(fonts/Galmuri14.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Galmuri11';src:url(fonts/Galmuri11.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'Galmuri11';font-weight:700;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
-.tt-bub{font-family:'Galmuri14',var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:none;font-smooth:never}
-.tt-bub h4{font-family:'Galmuri11',var(--font);font-weight:700;font-size:24px;line-height:1.25;letter-spacing:0;margin-bottom:8px}
-.tt-bub .sm{font-family:'Galmuri11',var(--font);font-size:12px}
-.tt-bub button,.tt-bub .sy,.tt-bub .tt-res .cap{font-family:var(--font);-webkit-font-smoothing:auto}
+.tt:not(.help) .tt-bub{font-family:'Galmuri14',var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:none;font-smooth:never}
+.tt:not(.help) .tt-bub .sm{font-family:'Galmuri11',var(--font);font-size:12px}
+.tt-bub h4,.tt-bub b,.tt-bub strong,.tt-bub button,.tt-bub .sy,.tt-bub .tt-res .cap{font-family:var(--font);-webkit-font-smoothing:auto}
 .tt-bub p{margin:0 0 8px}
 .tt-bub ul{margin:4px 0 0;padding-left:18px}.tt-bub li{margin:0 0 4px}
 .tt-bub .sm{font-size:12.5px;color:var(--muted,#5b6b72);margin:6px 0 0}
@@ -5907,7 +5906,7 @@ function kbFace(d){const k=d&&d.querySelector('.tt-kb'),b=d&&d.querySelector('.t
    글자 수가 많아도 2.4초 안에 다 나온다. 버튼·기호·그림은 글씨가 그 자리까지 오면 보인다. '건너뛰기'는 처음부터 보이고 바로 눌린다.
    나오는 중에 아무 데나 누르면 그 누름은 다른 일을 하지 않고 글씨만 다 채운다. 다시 그려져도(같은 말풍선) 이어서 나온다. */
 // 말풍선 픽셀 글씨체를 미리 받아 둔다(처음 말풍선이 앱 글씨로 잠깐 보였다 바뀌지 않게)
-try{document.fonts&&['15px Galmuri14','12px Galmuri11','700 24px Galmuri11'].forEach(f=>document.fonts.load(f).catch(()=>{}))}catch(e){}
+try{document.fonts&&['15px Galmuri14','12px Galmuri11'].forEach(f=>document.fonts.load(f).catch(()=>{}))}catch(e){}
 const TY={key:null,n:0,N:0,done:true,iv:0,to:0,items:null,eat:false};
 const ttTypeMs=()=>{try{return window.TT_TYPE_MS!=null?+window.TT_TYPE_MS:matchMedia('(prefers-reduced-motion: reduce)').matches?0:18}catch(e){return 18}};
 function ttTypeShow(n){let r=n;for(const it of TY.items){if(it.t){const k=Math.max(0,Math.min(it.a.length,Math.floor(r)));it.t.nodeValue=it.a.slice(0,k).join('');const pm=it.t.parentNode;if(pm&&pm.tagName==='MARK')pm.style.visibility=k?'':'hidden';r-=it.a.length}else it.e.style.visibility=r>=0?'':'hidden'}}
@@ -6401,7 +6400,7 @@ function drawHelp(){
   const list=`<div class="tt-topics"><div class="sm" style="margin:2px 0 6px">다른 도움말</div>${HELP_TOPICS.map(t=>`<button class="tt-tp${tp&&tp[0]===t[0]?' on':''}" data-act="helpTopic" data-v="${t[0]}">${esc(t[1])} <span>›</span></button>`).join('')}</div>`;
   const body=tp?`<button class="tt-b l" data-act="helpTopic" data-v="" style="padding:0 0 6px">‹ ${esc(h[0])} 도움말로</button>${helpBody(tp[1],'',tp[2],tp[4])}${tp[3]&&tp[3]!==UI.route.name?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpGo" data-v="${tp[3]}">그 화면으로 가기</button></div>`:''}`
     :helpBody(h[0],h[1],h[2],h[3])+(COACH[key]?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpCoach">이 화면 하나씩 짚어 보기</button></div>`:'');
-  const d=ttDraw({dim:true,dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
+  const d=ttDraw({dim:true,cls:'help',dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
     <div class="btns"><button class="tt-b l" data-act="helpTut">따라 하기 처음부터</button><button class="tt-b l" data-act="helpHello">첫 인사 다시</button><span class="sp"></span><button class="tt-b" data-act="helpClose">닫기</button></div>`});
   const b=d.querySelector('.tt-bub'); b.classList.add('k-tr'); b.style.setProperty('--ax',Math.max(22,Math.min(420,r.x+r.w/2-parseFloat(b.style.left)-9))+'px');
   const kb=d.querySelector('.tt-kb'); const bb=ttRect(b); kb.style.left=Math.max(6,bb.x-108)+'px'; kb.style.top=Math.min(app.offsetHeight-110,bb.y+30)+'px'; kbFace(d);
