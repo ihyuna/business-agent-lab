@@ -69,8 +69,7 @@ function deltaChart(m,s,o={}){
       <span class="dv ${cls}">${r.first?'새':`${r.pct>0?'+':''}${Math.round(r.pct)}%`}</span>
       <span class="dlab">${r.first?`이 종목 첫 기록 · ${esc(ftop(r.t,r.x.exId))}`:`${esc(r.lab)} <span class="faint">· ${md(r.pv.p.date)}</span>`}</span></div>`};
   return `<div class="dsum"><span class="up">오름 <b>${up}</b></span><span class="dn">내림 <b>${dn}</b></span><span>같음 <b>${eq}</b></span></div>
-    <div class="dchart">${rows.map(line).join('')}</div>
-    <div class="tiny faint" style="margin-top:4px">종목마다 최고 세트를 그 종목을 한 바로 전 수업과 비교해요. 무게가 같으면 횟수로 비교해요. 수첩 숫자 그대로이고, 오르고 내린 까닭은 판단하지 않아요.</div>`}
+    <div class="dchart">${rows.map(line).join('')}</div>`} /* 비교 방법 설명은 화면에서 빼고 ? 도움말로 (D145) */
 
 /* ---------- 회원별 무게 변화 추이 (D86, D87) ----------
    종목 하나를 골라 그날 가장 무거운 본세트(워밍업 세트 제외)를 찍는다.
@@ -151,8 +150,7 @@ function devBlock(m,s){
     const diff=g.kind==='under'?`<td class="num bad">▼ ${Math.abs(e.diff)}회</td>`:g.kind==='over'?`<td class="num good">▲ ${e.diff}회</td>`:'<td class="num muted">±2 안</td>';
     const cause=g.kind==='under'?DEV_CAUSES.map(c=>`<button class="chip mini${dc[g.key]===c?' on':''}" data-act="devCause" data-sid="${s.id}" data-k="${g.key}" data-v="${c}">${c}</button>`).join(''):g.kind==='over'?'':'';
     return `<tr><td><b>${esc(EX(g.x.exId).name)}</b></td><td class="small">${esc(today)}</td><td class="num">${esc(fw(e.st.aw,g.x.exId))}에서 ${expTxt(e)}<br>${e1Txt(e)}</td>${diff}<td>${cause}</td></tr>`}).join('');
-  return `<table class="dev-tb"><tr><th>종목</th><th>오늘 (본세트)</th><th>예상</th><th>차이</th><th>까닭 (▼만, 트레이너가 골라요)</th></tr>${rows}</table>
-    <div class="tiny muted" style="margin-top:4px">예상 = 이 회원이 바로 전에 이 종목을 한 날 최고 본세트로 구한 추정 1RM(여유 횟수 안 적었으면 0)으로, 오늘 무게에서 역할 기준 여유를 남기고 나올 횟수예요. 10회 넘는 세트로 구하면 '덜 정확'. 한 세트라도 2회 이상 적으면 ▼, 3회 이상 많으면 ▲ (기본값). 앱은 까닭을 판단하지 않아요.</div>`;
+  return `<table class="dev-tb"><tr><th>종목</th><th>오늘 (본세트)</th><th>예상</th><th>차이</th><th>까닭</th></tr>${rows}</table>`; // 예상 계산 풀이는 화면에서 빼고 ? 도움말로 (D145)
 }
 function devHistory(m,n){
   const out=[];

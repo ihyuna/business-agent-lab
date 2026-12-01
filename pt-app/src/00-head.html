@@ -173,15 +173,20 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 /* 세트 ⋯ 메뉴는 종목 카드 밖으로 나와도 보이게 (기록부 판의 카드는 둥근 모서리 때문에 넘친 것을 자른다) */
 #device #app .card.excard{overflow:visible;position:relative;z-index:2}
 .setmenu.up{top:auto;bottom:calc(100% + 4px)}
-.setmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:25;width:240px;padding:6px;background:var(--panel);border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.2),0 0 0 1px rgba(15,23,42,.07);text-align:left;white-space:normal;animation:dd-in .16s ease-out both}
-.setmenu .sm-hd{display:flex;align-items:baseline;gap:8px;padding:6px 10px 8px;border-bottom:1px solid var(--line2);margin-bottom:4px}
-.setmenu .sm-hd b{font-size:14px}.setmenu .sm-hd span{font-size:12px;color:var(--muted)}
-.setmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
-.setmenu button:hover{background:var(--soft)}
-.setmenu button i{font-style:normal;width:18px;text-align:center;color:var(--muted);font-weight:700}
-.setmenu .sm-v{margin-left:auto;font-size:13px;color:var(--muted)}
-.setmenu button.on{color:var(--bad)}.setmenu button.on i,.setmenu button.on .sm-v{color:var(--bad)}
-.setmenu .sm-del{color:var(--bad)}.setmenu .sm-del i{color:var(--bad)}
+.setmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:25;width:232px;padding:0;overflow:hidden;background:var(--panel);border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.2),0 0 0 1px rgba(15,23,42,.07);text-align:left;white-space:normal;animation:dd-in .16s ease-out both}
+.setmenu .sm-hd{padding:9px 14px 8px;font-size:12px;font-weight:600;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line)}
+.setmenu .sm-grp{padding:4px}
+.setmenu .sm-grp+.sm-grp{border-top:6px solid var(--soft)}
+.setmenu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:10px 10px;border-radius:9px;font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);text-align:left;cursor:pointer}
+.setmenu button:hover,.setmenu button:focus-visible{background:var(--soft);outline:none}
+.setmenu .sm-ic{flex:none;width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.setmenu .sm-v{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.setmenu .sm-v i{font-style:normal;font-size:15px;color:var(--faint)}
+.setmenu .sm-sw{margin-left:auto;flex:none;width:34px;height:20px;border-radius:999px;background:var(--line2);position:relative;transition:background .18s}
+.setmenu .sm-sw::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}
+.setmenu button.on .sm-sw{background:var(--bad)}.setmenu button.on .sm-sw::after{transform:translateX(14px)}
+.setmenu button.on .sm-ic{stroke:var(--bad)}
+.setmenu .sm-del{color:var(--bad);font-weight:600}.setmenu .sm-del .sm-ic{stroke:var(--bad)}
 /* 세트 빼기 창 (D142): 이유 필수, 안 고르면 빨간 글. 왼쪽 취소 · 오른쪽 빼기 */
 .ds-chips.err .chip{border-color:var(--bad)}
 .ferr{color:var(--bad);font-size:12.5px;font-weight:600;margin-top:6px}
@@ -228,7 +233,16 @@ mark{background:var(--warn-soft);color:var(--ink);border-radius:3px;padding:0 1p
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .strip .card{padding:10px 12px}
 .strip h2{font-size:13px;color:var(--muted);margin-bottom:4px}
-.prep-row{display:grid;grid-template-columns:22px 128px 150px 74px minmax(0,1fr) 36px;gap:8px;align-items:center}
+.prep-row{display:grid;grid-template-columns:38px 128px 150px 74px minmax(0,1fr) 36px;gap:8px;align-items:center}
+/* 수업 준비 종목 줄도 끌어서 순서·밀어서 빼기 (D145, 22:15 '순서는 잡고 움직이면, 빼기는 좌측이나 우측으로 밀면 −') */
+.pe-list{gap:0}
+.pe-list .dd-row{border-radius:0;border-bottom:1px solid var(--line)}
+.pe-list .dd-row:last-child{border-bottom:0}
+.pe-list .dd-slide{display:block;padding:0}
+.pe-list .plan-ex{border-bottom:0}
+.pe-list .dd-row.lift .dd-slide{border-radius:6px}
+.pe-n{display:flex;align-items:center;gap:2px;width:auto}
+.pe-n .dd-grip{width:18px;font-size:16px}
 .prep-head{font-size:12px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
 .lastbtn{text-align:left;white-space:normal;color:var(--ink);line-height:1.35}
 .judge{display:inline-block;text-align:center;border-radius:999px;padding:3px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -239,7 +253,7 @@ mark{background:var(--warn-soft);color:var(--ink);border-radius:3px;padding:0 1p
 .prep-hist{margin:6px 0 2px 32px;background:var(--soft);border-radius:8px;padding:6px 10px;font-size:13px}
 .draft-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .draft-row:last-child{border-bottom:0}
-#device.port .prep-row{grid-template-columns:20px 110px 120px 66px minmax(0,1fr) 32px}
+#device.port .prep-row{grid-template-columns:36px 110px 120px 66px minmax(0,1fr) 32px}
 #device.port .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 
 /* ===== 클리닉 EMR 테마 v2 (2026-11-03, 닥터팔레트 차트·플래너 화면 참고: 흰 바탕, 얇은 회색 선, 왼쪽 메뉴, 파스텔 꼬리표, 시간표 블록) ===== */
@@ -576,9 +590,9 @@ th+th,td+td{border-left:1px solid var(--line)}
 tr.click:hover td{background:var(--accent-soft)}
 /* 오늘·회원 화면: 회색 바탕 위 패널 여러 개 */
 .planner{gap:6px;padding:6px;box-sizing:border-box;background:var(--device)}
-.planner>div{background:var(--panel);border:1px solid var(--line2);border-radius:5px}
+.planner>div,.gp{background:var(--panel);border:1px solid var(--line2);border-radius:5px}
 .pl-left,.pl-right{border-left:1px solid var(--line2)!important;border-right:1px solid var(--line2)!important}
-.pl-colhd{background:var(--phd);font-size:12.5px;padding:8px 12px}
+.pl-colhd,.gp-hd{background:var(--phd);font-size:12.5px;padding:8px 12px}
 .chartlay{gap:6px;padding:6px;box-sizing:border-box;background:var(--device)}
 .chartlay>div{background:var(--panel);border:1px solid var(--line2)!important;border-radius:5px}
 .cl-mid{background:var(--device)!important;border:0!important;padding:0!important}
@@ -645,9 +659,9 @@ tr.click:hover td{background:var(--accent-soft)}
 #device.chart .top{background:var(--panel);border-bottom:1.5px solid var(--ink-line)}
 #device.chart .top h1{letter-spacing:.01em}
 /* 패널 = 양식 칸 */
-#device.chart .card,#device.chart .box,#device.chart .planner>div,#device.chart .chartlay>div{border-radius:0!important;border:1px solid var(--ink-line)!important;box-shadow:none;background:var(--panel)}
+#device.chart .card,#device.chart .box,#device.chart .planner>div,#device.chart .chartlay>div,#device.chart .gp{border-radius:0!important;border:1px solid var(--ink-line)!important;box-shadow:none;background:var(--panel)}
 #device.chart .cl-mid{background:transparent!important;border:0!important}
-#device.chart .card>h2:first-child,#device.chart .box>.bh,#device.chart .pl-colhd,#device.chart .card.fold>.foldhead,#device.chart .prep-head{
+#device.chart .card>h2:first-child,#device.chart .box>.bh,#device.chart .pl-colhd,#device.chart .card.fold>.foldhead,#device.chart .prep-head,#device.chart .gp-hd{
   background:var(--hd);border-radius:0!important;border-bottom:1.5px solid var(--ink-line);font-weight:800;letter-spacing:.04em;color:var(--ink)}
 #device.chart .card>h2:first-child::before,#device.chart .box>.bh::before,#device.chart .card.fold>.foldhead h2::before{
   content:'■';width:auto;height:auto;background:none;color:var(--accent);font-size:9px;margin-right:6px;vertical-align:1px}
@@ -697,9 +711,42 @@ tr.click:hover td{background:var(--accent-soft)}
 .f-title{display:flex;align-items:flex-end;gap:10px;border-bottom:3px double var(--ink-line,#333);padding-bottom:8px;margin-bottom:10px}
 .f-tt{font-size:22px;font-weight:800;letter-spacing:.35em}
 /* 일정 화면과 같은 판 (D141): 회원 기록부·회원에게 보여 주는 화면이 아닌 곳은 서식 제목·이중 줄 없이 흰 판 하나 */
-#device #app .chartdoc.gplain{padding:12px 16px 20px}
-#device #app .gplain .f-paper.f-plain{max-width:none;margin:0;padding:14px 16px 16px;border:1px solid var(--ink-line,var(--line2));border-radius:6px;box-shadow:none;background:var(--panel)}
-#device #app .gplain .f-paper.f-plain>.f-cap:first-child{margin-top:0}
+/* D145 (2026-12-01 22:15 '이 프롬프트도 구현 좀 안 된 것 같다. 다시 부탁해'): 큰 흰 판도 없앤다. 일정 화면처럼 회색 바탕 위에
+   칸(.gp, .card)이 6px 틈을 두고 떨어져 있고, 칸마다 위 띠 제목. 왼쪽 이름칸·이중 줄·서명 줄은 이 화면들에 없다 */
+#device #app .chartdoc.gplain{padding:6px 6px 16px;background:var(--device)}
+#device #app .gplain .f-paper.f-plain{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;display:flex;flex-direction:column;gap:6px}
+#device #app .gplain .f-paper.f-plain>*{margin-top:0!important;margin-bottom:0!important}
+#device #app .gplain .f-sign,#device #app .gplain .f-title{display:none}
+#device #app .gplain .f-paper.f-plain>.row,#device #app .gplain .f-paper.f-plain>.tiny,#device #app .gplain .f-paper.f-plain>.banner{padding:0 4px}
+#device #app .gplain .grid2,#device #app .gplain .col{gap:6px}
+#device.apple #app .chartdoc.gplain{padding:var(--s3) var(--s4) var(--s6)}
+#device.chart:not(.apple) #app .gplain .card>h2:first-child::before,#device.chart:not(.apple) #app .gplain .card.fold>.foldhead h2::before,#device.chart:not(.apple) #app .gplain .box>.bh::before{display:none}
+#device #app .gp-bd .f-cond th,#device #app .gp-bd .f-cond td{border:1px solid var(--line)!important}
+#device #app .gp-bd .f-cond th{background:var(--soft);color:var(--muted);font-weight:600}
+#device.apple #app .gplain .f-paper.f-plain,#device.apple #app .gplain .grid2,#device.apple #app .gplain .col{gap:var(--s3)}
+.gp{min-width:0;overflow:hidden}
+.gp-hd{display:flex;align-items:center;gap:6px;font-weight:700;min-height:18px}
+.gp-hd .n{color:var(--faint);font-weight:500;letter-spacing:0}
+.gp-hd .sp{flex:1}
+.gp-hd .gp-chips{gap:4px;flex-wrap:nowrap;margin:-3px 0}
+.gp-hd .chip{padding:2px 10px;font-size:11.5px;letter-spacing:0;font-weight:600}
+.gp-bd{padding:10px 12px;min-height:16px}
+.gp-bd.flush{padding:0}
+.gp-ft{padding:6px 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.gp-bd.flush>table{width:100%;border-collapse:collapse}
+#device #app .gp-bd.flush>table th,#device #app .gp-bd.flush>table td{border:0!important;border-bottom:1px solid var(--line)!important}
+#device #app .gp-bd.flush>table th{background:var(--soft);color:var(--muted);font-weight:600;text-align:left;padding:6px 10px}
+#device #app .gp-bd.flush>table td{padding:7px 10px}
+#device #app .gp-bd.flush>table tr:last-child td{border-bottom:0!important}
+#device:not(.apple) #app .gp-bd.flush>table th+th,#device:not(.apple) #app .gp-bd.flush>table td+td{border-left:1px solid var(--line)!important}
+.gp-bd .f-cond{min-width:340px}
+.gp-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp-info>div{padding:8px 12px;min-width:0;border-left:1px solid var(--line)}
+.gp-info>div:first-child{border-left:0}
+.gp-info span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.gp-info b{font-weight:600;font-size:13px}
+.gp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#device.port .gp-two,#device.port .gp-info{grid-template-columns:minmax(0,1fr)}
 .f-no{font-size:12px;font-weight:700;letter-spacing:.05em;border:1px solid var(--ink-line,#333);padding:2px 8px;font-variant-numeric:tabular-nums}
 .f-cap{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.04em;margin:14px 0 5px;color:var(--ink)}
 .f-id{width:100%;border-collapse:collapse;table-layout:fixed}

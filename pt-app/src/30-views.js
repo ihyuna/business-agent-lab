@@ -325,7 +325,7 @@ V.memberEdit=r=>{
   const body=m.body.slice().reverse().map(b=>`<tr><td class="num">${md(b.date)}</td><td class="num">${b.height??''}</td><td class="num">${b.weight??''}</td><td class="num">${b.muscle??''}</td></tr>`).join('');
   return topBar(esc(m.code)+' 회원 정보','')+
    `<div class="scroll" data-sk="main"><div class="grid2"><div class="col">
-     <div class="card"><h2>이름</h2><div class="row">${bIn('mCode',m.code,{mid:m.id},{w:200})}<span class="tiny muted">회원을 알아볼 수 있게 적어요. ${WEBAPP?'이 계정에서만 보여요.':'이 기기에서만 보여요.'}</span></div></div>
+     <div class="card"><h2>이름</h2><div class="row">${bIn('mCode',m.code,{mid:m.id},{w:200})}</div></div>
      <div class="card"><h2>목표</h2><div class="list">${goals}</div><div class="row" style="margin-top:6px;flex-wrap:nowrap">${dIn('gText-'+m.id,'예: 3~4개월 안으로 10kg 감량',{grow:1})}${dIn('gStart-'+m.id,'',{type:'date',w:150})}${btn('+ 목표','addGoal',{mid:m.id},'small')}</div><hr class="sep">${dirLine(m)}</div>
      ${cautionCard(m)}</div>
     <div class="col">
@@ -433,26 +433,26 @@ function briefLine(s,m){
 V.prep=r=>{
   const s=SES(r.sid), m=M(s.memberId); const ro=s.status!=='planned'; let n=0;
   const rows=s.exercises.map(x=>{
-    if(x.status==='removed') return `<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-removed">${esc(EX(x.exId).name)}</span> <span class="tiny muted">뺌${x.reason?' ('+esc(x.reason)+')':''}</span></div><span class="sp"></span>${ro?'':btn('되살리기','restoreEx',{sid:s.id,uid:x.uid},'small')}</div>`;
-    if(x.status==='swapped'){const to=s.exercises.find(e=>e.uid===x.replacedBy);return `<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-swapped">${esc(EX(x.exId).name)}</span> <span class="tiny muted">→ ${to?esc(EX(to.exId).name):''} (${x.scope==='template'?'루틴 틀에도':'오늘만'}${x.reason?', '+esc(x.reason):''})</span></div></div>`;}
+    const wrap=(h,off)=>ro?h:`<div class="dd-row${off?' off':''}${!off&&UI.ddOpen&&UI.ddOpen.startsWith(x.uid+':')?' open-'+UI.ddOpen.slice(-1):''}" data-uid="${x.uid}">${off?'':`<button class="dd-del l" data-act="removeNow" data-sid="${s.id}" data-uid="${x.uid}" aria-label="${esc(EX(x.exId).name)} 빼기">−</button><button class="dd-del r" data-act="removeNow" data-sid="${s.id}" data-uid="${x.uid}" aria-label="${esc(EX(x.exId).name)} 빼기">−</button>`}<div class="dd-slide">${h}</div></div>`;
+    if(x.status==='removed') return wrap(`<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-removed">${esc(EX(x.exId).name)}</span> <span class="tiny muted">뺌${x.reason?' ('+esc(x.reason)+')':''}</span></div><span class="sp"></span>${ro?'':btn('되살리기','restoreEx',{sid:s.id,uid:x.uid},'small')}</div>`,1);
+    if(x.status==='swapped'){const to=s.exercises.find(e=>e.uid===x.replacedBy);return wrap(`<div class="plan-ex off"><span class="pe-n"></span><div><span class="st-swapped">${esc(EX(x.exId).name)}</span> <span class="tiny muted">→ ${to?esc(EX(to.exId).name):''} (${x.scope==='template'?'루틴 틀에도':'오늘만'}${x.reason?', '+esc(x.reason):''})</span></div></div>`,1);}
     n++; const ed=UI.edit&&UI.edit.uid===x.uid&&x.sets[+UI.edit.i];
     const h=exHistory(m,x.exId,s.date,4); const sm=h.find(o=>o.s.templateId===s.templateId)||h[0]; const memo=m.exMemos[x.exId];
     const key='br-'+x.uid; const open=UI.open[key]; const [jt,jc]=judge(x,sm);
     const lastTxt=sm?`<span class="tiny muted">${md(sm.s.date)}${sm.s.templateId!==s.templateId?' '+esc(splitName(sm.s)):''}</span><br>${esc(fsets(sm.x.sets,x.exId,'a'))}`:'';
-    return `<div class="plan-ex"><div class="prep-row"><span class="pe-n">${n}</span><div><b>${esc(EX(x.exId).name)}</b><div class="tiny muted">${x.role}${x.structure!=='스트레이트'?' · '+x.structure:''}</div></div>
+    return wrap(`<div class="plan-ex"><div class="prep-row"><span class="pe-n">${ro?'':'<span class="dd-grip" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span>'}${n}</span><div><b>${esc(EX(x.exId).name)}</b><div class="tiny muted">${x.role}${x.structure!=='스트레이트'?' · '+x.structure:''}</div></div>
       ${sm?`<button class="btn ghost small lastbtn" data-act="toggle" data-t="${key}" title="지난 기록 펼치기"><span class="small">${lastTxt}</span> <span class="faint">${open?'▴':'▾'}</span></button>`:'<span class="lastbtn first small faint">처음 하는 종목</span>'}
       <button class="judge ${jc}" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}" title="근거 보기">${jt}</button><div class="pe-sets">${x.sets.map((st,i)=>ro?roChip(s,x,i):setChip(s,x,i)).join('')||''}${ro?'':btn('+','addSet',{sid:s.id,uid:x.uid},'small ghost')}</div>
       ${ro?'':`<button class="btn ghost more" data-act="modal" data-type="exMenu" data-sid="${s.id}" data-uid="${x.uid}" aria-label="종목 메뉴">…</button>`}</div>
       <div class="pe-why"><span class="tag${x.edited?' good':''}">${x.edited?'트레이너 계획':'제안'}</span> <span class="small">${esc(whyShort(s,x))}</span> <button class="linkbtn" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}">근거 보기 ›</button></div>
       ${open?`<div class="prep-hist">${h.slice().reverse().map(o=>`<div>${mdw(o.s.date)} ${esc(splitName(o.s))} · <b>${esc(fsets(o.x.sets,x.exId,'a'))}</b>${o.x.setting?` <span class="tiny muted">세팅 ${esc(o.x.setting)}</span>`:''}${o.x.raw?`<div class="dimline">수첩: ${esc(o.x.raw)}</div>`:''}</div>`).join('')}${memo&&memo.memo?`<div class="tiny muted">종목 메모 ${memo.date?md(memo.date):''}: ${esc(memo.memo)}</div>`:''}</div>`:''}
-      </div>`}).join('');
+      </div>`)}).join('');
   const pm=planMinutes(s); const pk=planParts(s); const po=UI.open['pm-'+s.id]&&pk.n; const noWt=pk.n&&liveEx(s).every(x=>x.sets.every(noW)); /* 피드백 54번: 종목이 없으면 시간을 안 보이고, 무게가 하나도 없으면 '기본 세트 수 기준'이라고 밝힌다 */
   return topBar(esc(m.code)+' 수업 준비',`${mdw(s.date)} ${esc(s.time||'')} · ${esc(splitName(s))}${ro?' · 수업이 시작돼 고칠 수 없어요':''}`,ro?'':btn('+ 종목','modal',{type:'addEx',sid:s.id},'small'))+
    `<div class="scroll" data-sk="main">${briefLine(s,m)}
-    <div class="card" style="padding:4px 12px"><div class="prep-row prep-head"><span></span><span>종목</span><span>지난 수업 기록</span><span>→ 오늘은</span><span>→ 오늘 할 세트 (무게 × 횟수)</span><span></span></div>${rows}</div>
-    ${ro?'':`<div class="tiny muted" style="margin:8px 2px 0">※ 컨디션은 '보통'으로 보고 채웠어요.${s.exercises.some(x=>x.status!=='removed'&&x.status!=='swapped'&&x.sets.some(noW))?' 무게 칸의 ?는 아직 무게를 안 정했다는 뜻이에요. 수업하면서 찾은 무게를 넣으면 다음부터 저절로 채워져요.':''}</div>`}
+    <div class="card" style="padding:4px 12px"><div class="prep-row prep-head"><span></span><span>종목</span><span>지난 수업 기록</span><span>→ 오늘은</span><span>→ 오늘 할 세트 (무게 × 횟수)</span><span></span></div>${ro?rows:`<div class="dd-list pe-list" data-sid="${s.id}">${rows}</div>`}</div>
     ${ro?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`+
-   (po?`<div class="pmx"><b>예상 시간 풀이</b> 시작 준비 ${pk.start}분 + 세트 ${pk.sets}개 하는 시간 ${pk.setT}분 + 휴식 시간 ${pk.rest}분 + 종목 옮기기 ${pk.sw}분 + 마무리 ${pk.wrap}분<div class="tiny muted">※ 시간은 세트 수와 휴식 시간으로 어림한 값이라 무게가 없어도 나와요. 세트 하나 ${SET_MIN}분, 휴식은 종목마다 정한 시간(설정 › 세트 기준)으로 셌어요.</div></div>`:'')+
+   (po?`<div class="pmx"><b>예상 시간 풀이</b> 시작 준비 ${pk.start}분 + 세트 ${pk.sets}개 하는 시간 ${pk.setT}분 + 휴식 시간 ${pk.rest}분 + 종목 옮기기 ${pk.sw}분 + 마무리 ${pk.wrap}분</div>`:'')+
    actBar(pk.n?`<button class="pmbtn" data-act="toggle" data-t="pm-${s.id}" title="어떻게 나온 시간인지"><span class="small">예상 약 <b class="${pm>CLASS_MIN-SPARE_MIN?'a-cond':''}">${pm}분</b> / 수업 ${CLASS_MIN}분</span> <span class="tiny muted">${pk.n}종목 · ${pk.sets}세트${noWt?' (기본 세트 수 기준)':''} · 휴식 시간 포함 ${po?'▴':'▾'}</span></button>`:'<span></span>',ro?btn('수업 화면으로','openSession',{sid:s.id},'primary'):btn('수업 시작 ›','go',{to:'live',sid:s.id},'primary'));
 };
 V.briefing=V.prep; V.plan=V.prep;

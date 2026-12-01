@@ -71,10 +71,27 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    {const open1=/주의사항 · 다음에 확인할 것/.test(await appText(p));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);const closed=!/주의사항 · 다음에 확인할 것/.test(await appText(p))&&/펼치기/.test(await p.textContent('#app .brief'));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);
     ok(open1&&closed&&/주의사항 · 다음에 확인할 것/.test(await appText(p)),'수업 전에 볼 것: 처음부터 펼쳐 있고 접었다 펼 수 있음 (F26)')}
    ok(((await appText(p)).match(/일 만이에요/g)||[]).length===1,'오래 쉰 날 띠는 한 번만');
+   /* D145: 수업 준비 종목 줄도 ⠿를 잡고 끌면 순서, 줄을 옆으로 밀면 빨간 − (… 메뉴에는 바꾸기·역할만) */
+   {const order=()=>p.evaluate(sid=>__pt.S.sessions.find(x=>x.id===sid).exercises.map(x=>x.uid).join(),ses);const o0=await order();
+    const g=await p.$('#app .pe-list .dd-row:not(.off) .dd-grip');const r1=await p.$$('#app .pe-list .dd-row:not(.off)');const gb=await g.boundingBox();const h=(await r1[0].boundingBox()).height;
+    await p.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2+h*1.2*k/6);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(150);
+    const o1=await order();ok(o1!==o0&&o1.split(',')[1]===o0.split(',')[0],'수업 준비: ⠿ 잡고 끌면 종목 순서가 바뀜');
+    await p.evaluate(([sid,o])=>{const s=__pt.S.sessions.find(x=>x.id===sid);s.exercises.sort((a,b)=>o.indexOf(a.uid)-o.indexOf(b.uid));__pt.save();__pt.ACT.noop()},[ses,o0.split(',')]);await p.waitForTimeout(100);
+    const nm=await p.$('#app .pe-list .dd-row:not(.off) .dd-slide .prep-row>div');const nb=await nm.boundingBox();
+    await p.mouse.move(nb.x+nb.width/2,nb.y+nb.height/2);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(nb.x+nb.width/2-18*k,nb.y+nb.height/2);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(200);
+    const dl=await p.$('#app .pe-list .dd-row.open-r .dd-del.r');ok(!!dl&&/−/.test(await dl.textContent()),'수업 준비: 줄을 왼쪽으로 밀면 빨간 −');
+    const uid=await p.evaluate(()=>document.querySelector('#app .pe-list .dd-row.open-r').dataset.uid);await dl.click();await p.waitForTimeout(200);
+    ok(await p.evaluate(([sid,u])=>__pt.S.sessions.find(x=>x.id===sid).exercises.find(x=>x.uid===u).status==='removed',[ses,uid]),'− 를 누르면 그 종목이 빠짐');
+    await p.evaluate(([sid,uid])=>{__pt.UI.ask=null;__pt.ACT.restoreEx({sid,uid})},[ses,uid]);await p.waitForTimeout(150);
+    const mn=await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.modal({type:'exMenu',sid,uid:s.exercises[0].uid});return document.querySelector('#app .modal').innerText},ses);
+    ok(/다른 종목으로 바꾸기/.test(mn)&&!/빼기|순서 위로|근거 보기/.test(mn),'수업 준비 … 메뉴: 바꾸기·역할만');await p.evaluate(()=>__pt.ACT.closeModal());await p.waitForTimeout(80)}
    await p.evaluate(sid=>{const s=__pt.S.sessions.find(x=>x.id===sid);__pt.ACT.basis({sid,uid:s.exercises[0].uid})},ses);await p.waitForTimeout(150);ok(/무게·횟수 근거/.test(await p.textContent('#app .modal h3')),'근거 창 제목');await noDnum(p,'근거 창');await p.screenshot({path:out+'/w3b-basis.png'});await p.evaluate(()=>__pt.ACT.closeModal());
    await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'start');ok(cm.length===3,'수업 시작 하나씩 '+cm.join(', '));
    await p.evaluate(sid=>{__pt.ACT.startSession({sid})},ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'live');ok(cm.length===4,'수업 중 하나씩 '+cm.join(', '));
    await p.evaluate(sid=>__pt.ACT.go({to:'summary',sid}),ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'summary');ok(cm.length>=3,'마무리 하나씩 '+cm.join(', '));
+   /* D145: 기록부 서식(왼쪽 이름칸·이중 줄·서명 줄)은 회원 기록부·회원에게 보여 주기에만. 마무리는 일정 화면처럼 위 띠 제목 칸 */
+   {const g=await p.evaluate(()=>({lb:!!document.querySelector('#app .gplain .f-lb, #app .gplain .f-sign, #app .gplain .f-title, #app .gplain .f-id'),hd:[...document.querySelectorAll('#app .gplain .gp>.gp-hd')].map(e=>e.innerText.trim()),bg:getComputedStyle(document.querySelector('#app .gplain .f-paper')).borderTopWidth}));
+    ok(!g.lb&&g.hd.join()==='수업 전 컨디션,오늘 한 것,돌아보기,다음 계획'&&g.bg==='0px','마무리는 일정 화면처럼 칸마다 위 띠 제목 (D145): '+JSON.stringify(g))}
    await p.evaluate(sid=>__pt.ACT.go({to:'nextplan',sid}),ses);await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'nextplan');ok(cm.length===4,'다음 PT 계획 하나씩 '+cm.join(', '));
    await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await noCoach(p);await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),ses);await p.waitForTimeout(200);await p.waitForTimeout(200);await p.click('#app [data-act="same"]');await p.waitForTimeout(150);await p.screenshot({path:out+'/w4-live.png'});ok(!!(await p.$('#app > nav.tabbar')),'수업 중에도 맨 위 메뉴');
    ok(await p.evaluate(sid=>__pt.S.sessions.find(s=>s.id===sid).exercises.some(x=>x.sets.some(t=>t.done)),ses),'세트 기록');
@@ -95,7 +112,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
     await p.fill(inp,'이00_3 8월 핵스쿼트 기록 보여줘');await p.press(inp,'Enter');await p.waitForTimeout(150);
     let c=await cond();let r=await rows();const t=await appText(p);
     ok(c.mids.join()==='이00_3'&&/-08-01$/.test(c.from)&&/-08-31$/.test(c.to)&&c.exact.includes('hacksq')&&!c.words.length&&c.how==='rule','문장 읽기: 회원 이00_3 · 8월 · 핵스쿼트 · 남는 낱말 없음 '+JSON.stringify(c));
-    ok(r.length>0&&r.every(x=>x==='이00_3')&&/이렇게 알아들었어요/.test(t)&&/기기 안에서 문장을 읽었어요/.test(t),'그 회원 8월 핵스쿼트 기록만 '+r.length+'건, 알아들은 조건 칩');await p.screenshot({path:out+'/w12-search.png'});
+    ok(r.length>0&&r.every(x=>x==='이00_3')&&/알아들은 조건/.test(t)&&/기기 안에서 문장을 읽었어요/.test(t),'그 회원 8월 핵스쿼트 기록만 '+r.length+'건, 알아들은 조건 칩');await p.screenshot({path:out+'/w12-search.png'});
     await p.fill(inp,'발판');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cond();
     ok(c.words.join()==='발판'&&(await rows()).length>0&&!!(await p.$('#app .scroll mark')),'낱말만 넣으면 메모·수첩 원문에서 찾고 표시');
     await p.fill(inp,'이00_3 아무말대잔치');await p.press(inp,'Enter');await p.waitForTimeout(150);ok(/찾은 기록이 없어요/.test(await appText(p))&&!/없음/.test(await p.textContent('#app .scroll')),'못 찾으면 다시 찾는 방법 안내');
@@ -278,7 +295,8 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!(await p.$('#app .tt'))&&await p.evaluate(()=>__pt.S.profile.tut==='done'),'계속 둘러보기 누르면 닫힘');
    await p.reload();await p.waitForTimeout(500);s=await st(p);
    ok(s.route==='today'&&s.members===1&&s.sessions===1&&!(await p.$('#app .tt')),'다시 열어도 둘러보기 기록이 남아 있음');
-   await p.click('#app .nav-help');await p.waitForTimeout(150);ok(/일정/.test(await p.textContent('#app .tt-bub h4'))&&!!(await p.$('#app .nav-help.on')),'? 누르면 그 화면 도움말');await p.screenshot({path:out+'/t5-help.png'});
+   await p.evaluate(()=>{window.TT_TYPE_MS=18});await p.click('#app .nav-help');await p.waitForTimeout(150);ok(/일정/.test(await p.textContent('#app .tt-bub h4'))&&!!(await p.$('#app .nav-help.on')),'? 누르면 그 화면 도움말');
+   ok(await p.evaluate(()=>{const b=document.querySelector('#app .tt.help .tt-bub');return /최근 수업 기록/.test(b.innerText)&&!document.querySelector('#app .tt.help .tt-kb.typing')&&getComputedStyle(b).fontFamily.indexOf('Galmuri')<0}),'? 도움말은 타이핑 없이 한 번에, 앱 글씨 (D145)');await p.evaluate(()=>{window.TT_TYPE_MS=0});await p.screenshot({path:out+'/t5-help.png'});
    await p.click('#app [data-act="helpClose"]');await p.waitForTimeout(100);ok(!(await p.$('#app .tt')),'도움말 닫기');
    await p.click('#app .tabbar .tt-gp [data-act="goAuth"]');await p.waitForTimeout(150);
    ok(/회원 1명과 수업 1개는 계정을 만들면 그대로 옮겨 가요/.test(await appText(p)),'가입 화면: 둘러본 기록이 옮겨 간다고 알려 줌');
