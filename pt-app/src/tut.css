@@ -9,7 +9,7 @@
 .tt-dim{position:absolute;inset:0;background:rgba(8,22,26,.58);pointer-events:auto}
 .tt-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,22,26,.58),0 0 0 3px var(--g-y),0 0 18px 6px rgba(255,201,60,.55);pointer-events:none}
 .tt-blk{position:absolute;pointer-events:auto;background:transparent}
-.tt-kb{position:absolute;width:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));pointer-events:none}
+.tt-kb{position:absolute;width:84px;filter:drop-shadow(0 6px 10px rgba(240,176,0,.42));pointer-events:none}
 .tt-kb svg{width:100%;height:auto;display:block}
 .tt-bub{position:absolute;box-sizing:border-box;background:var(--panel,#fff);color:var(--ink,#14232a);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.55;pointer-events:auto;max-height:calc(100% - 70px);overflow:auto}
 .tt-bub h4{margin:0 0 6px;font-size:18px;color:#0B5C61;letter-spacing:-.01em}
@@ -40,14 +40,10 @@
 .tt-prog .st.on{color:var(--ink,#14232a)}.tt-prog .st:not(.on){color:#7b8a90;font-weight:500}
 .tt-prog .sk{border:0;background:var(--g-ys);color:var(--g-yt)!important;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:#5b6b72;cursor:pointer}
 .tt-ok{display:inline-block;background:#2f9e6a;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;margin-left:6px;vertical-align:2px}
-/* 맨 위 메뉴: 둘러보기 중 · ? */
-body #app .tabbar.sidenav .tt-gp{display:inline-flex;align-items:center;gap:8px;margin:auto 10px auto auto;background:#e6f3f3;color:#0B5C61;border-radius:999px;padding:4px 5px 4px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+/* 맨 위 메뉴 오른쪽: 둘러보기 중 · ? · 알림 · 메시지 (D141: ?도 다른 아이콘과 같은 크기) */
+body #app .tabbar.sidenav .tt-gp{display:inline-flex;align-items:center;gap:8px;margin:0 8px 0 0;background:#e6f3f3;color:#0B5C61;border-radius:999px;padding:4px 5px 4px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
 body #app .tabbar.sidenav .tt-gp button{flex:none;height:auto;background:#0B7A80;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;box-shadow:none}
-body #app .tabbar.sidenav .tt-gp+.nav-help{margin-left:0}
-body #app .tabbar.sidenav button.nav-help{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;margin:auto 8px auto auto;border-radius:50%;border:1.5px solid #0B7A80;color:#0B7A80;background:var(--panel,#fff);font-weight:800;font-size:14px;box-shadow:none}
-body #app .tabbar.sidenav button.nav-help.on{background:#0B7A80;color:#fff}
 body #app .tabbar.sidenav button.nav-help.glow{box-shadow:0 0 0 3px var(--g-y),0 0 16px 6px rgba(255,201,60,.7)}
-body #app .tabbar.sidenav .tt-gp~.nav-help{margin-left:0}
 /* 따라 하는 동안 알림(토스트)은 말풍선이 대신 말한다 */
 #app:has(>.tt .tt-prog)>.toast{display:none}
 /* 창이 열린 단계에 말풍선 자리가 모자라면 창을 왼쪽으로 */
@@ -113,18 +109,30 @@ body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:
 .tt-tp span{margin-left:auto;color:var(--muted,#5b6b72)}.tt-tp:hover,.tt-tp.on{background:var(--g-ys);color:var(--g-yt)}
 #device.dark .tt-tp:hover,#device.dark .tt-tp.on{background:var(--g-ys);color:var(--g-yt)}
 /* 화면 전환 (피드백 17번): 바뀔 때만 0.2초. 메뉴·창·안내는 그대로 */
-@keyframes rt-in{from{opacity:.0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@keyframes rt-back{from{opacity:.0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-#app.rt-in>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm){animation:rt-in .2s ease-out both}
-#app.rt-back>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm){animation:rt-back .2s ease-out both}
-@media (prefers-reduced-motion:reduce){#app.rt-in>*,#app.rt-back>*{animation:none!important}}
+/* 화면 바뀜 (D141): 앞 화면(.rt-ghost)은 밀려 나가고 새 화면은 붙어서 들어온다. 둘이 한 줄로 같이 움직인다 */
+#app.rt-in,#app.rt-back{overflow:hidden}
+.rt-ghost{position:absolute;inset:0;padding-top:52px;box-sizing:border-box;display:flex;flex-direction:column;pointer-events:none;z-index:3;background:transparent}
+.rt-ghost.nonav{padding-top:0}
+@keyframes rt-new-f{from{transform:translateX(100%)}to{transform:none}}
+@keyframes rt-new-b{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes rt-old-f{from{transform:none}to{transform:translateX(-100%)}}
+@keyframes rt-old-b{from{transform:none}to{transform:translateX(100%)}}
+#app.rt-in>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm):not(.rt-ghost):not(.nt-toast){animation:rt-new-f .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
+#app.rt-back>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm):not(.rt-ghost):not(.nt-toast){animation:rt-new-b .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
+.rt-ghost.fwd>*{animation:rt-old-f .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
+.rt-ghost.back>*{animation:rt-old-b .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
+#app>.tabbar.sidenav{z-index:6}
+/* 화면 안에서 옮긴 뒤 안내는 내용이 다 온 다음 나타난다 */
+@keyframes tt-late{0%,70%{opacity:0}to{opacity:1}}
+#app>.tt.glide,#app>.cm.glide{animation:tt-late .5s ease-out both}
+@media (prefers-reduced-motion:reduce){#app.rt-in>*,#app.rt-back>*,.rt-ghost>*{animation:none!important}.rt-ghost{display:none}}
 /* 안내 글 속 기호 (D132): 앱의 진짜 클래스(.btn · .judge · .tag · .setchip)를 글줄 크기로 그린 것. 두 디자인·다크 모드를 그대로 따르고, 눌리지 않는다 */
 .sy{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;pointer-events:none;cursor:default;margin:-3px 2px 0;line-height:1.35;box-shadow:none;animation:none;white-space:nowrap}
 .sy.btn,.sy.setchip{font-size:12.5px;padding:1px 8px;height:auto;min-height:0;min-width:0;width:auto}
 .sy.btn.more{font-size:15px;line-height:1;padding:1px 8px 4px}
 .sy.judge{display:inline-flex;font-size:12px;padding:1px 8px}
 .sy.tag{font-size:11.5px}
-.sy-help{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.5px solid #0B7A80;color:#0B7A80;background:var(--panel,#fff);font-weight:800;font-size:12px;line-height:1}
+.sy-help{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-5px;color:#6b7684}.sy-help svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9}
 .sy-cal{gap:7px;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--ink)}
 .sy-cal i{font-style:normal;font-weight:400;font-size:15px;line-height:1;color:var(--muted)}
 .sy-day{position:relative;width:24px;height:24px;box-sizing:border-box;padding-bottom:4px;font-size:12px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -144,3 +152,33 @@ body #device .cm .cm-hole{box-shadow:0 0 0 3px var(--g-y),0 0 14px 5px rgba(255,
 body #device .cm .cm-next{background:var(--g-y)!important;color:var(--g-yi)!important}
 body #device:not(.apple) .cm .cm-n{background:var(--g-ys)!important;color:var(--g-yt)!important;border-color:var(--g-yl)!important}
 body #device.apple .cm .cm-n{color:var(--g-yt)!important}
+/* 알림 드로어 (D140): 오른쪽에서 나오는 판. 위에 '곧 시작할 PT · 저장 안 된 PT' 상단 탭, 아래 목록 */
+#device .overlay.drawer{justify-content:flex-end;align-items:stretch;background:rgba(10,15,20,.28)}
+#device .modal.drawer{width:360px;max-width:88%;max-height:none;height:100%;border-radius:18px 0 0 18px;padding:0;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.16)}
+#device .overlay.drawer.enter .modal{animation:dw-in 320ms cubic-bezier(.2,.9,.3,1) both}
+#device .overlay.drawer.leave .modal{animation:dw-in 220ms ease-in reverse forwards}
+@keyframes dw-in{from{transform:translateX(100%)}to{transform:none}}
+.dw-hd{display:flex;align-items:center;padding:18px 18px 6px 20px}
+.dw-hd h3{flex:1;margin:0;font-size:18px;font-weight:800}
+.dw-x{border:0;background:none;font-size:18px;color:var(--muted);width:36px;height:36px;border-radius:10px;cursor:pointer}
+.dw-x:hover{background:var(--soft)}
+.dw-tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--line2)}
+.dw-tabs button{position:relative;border:0;background:none;padding:12px 0 11px;font:inherit;font-size:14px;font-weight:600;color:#8b95a1;cursor:pointer}
+.dw-tabs button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2.5px 0 var(--ink)}
+.dw-tabs button i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f04452;vertical-align:7px;margin-left:2px}
+.dw-list{flex:1;overflow:auto;padding:6px 10px 18px}
+.dw-i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:12px 10px;border-radius:12px;font:inherit;color:var(--ink);cursor:pointer}
+.dw-i:hover{background:var(--soft)}
+.dw-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:#4e5968}
+.dw-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
+.dw-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dw-t b{font-size:14.5px;font-weight:700}.dw-t small{font-size:12.5px;color:var(--muted)}
+.dw-go{color:var(--faint);font-size:18px}
+/* 우측 하단 알림 (D140) */
+.nt-toast{position:absolute;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;max-width:340px;border:0;border-radius:14px;padding:12px 16px 12px 12px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;box-shadow:0 10px 30px rgba(15,23,42,.18),0 0 0 1px rgba(15,23,42,.06);cursor:pointer;animation:nt-in 320ms cubic-bezier(.2,.9,.3,1.1) both}
+.nt-toast.out{animation:nt-in 200ms ease-in reverse forwards}
+.nt-toast .nt-ic{flex:none;width:32px;height:32px;border-radius:50%;background:#fff0f1;color:#f04452;display:flex;align-items:center;justify-content:center}
+.nt-toast .nt-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}
+@keyframes nt-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+#device.dark .nt-toast{background:#2b3038;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#device.dark .nt-toast .nt-ic{background:rgba(240,68,82,.16)}

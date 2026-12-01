@@ -11,11 +11,12 @@ function docify(html,r){
   const open=html.indexOf('>',i)+1;let depth=1,k=open;const re=/<div\b|<\/div>/g;re.lastIndex=open;let mm;
   while((mm=re.exec(html))){depth+=mm[0]==='</div>'?-1:1;if(!depth){k=mm.index;break}}
   if(depth)return html;
-  const tag=html.slice(i,open).replace('class="scroll','class="scroll chartdoc gdoc r-'+r.name);
-  const m=docMember(r);let title=DOC_TITLES[r.name];
-  if((r.name==='live'||r.name==='start')&&r.sid){const s=SES(r.sid);if(s&&s.status==='planned')title='수업 전 확인'}
-  const head=m?docHead(title,m):`<div class="f-title"><span class="f-tt">${title}</span><span class="sp"></span><span class="f-no">${todayIso()}</span></div>`;
-  return html.slice(0,i)+tag+`<div class="f-paper">${head}`+html.slice(open,k)+'</div>'+html.slice(k)}
+  /* 2026-12-01 15:43 이현아님 '기록부처럼 두 줄은 회원에게 보여 주는 화면이랑 회원 기록부 화면에만, 나머지는 일정 화면과 맞춰' (D141):
+     여기 화면들은 서식 제목(큰 글자 + 이중 줄)과 왼쪽 이름칸(gdoc) 없이, 일정 화면처럼 흰 판 안에 위 띠 제목 카드로 둔다.
+     제목은 맨 위 머리줄(topBar)에 이미 있다. 'Ⅰ.' 같은 서식 번호도 뺀다 */
+  const tag=html.slice(i,open).replace('class="scroll','class="scroll chartdoc gplain r-'+r.name);
+  const body=html.slice(open,k).replace(/(<div class="f-cap">)[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+\.\s*/g,'$1');
+  return html.slice(0,i)+tag+`<div class="f-paper f-plain">`+body+'</div>'+html.slice(k)}
 
 /* 회원 명부 */
 function membersDoc(){
@@ -25,7 +26,7 @@ function membersDoc(){
       <td class="small">${g?esc(g.text):'<span class="faint">—</span>'}</td><td class="nowrap">${u?`${mdw(u.date)} ${pill(splitName(u))}`:''}</td>
       <td class="nowrap">${l?`${md(l.date)} <span class="muted small">(${daysBetween(l.date,t)}일 전)</span>`:''}</td><td class="num c">${completed(m.id).length}회</td>
       <td class="c">${oc?`<b class="bad">${oc}</b>`:'<span class="faint">0</span>'}</td></tr>`}).join('');
-  return `<div class="f-cap">Ⅰ. 회원 ${S.members.length}명 <span class="muted" style="font-weight:500">줄을 누르면 회원 기록부가 열려요</span></div>
+  return `<div class="f-cap">Ⅰ. 회원 ${S.members.length}명</div>
     <table class="f-prog"><tr><th style="width:84px">회원 번호</th><th style="width:76px">회원</th><th>목표</th><th style="width:130px">다음 PT</th><th style="width:130px">지난 수업</th><th style="width:56px">총 수업</th><th style="width:56px">주의사항</th></tr>${rows}</table>
     ${WEBAPP?'':`<div class="f-cap">Ⅱ. 이 프로토타입</div>
     ${fsec('알림',`<ul class="small" style="margin:0 0 8px;padding-left:18px">
@@ -46,7 +47,7 @@ function historyDoc(m,list,f){
   const cells=[['회원',`<b class="f-name">${esc(m.code)}</b>`],['총 수업',`${completed(m.id).length}회`]];
   if(m.templates.length>1) cells.push(['루틴별로 보기',`<div class="row" style="gap:4px">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join(' ')}</div>`,2]);
   return idTable(cells,4)+
-    `<div class="f-cap">Ⅰ. 수업 기록 <span class="muted" style="font-weight:500">— 날짜를 누르면 그날 수업 기록지가 열려요.</span></div>
+    `<div class="f-cap">Ⅰ. 수업 기록</div>
     <table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>
     <div class="tiny muted" style="margin-top:6px">※ 볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요.</div>`}
 

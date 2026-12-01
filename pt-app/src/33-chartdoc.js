@@ -41,7 +41,7 @@ function memberDoc(o){
     ${fsec('인체도',`<div class="row" style="margin-bottom:4px">${chips([['last','지난 PT'],['d30','최근 30일']],rg,'musRange',{mid:m.id})}</div>${muscleBlock(ss,380,rg==='last'?'지난 PT':'최근 30일')}`)}
     ${fsec('기대보다<br><small>덜 나온 세트</small>',devHistory(m,6))}
     <div class="f-cap">Ⅳ. 다음 PT 계획</div>${fsec('다음 PT',next)}
-    <div class="f-cap">Ⅴ. PT 일지 <span class="muted" style="font-weight:500">최근 ${Math.min(all.length,14)}회 · 줄을 누르면 펼쳐져요</span><span class="sp"></span>${btn('전체 수업 기록','go',{to:'history',mid:m.id},'small ghost')}</div>
+    <div class="f-cap">Ⅴ. PT 일지 <span class="muted" style="font-weight:500">최근 ${Math.min(all.length,14)}회</span><span class="sp"></span>${btn('전체 수업 기록','go',{to:'history',mid:m.id},'small ghost')}</div>
     <table class="f-prog"><tr><th style="width:92px">날짜</th><th style="width:76px">루틴</th><th>운동 (종목 · 최고 세트)</th><th style="width:200px">메모</th><th style="width:40px">확인</th></tr>${prog}</table>
     <div class="f-cap">Ⅵ. 메모</div>
     ${fsec('메모',`${notes.map(n=>`<div class="li small">${pill(NOTE_KINDS[n.kind],'gray')}<div style="flex:1">${esc(n.text)}</div>${btn('지우기','delNote',{mid:m.id,id:n.id},'small ghost')}</div>`).join('')||''}<div class="row" style="margin-top:6px;flex-wrap:nowrap">${dSel('nKind-'+m.id,['general','lifestyle','diet','self_train','personality'].map(k=>[k,NOTE_KINDS[k]]),'general',{w:84})}${dIn('nText-'+m.id,'메모',{grow:1})}${btn('넣기','addNote',{mid:m.id},'small')}</div>`)}
@@ -59,14 +59,13 @@ function summaryDoc(o){
   const res=done.map(x=>{const ls=lastSame(m,s,x.exId);const a=topSet({...x,sets:x.sets.filter(st=>st.done)});const b=ls&&topSet(ls.y);
     return `<tr class="click" data-act="backToEx" data-sid="${s.id}" data-uid="${x.uid}"><td><b>${esc(EX(x.exId).name)}</b></td><td class="small">${x.role}</td><td class="small">${esc(fsets(x.sets.filter(st=>st.done),x.exId,'a'))}</td><td class="small">${ls?`${md(ls.p.date)} · ${esc(fsets(ls.y.sets,x.exId,'a'))}`:'<span class="faint">처음</span>'}</td><td class="c small">${arrow(cmpTop(a,b))}</td></tr>`}).join('')||'';
   const li=a=>a.map(t=>`<div class="small">· ${esc(t)}</div>`).join('');
-  return `<div class="scroll chartdoc" data-sk="main"><div class="f-paper">
-    ${docHead('PT 경과기록지',m,'<span class="muted small">줄을 누르면 고칠 수 있어요</span>')}
+  return `<div class="scroll chartdoc gplain r-summary" data-sk="main"><div class="f-paper f-plain">
     ${id}
     <div class="f-soap">
       ${fsec('수업 전<br><small>컨디션</small>',`<div class="f-sub">컨디션</div>${condT}`)}
       ${fsec('오늘<br><small>한 것</small>',`<div class="f-sub">오늘 운동 · 지난번과 비교</div><table class="f-res"><tr><th>종목</th><th style="width:70px">역할</th><th>오늘</th><th>지난 같은 루틴</th><th style="width:74px">최고 세트</th></tr>${res}</table>`)}
-      ${fsec('돌아<br>보기',`<div class="f-two"><div><div class="f-sub">계획과 다른 것 ${ch.length+longs.length}</div>${li(ch)}${longs.map(t=>`<div class="small" style="color:var(--warn)">· ${esc(t)}</div>`).join('')||(ch.length?'':'<div class="empty">계획대로 했어요.</div>')}</div><div><div class="f-sub">최고 기록 ${prs.length}</div>${li(prs)||''}</div></div><div class="f-sub" style="margin-top:10px">예상과 비교</div>${devBlock(m,s)}<div class="tiny muted" style="margin-top:6px">무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요. 까닭은 트레이너가 적어요.</div>`)}
-      ${fsec('다음<br><small>계획</small>',`<div class="f-sub">주의사항에 넣을 것</div>${cands.length?`<div class="list">${candRows}</div>`:''}${tplQ?`<div style="margin-top:8px">${tplQ}</div>`:''}<div class="small muted" style="margin-top:6px">다음 숫자와 날짜는 아래 '다음 PT 계획'에서 정해요.</div>`)}
+      ${fsec('돌아<br>보기',`<div class="f-two"><div><div class="f-sub">계획과 다른 것 ${ch.length+longs.length}</div>${li(ch)}${longs.map(t=>`<div class="small" style="color:var(--warn)">· ${esc(t)}</div>`).join('')||(ch.length?'':'<div class="empty">계획대로 했어요.</div>')}</div><div><div class="f-sub">최고 기록 ${prs.length}</div>${li(prs)||''}</div></div><div class="f-sub" style="margin-top:10px">예상과 비교</div>${devBlock(m,s)}`)}
+      ${fsec('다음<br><small>계획</small>',`<div class="f-sub">주의사항에 넣을 것</div>${cands.length?`<div class="list">${candRows}</div>`:''}${tplQ?`<div style="margin-top:8px">${tplQ}</div>`:''}`)}
     </div>
     ${signLine('기록 확인',s.date)}
   </div></div>`;
