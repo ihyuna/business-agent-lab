@@ -11,8 +11,9 @@
    상태는 S.profile.hello(첫 인사 봄), S.profile.tut({step,mid,sid,sub,...} · 'done' · 'skip')에 남는다. */
 const KB_PX=[[3,4,5,6],[2,7],[2,7],[1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8]];
 let KB_CHAR='';
-function kbChar(){if(KB_CHAR)return KB_CHAR;let r='';KB_PX.forEach((cs,y)=>cs.forEach(x=>{let f='#0B7A80';if((y===5||y===6)&&(x===2||x===7))f='#111';if(y===8&&(x===4||x===5))f='#fff';r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
-  return KB_CHAR=`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+/* 케틀벨 그림자: 같은 모양을 한 칸 오른쪽 아래로 민 노랑(#FFC93C) 픽셀 그림자 (D139, 2026-12-01 이현아님 '노랑계열의 색깔이 케틀벨 그림자에') */
+function kbChar(){if(KB_CHAR)return KB_CHAR;let sh='',r='';KB_PX.forEach((cs,y)=>cs.forEach(x=>{sh+=`<rect x="${x+1}" y="${y+1}" width="1.02" height="1.02" fill="#FFC93C"/>`;let f='#0B7A80';if((y===5||y===6)&&(x===2||x===7))f='#111';if(y===8&&(x===4||x===5))f='#fff';r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
+  return KB_CHAR=`<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${sh}${r}</svg>`}
 const TUT_STEPS=['회원 넣기','PT 잡기','수업 해 보기','마무리 보기'];
 const isGuest=()=>!!(AUTH.user&&AUTH.user.guest);
 const coachImg=(k,cap)=>{const s=(typeof COACH_IMG_SIZE!=='undefined'&&COACH_IMG_SIZE[k])||[600,300];return `<div class="tt-res"><div class="cap">이렇게 돼요 · ${cap}</div><img src="img/coach/${k}.jpg" width="${s[0]}" height="${s[1]}" alt=""><div class="src">그림은 실제 수첩 기록(이00_2)으로 찍은 예예요.</div></div>`};
