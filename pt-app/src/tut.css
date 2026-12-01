@@ -45,7 +45,10 @@ body #app .tabbar.sidenav .tt-gp{display:inline-flex;align-items:center;gap:8px;
 body #app .tabbar.sidenav .tt-gp button{flex:none;height:auto;background:#0B7A80;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;box-shadow:none}
 body #app .tabbar.sidenav button.nav-help.glow{box-shadow:0 0 0 3px var(--g-y),0 0 16px 6px rgba(255,201,60,.7)}
 /* 따라 하는 동안 알림(토스트)은 말풍선이 대신 말한다 */
-#app:has(>.tt .tt-prog)>.toast{display:none}
+#app:has(>.tt-strip)>.toast:not(.snack){display:none}
+/* 되돌리기 알림(스낵바)은 따라 하는 동안에도 안내 층 위에 보인다 */
+#app>.toast.snack{z-index:265}
+#app:has(>.tt-strip)>.toast{bottom:62px}
 /* 창이 열린 단계에 말풍선 자리가 모자라면 창을 왼쪽으로 */
 #app.tt-side>.overlay{justify-content:flex-start;padding-left:40px}
 /* 옆에도 자리가 없으면(아이패드 세로·폰) 창을 위로, 말풍선은 창 아래에. 그래도 모자라면 결과 그림을 뺀다 */
@@ -117,8 +120,8 @@ body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:
 @keyframes rt-new-b{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes rt-old-f{from{transform:none}to{transform:translateX(-100%)}}
 @keyframes rt-old-b{from{transform:none}to{transform:translateX(100%)}}
-#app.rt-in>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm):not(.rt-ghost):not(.nt-toast){animation:rt-new-f .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
-#app.rt-back>:not(.tabbar):not(.overlay):not(.toast):not(.tt):not(.cm):not(.rt-ghost):not(.nt-toast){animation:rt-new-b .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
+#app.rt-in>:not(.tabbar):not(.tt-strip):not(.overlay):not(.toast):not(.tt):not(.cm):not(.rt-ghost):not(.nt-toast){animation:rt-new-f .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
+#app.rt-back>:not(.tabbar):not(.tt-strip):not(.overlay):not(.toast):not(.tt):not(.cm):not(.rt-ghost):not(.nt-toast){animation:rt-new-b .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
 .rt-ghost.fwd>*{animation:rt-old-f .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
 .rt-ghost.back>*{animation:rt-old-b .36s cubic-bezier(.4,0,.2,1) var(--rt-d,0ms) both}
 #app>.tabbar.sidenav{z-index:6}
@@ -182,3 +185,37 @@ body #device.apple .cm .cm-n{color:var(--g-yt)!important}
 @keyframes nt-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 #device.dark .nt-toast{background:#2b3038;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #device.dark .nt-toast .nt-ic{background:rgba(240,68,82,.16)}
+
+/* ---- 따라 하기 진행 줄 (D142): 화면 맨 아래 한 줄, 늘 같은 자리. 안내 층(.tt)보다 위라 늘 보이고 눌린다 ----
+   색은 줄였다: 한 단계 ✓ 진청록, 남은 단계 회색 번호, 지금 단계는 같은 회색 번호 + 조금 진한 점선 테두리가 빙글 */
+#app>.tt-strip{order:90;position:relative;z-index:262;flex:none;display:flex;align-items:center;gap:16px;height:46px;box-sizing:border-box;padding:0 10px 0 18px;background:var(--panel,#fff);border-top:1px solid var(--line,#e3eced);font-size:13.5px;color:var(--ink,#14232a);white-space:nowrap;overflow:hidden}
+.tt-strip>b{font-weight:700;margin-right:2px}
+.tt-strip .st{display:inline-flex;gap:8px;align-items:center;color:#8a979c;font-weight:500;border:0;background:none;font:inherit;padding:0;margin:0}
+.tt-strip .st i{position:relative;flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;background:#e6edef;color:#6b7a80}
+.tt-strip .st.done{color:var(--ink,#14232a);cursor:pointer;border-radius:999px;padding:4px 10px 4px 4px;margin:-4px -10px -4px -4px}
+.tt-strip .st.done:hover{background:var(--soft,#eef3f4)}
+.tt-strip .st.done i{background:#0B7A80;color:#fff}
+.tt-strip .st.on{color:var(--ink,#14232a);font-weight:700}
+.tt-strip .st.on i{background:#e6edef;color:var(--ink,#14232a)}
+.tt-strip .st.on i::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px dashed #7d8c92;animation:tt-spin 3.2s linear infinite}
+.tt-strip .st small{font-size:12px;color:#7d8c92;font-weight:600}
+.tt-strip .sp{flex:1}
+.tt-strip .sk{border:0;background:none;color:var(--muted,#5b6b72);font:inherit;font-size:13px;cursor:pointer;padding:6px 10px;border-radius:8px}
+.tt-strip .sk:hover{background:var(--soft,#eef3f4)}
+@keyframes tt-spin{to{transform:rotate(360deg)}}
+@media (max-width:700px){.tt-strip .st:not(.on) .l,.tt-strip>b{display:none}.tt-strip{gap:12px}}
+@media (prefers-reduced-motion:reduce){.tt-strip .st.on i::before{animation:none}}
+#device.dark .tt-strip .st i{background:var(--soft);color:var(--muted)}
+#device.dark .tt-strip .st.on i{color:var(--ink)}#device.dark .tt-strip .st.on i::before{border-color:var(--muted)}
+#device.dark .tt-strip .st.done i{background:var(--accent,#2fb3b9);color:#04191b}
+#app:has(>.tt-strip)>.rt-ghost{padding-bottom:46px}
+/* 밀기 손가락: 줄 위에서 왼쪽으로 민다 */
+.tt-finger.swipe{animation:tt-swipe 1.7s ease-in-out infinite}
+@keyframes tt-swipe{0%{transform:translate(36px,4px);opacity:0}14%{opacity:1;transform:translate(36px,0)}68%{transform:translate(-56px,0);opacity:1}82%,100%{transform:translate(-56px,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tt-finger.swipe{animation:none}}
+/* 바뀐 숫자 두 가지 (주황 · 보라) */
+.tt-bub .c-cond{color:var(--cond)}.tt-bub .c-live{color:var(--live)}
+.tt-leg{display:grid;gap:8px;margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--soft,#f3f6f7)}
+.tt-leg>div{display:grid;grid-template-columns:64px 1fr;column-gap:10px;align-items:center;font-size:13.5px;line-height:1.4}
+.tt-leg>div>.sy{grid-row:span 2;margin:0;justify-self:start}
+.tt-leg>div>span:not(.sy){grid-column:2;font-size:12px;color:var(--muted,#5b6b72)}

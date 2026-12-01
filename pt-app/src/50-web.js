@@ -350,7 +350,7 @@ V.onboard=()=>{
    그래서 두 디자인(기록부·애플)과 다크 모드에서도 화면에 보이는 모양과 같다. 눌리지는 않는다(.sy).
    앱에 없는 표시(경로 '›', 사파리 버튼 등)는 기호 대신 따옴표로 쓴다. */
 const SYM={
- '?':()=>`<span class="sy sy-help">${NAV_IC.help}</span>`, bell:()=>`<span class="sy sy-help">${NAV_IC.bell}</span>`, msg:()=>`<span class="sy sy-help">${NAV_IC.msg}</span>`,
+ '?':()=>`<span class="sy sy-help">${NAV_IC.help}</span>`, nav:a=>`<span class="sy sy-help">${NAV_IC[a]||''}</span>`, bell:()=>`<span class="sy sy-help">${NAV_IC.bell}</span>`, msg:()=>`<span class="sy sy-help">${NAV_IC.msg}</span>`,
  '…':()=>'<span class="btn ghost more sy">…</span>',
  cal:()=>{const [y,m]=String((S&&S.today)||'').split('-');return `<span class="sy sy-cal"><i>‹</i>${y?`${+y}. ${+m}`:''}<i>›</i></span>`},
  dot:()=>'<span class="sy sy-day">12</span>',

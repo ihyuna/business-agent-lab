@@ -144,6 +144,51 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 .step{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:30px;height:30px;padding:0 6px}
 .val{width:70px;text-align:center;padding-inline:4px}
 .set-row{display:grid;grid-template-columns:64px 130px 130px minmax(0,1fr) 140px;gap:8px;align-items:center;padding:7px 6px;border-bottom:1px solid var(--line);border-radius:6px}
+/* 수업 중 '종목 ▾' 펼침 목록 (D142): 끌어서 순서(⠿), 밀어서 빼기(−), 맨 아래 + 종목 넣기 */
+.dd-wrap{position:relative;display:inline-flex}
+.top:has(.exdrop){position:relative;z-index:8}
+.exdrop{position:absolute;top:calc(100% + 6px);right:0;width:340px;max-height:min(60vh,460px);overflow:auto;background:var(--panel);border-radius:14px;padding:6px;box-sizing:border-box;box-shadow:0 14px 36px rgba(15,23,42,.2),0 0 0 1px rgba(15,23,42,.07);z-index:30;text-align:left;animation:dd-in .18s ease-out both;transform-origin:top right}
+@keyframes dd-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.dd-list{display:flex;flex-direction:column;gap:2px}
+.dd-row{position:relative;overflow:hidden;border-radius:10px;flex:none}
+.dd-slide{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 6px;background:var(--panel);transition:transform .22s cubic-bezier(.3,.8,.3,1);touch-action:pan-y}
+.dd-row.cur .dd-slide{background:var(--accent-soft)}
+.dd-row.swiping .dd-slide{transition:none}
+.dd-row.open-r .dd-slide{transform:translateX(-72px)}
+.dd-row.open-l .dd-slide{transform:translateX(72px)}
+.dd-del{position:absolute;top:0;bottom:0;width:72px;border:0;background:#f04452;color:#fff;font-size:24px;font-weight:700;cursor:pointer}
+.dd-del.l{left:0}.dd-del.r{right:0}
+.dd-row:not(.open-l):not(.open-r):not(.swiping) .dd-del{visibility:hidden} /* 닫힌 줄 모서리로 빨강이 비치지 않게 */
+.dd-grip{flex:none;width:22px;text-align:center;color:var(--faint);font-size:17px;line-height:1;cursor:grab;touch-action:none;user-select:none}
+.dd-grip.off{cursor:default}
+.dd-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.dd-main small{font-size:12px;font-weight:500;color:var(--muted)}
+.dd-row.off .dd-main{cursor:default}
+.dd-row.lift{z-index:5;overflow:visible}.dd-row.lift .dd-slide{box-shadow:0 10px 24px rgba(15,23,42,.22);border-radius:10px;transition:none;cursor:grabbing}
+.dd-add{display:block;width:100%;margin-top:4px;padding:10px;border:0;border-top:1px solid var(--line2);background:none;border-radius:0 0 10px 10px;font:inherit;font-size:14px;font-weight:700;color:var(--accent);text-align:left;cursor:pointer}
+/* 세트마다 근거 보기 (D142) */
+.sbasis{border:0;background:none;padding:0 2px;margin-left:6px;font:inherit;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;white-space:nowrap}
+/* 세트 ⋯ 작은 메뉴 (D142) */
+.setcell{position:relative}
+/* 세트 ⋯ 메뉴는 종목 카드 밖으로 나와도 보이게 (기록부 판의 카드는 둥근 모서리 때문에 넘친 것을 자른다) */
+#device #app .card.excard{overflow:visible;position:relative;z-index:2}
+.setmenu.up{top:auto;bottom:calc(100% + 4px)}
+.setmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:25;width:240px;padding:6px;background:var(--panel);border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.2),0 0 0 1px rgba(15,23,42,.07);text-align:left;white-space:normal;animation:dd-in .16s ease-out both}
+.setmenu .sm-hd{display:flex;align-items:baseline;gap:8px;padding:6px 10px 8px;border-bottom:1px solid var(--line2);margin-bottom:4px}
+.setmenu .sm-hd b{font-size:14px}.setmenu .sm-hd span{font-size:12px;color:var(--muted)}
+.setmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+.setmenu button:hover{background:var(--soft)}
+.setmenu button i{font-style:normal;width:18px;text-align:center;color:var(--muted);font-weight:700}
+.setmenu .sm-v{margin-left:auto;font-size:13px;color:var(--muted)}
+.setmenu button.on{color:var(--bad)}.setmenu button.on i,.setmenu button.on .sm-v{color:var(--bad)}
+.setmenu .sm-del{color:var(--bad)}.setmenu .sm-del i{color:var(--bad)}
+/* 세트 빼기 창 (D142): 이유 필수, 안 고르면 빨간 글. 왼쪽 취소 · 오른쪽 빼기 */
+.ds-chips.err .chip{border-color:var(--bad)}
+.ferr{color:var(--bad);font-size:12.5px;font-weight:600;margin-top:6px}
+.ds-btns{justify-content:flex-end;gap:8px;margin-top:16px}
+/* 되돌리기 있는 알림 = 스낵바: 왼쪽 글, 오른쪽 되돌리기 */
+.toast.snack{display:flex;align-items:center;gap:24px;min-width:300px;justify-content:space-between}
+.toast.snack .toast-b{border:0;background:none;color:#7fe3e8;font:inherit;font-weight:700;cursor:pointer;padding:0}
 .set-row.done{background:var(--good-soft)}
 .set-row.sel{box-shadow:inset 0 0 0 2px var(--accent)}
 .set-row .kind{border:1px solid var(--line);background:var(--panel);border-radius:8px;height:32px;font-size:13px}

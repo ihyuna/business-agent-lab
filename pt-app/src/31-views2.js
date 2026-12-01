@@ -10,12 +10,11 @@ function startSheet(s,m){
   const exRows=liveEx(s).map(x=>{nAdj+=x.sets.filter(st=>adjCls(st)).length;return `<div class="draft-row"><span style="width:150px"><b class="small">${esc(EX(x.exId).name)}</b><div class="tiny muted">${x.role}</div></span><div class="pe-sets" style="flex:1">${x.sets.map((st,i)=>roChip(s,x,i)).join('')||''}</div></div>`}).join('');
   return topBar(esc(m.code)+' 수업 시작',`${mdw(s.date)} ${esc(s.time||'')} · ${esc(splitName(s))}`)+
    `<div class="scroll" data-sk="main"><div class="grid2"><div class="col">
-     <div class="card"><h2>컨디션</h2>${cond}${pain}
-       <div class="tiny muted" style="margin-top:4px">수업 준비의 숫자는 모두 '보통'일 때 기준이에요. 수면·피로·근육통에서 '나쁨'을 누르면 메인·보조 종목 숫자를 여유 1개 더 남게 바꾸고 <b class="a-cond">주황색</b>으로 보여 줘요. 숫자를 누르면 까닭이 보여요.</div></div>
+     <div class="card"><h2>컨디션</h2>${cond}${pain}</div>
      <div class="card"><h2>주의사항 확인</h2>${cs||''}${cs?btn('모두 지난번과 같음','checkSame',{sid:s.id},'small'):''}</div>
      ${memo.length?`<div class="card"><h2>오늘 메모</h2>${memo.map(n=>`<div class="small">${esc(n.text)}</div>`).join('')}</div>`:''}</div>
     <div class="col"><div class="card"><h2>오늘 목표</h2>${bIn('sGoal',s.goal,{sid:s.id},{full:1,ph:'예: 핵스쿼트 60kg 도전'})}</div>
-     <div class="card"><h2>오늘 무게·횟수 ${bad.length?`<span class="tag t-cond">${esc(bad.join('·'))} 나쁨 → ${nAdj}세트 바뀜</span>`:'<span class="tiny muted">컨디션 보통 기준 그대로</span>'}</h2>${exRows}<div style="margin-top:8px">${legendHTML()}</div></div></div></div></div>`+
+     <div class="card"><h2>오늘 무게·횟수 ${bad.length?`<span class="tag t-cond">${esc(bad.join('·'))} 나쁨 → ${nAdj}세트 바뀜</span>`:''}</h2>${exRows}<div style="margin-top:8px">${legendHTML()}</div></div></div></div></div>`+
    actBar(btn('‹ 수업 준비','go',{to:'prep',sid:s.id}),btn('시작','startSession',{sid:s.id},'primary'));
 }
 
@@ -52,9 +51,8 @@ V.live=r=>{
       return `<div class="set-row${st.done?' done':''}${isEdit(x,i)?' sel':''}"><div class="small"><b>${setNo(x,i)}</b>${st.added?' <span class="tiny muted">추가</span>':''}</div>
         <div>${numIn(s,x,i,'w',w,(e.unit||'')+(e.side?' 한쪽':''),(st.done?'':'plan ')+aw)}</div>
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
-        <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}</div>
-        <div style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},'primary',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" title="아래 세트에도 · 세트 종류 · 통증 · 빼기">⋯</button></div></div>
-        ${isEdit(x,i)?editorHTML(s,x,i,{noFields:1}):''}
+        <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
+        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},'primary',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
         ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
@@ -73,12 +71,55 @@ V.live=r=>{
   const obs=OBS.map(([k,l])=>{const o=(s.observations||[]).find(v=>v.kind===k);return `<span class="row" style="gap:4px;margin-right:10px"><span class="small">${l}</span><button class="chip${o&&o.dir==='up'?' on':''}" data-act="obs" data-sid="${s.id}" data-item="${k}" data-v="up">좋아짐</button><button class="chip${o&&o.dir==='down'?' on':''}" data-act="obs" data-sid="${s.id}" data-item="${k}" data-v="down">나빠짐</button></span>`}).join('');
   const timer=S.settings.restTimer&&UI.timer?`<div class="timer">휴식 시간 <span id="timer-text">${timerText()}</span><span class="sp"></span>${btn('끄기','timerOff',null,'small')}</div>`:'';
   const bad=condBadNames(s.cond);
-  return topBar(`${esc(m.code)} · ${esc(splitName(s))}`,(s.goal?'목표 '+esc(s.goal):'수업 중')+(bad.length?` · 컨디션 ${esc(bad.join('·'))} 나쁨`:''),btn(`${idx}/${lives.length} 종목 ▾`,'modal',{type:'exList',sid:s.id})+btn('마무리','go',{to:'summary',sid:s.id},'primary'),{noBack:true})+timeBar(s)+timer+
+  return topBar(`${esc(m.code)} · ${esc(splitName(s))}`,(s.goal?'목표 '+esc(s.goal):'수업 중')+(bad.length?` · 컨디션 ${esc(bad.join('·'))} 나쁨`:''),`<span class="dd-wrap"><button class="btn${UI.exDrop===s.id?' on':''}" data-act="exDrop" data-sid="${s.id}" aria-expanded="${UI.exDrop===s.id}">${idx}/${lives.length} 종목 ${UI.exDrop===s.id?'▴':'▾'}</button>${UI.exDrop===s.id?exDropHTML(s):''}</span>`+btn('마무리','go',{to:'summary',sid:s.id},'primary'),{noBack:true})+timeBar(s)+timer+
    `<div class="scroll" data-sk="main">${main}${nextLine}
      <div class="card" style="margin-top:12px"><h2>수업 메모</h2>${bArea('sMemo',s.memo,{sid:s.id},'예: 휴식 시간이 너무 필요하다.')}
        <div style="margin-top:6px">${btn(UI.open['obs']?'관찰 접기':'특이사항 남기기 ▾','toggle',{t:'obs'},'small ghost')}</div>${UI.open['obs']?`<div class="row" style="margin-top:6px">${obs}</div>`:''}</div></div>`+swHTML();
 };
-/* ---------- 스톱워치 (아이폰 스톱워치처럼: 시작/중단 · 랩/재설정) ---------- */
+/* ---------- 수업 중 종목 목록 (D142, 2026-12-01 15:43 '아래 화살표 버튼이면 그에 맞춰서'): '종목 ▾'를 누르면 새 창이 아니라 바로 아래로 펼쳐진다.
+   줄 왼쪽 ⠿ 를 잡고 끌면 순서가 바뀌고, 줄을 왼쪽·오른쪽으로 밀면 빨간 '−'(빼기)가 나온다. 맨 아래 '+ 종목 넣기' ---------- */
+function exDropHTML(s){const cur=UI.cur[s.id];
+  const rows=s.exercises.map(e=>{const dn=e.sets.filter(st=>st.done).length;const off=e.status==='removed'||e.status==='swapped';const d=`data-sid="${s.id}" data-uid="${e.uid}"`;
+    const sub=e.status==='removed'?'뺌'+(e.reason?' · '+esc(e.reason):''):e.status==='swapped'?'바꿈':`${dn}/${e.sets.length}세트`;
+    const op=!off&&UI.ddOpen&&UI.ddOpen.startsWith(e.uid+':')?' open-'+UI.ddOpen.slice(-1):'';
+    return `<div class="dd-row${off?' off':''}${e.uid===cur?' cur':''}${op}" data-uid="${e.uid}">${off?'':`<button class="dd-del l" data-act="removeNow" ${d} aria-label="${esc(EX(e.exId).name)} 빼기">−</button><button class="dd-del r" data-act="removeNow" ${d} aria-label="${esc(EX(e.exId).name)} 빼기">−</button>`}
+      <div class="dd-slide">${off?'<span class="dd-grip off"></span>':'<span class="dd-grip" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span>'}<button class="dd-main" ${off?'tabindex="-1"':`data-act="pickEx" ${d}`}><span class="${e.status==='removed'?'st-removed':e.status==='swapped'?'st-swapped':dn&&dn>=e.sets.length?'st-done':''}">${esc(EX(e.exId).name)}</span><small>${sub}${e.origin==='swap'?' · 바꿔 넣음':e.origin==='added'?' · 새로 넣음':''}</small></button>${e.status==='removed'?btn('되살리기','restoreEx',{sid:s.id,uid:e.uid},'small ghost'):''}</div></div>`}).join('');
+  return `<div class="exdrop" role="menu"><div class="dd-list" data-sid="${s.id}">${rows}</div><button class="dd-add" data-act="modal" data-type="addEx" data-sid="${s.id}">+ 종목 넣기</button></div>`}
+/* 밀기(빼기)와 끌기(순서): 마우스·손가락 모두 */
+function ddPointer(e){
+  if(e.button>0) return;
+  const grip=e.target.closest&&e.target.closest('.exdrop .dd-grip:not(.off)'); if(grip) return ddDrag(e,grip.closest('.dd-row'));
+  const sl=e.target.closest&&e.target.closest('.exdrop .dd-row:not(.off) .dd-slide'); if(!sl) return;
+  const row=sl.closest('.dd-row'); const x0=e.clientX,y0=e.clientY; const base=row.classList.contains('open-l')?72:row.classList.contains('open-r')?-72:0; let dx=0,moving=false;
+  const mv=ev=>{dx=ev.clientX-x0;const dy=ev.clientY-y0;if(!moving&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){moving=true;row.classList.add('swiping')}
+    if(moving){ev.preventDefault();sl.style.transform=`translateX(${Math.max(-96,Math.min(96,base+dx))}px)`}};
+  const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    if(!moving) return; const v=base+dx; row.classList.remove('swiping','open-l','open-r'); sl.style.transform='';
+    row.parentElement.querySelectorAll('.dd-row').forEach(r=>{if(r!==row)r.classList.remove('open-l','open-r')});
+    if(v<-40)row.classList.add('open-r');else if(v>40)row.classList.add('open-l'); row.dataset.swiped='1';
+    // 연 줄은 상태로 남긴다: 다시 그려도 열린 채로, 따라 하기는 나온 − 를 짚는다
+    UI.ddOpen=v<-40?row.dataset.uid+':r':v>40?row.dataset.uid+':l':null; setTimeout(()=>{delete row.dataset.swiped;render({noSave:true})},80)};
+  document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
+function ddDrag(e,row){
+  e.preventDefault(); const list=row.parentElement; const sid=list.dataset.sid; let y0=e.clientY, moved=false; row.classList.add('lift');
+  const mv=ev=>{ev.preventDefault();moved=true;row.style.transform=`translateY(${ev.clientY-y0}px)`;
+    const me=row.getBoundingClientRect(),mid=me.top+me.height/2,nx=row.nextElementSibling,pv=row.previousElementSibling;
+    if(nx&&mid>nx.getBoundingClientRect().top+nx.offsetHeight/2){const h=nx.offsetHeight;list.insertBefore(nx,row);y0+=h;row.style.transform=`translateY(${ev.clientY-y0}px)`}
+    else if(pv&&mid<pv.getBoundingClientRect().top+pv.offsetHeight/2){const h=pv.offsetHeight;list.insertBefore(row,pv);y0-=h;row.style.transform=`translateY(${ev.clientY-y0}px)`}};
+  const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    row.classList.remove('lift');row.style.transform=''; if(!moved) return;
+    const s=SES(sid); if(!s) return; const order=[...list.querySelectorAll('.dd-row')].map(r=>r.dataset.uid);
+    const before=s.exercises.map(x=>x.uid).join(); s.exercises.sort((a,b)=>order.indexOf(a.uid)-order.indexOf(b.uid));
+    if(s.exercises.map(x=>x.uid).join()!==before){refillOrder(s);save()} render()};
+  document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
+/* 세트 ⋯ (D142, 15:43 '저거 누르면 저렇게 나오는거 왜 있는지 모르겠어'): 줄 아래 넓은 칸 대신 ⋯ 바로 밑에 작은 메뉴. 다른 곳을 누르면 닫힌다 */
+function setMenuHTML(s,x,i){const st=x.sets[i];const d=attrs({sid:s.id,uid:x.uid,i});const later=x.sets.some((t,j)=>j>i&&sameGroup(t,st)&&!t.done);
+  return `<div class="setmenu" role="menu"><div class="sm-hd"><b>${setNo(x,i)==='워밍업'?'워밍업 세트':setNo(x,i)+'세트'}</b><span>계획 ${esc(fwr(st.pw,st.pr,x.exId))}</span></div>
+    ${later?`<button role="menuitem" data-act="below"${d}><i>↓</i>아래 세트에도 같은 숫자</button>`:''}
+    <button role="menuitem" data-act="modal" data-type="kind"${d}><i>≡</i>세트 종류<span class="sm-v">${KINDS[st.kind]} ›</span></button>
+    <button role="menuitem" class="${st.pain?'on':''}" data-act="pain"${d}><i>!</i>이 세트에서 통증<span class="sm-v">${st.pain?'✓':''}</span></button>
+    <button role="menuitem" class="sm-del" data-act="askDelSet"${d}><i>−</i>이 세트 빼기</button></div>`}
+
 const SW={on:false,t0:0,acc:0,lapAcc:0,laps:[],fold:false};
 const swNow=()=>SW.acc+(SW.on?Date.now()-SW.t0:0);
 function swFmt(ms){const cs=Math.floor(ms/10)%100,sec=Math.floor(ms/1000)%60,min=Math.floor(ms/60000);return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(cs).padStart(2,'0')}`}
@@ -379,6 +420,12 @@ V.settings=()=>{
 
 /* ---------- 창 ---------- */
 const MOD={};
+/* 세트 빼기 확인 (D142): 이유를 골라야 빠진다. 안 고르고 빼기를 누르면 빨간 글. 빼면 아래에 '세트를 삭제했어요 | 되돌리기' */
+const SET_DEL_REASONS=['잘못 넣음','시간','컨디션','통증','기타'];
+MOD.delSet=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);const st=x&&x.sets[+o.i];if(!st)return `<h3>이 세트를 뺄까요?</h3><div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}</div>`;
+  return `<h3>이 세트를 뺄까요?</h3><div class="small muted" style="margin:-4px 0 12px">${esc(EX(x.exId).name)} · ${setNo(x,+o.i)==='워밍업'?'워밍업 세트':setNo(x,+o.i)+'세트'} · 계획 ${esc(fwr(st.pw,st.pr,x.exId))}</div>
+   <div class="field"><label>이유 <span class="bad">(필수)</span></label><div class="row ds-chips${o.err?' err':''}">${SET_DEL_REASONS.map(r=>`<button class="chip${o.r===r?' on':''}" data-act="dsPick" data-v="${r}">${r}</button>`).join('')}</div>${o.err?'<div class="ferr" role="alert">이유를 골라 주세요</div>':''}</div>
+   <div class="row ds-btns">${btn('취소','closeModal')}${btn('빼기','doDelSet',null,'danger')}</div>`};
 /* 종목 고르기 (사용자 피드백 1차 F42): 맨 위 검색칸(이름과 다른 이름으로 찾음) → '이 회원이 최근 한 종목' 한 줄 → 부위 탭.
    처음엔 바꾸는 종목과 같은 부위만 펼친다. 종목 바꾸기 · + 종목 · 루틴 틀 종목 고르기에 같이 쓴다 */
 const exNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
@@ -478,9 +525,9 @@ MOD.sessMenu=o=>{const s=SES(o.sid),m=M(s.memberId);
      <div class="row" style="margin-top:4px">${btn('취소','markSession',{sid:s.id,v:'cancelled'},'danger')}${btn('미출석','markSession',{sid:s.id,v:'no_show'},'danger')}</div></div></div>
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`};
 MOD.exMenu=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);const d={sid:s.id,uid:x.uid};
-  /* 피드백 52번: '…'은 근거 보기 전용이 아니라 이 종목으로 할 수 있는 것 모두. 설명과 순서를 맞춤 */
+  /* 피드백 52번: '…'은 이 종목으로 할 수 있는 것. 웹앱은 D142(15:43)부터 근거 보기는 세트마다 '근거 보기 ›', 빼기는 종목 목록에서 밀어서, 순서는 끌어서 */
   return `<h3>${esc(EX(x.exId).name)}</h3><div class="col" style="gap:8px">
-   ${btn('제안 근거 보기','basis',d)}${btn('다른 종목으로 바꾸기','modal',{type:'swap',...d})}${btn('오늘 계획에서 빼기','removeNow',d)}${btn('순서 위로','moveEx',{...d,dir:-1})}${btn('순서 아래로','moveEx',{...d,dir:1})}${btn('역할 바꾸기 (지금 '+x.role+')','modal',{type:'role',...d})}</div>
+   ${WEBAPP?'':btn('제안 근거 보기','basis',d)}${btn('다른 종목으로 바꾸기','modal',{type:'swap',...d})}${WEBAPP?'':btn('오늘 계획에서 빼기','removeNow',d)+btn('순서 위로','moveEx',{...d,dir:-1})+btn('순서 아래로','moveEx',{...d,dir:1})}${btn('역할 바꾸기 (지금 '+x.role+')','modal',{type:'role',...d})}</div>
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`};
 MOD.role=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);
   return `<h3>${esc(EX(x.exId).name)} 역할</h3><div class="row">${chips(pairs(ROLES),x.role,'pickRole',{sid:s.id,uid:x.uid})}</div><div class="tiny muted" style="margin-top:8px">${x.edited?'직접 고친 숫자는 그대로 두고 역할만 바꿔요.':'바꾸면 그 역할 기준으로 숫자를 다시 채워요.'}</div><div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`};
