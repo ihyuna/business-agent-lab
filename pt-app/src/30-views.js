@@ -420,6 +420,7 @@ function whyShort(s,x){
   if(B.mode==='same') return `지난 같은 루틴(${md(B.date)}) 실제값${pre?pre:' 그대로'}${B.tag==='무게 찾기'?', 무게 기록 없음':''}`;
   if(B.mode==='recent') return `최근 수업(${md(B.date)}) 실제값${pre?pre:' 그대로'}`;
   if(B.e1) return `추정 1RM ${Math.round(B.e1.e*10)/10} → ${R.target}회·여유 ${R.rir}회 무게${pre}`;
+  if(tg==='시작 무게'){const w=(x.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw))||{}).pw;return `처음 하는 종목이라 시작 무게${w!=null?' '+fw(w,x.exId):''}, 역할(${x.role}) 기준 ${R.target}회`} // 따라 하기 (D142)
   return `기록이 없어 역할(${x.role}) 기준 ${R.target}회, 무게는 수업 중 찾기`;
 }
 function briefLine(s,m){

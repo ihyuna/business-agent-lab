@@ -16,7 +16,7 @@ function kbChar(){if(KB_CHAR)return KB_CHAR;let r='';KB_PX.forEach((cs,y)=>cs.fo
   return KB_CHAR=`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 const TUT_STEPS=['회원 넣기','PT 잡기','수업 해 보기','마무리 보기'];
 const isGuest=()=>!!(AUTH.user&&AUTH.user.guest);
-const coachImg=(k,cap)=>{const s=(typeof COACH_IMG_SIZE!=='undefined'&&COACH_IMG_SIZE[k])||[600,300];return `<div class="tt-res"><div class="cap">이렇게 돼요 · ${cap}</div><img src="img/coach/${k}.jpg" width="${s[0]}" height="${s[1]}" alt=""><div class="src">그림은 실제 수첩 기록(이00_2)으로 찍은 예예요.</div></div>`};
+const coachImg=(k,cap)=>{const s=(typeof COACH_IMG_SIZE!=='undefined'&&COACH_IMG_SIZE[k])||[600,300];return `<div class="tt-res"><div class="cap">${cap} 예시</div><img src="img/coach/${k}.jpg" width="${s[0]}" height="${s[1]}" alt=""></div>`}; // 그림 출처 글은 굳이라 뺌 (D142)
 
 /* 맨 위 메뉴 오른쪽: 둘러보기 중 표시, ? 도움말, 알림(종), 메시지 (30-views tabBar 가 부른다. D140: ?도 다른 아이콘 크기, 알림 뱃지) */
 function navExtra(){
@@ -53,15 +53,44 @@ function guestCount(){if(!isGuest())return null;return {m:S.members.length,s:S.s
 const carryText=(m,s,j)=>m?`회원 ${m}명${s?`과 수업 ${s}개`:''}${s?j[1]:j[0]}`:'';
 
 /* ---------- 그리기 도우미 (#app 안 좌표) ---------- */
-function ttRect(el){const app=document.getElementById('app');const ar=app.getBoundingClientRect();const k=ar.width/app.offsetWidth||1;const r=el.getBoundingClientRect();return {x:(r.left-ar.left)/k,y:(r.top-ar.top)/k,w:r.width/k,h:r.height/k}}
+function ttRect(el){const app=document.getElementById('app');
+  // 막 펼쳐지는 작은 메뉴(세트 ⋯ 메뉴 · 종목 ▾ 목록)는 펼침을 끝낸 자리로 잰다. 안 그러면 밝힌 곳이 버튼에서 비껴 막에 가린다
+  const pop=el.closest&&el.closest('.setmenu,.exdrop');if(pop&&pop.getAnimations)pop.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});const ar=app.getBoundingClientRect();const k=ar.width/app.offsetWidth||1;const r=el.getBoundingClientRect();return {x:(r.left-ar.left)/k,y:(r.top-ar.top)/k,w:r.width/k,h:r.height/k}}
 /* 창(모달)은 들어오는 동안 작게 시작해서 커진다. 그 동안 재면 작게 나와 말풍선이 창 버튼에 붙으므로, 움직임과 상관없는 자리로 잰다 */
 function ttBox(el){const app=document.getElementById('app');let x=0,y=0,e=el;while(e&&e!==app){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return e===app?{x,y,w:el.offsetWidth,h:el.offsetHeight}:ttRect(el)}
 function ttUnion(a,b){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}}
 function ttScroll(el){const sc=el.closest('[data-sk],.scroll');if(!sc)return;const er=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.top<sr.top+8||er.bottom>sr.bottom-90)glideScroll(sc,er.top-sr.top-Math.max(40,(sr.height-er.height)/2))}
-const ttQ=q=>{const els=[...document.querySelectorAll('#app '+q)].filter(e=>!e.closest('.tt,.cm')&&e.getClientRects().length);return els[0]||null};
-const prog=n=>`<div class="tt-prog"><b>따라 해 보기</b>${TUT_STEPS.map((t,i)=>`<span class="st ${i<n?'done':i===n?'on':''}"><i>${i<n?'✓':i+1}</i>${t}</span>`).join('')}<button class="sk" data-act="ttSkip">건너뛰기</button></div>`;
-const okTag=n=>`<span class="tt-ok">${'①②③④'[n]} 완료</span>`;
-/* o: {hole, html, w, prog, dim, side, key, block, kb, blkAct, holeAct} */
+const ttQ=q=>{const els=[...document.querySelectorAll('#app '+q)].filter(e=>!e.closest('.tt,.cm,.rt-ghost')&&e.getClientRects().length);return els[0]||null};
+/* 받침에 따라 조사 (벤치프레스를 · 스쿼트를 · 레그 컬을) */
+const numJo=n=>n+'을을를을를를을을을를'[Math.abs(n)%10]; // 0 영을 1 일을 2 이를 …
+const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)};
+
+/* ---------- 따라 하기 진행 줄 (D142, 2026-12-01 15:43 '따라해보기 위치가 자꾸 바뀌어 한곳에 고정해줘') ----------
+   화면 맨 아래 한 줄, 늘 같은 자리. 화면이 그만큼 위로 줄어서 버튼을 가리지 않는다(안내 층보다 위라 늘 보이고 눌린다).
+   색은 줄였다: 한 단계는 ✓(진청록), 남은 단계는 회색 번호, 지금 단계는 같은 회색 번호에 조금 진한 점선 테두리가 빙글 돈다.
+   한 단계를 누르면 '그 단계부터 다시 할까요?' 창(취소 · 확인). 확인하면 그 단계부터 만든 것을 지우고 그 단계 첫 화면으로 */
+const TUT_LIVE=['횟수 적기','바뀐 숫자 보기','세트 넣기','세트 빼기','종목 넣기','종목 바꾸기','종목 빼기'];
+function tutOn(){const P=AUTH.user&&S&&S.profile;const t=P&&P.tut;return !!(t&&typeof t==='object'&&t.step<4&&P.hello&&!S._fresh&&!NO_COACH.includes(UI.route.name))}
+function tutStrip(){if(!tutOn())return '';const t=S.profile.tut,n=t.step,s=t.sid?SES(t.sid):null;
+  const sub=n===2&&s&&s.status==='in_progress'?` <small>${Math.min(TUT_LIVE.length,(t.sub||0)+1)}/${TUT_LIVE.length}</small>`:'';
+  return `<div class="tt-strip" role="navigation" aria-label="따라 해 보기"><b>따라 해 보기</b>${TUT_STEPS.map((l,i)=>i<n
+    ?`<button class="st done" data-act="ttRedo" data-v="${i}" title="${l}부터 다시"><i>✓</i><span class="l">${l}</span></button>`
+    :`<span class="st${i===n?' on':''}"${i===n?' aria-current="step"':''}><i>${i+1}</i><span class="l">${l}</span>${i===n?sub:''}</span>`).join('')}<span class="sp"></span><button class="sk" data-act="ttSkip">건너뛰기</button></div>`}
+/* 그린 뒤에 단계가 넘어갔으면 진행 줄만 바꾼다. 줄이 생기거나 없어지면 화면 높이가 바뀌므로 다시 그린다(true) */
+function syncStrip(){const app=document.getElementById('app');const o=app.querySelector(':scope>.tt-strip');const h=tutStrip();
+  if(!o&&!h)return false; if(!o||!h){render({noSave:true});return true} if(o.outerHTML!==h)o.outerHTML=h; return false}
+const stripH=()=>document.querySelector('#app>.tt-strip')?.offsetHeight||0;
+
+/* 손가락 (D138 → D142): 밝힌 곳 가운데를 계속 누르는 손가락. swipe 면 왼쪽으로 미는 손가락 */
+const HAND=['.......##.........','......#WW#........','......#WW#........','......#WW#........','......#WW###......','......#WW#WW###...','......#WW#WW#WW##.','...##.#WW#WW#WW#W#',
+ '..#WW##WWWWWWWWWW#','..#WWWWWWWWWWWWWW#','...#WWWWWWWWWWWWW#','...#WWWWWWWWWWWWW#','....#WWWWWWWWWWW#.','.....#WWWWWWWWW#..','.....#TTTTTTTTT#..','.....###########..'];
+let HAND_SVG='';
+function handSvg(){if(HAND_SVG)return HAND_SVG;let r='';HAND.forEach((row,y)=>[...row].forEach((c,x)=>{const f={'#':'#14232a',W:'#ffffff',T:'#0B7A80'}[c];if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
+  return HAND_SVG=`<svg viewBox="0 0 18 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+const FW=48, FH=FW*16/18;
+function fingerHTML(cx,cy,kind){return (kind==='swipe'?'':`<span class="tt-rip" style="left:${cx}px;top:${cy}px"></span>`)+`<div class="tt-finger${kind==='swipe'?' swipe':''}" style="left:${cx-FW*7.5/18}px;top:${cy+3}px;width:${FW}px">${handSvg()}</div>`}
+
+/* o: {hole, html, w, prog, dim, side, key, block, kb, blkAct, holeAct, finger('tap'|'swipe'), el(손가락이 누르는 버튼)} */
 function ttDraw(o){
   const app=document.getElementById('app'); const W=app.offsetWidth,H=app.offsetHeight;
   const d=document.createElement('div'); d.className='tt'+(o.cls?' '+o.cls:''); const P=6;
@@ -73,62 +102,62 @@ function ttDraw(o){
       if(o.holeAct)inner+=`<div class="tt-blk hole" data-act="${o.holeAct}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`}}
   else if(o.dim) inner+=`<div class="tt-dim"${o.dimAct?` data-act="${o.dimAct}"`:''}></div>`;
   const bw=o.w||340;
-  // 따라 하기 단계 말풍선에는 늘 '건너뛰기'를 둔다(글자는 '건너뛰기'만. 2026-12-01 이현아님). 폰에서는 아래 진행 줄이 키보드에 가려진다 (2026-11-30 이현아님)
+  // 따라 하기 단계 말풍선에는 늘 '건너뛰기'를 둔다(글자는 '건너뛰기'만. 2026-12-01 이현아님)
   const skip=o.prog!=null?'<div class="tt-skip"><button class="tt-b l" data-act="ttSkip">건너뛰기</button></div>':'';
-  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div><div class="tt-kb">${kbChar()}</div>`+(o.prog!=null?prog(o.prog):'');
+  const fc=o.finger&&o.hole?[o.hole.x+o.hole.w/2,o.hole.y+o.hole.h/2]:null;
+  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div><div class="tt-kb">${kbChar()}</div>`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||84,kh=kw; kb.style.width=kw+'px';
-  const bottomRoom=o.prog!=null?64:12;
+  const bottomRoom=stripH()+12, gapB=fc?44:16; // 손가락이 밝힌 곳 아래로 내려오므로 아래쪽 말풍선은 더 띄운다
   let bx,by,side=o.side||'auto';
-  const fitsBelow=h&&h.y+h.h+16+bh<=H-bottomRoom, fitsAbove=h&&h.y-16-bh>=56, fitsRight=h&&h.x+h.w+16+bw<=W-12, fitsLeft=h&&h.x-16-bw>=12;
+  const fitsBelow=h&&h.y+h.h+gapB+bh<=H-bottomRoom, fitsAbove=h&&h.y-16-bh>=56, fitsRight=h&&h.x+h.w+16+bw<=W-12, fitsLeft=h&&h.x-16-bw>=12;
   if(o.at){bx=o.at[0];by=o.at[1];side='none'}
   else if(!h){bx=(W-bw)/2;by=(H-bh)/2;side='none'}
   else{if(side==='auto'&&o.prefer==='above'&&(fitsAbove||h.y>H-h.y-h.h))side='above'; // 설명 말풍선: 밝힌 곳 위쪽(이미 본 곳)을 덮는다
-    if(side==='auto')side=fitsBelow?'below':fitsRight?'right':fitsLeft?'left':fitsAbove?'above':'below';
-    if(side==='below'||side==='above'){const cx=h.x+h.w/2;bx=cx>W/2?h.x+h.w-bw:h.x;by=side==='below'?h.y+h.h+16:h.y-16-bh}
+    if(side==='auto')side=fitsBelow?'below':fitsLeft&&fc?'left':fitsRight?'right':fitsLeft?'left':fitsAbove?'above':'below';
+    if(side==='below'||side==='above'){const cx=h.x+h.w/2;bx=cx>W/2?h.x+h.w-bw:h.x;by=side==='below'?h.y+h.h+gapB:h.y-16-bh}
     else{bx=side==='right'?h.x+h.w+16:h.x-16-bw;by=h.y+h.h/2-bh/2}}
   bx=Math.max(12,Math.min(W-bw-12,bx)); by=Math.max(56,Math.min(H-bh-bottomRoom,by));
   bub.style.left=bx+'px';bub.style.top=by+'px';
   if(h&&side!=='none'){const tail={below:'k-t',above:'k-b',right:'k-l',left:'k-r'}[side];bub.classList.add(tail);
     if(side==='below'||side==='above')bub.style.setProperty('--ax',Math.max(22,Math.min(bw-36,h.x+h.w/2-bx-9))+'px');else bub.style.setProperty('--ay',Math.max(18,Math.min(bh-36,h.y+h.h/2-by-9))+'px')}
-  // 케틀벨: 말풍선 옆, 밝힌 곳을 가리지 않는 쪽
-  const bub0={x:bx,y:by,w:bw,h:bh}, out=(a,x,y)=>!a||x+kw<a.x||x>a.x+a.w||y+kh<a.y||y>a.y+a.h, hit=(x,y)=>out(h,x,y)&&out(o.avoid,x,y)&&out(bub0,x,y);
+  // 케틀벨: 말풍선 옆, 밝힌 곳과 손가락을 가리지 않는 쪽
+  const fr=fc?{x:fc[0]-FW/2,y:fc[1],w:FW+20,h:FH+8}:null;
+  const bub0={x:bx,y:by,w:bw,h:bh}, out=(a,x,y)=>!a||x+kw<a.x||x>a.x+a.w||y+kh<a.y||y>a.y+a.h, hit=(x,y)=>out(h,x,y)&&out(o.avoid,x,y)&&out(bub0,x,y)&&out(fr,x,y);
   const cands=[[bx-kw-12,by+bh-kh],[bx+bw+12,by+bh-kh],[bx+bw-kw-8,by+bh+8],[bx-kw-12,by],[bx+bw+12,by],[bx+12,by+bh+8]];
   let kp=cands.find(([x,y])=>x>=6&&x+kw<=W-6&&y>=50&&y+kh<=H-bottomRoom&&hit(x,y))||cands[0];
   kb.style.left=Math.max(6,Math.min(W-kw-6,kp[0]))+'px';kb.style.top=Math.max(50,Math.min(H-kh-6,kp[1]))+'px';
-  // 아래 진행 줄이 밝힌 곳(예: 아래 '수업 시작 ›', '끝내기')을 가리면 왼쪽으로, 그래도 가리면 위로 옮긴다
-  const pg=d.querySelector('.tt-prog'); if(pg&&h){const hit=()=>{const q=ttRect(pg);return !(q.x+q.w<=h.x||q.x>=h.x+h.w||q.y+q.h<=h.y||q.y>=h.y+h.h)};
-    if(hit()){pg.classList.add('l');if(hit()){pg.classList.remove('l');pg.classList.add('t')}}}
-  if(o.key&&UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}
+  if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
+  if(o.key){UI.ttCurK=o.key;if(UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}}
   return d;
 }
-/* ① 말풍선 밖(+ 회원 포함)을 누르면 (D138, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 평소 회원 화면을 보여 준다.
-   + 회원 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
-   밝힌 곳은 그대로 눌려 회원 넣기 창이 열리고, 창을 닫으면 다시 이 모습. 밖을 누르면 카드가 흔들린다 */
-const HAND=['.......##.........','......#WW#........','......#WW#........','......#WW#........','......#WW###......','......#WW#WW###...','......#WW#WW#WW##.','...##.#WW#WW#WW#W#',
- '..#WW##WWWWWWWWWW#','..#WWWWWWWWWWWWWW#','...#WWWWWWWWWWWWW#','...#WWWWWWWWWWWWW#','....#WWWWWWWWWWW#.','.....#WWWWWWWWW#..','.....#TTTTTTTTT#..','.....###########..'];
-let HAND_SVG='';
-function handSvg(){if(HAND_SVG)return HAND_SVG;let r='';HAND.forEach((row,y)=>[...row].forEach((c,x)=>{const f={'#':'#14232a',W:'#ffffff',T:'#0B7A80'}[c];if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
-  return HAND_SVG=`<svg viewBox="0 0 18 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
-function ttTap(el){
+/* 말풍선 밖(밝힌 버튼 포함)을 누르면 (D138 → D142, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 그 화면을 그대로 보여 준다.
+   다음 화면으로 넘어가는 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
+   밝힌 곳은 그대로 눌려 다음으로 넘어가고, 밖을 누르면 카드가 흔들린다. o: {n(단계), t(카드 제목), p(한 줄), key} */
+function ttTap(el,o){
   const app=document.getElementById('app'); const W=app.offsetWidth,H=app.offsetHeight;
   const r=ttRect(el),P=5,h={x:Math.max(2,r.x-P),y:Math.max(2,r.y-P),w:r.w+2*P,h:r.h+2*P};
-  const cx=r.x+r.w/2, cy=r.y+r.h/2, fw=48, fh=fw*16/18, CW=Math.min(270,W-24);
+  const cx=r.x+r.w/2, cy=r.y+r.h/2, CW=Math.min(270,W-24);
   const R=[[0,0,W,h.y],[0,h.y+h.h,W,H-h.y-h.h],[0,h.y,h.x,h.h],[h.x+h.w,h.y,W-h.x-h.w,h.h]];
   const d=document.createElement('div'); d.className='tt tt-tap';
   d.innerHTML=`<div class="cm-hole" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`+
-    R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="ttNudge" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('')+
-    `<span class="tt-rip" style="left:${cx}px;top:${cy}px"></span><div class="tt-finger" style="left:${cx-fw*7.5/18}px;top:${cy+3}px;width:${fw}px">${handSvg()}</div>`+
-    `<div class="cm-card" role="dialog" aria-label="따라 해 보기" style="width:${CW}px"><div class="cm-n">따라 해 보기 · ① 회원 넣기</div><b>${symFill('{{p:+ 회원}}을 눌러요')}</b><p>새 회원 창이 열려요. 이름과 특이사항만 적으면 돼요.</p><div class="cm-b"><button class="cm-skip" data-act="ttSkip">건너뛰기</button><span></span></div></div>`+prog(0);
+    R.map(([x,y,w,hh])=>`<div class="tt-blk" data-act="ttNudge" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,hh)}px"></div>`).join('')+fingerHTML(cx,cy,'tap')+
+    `<div class="cm-card" role="dialog" aria-label="따라 해 보기" style="width:${CW}px"><div class="cm-n">따라 해 보기 · ${'①②③④'[o.n]} ${TUT_STEPS[o.n]}</div><b>${symFill(o.t)}</b>${o.p?`<p>${symFill(o.p)}</p>`:''}<div class="cm-b"><button class="cm-skip" data-act="ttSkip">건너뛰기</button><span></span></div></div>`;
   app.appendChild(d); el.classList.add('tt-demo');
-  const card=d.querySelector('.cm-card'), CH=card.offsetHeight;
-  // 카드: 밝힌 곳 왼쪽(손가락과 안 겹침). 자리가 없으면 손가락 아래
-  let x=h.x-16-CW, y=h.y; if(x<12){x=Math.max(12,Math.min(W-CW-12,cx-CW+24));y=cy+fh+18}
-  y=Math.max(56,Math.min(H-CH-64,y)); card.style.left=x+'px'; card.style.top=y+'px';
-  if(UI.ttLast!=='0tap'){d.classList.add('anim');UI.ttLast='0tap'}
+  const card=d.querySelector('.cm-card'), CH=card.offsetHeight, bottom=stripH()+12;
+  // 카드: 밝힌 곳 왼쪽(손가락과 안 겹침). 자리가 없으면 손가락 아래, 아래도 없으면 위
+  let x=h.x-16-CW, y=h.y; if(x<12){x=Math.max(12,Math.min(W-CW-12,cx-CW+24));y=cy+FH+18;if(y+CH>H-bottom)y=h.y-16-CH}
+  y=Math.max(56,Math.min(H-CH-bottom,y)); card.style.left=x+'px'; card.style.top=y+'px';
+  if(UI.ttLast!=='tap:'+o.key){d.classList.add('anim');UI.ttLast='tap:'+o.key}
+  UI.ttCurK=o.key;
   return d;
 }
-ACT.tt0Tap=()=>{const t=S.profile.tut;if(t&&typeof t==='object'){t.tap0=true;save()}render()};
+/* 다음 화면으로 넘어가는 버튼 (D142, 15:43 '다음 화면으로 넘어가기 위한 버튼은 꼭 손가락 애니메이션 넣어서 눌러보게'):
+   처음엔 말풍선 + 그 버튼을 누르는 손가락. 버튼은 바로 눌린다. 말풍선 밖을 누르면 위 ttTap 모습으로. o.tap = [카드 제목, 한 줄] */
+function ttGo(t,el,o){if(t.tapK===o.key)return ttTap(el,{n:o.prog,t:o.tap[0],p:o.tap[1],key:o.key});
+  ttDraw(Object.assign({hole:ttRect(el),el,finger:'tap',blkAct:'ttTapOn'},o));return true}
+ACT.ttTapOn=()=>{const t=S.profile.tut;if(!t||typeof t!=='object'||!UI.ttCurK)return;t.tapK=UI.ttCurK;save();render({noSave:true})};
+ACT.tt0Tap=ACT.ttTapOn;
 /* 창(모달)이 열린 단계: 창은 그대로 쓰게 두고, 말풍선은 창 오른쪽에. 자리가 모자라면 창을 왼쪽으로 민다.
    그래도 옆에 자리가 없으면(아이패드 세로, 폰. 2026-11-30 이현아님: 말풍선이 '넣기'를 가려 못 누름) 창을 위로 올리고 말풍선은 창 아래에 둔다.
    아래 자리도 모자라면 말풍선의 결과 그림을 빼서(compact) 창 버튼을 절대 가리지 않는다 */
@@ -147,7 +176,8 @@ function ttBeside(o){
   return d;
 }
 
-/* ---------- 화면을 그린 뒤 (50-web guideAfter 가 먼저 부른다). 무엇을 그렸으면 true ---------- */
+/* ---------- 화면을 그린 뒤 (50-web guideAfter 가 먼저 부른다). 무엇을 그렸으면 true ----------
+   제목(h4)은 '~해요/~돼요' 없이 이름으로만 (D142, 2026-12-01 15:43). 'n 완료' 표시는 아래 진행 줄의 ✓ 와 겹쳐서 뺐다 */
 function tutAfter(){
   const app=document.getElementById('app'); app.querySelector(':scope>.tt')?.remove(); app.classList.remove('tt-side','tt-top'); app.querySelectorAll('.tt-demo').forEach(e=>e.classList.remove('tt-demo'));
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||!S.profile) return false;
@@ -160,110 +190,150 @@ function tutAfter(){
   const t=P.tut; if(!t||typeof t!=='object') return false;
   // 한 일에 따라 단계를 넘긴다
   if(t.step===0&&S.members.length>(t.n0||0)){t.step=1;t.mid=S.members[S.members.length-1].id;save()}
-  const m=t.mid?M(t.mid):null; if(t.step>=1&&!m){P.tut='skip';save();return false}
+  const m=t.mid?M(t.mid):null; if(t.step>=1&&!m){P.tut='skip';save();syncStrip();return false}
   if(t.step===1){const s=S.sessions.find(x=>x.memberId===t.mid&&x.status==='planned');
     if(s){t.step=2;t.sid=s.id;t.sub=0;save();if(!UI.modal){setTimeout(()=>{UI.toast=null;S.today=s.date;home('today')},0);return true}}}
   const s=t.sid?SES(t.sid):null;
-  if(t.step>=2){if(!s||s.status==='cancelled'||s.status==='no_show'){P.tut='skip';save();return false}
+  if(t.step>=2){if(!s||s.status==='cancelled'||s.status==='no_show'){P.tut='skip';save();syncStrip();return false}
     if(s.status==='completed'&&t.step<4){t.step=4;save()}}
   const r=UI.route.name, onM=r==='member'&&UI.route.mid===t.mid, onS=UI.route.sid===t.sid, modal=UI.modal&&UI.modal.type;
   if(t.step===2&&onS&&['summary','show','nextplan'].includes(r)){t.step=3;save()}
+  if(syncStrip()) return true;
   if(t.step===4){if(modal)return true;drawEnd();return true}
   if(t.step===0){
-    if(modal==='newMember'){ttBeside({w:330,prog:0,key:'0m',html:`<h4>이름과 특이사항만 적어요</h4><p>회원 이름(또는 부르는 이름)을 적고, 아픈 곳이나 주의할 점이 있으면 <mark>특이사항</mark>에 적어요. 그리고 {{p:넣기}}를 눌러요.</p><p class="sm">※ 목표는 비워 둬도 돼요. 특이사항은 수업 준비와 수업 시작 화면 맨 위에 늘 떠요.</p>`});return true}
+    if(modal==='newMember'){ttBeside({w:330,prog:0,key:'0m',html:`<h4>이름과 특이사항만</h4><p>회원 이름(또는 부르는 이름)을 적고, 아픈 곳이나 주의할 점이 있으면 <mark>특이사항</mark>에 적어요. 그리고 {{p:넣기}}를 눌러요.</p><p class="sm">※ 목표는 비워 둬도 돼요. 특이사항은 수업 준비와 수업 시작 화면 맨 위에 늘 떠요.</p>`});return true}
     if(modal) return true;
-    if(r!=='members'){const el=ttQ('nav.tabbar [data-v="members"]');if(!el)return false;ttDraw({hole:ttRect(el),prog:0,key:'0n',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>위의 <mark>'회원'</mark>을 눌러요.</p>`});return true}
+    if(r!=='members'){const el=ttQ('nav.tabbar [data-v="members"]');if(!el)return false;
+      return ttGo(t,el,{prog:0,key:'0n',html:`<h4>① 첫 회원 넣기</h4><p>위 메뉴의 {{nav:members}} 회원을 눌러요.</p>`,tap:['{{nav:members}} 회원 누르기','회원 화면으로 가요.']})}
     const el=ttQ('[data-act="newMember"]'); if(!el) return false;
-    if(t.tap0){ttTap(el);return true}
+    if(t.tapK==='0'||t.tap0) return ttTap(el,{n:0,key:'0',t:'{{p:+ 회원}} 누르기',p:'새 회원 창이 열려요. 이름과 특이사항만 적으면 돼요.'});
     // 같이 해 볼래요 뒤: 회원 화면을 먼저 그대로 보여 주고(0.9초), 그 뒤에 천천히 어두워지며 케틀벨과 말풍선 (D138)
     const wait=(UI.ttHold||0)-Date.now(); if(wait>0){clearTimeout(UI.ttHoldT);UI.ttHoldT=setTimeout(()=>{if(UI.ttHold)render({noSave:true})},wait+20);return true}
     UI.ttHold=0;
-    ttDraw({hole:ttRect(el),prog:0,key:'0',cls:'first',blkAct:'tt0Tap',holeAct:'tt0Tap',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요.</p>`});return true}
+    ttDraw({hole:ttRect(el),prog:0,key:'0',cls:'first',blkAct:'ttTapOn',holeAct:'ttTapOn',html:`<h4>① 첫 회원 넣기</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요.</p>`});return true}
   if(t.step===1){
-    if(modal==='schedule'){ttBeside({w:300,prog:1,key:'1m',html:`<h4>지금 시간으로 잡아요</h4><p>날짜는 오늘, 시간은 지금으로 넣어 뒀어요. {{p:잡기}}를 눌러요.</p><p class="sm">※ 루틴이 없어도 잡을 수 있어요. 종목은 수업 준비나 수업 중에 넣어요.</p>`});return true}
+    if(modal==='schedule'){ttBeside({w:300,prog:1,key:'1m',html:`<h4>지금 시간으로 PT 잡기</h4><p>날짜는 오늘, 시간은 지금으로 넣어 뒀어요. {{p:잡기}}를 눌러요.</p><p class="sm">※ 루틴이 없어도 잡을 수 있어요. 종목은 수업 준비나 수업 중에 넣어요.</p>`});return true}
     if(modal) return true;
     if(onM){const el=ttQ('[data-act="modal"][data-type="schedule"]');if(!el)return false;ttScroll(el);
-      ttDraw({hole:ttRect(el),prog:1,key:'1',w:380,html:`<h4>회원 기록부가 생겼어요 ${okTag(0)}</h4><p>② 이제 이 회원의 PT를 잡아요. {{p:다음 PT 잡기}}를 눌러요.</p><p>잡으면 <mark>일정 화면과 캘린더에 수업이 생겨요.</mark></p>${coachImg('today','일정 화면')}`});return true}
-    ttDraw({dim:true,prog:1,key:'1x',html:`<h4>② PT를 잡을 차례예요</h4><p>${esc(m.code)} 회원 기록부에서 '다음 PT 잡기'를 눌러요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoMember">회원 기록부로</button></div>`});return true}
+      return ttGo(t,el,{prog:1,key:'1',w:380,html:`<h4>② 다음 PT 잡기</h4><p>회원 기록부가 생겼어요. 이제 이 회원의 PT를 잡아요. {{p:다음 PT 잡기}}를 눌러요.</p><p>잡으면 <mark>일정 화면과 캘린더에 수업이 생겨요.</mark></p>${coachImg('today','일정 화면')}`,
+        tap:['{{p:다음 PT 잡기}} 누르기','PT 잡는 창이 열려요. 날짜와 시간은 지금으로 넣어 둬요.']})}
+    ttDraw({dim:true,prog:1,key:'1x',html:`<h4>② PT 잡기</h4><p>${esc(m.code)} 회원 기록부에서 '다음 PT 잡기'를 눌러요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoMember">회원 기록부로</button></div>`});return true}
   if(t.step===2) return tutClass(t,s,m,r,onS,modal);
   if(t.step===3) return tutWrap(t,s,r,onS,modal);
   return false;
 }
+/* 따라 하기로 넣은 첫 종목 무게 (D142, 15:43 '?를 이전화면에서 너 임의로 채워야겠지? 채울 땐 논문값 가져와서 채우고 따로 앱 내에서 설명은 안해도 돼').
+   처음 하는 종목이라 앱은 무게를 비워 둔다(무게 찾기). 따라 하기의 벤치프레스만 문헌 시작 무게로 채운다: Baechle & Earle,
+   Weight Training: Steps to Success 5판의 시작 무게 고르기 예(54.5kg 여성 프리웨이트 벤치프레스 시험 무게 40lb = 18.2kg)에 가장 가까운
+   실제 무게인 빈 바벨 20kg. 이 값으로 컨디션 '나쁨'(주황)과 앞 세트 결과(보라)가 둘 다 보인다. 자세한 근거는 docs/참고/decisions.md D142 */
+const TUT_START_W={bench:20};
+function tutFill(t,s){if(t.fill)return;const x=liveEx(s).find(e=>TUT_START_W[e.exId]!=null);if(!x)return;t.fill=1;
+  const w=TUT_START_W[x.exId];let n=0;for(const st of x.sets)if(st.kind!=='warmup'&&(st.pw==null||st.pw===''))(st.pw=w,n++);
+  if(n){x.basis=x.basis||{lines:[]};x.basis.tag='시작 무게';x.basis.lines=[`처음 하는 종목이라 따라 하기에서 시작 무게 ${fw(w,x.exId)}(빈 바벨)을 넣었어요`].concat((x.basis.lines||[]).filter(l=>!/무게를 비워 둠/.test(l)))}
+  save();setTimeout(()=>render({noSave:true}),0)}
 /* ③ 수업 해 보기 (2026-12-01 이현아님: 게임 튜토리얼처럼 수업을 한 번 해 봐야 수업 때 어떻게 쓰는지 안다).
-   수업 준비에서 종목 하나 넣기 → 시작 → 수업 중 여섯 가지(무게·횟수 적기, 세트 넣기·빼기, 종목 넣기·바꾸기·빼기) → 마무리.
-   메모·스톱워치·여유 횟수·컨디션 고르기는 건너뛴다. 무게·횟수는 앱이 넣지 않고 트레이너가 적는다 */
-const TUT_LIVE=['무게·횟수 적기','세트 넣기','세트 빼기','종목 넣기','종목 바꾸기','종목 빼기'];
-const subTag=n=>`<span class="tt-sub">${n+1}/${TUT_LIVE.length} ${TUT_LIVE[n]}</span>`;
+   수업 준비에서 벤치프레스 넣기 → 수업 시작에서 컨디션 '나쁨' 눌러 보기(주황) → 수업 중 일곱 가지(횟수 적기, 앞 세트 결과로 바뀐 숫자(보라),
+   세트 넣기·빼기, 종목 넣기·바꾸기·빼기) → 마무리. 무게·횟수는 앱이 넣지 않고 트레이너가 적는다 */
 function tutClass(t,s,m,r,onS,modal){
   const back=(h,p,label)=>{ttDraw({dim:true,prog:2,key:'2x',html:`<h4>${h}</h4><p>${p}</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoSes">${label}</button></div>`});return true};
   const hasC=m.cautions.some(c=>c.status==='open');
   if(s.status==='planned'){
     if(r==='prep'&&onS){
-      if(modal==='addEx'){ttBeside({w:300,prog:2,key:'2pa',html:`<h4>오늘 할 종목을 골라요</h4><p>찾기 칸에 이름을 적거나 부위 탭에서 하나 골라 {{p:넣기}}를 눌러요.</p><p class="sm">※ 역할은 그대로 둬도 돼요. 찾는 종목이 없으면 나중에 설정의 '운동 종목'에서 만들어요.</p>`});return true}
+      if(modal==='addEx'){
+        // 벤치프레스를 메인으로 골라 둔다 (문헌 시작 무게가 있는 종목. 다른 종목을 골라도 된다)
+        if(!UI.modal.ttPre&&S.exercises.bench&&!liveEx(s).length){UI.modal.ttPre=1;UI.modal.to='bench';UI.draft.addRole='메인';setTimeout(()=>render({noSave:true}),0);return true}
+        const b=UI.modal.to==='bench';
+        ttBeside({w:300,prog:2,key:'2pa',only:b?'[data-act="doAddEx"]':null,html:b?`<h4>벤치프레스 넣기</h4><p>이번엔 {{b:벤치프레스}}를 메인 종목으로 골라 뒀어요. {{p:넣기}}를 눌러요.</p>`:`<h4>오늘 할 종목</h4><p>하나 골라 {{p:넣기}}를 눌러요.</p>`});return true}
       if(modal) return true;
       if(!liveEx(s).length){const el=ttQ('.top [data-act="modal"][data-type="addEx"]');if(!el)return false;
-        ttDraw({hole:ttRect(el),prog:2,key:'2p',w:380,html:`<h4>③ 수업 준비예요</h4><p>수업 전에 오늘 할 종목과 무게·횟수를 보는 곳이에요. 루틴 없이 잡아서 아직 비어 있어요.</p><p>오른쪽 위 {{s:+ 종목}}으로 오늘 할 종목을 하나 넣어요.</p>${hasC?'<p class="sm">맨 위에 방금 적은 특이사항이 떠 있어요.</p>':''}`});return true}
+        return ttGo(t,el,{prog:2,key:'2p',w:380,html:`<h4>③ 수업 준비</h4><p>수업 전에 오늘 할 종목과 무게·횟수를 보는 곳이에요. 루틴 없이 잡아서 아직 비어 있어요.</p><p>오른쪽 위 {{s:+ 종목}}으로 오늘 할 종목을 하나 넣어요.</p>${hasC?'<p class="sm">맨 위에 방금 적은 특이사항이 떠 있어요.</p>':''}`,
+          tap:['{{s:+ 종목}} 누르기','종목 넣는 창이 열려요.']})}
+      tutFill(t,s);
       const el=ttQ('.actbar [data-act="go"][data-to="live"]');if(!el)return false;
-      ttDraw({hole:ttRect(el),prog:2,key:'2q',w:380,html:`<h4>종목이 들어갔어요</h4><p>처음 하는 종목이라 무게 칸은 {{qkg}}처럼 비어 있고, 횟수는 역할에 맞는 기본값이에요. 오늘 적은 무게는 다음 수업 준비에 저절로 들어가요.</p><p>아래 {{p:수업 시작 ›}}을 눌러요.</p>`});return true}
-    if(r==='live'&&onS){if(modal)return true;const el=ttQ('[data-act="startSession"]');if(!el)return false;
-      ttDraw({hole:ttRect(el),prog:2,key:'2s',w:380,html:`<h4>수업 시작</h4><p>수업 전에 회원 컨디션을 고르는 곳이에요.${hasC?' 회원 넣기에서 적은 특이사항도 여기 떠서 수업 전에 확인해요.':''}</p><p>지금은 그대로 두고 {{p:시작}}을 눌러요.</p><p class="sm">수면·피로·근육통이 나쁨이면 오늘 무게·횟수 제안이 조금 가벼워져요.</p>`});return true}
+      const x0=liveEx(s)[0], st0=x0&&x0.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw)), nm=x0?EX(x0.exId).name:'';
+      const eg=st0?[fw(r1(st0.pw+(+EX(x0.exId).inc||2.5)),x0.exId),isNum(st0.pr)?st0.pr:8]:null;
+      return ttGo(t,el,{prog:2,key:'2q',w:430,html:`<h4>종목 넣기 완료</h4><p>오늘 할 무게·횟수가 들어갔어요.</p><p><mark>수업에서 적은 숫자는 다음 수업 준비로 이어져요.</mark> ${eg?`예를 들어 오늘 ${esc(jo(nm,'을','를'))} <b>${esc(eg[0])}으로 ${eg[1]}회</b> 했다고 적으면, 다음 수업 준비에서 ${esc(jo(nm,'을','를'))} 넣을 때 <b>${esc(eg[0])} × ${eg[1]}회</b>가 미리 채워져 있어요.`:'오늘 실제로 한 무게와 횟수를 적으면, 다음 수업 준비에서 같은 종목을 넣을 때 그 숫자가 미리 채워져 있어요.'} 지난번 무게를 수첩에서 찾지 않아도 돼요.</p><p>아래 {{p:수업 시작 ›}}을 눌러요.</p>`,
+        tap:['{{p:수업 시작 ›}} 누르기','수업 전에 컨디션을 고르는 화면으로 가요.']})}
+    if(r==='live'&&onS){if(modal)return true;
+      // 컨디션 눌러 보기 (D142, 15:43 '컨디션에서 이렇게 눌러보라고 하고 이렇게 바뀐다는거 설명해야 해')
+      if(!t.cs&&!(s.cond&&s.cond.sleep==='poor')){const el=ttQ('.chip[data-act="cond"][data-item="sleep"][data-v="poor"]');if(!el)return false;ttScroll(el);
+        ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2s0',w:360,html:`<h4>컨디션 고르기</h4><p>회원이 어젯밤 잠을 잘 못 잤다고 해 봐요. 수면에서 {{s:나쁨}}을 눌러요.</p>`});return true}
+      if(!t.cs){t.cs=1;save()}
+      if(t.cs===1){const h=ttArea({q:'h2',has:'오늘 무게',up:'.card'});
+        const x=liveEx(s).find(e=>e.sets.some(st=>adjCls(st)));const st=x&&x.sets.find(st=>adjCls(st));
+        const ch=st?`${esc(fwr(st.adj.from.w,st.adj.from.r,x.exId))} → {{cond:${esc(fwr(st.pw,st.pr,x.exId))}}}`:'';
+        ttDraw({hole:h,dim:!h,block:false,prog:2,key:'2s1',w:400,html:`<h4>컨디션 때문에 바뀐 숫자</h4><p>수면이 '나쁨'이라 오늘 무게·횟수가 조금 가벼워졌어요${ch?`: ${ch}`:''}. 이렇게 바뀐 숫자는 <b class="c-cond">주황색</b>으로 보여요.</p><p class="sm">수업 중에 앞 세트 결과로 바뀐 숫자는 <b class="c-live">보라색</b>이에요. 곧 해 봐요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="cs">다음</button></div>`});return true}
+      const el=ttQ('[data-act="startSession"]');if(!el)return false;
+      return ttGo(t,el,{prog:2,key:'2s2',w:330,html:`<h4>수업 시작</h4><p>{{p:시작}}을 눌러요. 누른 시각부터 수업 시계가 가요.</p>`,tap:['{{p:시작}} 누르기','수업 화면으로 가요.']})}
     if(modal) return true;
     const el=r==='today'&&S.today===s.date?ttQ(`.pl-mid .blk[data-sid="${s.id}"]`):null;
-    if(!el) return back('③ 수업을 해 볼 차례예요',`${md(s.date)} ${esc(s.time||'')} 수업을 열어요.`,'그 수업으로');
+    if(!el) return back('③ 수업 해 보기',`${md(s.date)} ${esc(s.time||'')} 수업을 열어요.`,'그 수업으로');
     ttScroll(el);
-    ttDraw({hole:ttRect(el),prog:2,key:'2t',w:380,html:`<h4>PT가 잡혔어요 ${okTag(1)}</h4><p>일정 화면과 캘린더에 방금 잡은 수업이 생겼어요.</p><p>③ 바로 수업을 해 봐요. 수업 칸을 눌러요.</p>`});return true}
+    return ttGo(t,el,{prog:2,key:'2t',w:380,html:`<h4>③ 수업 해 보기</h4><p>일정 화면과 캘린더에 방금 잡은 수업이 생겼어요. 바로 수업을 해 봐요. 수업 칸을 눌러요.</p>`,tap:['수업 칸 누르기','이 수업의 수업 준비가 열려요.']})}
   // 수업 중
-  if(!(r==='live'&&onS)){if(modal)return true;return back('③ 수업 중이에요','수업 화면으로 돌아가서 이어서 해요.','수업으로')}
+  if(!(r==='live'&&onS)){if(modal)return true;return back('③ 수업 중','수업 화면으로 돌아가서 이어서 해요.','수업으로')}
   const ex=u=>s.exercises.find(e=>e.uid===u), lives=liveEx(s);
   const focus=u=>{if(UI.cur[s.id]!==u&&lives.some(e=>e.uid===u)){UI.cur[s.id]=u;UI.edit=null;setTimeout(()=>render({noSave:true}),0);return true}return false};
   // 한 일에 따라 넘긴다 (다른 길로 가도 막히지 않게)
-  if(t.sub===1||t.sub===2){const a=ex(t.xa);if(!a||a.status!=='planned'&&a.status!=='done'){t.sub=0;t.ri=null}}
-  if(t.sub===1&&ex(t.xa).sets.length>t.ns){t.sub=2;t.ns2=ex(t.xa).sets.length;save()}
-  if(t.sub===2&&ex(t.xa).sets.length<t.ns2){t.sub=3;t.ne=s.exercises.length;UI.edit=null;save()}
-  if(t.sub===3&&s.exercises.length>t.ne){t.sub=4;t.xb=s.exercises[s.exercises.length-1].uid;save()}
-  if(t.sub===4){const b=ex(t.xb);if(b&&b.status==='swapped'){t.sub=5;t.xc=b.replacedBy;save()}else if(!b||b.status==='removed'){t.sub=3;t.ne=s.exercises.length;save()}}
-  if(t.sub===5){const c=ex(t.xc);if(!c)t.sub=6;else if(c.status==='swapped')t.xc=c.replacedBy;else if(c.status==='removed')t.sub=6;if(t.sub===6)save()}
+  if(t.sub>=1&&t.sub<=3){const a=ex(t.xa);if(!a||a.status==='removed'||a.status==='swapped'){t.sub=0;t.ri=null}}
+  if(!t.sub){const a=ex(t.xa);if(a&&t.ri!=null&&a.sets[t.ri]&&a.sets[t.ri].done){t.sub=1;save()}}
+  if(t.sub===2&&ex(t.xa).sets.length>t.ns){t.sub=3;t.ns2=ex(t.xa).sets.length;save()}
+  if(t.sub===3&&ex(t.xa).sets.length<t.ns2){t.sub=4;t.ne=s.exercises.length;UI.edit=null;save()}
+  if(t.sub===4&&s.exercises.length>t.ne){t.sub=5;t.xb=s.exercises[s.exercises.length-1].uid;UI.exDrop=null;save()}
+  if(t.sub===5){const b=ex(t.xb);if(b&&b.status==='swapped'){t.sub=6;t.xc=b.replacedBy;save()}else if(!b||b.status==='removed'){t.sub=4;t.ne=s.exercises.length;save()}}
+  if(t.sub===6){const c=ex(t.xc);if(!c)t.sub=7;else if(c.status==='swapped')t.xc=c.replacedBy;else if(c.status==='removed')t.sub=7;if(t.sub===7){UI.exDrop=null;UI.ddOpen=null;save()}}
+  syncStrip();
   const x=curEx(s), sub=t.sub||0;
+  // 종목 ▾ 로 펼쳐서 + 종목 넣기 (종목 넣기 단계, 종목이 하나도 없을 때)
+  const addFlow=(key,h4,p0)=>{
+    if(modal==='addEx'){ttBeside({w:300,prog:2,key:key+'a',html:`<h4>종목 고르기</h4><p>하나 골라 {{p:넣기}}를 눌러요.</p>`});return true}
+    if(modal) return true;
+    if(UI.exDrop===s.id){const el=ttQ('.exdrop .dd-add');if(!el)return false;ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:key+'d',w:340,html:`<h4>${h4}</h4><p>오늘 종목 목록이 펼쳐졌어요. 맨 아래 {{s:+ 종목 넣기}}를 눌러요.</p>`});return true}
+    const el=ttQ('.dd-wrap>[data-act="exDrop"]');if(!el)return false;
+    ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key,w:360,html:`<h4>${h4}</h4><p>${p0} 위의 {{b:${esc(el.textContent.trim())}}}를 눌러요.</p>`});return true};
   if(sub===0){
-    if(!x){const el=ttQ('.top [data-act="modal"][data-type="exList"]');if(!el)return false;
-      if(modal==='exList'||modal==='addEx'){ttBeside({w:300,prog:2,key:'2l0m',html:`<h4>종목을 넣어요</h4><p>${modal==='exList'?'{{s:+ 종목 넣기}}를 눌러요.':'하나 골라 {{p:넣기}}를 눌러요.'}</p>`});return true}
-      if(modal) return true;
-      ttDraw({hole:ttRect(el),prog:2,key:'2l0x',w:360,html:`<h4>오늘 할 종목이 없어요</h4><p>위의 {{b:${esc(el.textContent.trim())}}}에서 종목을 하나 넣어요.</p>`});return true}
+    if(!x) return addFlow('2l0x','종목 넣기','오늘 할 종목이 없어요.');
     if(modal) return true;
-    if(t.xa!==x.uid||t.ri==null||!x.sets[t.ri]){t.xa=x.uid;t.ri=Math.max(0,x.sets.findIndex(st=>!st.done));save()}
+    if(t.xa!==x.uid||t.ri==null||!x.sets[t.ri]){t.xa=x.uid;t.ri=Math.max(0,x.sets.findIndex(st=>!st.done&&st.kind!=='warmup'));save()}
     const row=[...document.querySelectorAll('#app .excard .set-row')][t.ri]; if(!row) return false;
-    const ws=[...row.querySelectorAll('.numwrap')].map(ttRect); const R=ws.length?ws.reduce(ttUnion):ttRect(row);
-    const done=x.sets.some(st=>st.done);
-    ttDraw({hole:R,prog:2,key:'2l0',w:400,html:`<h4>세트를 하면 그 자리에서 적어요 ${subTag(0)}</h4><p>무게 칸에 든 무게를 적고, 횟수가 계획과 다르면 횟수 칸도 고쳐요. 적으면 그 세트가 기록돼요.</p><p class="sm">※ 계획대로 했으면 오른쪽 {{p:그대로}}만 눌러도 돼요. 지금은 숫자를 적어 봐요.</p><div class="btns"><span class="sp"></span>${done?'':'<span class="sm">무게를 적고 눌러요</span>'}<button class="tt-b" data-act="ttSub">다 적었어요</button></div>`});return true}
-  if(sub===1){if(modal)return true;if(focus(t.xa))return true;const el=ttQ('.excard [data-act="addSet"]');if(!el)return false;
-    ttDraw({hole:ttRect(el),prog:2,key:'2l1',w:380,html:`<h4>기록됐어요 ✓ ${subTag(1)}</h4><p>계획보다 한 세트 더 하면 {{s:+ 세트}}를 눌러요. 맨 아래 세트와 같은 숫자로 한 줄이 생겨요.</p>`});return true}
-  if(sub===2){if(modal)return true;if(focus(t.xa))return true;
-    const ed=UI.edit&&UI.edit.uid===t.xa?ttQ('.excard .editor [data-act="delSet"]'):null;
-    if(ed){ttDraw({hole:ttRect(ed),prog:2,key:'2l2e',w:340,html:`<h4>세트 메뉴예요 ${subTag(2)}</h4><p>{{d:이 세트 빼기}}를 눌러요.</p><p class="sm">여기서 세트 종류(워밍업·드롭 등)를 바꾸거나, 그 세트에서 통증이 있었다고 남길 수도 있어요.</p>`});return true}
-    const ms=[...document.querySelectorAll('#app .excard .set-row .setmore')]; const el=ms[ms.length-1]; if(!el) return false;
-    ttDraw({hole:ttRect(el),prog:2,key:'2l2',w:380,html:`<h4>한 줄이 생겼어요 ${subTag(2)}</h4><p>잘못 넣은 세트는 그 줄 오른쪽 {{⋯}}에서 빼요. 맨 아래 줄의 {{⋯}}을 눌러요.</p>`});return true}
+    const wrap=row.querySelector('input[data-f="r"]')?.closest('.numwrap'); const st=x.sets[t.ri]; const g=repRange(st.pr); const n=g?Math.max(1,g[0]-3):5;
+    ttDraw({hole:ttRect(wrap||row),finger:'tap',prog:2,key:'2l0',w:390,html:`<h4>세트 기록</h4><p>회원이 ${setNo(x,t.ri)}세트를 ${isNum(st.pw)?esc(fw(st.pw,x.exId))+'으로 ':''}<b>${n}회</b>만 했다고 해 봐요. 횟수 칸에 <b>${numJo(n)}</b> 적어요.</p><p class="sm">※ 계획대로 했으면 오른쪽 {{p:그대로}}만 눌러도 돼요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttSub">다 적었어요</button></div>`});return true}
+  if(sub===1){if(modal)return true;if(focus(t.xa))return true;
+    const a=ex(t.xa); const rows=[...document.querySelectorAll('#app .excard .set-row')];
+    const ch=a.sets.map((st,i)=>!st.done&&st.adj&&st.adj.by==='live'?i:-1).filter(i=>i>=0);
+    const rr=(ch.length?ch:[t.ri]).map(i=>rows[i]&&ttRect(rows[i])).filter(Boolean); const h=rr.length?rr.reduce(ttUnion):null;
+    const st1=a.sets[t.ri], stL=ch.length?a.sets[ch[0]]:null;
+    const cEg=st1&&st1.adj&&st1.adj.by==='cond'?esc(fw(st1.pw,a.exId)):'주황', lEg=stL?esc(isNum(stL.pw)?fw(stL.pw,a.exId):fwr(stL.pw,stL.pr,a.exId)):'보라';
+    const leg=`<div class="tt-leg"><div>{{cond:${cEg}}}<b>컨디션 때문에 바뀐 숫자</b><span>수업 시작에서 수면·피로·근육통을 '나쁨'으로 고르면</span></div><div>{{live:${lEg}}}<b>앞 세트 결과로 바뀐 숫자</b><span>앞 세트를 계획보다 무겁게 했거나, 횟수가 목표보다 3개 이상 많거나 2개 이상 적으면</span></div></div>`;
+    ttDraw({hole:h,dim:!h,block:false,prog:2,key:'2l1',w:440,html:`<h4>앞 세트 결과로 바뀐 숫자</h4><p>${stL?`${setNo(a,t.ri)}세트 결과에 맞춰 남은 세트가 {{live:${esc(fwr(stL.pw,stL.pr,a.exId))}}}로 바뀌었어요.`:'이번엔 목표와 비슷하게 해서 남은 세트는 그대로예요.'}</p>${leg}<div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttSub2">다음</button></div>`});return true}
+  if(sub===2){if(modal)return true;if(focus(t.xa))return true;const el=ttQ('.excard [data-act="addSet"]');if(!el)return false;
+    ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l2',w:360,html:`<h4>세트 넣기</h4><p>계획보다 한 세트 더 하면 {{s:+ 세트}}를 눌러요. 맨 아래 세트와 같은 숫자로 한 줄이 생겨요.</p>`});return true}
   if(sub===3){
-    if(modal==='exList'){ttBeside({w:300,prog:2,key:'2l3m',only:'[data-type="addEx"]',html:`<h4>오늘 종목 목록이에요 ${subTag(3)}</h4><p>종목마다 몇 세트 했는지 보여요. 아래 {{s:+ 종목 넣기}}를 눌러요.</p>`});return true}
-    if(modal==='addEx'){ttBeside({w:300,prog:2,key:'2l3a',html:`<h4>더 할 종목을 골라요 ${subTag(3)}</h4><p>하나 골라 {{p:넣기}}를 눌러요.</p>`});return true}
-    if(modal) return true;
-    const el=ttQ('.top [data-act="modal"][data-type="exList"]');if(!el)return false;
-    ttDraw({hole:ttRect(el),prog:2,key:'2l3',w:380,html:`<h4>세트를 뺐어요 ✓ ${subTag(3)}</h4><p>수업 중에 종목을 더 하고 싶으면 위의 {{b:${esc(el.textContent.trim())}}}에서 넣어요. 눌러 봐요.</p>`});return true}
-  if(sub===4){
-    if(modal==='exMenu'){ttBeside({w:300,prog:2,key:'2l4m',only:'[data-type="swap"]',html:`<h4>종목 메뉴예요 ${subTag(4)}</h4><p>{{b:다른 종목으로 바꾸기}}를 눌러요.</p><p class="sm">근거 보기, 순서 바꾸기, 역할 바꾸기도 여기서 해요.</p>`});return true}
-    if(modal==='swap'){ttBeside({w:300,prog:2,key:'2l4s',only:'[data-v="today"],[data-act="exqClear"]',html:`<h4>바꿀 종목을 골라요 ${subTag(4)}</h4><p>하나 골라 {{p:오늘만 바꾸기}}를 눌러요.</p><p class="sm">※ '루틴 틀에도 바꾸기'는 루틴이 있을 때 다음 수업부터도 바꿔요.</p>`});return true}
+    if(modal==='delSet'){ttBeside({w:300,prog:2,key:'2l3m',only:'[data-act="doDelSet"]',html:`<h4>빼는 이유</h4><p>이유를 하나 고르고 {{d:빼기}}를 눌러요.</p><p class="sm">빼고 나면 아래에 '되돌리기'가 잠깐 떠요.</p>`});return true}
+    if(modal) return true; if(focus(t.xa))return true;
+    const mi=UI.edit&&UI.edit.uid===t.xa?ttQ('.setmenu [data-act="askDelSet"]'):null;
+    if(mi){ttDraw({hole:ttRect(mi),el:mi,finger:'tap',prog:2,key:'2l3e',w:320,html:`<h4>세트 메뉴</h4><p>{{d:이 세트 빼기}}를 눌러요.</p><p class="sm">세트 종류(워밍업·드롭 등)나 그 세트의 통증도 여기서 남겨요.</p>`});return true}
+    const ms=[...document.querySelectorAll('#app .excard .set-row .setmore')]; const el=ms[ms.length-1]; if(!el) return false;
+    ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l3',w:360,html:`<h4>세트 빼기</h4><p>잘못 넣은 세트는 그 줄 오른쪽 {{⋯}}에서 빼요. 방금 생긴 줄의 {{⋯}}을 눌러요.</p>`});return true}
+  if(sub===4) return addFlow('2l4','종목 넣기','수업 중에 종목을 더 하려면');
+  if(sub===5){
+    if(modal==='exMenu'){ttBeside({w:300,prog:2,key:'2l5m',only:'[data-type="swap"]',html:`<h4>종목 메뉴</h4><p>{{b:다른 종목으로 바꾸기}}를 눌러요.</p>`});return true}
+    if(modal==='swap'){ttBeside({w:300,prog:2,key:'2l5s',only:'[data-v="today"],[data-act="exqClear"]',html:`<h4>바꿀 종목</h4><p>하나 골라 {{p:오늘만 바꾸기}}를 눌러요.</p><p class="sm">※ '루틴 틀에도 바꾸기'는 루틴이 있을 때 다음 수업부터도 바꿔요.</p>`});return true}
     if(modal) return true;
     if(focus(t.xb)) return true;
     const el=ttQ('.excard [data-type="exMenu"]');if(!el)return false;
-    ttDraw({hole:ttRect(el),prog:2,key:'2l4',w:380,html:`<h4>종목이 들어갔어요 ✓ ${subTag(4)}</h4><p>기구가 차 있으면 다른 종목으로 바꿔요. 종목 이름 오른쪽 {{…}}을 눌러요.</p>`});return true}
-  if(sub===5){
-    if(modal==='exMenu'){ttBeside({w:300,prog:2,key:'2l5m',only:'[data-act="removeNow"]',html:`<h4>종목 메뉴예요 ${subTag(5)}</h4><p>{{b:오늘 계획에서 빼기}}를 눌러요.</p>`});return true}
+    ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l5',w:360,html:`<h4>종목 바꾸기</h4><p>기구가 차 있으면 다른 종목으로 바꿔요. 종목 이름 오른쪽 {{…}}을 눌러요.</p>`});return true}
+  if(sub===6){
     if(modal) return true;
-    if(focus(t.xc)) return true;
-    const el=ttQ('.excard [data-type="exMenu"]');if(!el)return false;
-    ttDraw({hole:ttRect(el),prog:2,key:'2l5',w:380,html:`<h4>바꿨어요 ✓ ${subTag(5)}</h4><p>시간이 모자라거나 오늘 못 하는 종목은 빼요. 다시 {{…}}을 눌러요.</p>`});return true}
+    if(UI.exDrop!==s.id){const el=ttQ('.dd-wrap>[data-act="exDrop"]');if(!el)return false;
+      ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l6',w:360,html:`<h4>종목 빼기</h4><p>오늘 못 하는 종목은 목록에서 빼요. 위의 {{b:${esc(el.textContent.trim())}}}를 눌러요.</p>`});return true}
+    const row=ttQ(`.exdrop .dd-row[data-uid="${t.xc}"]`);if(!row)return false;
+    const del=row.classList.contains('open-r')?row.querySelector('.dd-del.r'):row.classList.contains('open-l')?row.querySelector('.dd-del.l'):null;
+    if(del){ttDraw({hole:ttRect(del),el:del,finger:'tap',prog:2,key:'2l6d',w:300,html:`<h4>종목 빼기</h4><p>{{d:−}}를 눌러요.</p>`});return true}
+    ttDraw({hole:ttRect(row),finger:'swipe',prog:2,key:'2l6s',w:340,html:`<h4>종목 빼기</h4><p>방금 바꾼 종목 줄을 왼쪽으로 밀어요. 빼기 {{d:−}}가 나와요.</p><p class="sm">줄 왼쪽 ⠿를 잡고 끌면 순서가 바뀌어요.</p>`});return true}
   if(modal) return true;
   const el=ttQ('.top [data-act="go"][data-to="summary"]');if(!el)return false;
-  ttDraw({hole:ttRect(el),prog:2,key:'2l6',w:400,html:`<h4>수업 중에 쓰는 것은 다 해 봤어요 ✓</h4><p>무게·횟수 적기, 세트 넣기·빼기, 종목 넣기·바꾸기·빼기를 해 봤어요. 뺀 종목은 위의 '종목 ▾'에서 다시 살릴 수 있어요.</p><p>이제 위의 {{p:마무리}}를 눌러요.</p>`});return true;
+  return ttGo(t,el,{prog:2,key:'2l7',w:400,html:`<h4>③ 수업 마무리</h4><p>무게·횟수 적기, 세트 넣기·빼기, 종목 넣기·바꾸기·빼기를 다 해 봤어요. 뺀 종목은 위의 '종목 ▾'에서 다시 살릴 수 있어요.</p><p>이제 위의 {{p:마무리}}를 눌러요.</p>`,tap:['{{p:마무리}} 누르기','오늘 수업을 돌아보는 화면으로 가요.']});
 }
 /* ④ 마무리 보기: 트레이너가 보는 마무리와 회원에게 보여 주는 화면을 따로 보여 주고, 회원 화면은 무엇이 있어 같이 보기 좋은지 말한다 */
 function ttArea(spec){const app=document.getElementById('app');const el=coachFind(app,spec);if(!el)return null;ttScroll(el);let h=ttRect(el);
@@ -271,22 +341,22 @@ function ttArea(spec){const app=document.getElementById('app');const el=coachFin
   const H=app.offsetHeight;if(h.h>H*.5)h={x:h.x,y:h.y,w:h.w,h:H*.42};return h}
 function tutWrap(t,s,r,onS,modal){
   if(modal) return true;
-  if(!onS||!['summary','show','nextplan'].includes(r)){ttDraw({dim:true,prog:3,key:'3x',html:`<h4>④ 마무리를 볼 차례예요</h4><p>오늘 수업 마무리로 돌아가요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoSes">마무리로</button></div>`});return true}
+  if(!onS||!['summary','show','nextplan'].includes(r)){ttDraw({dim:true,prog:3,key:'3x',html:`<h4>④ 마무리 보기</h4><p>오늘 수업 마무리로 돌아가요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoSes">마무리로</button></div>`});return true}
   if(r==='summary'){
     if(!t.ss){const h=ttArea({q:'.f-sec',has:'한 것',pair:1});
-      ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3s',w:430,html:`<h4>④ 트레이너가 보는 마무리예요</h4><p>회원이 간 뒤 1분이면 오늘 수업을 확인해요. <mark>오늘 한 것</mark>은 지난번 같은 루틴과 나란히 있고, <mark>계획과 다른 것</mark>에는 방금 넣고 바꾸고 뺀 종목이 남아요. 최고 기록과 주의사항에 넣을 것도 여기 있어요.</p><p class="sm">종목 줄을 누르면 수업 화면으로 돌아가 숫자를 고칠 수 있어요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="ss">다음</button></div>`});return true}
+      ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3s',w:430,html:`<h4>④ 트레이너가 보는 마무리</h4><p>회원이 간 뒤 1분이면 오늘 수업을 확인해요. <mark>오늘 한 것</mark>은 지난번 같은 루틴과 나란히 있고, <mark>계획과 다른 것</mark>에는 방금 넣고 바꾸고 뺀 종목이 남아요. 최고 기록과 주의사항에 넣을 것도 여기 있어요.</p><p class="sm">종목 줄을 누르면 수업 화면으로 돌아가 숫자를 고칠 수 있어요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="ss">다음</button></div>`});return true}
     const el=ttQ('.actbar [data-act="go"][data-to="show"]');if(!el)return false;
-    ttDraw({hole:ttRect(el),prog:3,key:'3s2',w:380,html:`<h4>회원이 아직 옆에 있다면</h4><p>{{b:회원에게 보여 주기}}를 눌러 회원과 같이 볼 화면을 열어요.</p>`});return true}
+    return ttGo(t,el,{prog:3,key:'3s2',w:380,html:`<h4>회원이 아직 옆에 있다면</h4><p>{{b:회원에게 보여 주기}}를 눌러 회원과 같이 볼 화면을 열어요.</p>`,tap:['{{b:회원에게 보여 주기}} 누르기','회원과 같이 볼 화면이 열려요.']})}
   if(r==='show'){
     // 회원 화면은 두 번에 나눠 그 자리를 밝히며 무엇이 있는지 말한다 (2026-12-01 이현아님: 회원과 같이 보면서 이야기할 수 있어서 좋아)
     if(!t.sv){const h=ttArea({q:'.f-cap',has:'Ⅰ.',pair:1});
-      ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3v',w:440,html:`<h4>회원에게 보여 주는 화면이에요</h4><p>화면을 회원 쪽으로 돌려 같이 봐요. 맨 위 <mark>오늘의 결과</mark>에는 종목마다 오늘 가장 무거운 세트가 큰 글씨로 있고, 지난번과 견준 변화와 최고 기록 표시가 붙어요.</p><p class="sm">첫 수업이라 지난번 칸은 '처음'이에요. 수업이 쌓일수록 채워져요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
+      ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3v',w:440,html:`<h4>회원에게 보여 주는 화면</h4><p>화면을 회원 쪽으로 돌려 같이 봐요. 맨 위 <mark>오늘의 결과</mark>에는 종목마다 오늘 가장 무거운 세트가 큰 글씨로 있고, 지난번과 견준 변화와 최고 기록 표시가 붙어요.</p><p class="sm">첫 수업이라 지난번 칸은 '처음'이에요. 수업이 쌓일수록 채워져요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
     if(t.sv===1){const h=ttArea({q:'.f-row2'});
       ttDraw({hole:h,dim:!h,block:false,prefer:'above',prog:3,key:'3v1',w:540,html:`<h4>오늘 쓴 근육 · 무게 흐름</h4><p><mark>오늘 쓴 근육</mark>은 한 세트 수만큼 진하게 칠한 몸 그림이고, <mark>무게 흐름</mark>은 종목을 누르면 그동안 무게가 어떻게 바뀌었는지 보여 주는 그래프예요.</p><p>메모·특이사항·트레이너 판단은 이 화면에 안 나와서 그대로 보여 줘도 돼요. "오늘은 다리를 이만큼 썼어요, 스쿼트는 처음보다 이만큼 늘었어요" 하고 <mark>회원과 같이 보면서 이야기하기 좋아요.</mark></p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
     const el=ttQ('.actbar [data-act="go"][data-to="nextplan"]');if(!el)return false;
-    ttDraw({hole:ttRect(el),prog:3,key:'3v2',w:380,html:`<h4>다 봤으면</h4><p>{{p:다음 PT 계획 ›}}을 눌러요. 회원이 간 뒤에 정해도 돼요.</p>`});return true}
+    return ttGo(t,el,{prog:3,key:'3v2',w:380,html:`<h4>다음 PT 계획으로</h4><p>다 봤으면 {{p:다음 PT 계획 ›}}을 눌러요. 회원이 간 뒤에 정해도 돼요.</p>`,tap:['{{p:다음 PT 계획 ›}} 누르기','다음 수업을 정하는 화면으로 가요.']})}
   const el=ttQ('.actbar [data-act="finish"]');if(!el)return false;
-  ttDraw({hole:ttRect(el),prog:3,key:'3n',w:400,html:`<h4>다음 PT 계획</h4><p>다음 수업 무게·횟수와 다음 PT 날짜를 정하는 곳이에요. 여기서 정한 것은 <mark>다음 수업 준비에 저절로</mark> 들어가요.</p><p>지금은 {{p:끝내기}}를 눌러 오늘 수업을 저장해요.</p>`});return true;
+  return ttGo(t,el,{prog:3,key:'3n',w:400,html:`<h4>다음 PT 계획</h4><p>다음 수업 무게·횟수와 다음 PT 날짜를 정하는 곳이에요. 여기서 정한 것은 <mark>다음 수업 준비에 저절로</mark> 들어가요.</p><p>지금은 {{p:끝내기}}를 눌러 오늘 수업을 저장해요.</p>`,tap:['{{p:끝내기}} 누르기','오늘 수업이 저장돼요.']});
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
@@ -305,7 +375,7 @@ function drawHello(){
 }
 function drawEnd(){
   const g=isGuest();
-  ttDraw({dim:true,key:'end',w:440,kb:120,html:`<h4>첫 수업을 끝냈어요! 🎉</h4><p>회원 넣기 → PT 잡기 → 수업 → 마무리까지 해 봤어요. <mark>넣은 회원과 오늘 수업 기록은 그대로 남아 있어요.</mark> 일정 화면의 최근 수업 기록에서 다시 볼 수 있어요.</p>
+  ttDraw({dim:true,key:'end',w:440,kb:120,html:`<h4>첫 수업 완료 🎉</h4><p>회원 넣기 → PT 잡기 → 수업 → 마무리까지 해 봤어요. <mark>넣은 회원과 오늘 수업 기록은 그대로 남아 있어요.</mark> 일정 화면의 최근 수업 기록에서 다시 볼 수 있어요.</p>
    <p>다음 수업부터는 오늘 적은 무게·횟수가 수업 준비에 미리 채워져요. 자주 하는 종목은 회원 기록부 위 '루틴 틀'에 묶어 두면 PT를 잡을 때 저절로 들어가요.</p>
    ${g?'<p>계정을 만들면 지금 기록을 그대로 옮기고, 다른 기기에서도 이어서 써요.</p>':''}
    <div class="btns">${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
@@ -321,7 +391,22 @@ ACT.ttGoMember=()=>{const t=S.profile.tut;if(t&&t.mid)go('member',{mid:t.mid})};
 ACT.ttGoSes=()=>{const t=S.profile.tut;const s=t&&SES(t.sid);if(!s)return;if(t.step===3)go('summary',{sid:s.id});else go(openSessionRoute(s),{sid:s.id})};
 /* ③-1 '다 적었어요': 세트를 하나라도 적었으면 다음 (입력칸을 떠날 때 바로 저장되므로 그 뒤에 본다) */
 ACT.ttSub=()=>{const t=S.profile.tut;if(!t||t.step!==2)return;const s=SES(t.sid);const a=s&&s.exercises.find(e=>e.uid===t.xa);
-  if(!a||!a.sets.some(st=>st.done))return ACT.ttNudge();t.sub=1;t.ns=a.sets.length;save();render()};
+  if(!a||!a.sets.some(st=>st.done))return ACT.ttNudge();t.sub=1;save();render()};
+/* ③-2 바뀐 숫자를 봤으면 세트 넣기로 */
+ACT.ttSub2=()=>{const t=S.profile.tut;if(!t||t.step!==2)return;const s=SES(t.sid);const a=s&&s.exercises.find(e=>e.uid===t.xa);if(!a)return;t.sub=2;t.ns=a.sets.length;save();render()};
+/* 진행 줄에서 한 단계를 누르면: 그 단계부터 다시 (D142, 15:43 '회원넣기부터 다시 하고 싶어서 누르면 다시 거기로 돌아가줘.
+   돌아가기 전에 모달로 여기로 돌아갈건지+지금까지 만든건 저장되지 않는다는 말도 넣어서 표시하고 ! 좌버튼 취소, 우버튼 확인') */
+ACT.ttRedo=d=>{const t=S.profile.tut;if(!t||typeof t!=='object'||!(+d.v<t.step))return;UI.help=false;UI.exDrop=null;UI.edit=null;UI.modal={type:'ttRedo',n:+d.v};render()};
+MOD.ttRedo=o=>{const n=+o.n;const what=['넣은 회원과 PT, 수업 기록','잡은 PT와 수업 기록','적은 수업 기록'][n];
+  return `<h3>${'①②③④'[n]} ${TUT_STEPS[n]}부터 다시 할까요?</h3><p class="small" style="margin:6px 0 0">지금까지 만든 것은 저장되지 않아요.</p>${what?`<p class="tiny muted" style="margin:4px 0 0">따라 하며 ${what}이 지워져요.</p>`:''}<div class="row ds-btns">${btn('취소','closeModal')}${btn('확인','ttRedoGo',{v:n},'primary')}</div>`};
+ACT.ttRedoGo=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;const n=+d.v;UI.modal=null;UI.exDrop=null;UI.edit=null;UI.ddOpen=null;UI.ttLast=null;
+  if(n===0){if(t.mid){S.sessions=S.sessions.filter(x=>x.memberId!==t.mid);S.members=S.members.filter(x=>x.id!==t.mid)}
+    S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members');return}
+  if(n===1){if(t.sid)S.sessions=S.sessions.filter(x=>x.id!==t.sid);S.profile.tut={step:1,mid:t.mid,n0:t.n0};save();go('member',{mid:t.mid});return}
+  const s=SES(t.sid);if(!s)return;
+  for(const k of Object.keys(s))if(!['id','memberId','date','time','templateId'].includes(k))delete s[k];
+  Object.assign(s,{status:'planned',cond:null,cautionChecks:{},goal:'',memo:'',observations:[],nextTargets:{},exercises:[]});delete UI.cur[s.id];
+  S.profile.tut={step:2,mid:t.mid,sid:t.sid,n0:t.n0,sub:0};S.today=s.date;save();home('today')};
 ACT.ttWrapNext=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;t[d.v]=(t[d.v]||0)+1;save();render()};
 ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub, #app .tt-tap .cm-card');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
 

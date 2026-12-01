@@ -13,15 +13,16 @@ function render(o={}){
   try{html=(V[r.name]||V.today)(r);if(chartLayout()&&DOC_TITLES[r.name])html=docify(html,r)}catch(err){console.error(err);html=topBar('화면을 그리지 못했어요',esc(err.message),'',{noBack:true})+`<div class="scroll">${btn('처음 화면으로','home',null,'primary')}</div>`}
   /* 맨 위 메뉴는 모든 화면에 (2026-11-30 이현아: 기록부 안에서 다 하고 나면 뒤로 가기밖에 없어 돌아가기 힘듦) */
   if(!NO_NAV.includes(r.name)&&!html.includes('class="tabbar')) html+=tabBar(navCur(r));
+  if(typeof tutStrip==='function') html+=tutStrip(); // 따라 하기 진행 줄: 맨 아래 한 곳 (D142)
   if(UI.modal&&MOD[UI.modal.type]){let mh;try{mh=MOD[UI.modal.type](UI.modal)}catch(err){console.error(err);mh=`<h3>창을 열지 못했어요</h3>${btn('닫기','closeModal')}`}const mc=UI.modal.type==='ntDrawer'?' drawer':'';html+=`<div class="overlay${mc}" data-act="overlay"><div class="modal${mc}" role="dialog" aria-modal="true">${mh}</div></div>`}
   if(UI.ask) html+=askHTML();
-  if(UI.toast) html+=`<div class="toast" role="status">${esc(UI.toast)}${UI.toastAct?` <button class="toast-b" data-act="${UI.toastAct.act}">${esc(UI.toastAct.label)}</button>`:''}</div>`;
+  if(UI.toast) html+=`<div class="toast${UI.toastAct?' snack':''}" role="status">${esc(UI.toast)}${UI.toastAct?` <button class="toast-b" data-act="${UI.toastAct.act}">${esc(UI.toastAct.label)}</button>`:''}</div>`;
   const prevOv=app.querySelector(':scope>.overlay'), hadToast=!!app.querySelector(':scope>.toast');
   /* 화면이 바뀌면 앞 화면도 같이 보여 준다 (D141, 2026-12-01 15:43 '화면이 넘어간지 몰랐어'): 앞 화면을 떼어 낸 판(.rt-ghost)에 담아
      왼쪽으로 밀어내고, 새 화면은 오른쪽에서 붙어 들어온다. 뒤로 가거나 왼쪽 탭으로 가면 반대로. 위 메뉴·창·안내는 그대로 */
   const prevRk=UI.rk, nk=routeKey(); let ghost=null;
   const moving=WEBAPP&&prevRk&&prevRk!==nk&&!NO_NAV.includes(prevRk.split(':')[0])&&!NO_NAV.includes(r.name)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(moving){const old=[...app.children].filter(n=>!n.matches('.tabbar,.overlay,.toast,.tt,.cm,.nt-toast,.rt-ghost,.askbar'));
+  if(moving){const old=[...app.children].filter(n=>!n.matches('.tabbar,.tt-strip,.overlay,.toast,.tt,.cm,.nt-toast,.rt-ghost,.askbar'));
     if(old.length){const sk=[];old.forEach(n=>{if(n.matches('[data-sk]'))sk.push(n);sk.push(...n.querySelectorAll('[data-sk]'))});const tops=sk.map(e=>e.scrollTop);
       ghost=document.createElement('div');ghost.className='rt-ghost';ghost.setAttribute('aria-hidden','true');old.forEach(n=>ghost.appendChild(n));ghost._sk=[sk,tops];
       /* 떼어 낸 앞 화면은 그림일 뿐: 눌림·스크롤 저장·입력 칸 찾기에 걸리지 않게 표시를 지운다 */
@@ -36,6 +37,8 @@ function render(o={}){
   sheetMotion(app,prevOv,hadToast);
   UI.navBack=false;
   app.querySelectorAll('[data-sk]').forEach(el=>{const v=UI.scrolls[UI.rk+'|'+el.dataset.sk];if(v!=null)el.scrollTop=v});
+  // 세트 ⋯ 메뉴가 화면 아래로 잘리면 위로 펼친다 (D142)
+  app.querySelectorAll('.setmenu').forEach(m=>{const sc=m.closest('.scroll,[data-sk]');if(sc&&m.getBoundingClientRect().bottom>sc.getBoundingClientRect().bottom-4)m.classList.add('up')});
   if(fk){const el=app.querySelector(`[data-k="${CSS.escape(fk)}"]`);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   document.getElementById('device').classList.toggle('chart',chartLayout());document.getElementById('device').classList.toggle('apple',UI.look==='emr');document.getElementById('device').classList.toggle('dark',isDark());
   document.getElementById('b-look').textContent=UI.look==='chart'?'디자인: 기록부':'디자인: 애플';
@@ -185,7 +188,7 @@ const ACT={
   pickScope:d=>{UI.modal.scope=d.v;render()},
   doSwap:d=>{const o=UI.modal;const {s,x}=gx(o);const to=o.to;if(!to)return;const y=swapExercise(s,x,to,(d&&d.v)||o.scope||'today');
     UI.cur[s.id]=y.uid;UI.modal=null;save();showAsk({sid:s.id,uid:x.uid,kind:'swap'})},
-  removeNow:d=>{const {s,x}=gx(d);const pre=canDrop(s,x)?'시간':'';removeExercise(s,x,pre);if(UI.cur[s.id]===x.uid)delete UI.cur[s.id];UI.modal=null;save();showAsk({sid:s.id,uid:x.uid,kind:'remove'})},
+  removeNow:d=>{UI.exDrop=null;const {s,x}=gx(d);const pre=canDrop(s,x)?'시간':'';removeExercise(s,x,pre);if(UI.cur[s.id]===x.uid)delete UI.cur[s.id];UI.modal=null;save();showAsk({sid:s.id,uid:x.uid,kind:'remove'})},
   askPick:d=>{const a=UI.ask;if(!a)return;const {x}=gx(a);x.reason=x.reason===d.v?'':d.v;save();showAsk(a)},
   askUndo:()=>{const a=UI.ask;if(!a)return;const {x}=gx(a);x.status='planned';x.reason='';updateExStatus(x);UI.ask=null;clearTimeout(askT);save();render()},
   adj:d=>{UI.modal={type:'adj',sid:d.sid,uid:d.uid,i:d.i};UI.edit=null;UI.flags.adjLast=d.uid+':'+d.i;render()},
@@ -196,7 +199,7 @@ const ACT={
   raiseNext:d=>{const s=SES(d.sid);const x=s.exercises.find(e=>e.exId===d.ex&&e.status==='done');const top=x&&topDone(x);if(!top)return;const inc=+EX(d.ex).inc||2.5;ensureNext(s).targets[d.ex]={w:Math.round((top.w+inc)*100)/100,r:top.r,text:'',raised:true};save();render()},
   keepNext:d=>{delete ensureNext(SES(d.sid)).targets[d.ex];save();render()},
   doAddEx:()=>{const o=UI.modal;const s=SES(o.sid);const m=M(s.memberId);if(!o.to)return;const y=planExercise(m,{exId:o.to,role:fv('addRole')||'보조',structure:'스트레이트'},s.date,s.templateId,prevCtx(s.exercises));
-    y.origin='added';s.exercises.push(y);UI.cur[s.id]=y.uid;clearDraft('addRole');UI.modal=null;save();render()},
+    y.origin='added';s.exercises.push(y);UI.cur[s.id]=y.uid;clearDraft('addRole');UI.modal=null;UI.exDrop=null;save();render()},
   // 수업 시작
   cond:d=>{const s=SES(d.sid);s.cond[d.item]=d.v;applyCondition(s);save();render()},
   ccheck:d=>{const s=SES(d.sid);s.cautionChecks[d.id]=d.v;save();render()},
@@ -204,7 +207,16 @@ const ACT={
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
   startSession:d=>{const s=SES(d.sid);if(!s.cond)s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};applyCondition(s);s.clock=START_MIN;s.extraRest=0;s.status='in_progress';s.startedAt=new Date().toISOString();s.cond.checkedAt=s.startedAt;UI.edit=null;save();saveScroll();UI.stack=[{name:'today'}];UI.route={name:'live',sid:s.id};render({noSave:true})},
   // 수업 진행
-  pickEx:d=>{saveScroll();UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},
+  exDrop:d=>{UI.exDrop=UI.exDrop===d.sid?null:d.sid;UI.ddOpen=null;UI.edit=null;render()},
+  setBasis:d=>{const {st}=gx(d);if(st&&adjCls(st))return ACT.adj(d);ACT.basis(d)},
+  askDelSet:d=>{UI.edit=null;UI.modal={type:'delSet',sid:d.sid,uid:d.uid,i:+d.i,r:null,err:false};render()},
+  dsPick:d=>{if(!UI.modal)return;UI.modal.r=d.v;UI.modal.err=false;render()},
+  doDelSet:()=>{const o=UI.modal;if(!o)return;if(!o.r){o.err=true;return render()}const {s,x}=gx(o);const i=+o.i;const st=x.sets.splice(i,1)[0];
+    x.dropSets=(x.dropSets||[]).concat([{...st,reason:o.r,at:i}]);if(s.status==='planned')x.edited=true;updateExStatus(x);UI.lastDel={sid:s.id,uid:x.uid,i};UI.modal=null;save();
+    toast('세트를 삭제했어요',{label:'되돌리기',act:'undoDelSet'},4000)},
+  undoDelSet:()=>{const l=UI.lastDel;if(!l)return;const {s,x}=gx(l);if(!x||!x.dropSets||!x.dropSets.length)return;const k=x.dropSets.length-1;const {reason,at,...st}=x.dropSets[k];x.dropSets.splice(k,1);
+    x.sets.splice(Math.min(at,x.sets.length),0,st);updateExStatus(x);UI.lastDel=null;clearTimeout(toastT);UI.toast=null;UI.toastAct=null;save();render()},
+  pickEx:d=>{saveScroll();UI.exDrop=null;UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},
   backToEx:d=>{UI.cur[d.sid]=d.uid;go('live',{sid:d.sid})},
   same:d=>{const {s,x,st}=gx(d);if(st.pr!=null&&!isNum(st.pr)){UI.edit={sid:d.sid,uid:d.uid,i:+d.i,f:'r'};render();return}confirmSet(x,st,s);UI.edit=null;startTimer(x);save();render()},
   undoSet:d=>{const {x,st}=gx(d);Object.assign(st,{aw:null,ar:null,done:false,src:null,rir:null,doneMin:null,restMin:null});updateExStatus(x);revertLive(x,+d.i);save();render()},
@@ -298,7 +310,14 @@ function boot(){
   let entered=false;try{entered=sessionStorage.getItem(ENTER_KEY)==='1'}catch(e){}
   if(WEBAPP) webBoot(); else if(!entered) UI.route={name:'landing'};
   const app=document.getElementById('app');
-  app.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled||!app.contains(el)){flushRender();return}cancelSoon();if(UI.ask&&!/^ask/.test(el.dataset.act))UI.ask=null;const f=ACT[el.dataset.act];if(f)f(el.dataset,el,ev)});
+  app.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
+    /* 밀어서 연 줄: 그 줄을 다시 누르면 닫힘. 따라 하기 안내 층(.tt)을 누른 것은 닫지 않는다 */
+    {const row=ev.target.closest('.dd-row');if(row&&row.dataset.swiped)return;const op=app.querySelector('.dd-row.open-l,.dd-row.open-r');
+     if(op&&!ev.target.closest('.dd-del,.tt')){op.classList.remove('open-l','open-r');UI.ddOpen=null;if(row)return}}
+    let shut=false;if(UI.exDrop&&!ev.target.closest('.dd-wrap,.overlay,.tt,.tt-strip')){UI.exDrop=null;UI.ddOpen=null;shut=true}
+    if(UI.edit&&!ev.target.closest('.setmenu,.setmore,.chipedit,.editor,.overlay,.tt')){const s0=SES(UI.edit.sid);if(s0&&isLive(s0)){UI.edit=null;shut=true}}
+    if(shut&&(!el||el.disabled)){render();return}
+    if(!el||el.disabled||!app.contains(el)){flushRender();return}cancelSoon();if(UI.ask&&!/^ask/.test(el.dataset.act))UI.ask=null;const f=ACT[el.dataset.act];if(f)f(el.dataset,el,ev)});
   app.addEventListener('change',ev=>{const el=ev.target.closest('[data-on]');if(!el)return;const f=ON[el.dataset.on];if(f)f(el.value,el.dataset,el)});
   let selNext=null;app.addEventListener('focusin',ev=>{const el=ev.target;if(el.matches&&el.matches('input.numin,input.ci')){try{el.select()}catch(e){}selNext=el}});
   app.addEventListener('mouseup',ev=>{if(selNext&&ev.target===selNext){ev.preventDefault()}selNext=null});
@@ -327,6 +346,9 @@ function boot(){
   document.addEventListener('touchstart',()=>{},{passive:true});
   try{darkMQ&&darkMQ.addEventListener('change',()=>{if(UI.theme==='auto')render()})}catch(e){}
   document.addEventListener('pointerdown',e=>{UI.pt=[e.clientX,e.clientY]},true);
+  app.addEventListener('pointerdown',e=>{if(typeof ddPointer==='function')ddPointer(e)});
+  /* 되돌리기가 있는 알림(스낵바)은 다른 곳을 누르면 바로 사라진다 (D142) */
+  document.addEventListener('pointerdown',e=>{if(UI.toast&&UI.toastAct&&!(e.target.closest&&e.target.closest('.toast'))){clearTimeout(toastT);UI.toast=null;UI.toastAct=null;document.querySelector('#app .toast')?.remove()}},true);
   // 모든 버튼 누름 반응 (D138, 2026-12-01 이현아님): 누르는 동안 살짝 작아지고 어두워지며(.is-press), 떼면 튕기듯 돌아온다(.is-rel).
   // 큰 칸(목록 줄·수업 칸)은 조금만. 화면 밖 막(.tt-blk)·창 배경·입력칸은 빼고. 예전 :active 축소는 이것으로 바꿈
   const PRESS_Q='button,a[href],[role="button"],[role="tab"],.btn,.chip,.setchip,[data-act]';
