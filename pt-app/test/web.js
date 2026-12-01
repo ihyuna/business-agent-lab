@@ -14,7 +14,7 @@ const appText=p=>p.evaluate(()=>{const a=document.getElementById('app');return a
 const noDnum=async(p,where)=>{const t=await appText(p);const m=t.match(/\(D\d+|\bD\d{2,3}\)|\(O\d+/);ok(!m,'화면 글에 결정 번호 없음 · '+where+(m?' → '+t.slice(Math.max(0,m.index-30),m.index+20):''))};
 const noSplit=async(p,where)=>{const t=(await appText(p)).replace(/분할법/g,'');const i=t.indexOf('분할');ok(i<0,'화면 글에 \'분할\'은 분할법으로만 (D126) · '+where+(i>=0?' → '+t.slice(Math.max(0,i-30),i+20):''))};
 async function login(p,email,pw){if(await p.$('[data-act="goAuth"][data-v="login"]'))await p.click('[data-act="goAuth"][data-v="login"]');else await p.click('[data-act="authTab"][data-v="login"]');await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
-async function onboard(p,start,shotPrefix){if(shotPrefix)await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});await p.click('[data-act="obNext"]');await p.waitForTimeout(150);if(shotPrefix){await p.screenshot({path:out+'/'+shotPrefix+'-ob2.png'});const t2=await appText(p);ok(/다른 기기에서 사용하는 방법/.test(t2)&&/어떤 기기에서든 상관없이 인터넷 주소로 열립니다/.test(t2)&&/※ 아이패드 홈 화면에 짐노트 아이콘을 두는 방법은 여기를 클릭/.test(t2)&&!/공유/.test(t2),'처음 설정 2단계: 다른 기기에서 사용하는 방법, 홈 화면 방법은 접혀 있음 (D136)');await p.click('#app [data-act="a2hs"]');await p.waitForTimeout(120);ok(/공유/.test(await appText(p))&&!!(await p.$('#help-a2hs')),'\'여기를\' 누르면 홈 화면 추가 방법이 펼쳐짐');await p.screenshot({path:out+'/'+shotPrefix+'-ob2b.png'})}
+async function onboard(p,start,shotPrefix){if(shotPrefix){await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});const t1=await appText(p);ok(/짐노트 시작하기/.test(t1)&&!/다른 기기에서 사용하는 방법/.test(t1)&&!(await p.$('#app .ob-dots')),'처음 설정은 이름 화면 하나로 끝남, 다른 기기 안내는 설정에만 (D137)')}
   await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
   if(start==='notebook')await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;__pt.save();__pt.ACT.home()});
   if(!shotPrefix)await noCoach(p)}
@@ -226,7 +226,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(/회원 1명과 수업 1개는 계정을 만들면 그대로 옮겨 가요/.test(await appText(p)),'가입 화면: 둘러본 기록이 옮겨 간다고 알려 줌');
    await p.fill('[data-d="au-name"]','정 트레이너');await p.fill('[data-d="au-email"]','guest@test.kr');await p.fill('[data-d="au-pw"]','password-g');await p.fill('[data-d="au-pw2"]','password-g');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
    ok((await st(p)).route==='onboard'&&/회원 1명과 수업 1개를 이 계정으로 옮겼어요/.test(await appText(p)),'가입하면 둘러본 기록을 옮기고 처음 설정');
-   await p.click('[data-act="obNext"]');await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
+   await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
    s=await st(p);ok(s.route==='today'&&s.members===1&&s.sessions===1&&s.name==='정 트레이너'&&await p.evaluate(()=>!__pt.S.profile.guest&&!localStorage.getItem('jimnote-guest')&&!localStorage.getItem('jimnote-carry')),'새 계정에 회원 1명 · 수업 1개 그대로, 둘러보기 노트는 비움');
    ok(!(await p.$('#app .tt'))&&!(await p.$('#app .cm')),'옮긴 계정은 인사·따라 하기로 본 화면 안내 없이 바로');
    ok(await p.evaluate(()=>(__pt.S.members[0].packages||[]).length===0),'새 회원에 예시 횟수권이 붙지 않음');

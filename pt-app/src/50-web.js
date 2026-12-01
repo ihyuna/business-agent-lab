@@ -188,18 +188,17 @@ ACT.setNewPw=async()=>{const pw=dval('au-pw');if(pw.length<8){UI.cur.authMsg='�
   const {data,error}=await AUTH.sb.auth.updateUser({password:pw});if(error){UI.cur.authMsg=authErr(error);render({noSave:true});return}
   AUTH.user={id:data.user.id,email:data.user.email};await enterAccount();toast('비밀번호를 바꿨어요')};
 ACT.logout=()=>{signOut()};
-ACT.obNext=()=>{
-  const n=dval('ob-name').trim();if(!n){UI.cur.obMsg='이름을 적어 주세요';render({noSave:true});return}
-  UI.draft.obName=n;UI.draft.obGym=dval('ob-gym').trim();UI.cur.obMsg='';UI.cur.ob=1;render({noSave:true});
-};
-ACT.obBack=()=>{UI.cur.ob=0;render({noSave:true})};
+/* 처음 설정은 이름 화면 하나 (D137, 2026-12-01 13:20 이현아님 '이 화면을 없애! 설정에만 넣어'): 두 번째 화면(다른 기기에서 사용하는 방법)은 설정 → 도움말에만 있다 */
 /* 처음 설정이 끝나면 빈 노트로 시작한다 (2026-11-23 이현아님: 예시 데이터 고르기 빼기). 백업은 설정에서 불러온다 */
 ACT.obFinish=()=>{
+  const n=dval('ob-name').trim();if(!n){UI.cur.obMsg='이름을 적어 주세요';render({noSave:true});return}
+  UI.draft.obName=n;UI.draft.obGym=dval('ob-gym').trim();UI.cur.obMsg='';
   const prof={name:UI.draft.obName||'',gym:UI.draft.obGym||'',onboarded:true,since:(S.profile&&S.profile.since)||realToday(),coach:(S.profile&&S.profile.coach)||{}}; // 둘러보기에서 옮긴 계정은 본 안내를 그대로
   if(S._fresh) S=emptyState();
   delete S._fresh; S.profile=Object.assign({},S.profile||{},prof); S.today=realToday(); ensurePackages(); save();
   resetUI('today'); render({noSave:true});
 };
+ACT.obNext=ACT.obFinish; // 예전 이름
 ACT.replayCoach=()=>{S.profile.coach={};save();resetUI('today');render({noSave:true})};
 ACT.exportData=()=>{
   S.settings.lastBackup=new Date().toISOString(); save();
@@ -324,7 +323,7 @@ V.auth=()=>{
 };
 ACT.authKey=()=>{};
 
-/* 다른 기기에서 사용하는 방법 (D136, 2026-12-01 이현아님 글 그대로): 처음 설정 두 번째 화면과 설정 → 도움말에 같이 쓴다 */
+/* 다른 기기에서 사용하는 방법 (D136, 2026-12-01 이현아님 글 그대로): 설정 → 도움말에만 쓴다 (D137에서 처음 설정 화면은 뺌) */
 const A2HS_STEPS=`<ol class="ob-steps" id="help-a2hs"><li>사파리에서 짐노트를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol>`;
 function otherDevHTML(){
   return `<div class="od"><p>어떤 기기에서든 상관없이 인터넷 주소로 열립니다.</p>
@@ -334,20 +333,16 @@ function otherDevHTML(){
 }
 ACT.a2hs=()=>{UI.cur.a2hs=!UI.cur.a2hs;render({noSave:true})};
 
-/* ---------- 화면: 처음 설정 (온보딩): 이름 → 어디서든 이어서 쓰기(홈 화면 추가 방법은 설정 → 도움말로, F05). 화면 쓰는 법은 각 화면을 처음 열 때 하나씩 안내한다 ---------- */
+/* ---------- 화면: 처음 설정 (온보딩): 이름 화면 하나 (D137). 다른 기기에서 쓰는 법·홈 화면 추가는 설정 → 도움말. 화면 쓰는 법은 각 화면을 처음 열 때 하나씩 안내한다 ---------- */
 V.onboard=()=>{
-  const st=UI.cur.ob||0; const name=UI.draft.obName||'';
-  const dots=`<div class="ob-dots">${[0,1].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
+  const name=UI.draft.obName||'';
   const cr=UI.cur.carried;
-  const body=st===0?`<h2>반가워요! 어떻게 불러 드릴까요?</h2>${cr?`<div class="au-msg ok" style="margin:0 0 16px">${cr[2]==='local'?'이 기기 계정에 있던':'둘러보며 넣은'} ${carryText(cr[0],cr[1],'을를')} 이 계정으로 옮겼어요.</div>`:''}<p class="ob-p">경과기록지와 회원 안내서의 서명 줄에 들어가요.</p>
+  const body=`<h2>반가워요! 어떻게 불러 드릴까요?</h2>${cr?`<div class="au-msg ok" style="margin:0 0 16px">${cr[2]==='local'?'이 기기 계정에 있던':'둘러보며 넣은'} ${carryText(cr[0],cr[1],'을를')} 이 계정으로 옮겼어요.</div>`:''}<p class="ob-p">경과기록지와 회원 안내서의 서명 줄에 들어가요.</p>
     <label class="lg-f"><span>트레이너 이름</span><input data-d="ob-name" value="${esc(name||S.profile.name||'')}" placeholder="예: 윤 트레이너"></label>
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
-    <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obNext">다음</button></div>`
-   :`<h2>다른 기기에서 사용하는 방법</h2>
-    ${otherDevHTML()}
-    <div class="ob-nav"><button class="lg-b lg-out ob-prev" data-act="obBack">이전</button><button class="lg-b lg-go ob-next" data-act="obFinish">짐노트 시작하기</button></div>`;
-  return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div>${dots}<span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
+    <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obFinish">짐노트 시작하기</button></div>`;
+  return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div><span></span><span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
 };
 
 /* ---------- 안내 글 속 기호 (D132, 2026-11-30 이현아님: '기호는 앱 안 기호와 최대한 비슷하게, 어려우면 따옴표') ----------
