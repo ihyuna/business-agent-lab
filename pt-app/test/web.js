@@ -77,7 +77,8 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.evaluate(()=>{__pt.S.profile.coach.settings=false;__pt.ACT.go({to:'settings'})});await p.waitForTimeout(200);await firstCard(p);cm=await walkCoach(p,'settings');ok(cm.length===4,'설정 하나씩 '+cm.join(', '));await p.screenshot({path:out+'/w5-settings.png'});
    await p.evaluate(()=>__pt.ACT.setSec({v:'guide'}));await p.waitForTimeout(120);ok(!!(await p.$('#help-a2hs'))&&/홈 화면에 추가/.test(await appText(p)),'설정 → 도움말에 홈 화면 추가 방법 (F05)');await p.evaluate(()=>__pt.ACT.setSec({v:'display'}));
    await p.evaluate(()=>__pt.ACT.home());await p.waitForTimeout(100);const m0=await p.textContent('#app .mcal .hd span');await p.click('#app .mcal [data-dir="-1"]');await p.waitForTimeout(100);const m1=await p.textContent('#app .mcal .hd span');await p.screenshot({path:out+'/w5b-cal-prev.png'});
-   ok(m0!==m1&&/10$/.test(m1),'달력 전달로: '+m0+' → '+m1);
+   {const [y,mo]=m0.split('.').map(v=>parseInt(v,10));const pv=mo===1?`${y-1}. 12`:`${y}. ${mo-1}`; // 오늘 날짜에 따라 (예전엔 11월로 고정해 12월에 틀림)
+    ok(m0!==m1&&m1.trim()===pv,'달력 전달로: '+m0+' → '+m1)}
    await p.evaluate(()=>__pt.ACT.go({to:'member',mid:__pt.S.members[0].id}));await p.waitForTimeout(100);ok(!(await p.textContent('#app')).includes('수업 횟수'),'회원 화면에 월별 수업 횟수 없음');
    await noDnum(p,'회원 기록부');ok(!(await p.$('#app .top [data-type="block"]')),'기록부 위 훈련 방향 버튼 없음 (목표 칸 안에만)');
    for(const [to,nm] of [['memberEdit','회원 정보'],['templates','루틴 틀'],['history','수업 기록']]){await p.evaluate(([to])=>__pt.ACT.go({to,mid:__pt.S.members[0].id}),[to]);await p.waitForTimeout(80);await noDnum(p,nm)}
@@ -173,23 +174,48 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    const tr=await p.evaluate(()=>{const e=document.querySelector('#app nav.tabbar [data-v="today"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]});
    await p.mouse.click(tr[0],tr[1]);await p.waitForTimeout(150);ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-bub.shake')),'밝힌 곳 밖을 누르면 넘어가지 않고 말풍선이 흔들림');
    await p.click('#app [data-act="newMember"]');await p.waitForTimeout(200);
-   ok(!!(await p.$('#app .modal'))&&/이름만 있어도/.test(await bub())&&await imgsOk(),'회원 넣기 창 옆 말풍선 · 이렇게 돼요 그림');await p.screenshot({path:out+'/t2-member-modal.png'});
-   await p.fill('#app .modal [data-d="nm-name"]','회원A');await p.evaluate(()=>document.querySelector('#app .modal [data-act="addMember"]').click());await p.waitForTimeout(250);
-   s=await st(p);ok(s.route==='member'&&s.members===1&&/① 완료/.test(await bub())&&/루틴 틀/.test(await bub())&&await imgsOk(),'② 루틴 만들기: 회원 기록부에서 루틴 틀');
+   ok(!!(await p.$('#app .modal'))&&/이름과 특이사항/.test(await bub()),'회원 넣기 창 옆 말풍선: 이름과 특이사항만 (D134)');await p.screenshot({path:out+'/t2-member-modal.png'});
+   await p.fill('#app .modal [data-d="nm-name"]','회원A');await p.fill('#app .modal [data-d="nm-caution"]','왼쪽 어깨 들 때 불편');await p.evaluate(()=>document.querySelector('#app .modal [data-act="addMember"]').click());await p.waitForTimeout(250);
+   s=await st(p);ok(s.route==='member'&&s.members===1&&/① 완료/.test(await bub())&&/다음 PT 잡기/.test(await bub())&&await imgsOk(),'② PT 잡기: 루틴 없이 회원 기록부에서 다음 PT 잡기');
    ok(!(await p.$('#app > .toast'))||!(await p.isVisible('#app > .toast')),'따라 하는 동안 알림은 숨김');
-   await p.click('#app [data-act="go"][data-to="templates"]');await p.waitForTimeout(150);
-   await p.click('#app [data-act="tplNew"]');await p.waitForTimeout(150);
-   ok(await p.evaluate(()=>{const b=document.querySelector('#app [data-act="ttRoutineDone"]');return !!b&&b.disabled}),'종목을 넣기 전에는 다 넣었어요가 꺼져 있음');
-   await p.click('#app .scroll .card [data-type="tplPick"]');await p.waitForTimeout(200);ok(/종목을 골라요/.test(await bub()),'종목 고르기 창 옆 말풍선');
-   await p.click('#app .modal .chip >> nth=7');await p.evaluate(()=>document.querySelector('#app .modal [data-act="tplPickDo"]').click());await p.waitForTimeout(200);
-   ok(await p.evaluate(()=>{const b=document.querySelector('#app [data-act="ttRoutineDone"]');return !!b&&!b.disabled}),'종목을 넣으면 다 넣었어요');await p.screenshot({path:out+'/t3-routine.png'});
-   await p.click('#app [data-act="ttRoutineDone"]');await p.waitForTimeout(250);
-   ok((await st(p)).route==='member'&&/② 완료/.test(await bub())&&/다음 PT 잡기/.test(await bub())&&await imgsOk(),'③ 다음 PT 잡기 · 오늘 화면 그림');
-   await p.click('#app [data-act="modal"][data-type="schedule"]');await p.waitForTimeout(200);ok(/날짜와 시간/.test(await bub()),'다음 PT 잡기 창 옆 말풍선');
-   await p.fill('#app .modal input[type=time]','19:00');await p.evaluate(()=>document.querySelector('#app [data-act="saveSchedule"]').click());await p.waitForTimeout(300);
-   s=await st(p);ok(s.route==='today'&&s.sessions===1&&!!(await p.$('#app .tt-hole'))&&/③ 완료/.test(await bub())&&await imgsOk(),'④ 오늘 화면에서 방금 잡은 수업 칸');await p.screenshot({path:out+'/t4-today.png'});
+   await p.click('#app [data-act="modal"][data-type="schedule"]');await p.waitForTimeout(200);
+   {const d=await p.inputValue('#app .modal [data-d="sc-d"]'),t=await p.inputValue('#app .modal [data-d="sc-t"]');const today=await p.evaluate(()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`});
+    ok(/지금 시간/.test(await bub())&&d===today&&/^\d\d:\d0$/.test(t),`PT 잡기 창: 오늘·지금 시간으로 채워 둠 (${d} ${t})`)}
+   await p.evaluate(()=>document.querySelector('#app [data-act="saveSchedule"]').click());await p.waitForTimeout(300);
+   s=await st(p);ok(s.route==='today'&&s.sessions===1&&!!(await p.$('#app .tt-hole'))&&/② 완료/.test(await bub())&&/수업 해 보기/.test(await p.textContent('#app .tt-prog .st.on')),'③ 수업 해 보기: 오늘 화면에서 방금 잡은 수업 칸');await p.screenshot({path:out+'/t4-today.png'});
+   ok(await p.evaluate(()=>{const x=__pt.S.sessions[0];return !x.templateId&&x.exercises.length===0}),'루틴 없이 빈 수업으로 잡힘');
    await p.click('#app .pl-mid .blk[data-sid]');await p.waitForTimeout(250);
-   ok((await st(p)).route==='prep'&&/다 했어요/.test(await bub())&&!!(await p.$('#app [data-act="ttEnd"][data-v="signup"]')),'끝: 수업 준비 · 계정 만들기로 이어짐');await noDnum(p,'따라 하기 끝');
+   ok((await st(p)).route==='prep'&&/수업 준비/.test(await bub()),'수업 준비: + 종목으로 종목 하나');
+   await p.click('#app .top [data-type="addEx"]');await p.waitForTimeout(200);await p.click('#app .modal .expick-list .chip >> nth=0');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doAddEx"]').click());await p.waitForTimeout(200);
+   ok(/수업 시작/.test(await bub()),'종목을 넣으면 수업 시작을 가리킴');
+   await p.click('#app .actbar [data-act="go"][data-to="live"]');await p.waitForTimeout(250);ok(/컨디션/.test(await bub())&&/특이사항/.test(await bub()),'수업 시작: 컨디션은 그대로, 넣은 특이사항도 뜸');
+   await p.click('#app [data-act="startSession"]');await p.waitForTimeout(300);
+   const sub=()=>p.textContent('#app .tt-bub .tt-sub').catch(()=>'');
+   ok(/1\/6 무게·횟수/.test(await sub()),'수업 중 1/6 무게·횟수 적기');await p.screenshot({path:out+'/t5-live.png'});
+   await p.click('#app [data-act="ttSub"]');await p.waitForTimeout(150);ok(/1\/6/.test(await sub())&&!!(await p.$('#app .tt-bub.shake')),'적기 전에는 넘어가지 않음');
+   await p.fill('#app .excard .set-row >> nth=0 >> input[data-f="w"]','40');await p.fill('#app .excard .set-row >> nth=0 >> input[data-f="r"]','12');await p.click('#app [data-act="ttSub"]');await p.waitForTimeout(250);
+   ok(/2\/6 세트 넣기/.test(await sub()),'무게·횟수를 적으면 2/6 세트 넣기');
+   await p.click('#app .excard [data-act="addSet"]');await p.waitForTimeout(250);ok(/3\/6 세트 빼기/.test(await sub()),'+ 세트 → 3/6 세트 빼기');
+   {const n=(await p.$$('#app .excard .set-row .setmore')).length;await p.click(`#app .excard .set-row >> nth=${n-1} >> .setmore`);await p.waitForTimeout(200);await p.click('#app .excard .editor [data-act="delSet"]');await p.waitForTimeout(250)}
+   ok(/4\/6 종목 넣기/.test(await sub()),'⋯ → 이 세트 빼기 → 4/6 종목 넣기');
+   await p.click('#app .top [data-type="exList"]');await p.waitForTimeout(200);await p.click('#app .modal [data-type="addEx"]');await p.waitForTimeout(200);await p.click('#app .modal .expick-list .chip >> nth=1');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doAddEx"]').click());await p.waitForTimeout(250);
+   ok(/5\/6 종목 바꾸기/.test(await sub()),'종목 ▾ → + 종목 넣기 → 5/6 종목 바꾸기');
+   await p.click('#app .excard [data-type="exMenu"]');await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>{const m=document.querySelector('#app .modal.tt-only');return !!m&&m.querySelector('[data-type="swap"]').classList.contains('tt-pick')&&getComputedStyle(m.querySelector('[data-act="removeNow"]')).pointerEvents==='none'}),'종목 메뉴: 지금 누를 것만 남기고 나머지는 흐림');
+   await p.click('#app .modal [data-type="swap"]');await p.waitForTimeout(200);await p.click('#app .modal .expick-list .chip >> nth=0');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doSwap"][data-v="today"]').click());await p.waitForTimeout(250);
+   ok(/6\/6 종목 빼기/.test(await sub()),'… → 다른 종목으로 바꾸기 → 6/6 종목 빼기');
+   await p.click('#app .excard [data-type="exMenu"]');await p.waitForTimeout(200);await p.click('#app .modal [data-act="removeNow"]');await p.waitForTimeout(250);
+   ok(/다 해 봤어요/.test(await bub()),'… → 오늘 계획에서 빼기 → 마무리를 가리킴');
+   await p.click('#app .top [data-act="go"][data-to="summary"]');await p.waitForTimeout(300);
+   ok((await st(p)).route==='summary'&&/트레이너가 보는/.test(await bub())&&/마무리 보기/.test(await p.textContent('#app .tt-prog .st.on')),'④ 마무리: 트레이너가 보는 화면');await p.screenshot({path:out+'/t6-summary.png'});
+   await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);await p.click('#app .actbar [data-act="go"][data-to="show"]');await p.waitForTimeout(300);
+   ok((await st(p)).route==='show'&&/회원에게 보여 주는/.test(await bub()),'회원에게 보여 주는 화면 설명');
+   await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);ok(/같이 보면서/.test(await bub()),'회원 화면: 근육·무게 흐름, 같이 보며 이야기');await p.screenshot({path:out+'/t7-show.png'});
+   await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);await p.click('#app .actbar [data-act="go"][data-to="nextplan"]');await p.waitForTimeout(300);
+   ok((await st(p)).route==='nextplan'&&/끝내기/.test(await bub()),'다음 PT 계획 → 끝내기');
+   await p.click('#app .actbar [data-act="finish"]');await p.waitForTimeout(300);
+   ok((await st(p)).route==='today'&&/첫 수업을 끝냈어요/.test(await bub())&&!!(await p.$('#app [data-act="ttEnd"][data-v="signup"]')),'끝: 수업 저장 · 계정 만들기로 이어짐');await noDnum(p,'따라 하기 끝');
+   ok(await p.evaluate(()=>{const S=__pt.S;const x=S.sessions[0];const sq=x.exercises.find(e=>e.status==='done');return S.sessions.length===1&&x.status==='completed'&&sq&&sq.sets.some(t=>t.done&&t.aw===40&&t.ar===12)&&x.exercises.some(e=>e.status==='swapped')&&x.exercises.some(e=>e.status==='removed')}),'적은 무게·횟수(40×12)가 기록으로 남고, 바꾼·뺀 종목도 남음. 다음 PT는 저절로 안 생김');
    await p.click('#app [data-act="ttEnd"]:not([data-v])');await p.waitForTimeout(200);
    ok(!(await p.$('#app .tt'))&&await p.evaluate(()=>__pt.S.profile.tut==='done'),'계속 둘러보기 누르면 닫힘');
    await p.reload();await p.waitForTimeout(500);s=await st(p);
