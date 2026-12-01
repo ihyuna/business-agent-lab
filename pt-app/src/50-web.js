@@ -289,7 +289,7 @@ V.landing=()=>{
       <p class="lp-try-note">먼저 둘러보기는 가입 없이 바로 써 보는 거예요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.</p>
     </div>${mock}</section>
     <section class="lp-feats">${LP_FEATS.map(([t,d],i)=>`<div class="lp-f"><h3><span class="lp-n">${i+1}</span>${t}</h3><p>${d}</p></div>`).join('')}</section>
-    <section class="lp-flow"><h2>수업 하나의 흐름</h2><div class="lp-steps">${[['오늘','오늘 수업과 회원별 확인할 것'],['수업 준비','지난 기록 → 오늘 무게·횟수'],['수업','컨디션 · 세트 기록 · 다시 맞추기'],['마무리','바뀐 것 · 다음 PT 초안']].map(([a,b],i)=>`<div class="lp-st"><b>${a}</b><span>${b}</span></div>${i<3?'<i>›</i>':''}`).join('')}</div></section>
+    <section class="lp-flow"><h2>수업 하나의 흐름</h2><div class="lp-steps">${[['일정','오늘 수업과 회원별 확인할 것'],['수업 준비','지난 기록 → 오늘 무게·횟수'],['수업','컨디션 · 세트 기록 · 다시 맞추기'],['마무리','바뀐 것 · 다음 PT 초안']].map(([a,b],i)=>`<div class="lp-st"><b>${a}</b><span>${b}</span></div>${i<3?'<i>›</i>':''}`).join('')}</div></section>
     <section class="lp-trust"><div><b>내 기록은 내 계정에만</b><span>트레이너마다 자기 계정으로 들어가고, 다른 트레이너의 회원 기록은 볼 수 없어요.</span></div>
       <div><b>아이패드에 맞춘 화면</b><span>아이패드 사파리에서 '홈 화면에 추가'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.</span></div>
       <div><b>언제든 백업</b><span>설정에서 내 기록 전체를 파일로 내려받을 수 있어요.</span></div></section>

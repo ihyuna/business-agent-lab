@@ -151,7 +151,7 @@ const ACT={
   saveSchedule:()=>{const o=UI.modal;const m=M(o.mid);const date=fv('sc-d');if(!date)return toast('날짜를 골라 주세요');
     if(o.sid){const s=SES(o.sid);if(s.date!==date||(s.time||'')!==fv('sc-t'))logChange({kind:'moved',sid:s.id,mid:s.memberId,date,from:s.date,fromTime:s.time||'',toTime:fv('sc-t')||'',reason:fv('mv-r')||''});s.date=date;s.time=fv('sc-t');UI.modal=null;clearDraft('sc-d','sc-t');save();toast('날짜만 옮겼어요. 계획은 그대로예요.')}
     else{/* 루틴이 없어도 잡는다. 종목은 수업 준비나 수업 중에 넣는다 (D134) */const tid=m.templates.length?fv('sc-s'):'';const time=fv('sc-t');const s=createPlanned(m,date,time,tid);UI.modal=null;if(UI.flags.hiNext===m.id)delete UI.flags.hiNext;clearDraft('sc-d','sc-t','sc-s');save();
-      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name?tplOf(m,tid).name+' ':''}수업을 잡았어요. 오늘 화면과 캘린더에도 생겼어요.`,null,3600)}},
+      toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name?tplOf(m,tid).name+' ':''}수업을 잡았어요. 일정 화면과 캘린더에도 생겼어요.`,null,3600)}},
   // 예정 루틴
   basis:d=>{UI.modal={type:'basis',sid:d.sid,uid:d.uid};UI.flags.basisSeen=true;UI.flags.basisLast=d.uid;UI.edit=null;render()},
   rebasis:d=>{const {s,x}=gx(d);refill(s,x,d.v);if(s.cond)applyCondition(s);save();render()},
@@ -314,5 +314,14 @@ function boot(){
   document.addEventListener('touchstart',()=>{},{passive:true});
   try{darkMQ&&darkMQ.addEventListener('change',()=>{if(UI.theme==='auto')render()})}catch(e){}
   document.addEventListener('pointerdown',e=>{UI.pt=[e.clientX,e.clientY]},true);
+  // 모든 버튼 누름 반응 (D138, 2026-12-01 이현아님): 누르는 동안 살짝 작아지고 어두워지며(.is-press), 떼면 튕기듯 돌아온다(.is-rel).
+  // 큰 칸(목록 줄·수업 칸)은 조금만. 화면 밖 막(.tt-blk)·창 배경·입력칸은 빼고. 예전 :active 축소는 이것으로 바꿈
+  const PRESS_Q='button,a[href],[role="button"],[role="tab"],.btn,.chip,.setchip,[data-act]';
+  let pressEl=null;
+  const unpress=()=>{const el=pressEl;pressEl=null;if(!el)return;el.classList.remove('is-press');el.classList.add('is-rel');setTimeout(()=>el.classList.remove('is-rel','is-press-lg'),260)};
+  document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest&&e.target.closest(PRESS_Q);unpress();
+    if(!el||el.disabled||el.matches('input,select,textarea,label,form,.overlay,.tt-blk,.tt-dim,.tt,.cm')||!el.closest('#device'))return;
+    pressEl=el;el.classList.toggle('is-press-lg',el.offsetWidth>280||el.offsetHeight>96);el.classList.add('is-press')},true);
+  for(const t of ['pointerup','pointercancel','dragstart'])document.addEventListener(t,unpress,true);
   render(); fit();
 }

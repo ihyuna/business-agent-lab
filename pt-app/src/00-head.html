@@ -474,6 +474,16 @@ input,select,textarea{border-radius:6px;border-color:#dfe2e7}
 .tabbar.sidenav button svg{width:16px;height:16px}
 .tabbar.sidenav button:hover{background:var(--soft)}
 .tabbar.sidenav button.on{background:none;color:var(--accent);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+/* 일정·회원·검색 세그먼트 (D138): 키우고, 로고와 오른쪽(? · 설정) 사이를 가득 채운다 */
+#app:has(> .sidenav){padding-top:54px}
+.tabbar.sidenav{height:54px;align-items:center}
+.sidenav .nav-seg{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;gap:3px;height:40px;margin:0 16px 0 6px;padding:3px;box-sizing:border-box;background:var(--soft);border:1px solid var(--line2);border-radius:10px}
+.tabbar.sidenav .nav-seg button{flex:1 1 0;min-width:0;height:auto;justify-content:center;align-items:center;gap:7px;padding:0 6px;border-radius:7px;font-size:15px;font-weight:600;color:var(--muted);background:none;box-shadow:none;white-space:nowrap}
+.tabbar.sidenav .nav-seg button svg{width:18px;height:18px;flex:none}
+.tabbar.sidenav .nav-seg button:hover{background:rgba(127,127,127,.08);color:var(--ink)}
+.tabbar.sidenav .nav-seg button.on{background:var(--panel);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(15,23,42,.16),0 0 0 .5px rgba(15,23,42,.08)}
+.tabbar.sidenav button.nav-set{height:40px;align-self:center;border-radius:8px;font-size:14px}
+.tabbar.sidenav button.nav-set.on{box-shadow:none;background:var(--accent-soft)}
 /* 머리줄과 버튼 */
 .top{min-height:48px;padding:7px 14px;border-bottom:1px solid var(--line2)}
 .top h1{font-size:15px}
@@ -568,6 +578,13 @@ tr.click:hover td{background:var(--accent-soft)}
 #device.chart .sidenav .logo::before{background:var(--accent);border-radius:0;width:6px}
 #device.chart .sidenav .logo::after{content:'짐노트';letter-spacing:.02em}
 #device.chart .tabbar.sidenav button.on{color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+/* 기록부 모양 세그먼트: 각진 칸, 고른 칸은 진청록 채움 */
+#device.chart .tabbar.sidenav .nav-seg{background:var(--hd);border:1px solid var(--ink-line);border-radius:4px;padding:3px;gap:3px}
+#device.chart .tabbar.sidenav .nav-seg button{border-radius:2px;color:var(--ink);font-weight:600}
+#device.chart .tabbar.sidenav .nav-seg button svg{stroke:var(--accent)}
+#device.chart .tabbar.sidenav .nav-seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+#device.chart .tabbar.sidenav .nav-seg button.on svg{stroke:currentColor}
+#device.chart .tabbar.sidenav button.nav-set.on{box-shadow:none;color:var(--accent);background:var(--accent-soft)}
 #device.chart .top{background:var(--panel);border-bottom:1.5px solid var(--ink-line)}
 #device.chart .top h1{letter-spacing:.01em}
 /* 패널 = 양식 칸 */
@@ -756,7 +773,6 @@ body.full #app .hl{outline:0!important;box-shadow:none!important;animation:none!
 .lg-out i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-style:normal}
 .lg-k{background:#FEE500}
 .lg-nv{background:#03C75A;color:#fff;font:900 12px Arial,sans-serif}
-.lg-b:active{transform:translateY(1px)}
 .lg-links{text-align:center;margin-top:28px;font-size:13.5px;color:var(--muted)}
 .lg-acc{color:var(--accent)!important;font-weight:700}
 .lg-guest{margin:10px auto 0;font-size:13px;color:var(--muted)}

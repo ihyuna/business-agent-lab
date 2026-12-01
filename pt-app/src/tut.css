@@ -83,6 +83,25 @@ body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:
 .tt.first.anim .tt-dim,.tt.first.anim .tt-hole{animation:tt-fade .7s ease-out both}
 .tt.first.anim .tt-kb{animation:tt-in .5s .3s cubic-bezier(.2,.9,.3,1.15) both}
 .tt.first.anim .tt-bub{animation:tt-pop .3s .65s ease-out both}
+.tt.first.anim .tt-prog{animation:tt-fade .5s .3s ease-out both}
+/* ① 손가락 안내 (D138): 평소 화면이 보이게 옅게만 어둡히고, + 회원은 화면 안내(코치마크)와 같은 밝힌 테두리 + 작은 카드.
+   손가락이 1.4초마다 버튼을 누르고, 누르는 순간 버튼도 눌리고 물결이 퍼진다 */
+.tt-tap .cm-hole{box-shadow:0 0 0 2px var(--accent,#0b7a80),0 0 0 6px rgba(11,122,128,.18),0 0 0 9999px rgba(15,23,42,.3)!important;pointer-events:none}
+.tt-tap .cm-card{position:absolute;pointer-events:auto;z-index:2}
+.tt-tap .cm-card b .sy,.tt-tap .cm-card b .sy.btn{font-size:12.5px;padding:2px 8px;height:auto;min-height:0;margin-top:-2px}
+.tt-tap .cm-card p{margin-bottom:10px}
+.tt-tap .cm-card.shake{animation:tt-shake .38s ease-out}
+.tt-finger{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28));transform-origin:40% 0;animation:tt-finger 1.4s ease-in-out infinite}
+.tt-finger svg{display:block;width:100%;height:auto}
+.tt-rip{position:absolute;z-index:2;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid var(--accent,#0b7a80);box-sizing:border-box;pointer-events:none;opacity:0;animation:tt-rip 1.4s ease-out infinite}
+@keyframes tt-finger{0%,100%{transform:translate(10px,22px)}38%{transform:translate(0,4px)}46%{transform:translate(0,0) scale(.92)}58%{transform:translate(0,4px)}}
+@keyframes tt-rip{0%,44%{opacity:0;transform:scale(.35)}48%{opacity:.85;transform:scale(.45)}85%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes tt-demo{0%,42%,60%,100%{scale:1;filter:none}47%{scale:.94;filter:brightness(.9)}}
+#app .tt-demo{animation:tt-demo 1.4s ease-in-out infinite}
+.tt.tt-tap.anim .cm-hole{animation:tt-fade .35s ease-out both}
+.tt.tt-tap.anim .cm-card{animation:tt-pop .3s .15s ease-out both}
+@media (prefers-reduced-motion:reduce){.tt-finger{animation:none;transform:none}.tt-rip{animation:none;opacity:.6}#app .tt-demo{animation:none}}
+#device.dark .tt-tap .cm-hole{box-shadow:0 0 0 2px var(--accent),0 0 0 6px rgba(105,235,242,.18),0 0 0 9999px rgba(0,0,0,.42)!important}
 /* ? 도움말 다른 도움말 목록 */
 .tt-topics{margin-top:12px;border-top:1px solid var(--line,#e3eced);padding-top:8px}
 .tt-tp{display:flex;align-items:center;width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--ink,#14232a);padding:7px 4px;border-radius:8px;cursor:pointer;text-align:left}
