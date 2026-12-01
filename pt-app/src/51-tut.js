@@ -141,7 +141,7 @@ function tutAfter(){
     if(modal) return true;
     if(r!=='members'){const el=ttQ('nav.tabbar [data-v="members"]');if(!el)return false;ttDraw({hole:ttRect(el),prog:0,key:'0n',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>위의 <mark>'회원'</mark>을 눌러요.</p>`});return true}
     const el=ttQ('[data-act="newMember"]'); if(!el) return false;
-    ttDraw({hole:ttRect(el),prog:0,key:'0',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요. 지금은 이 버튼만 눌려요.</p><p class="sm">수첩 첫 장에 회원 이름을 적는 것과 같아요.</p>`});return true}
+    ttDraw({hole:ttRect(el),prog:0,key:'0',html:`<h4>① 첫 회원을 넣어 봐요</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요.</p>`});return true}
   if(t.step===1){
     if(modal==='schedule'){ttBeside({w:300,prog:1,key:'1m',html:`<h4>지금 시간으로 잡아요</h4><p>날짜는 오늘, 시간은 지금으로 넣어 뒀어요. {{p:잡기}}를 눌러요.</p><p class="sm">※ 루틴이 없어도 잡을 수 있어요. 종목은 수업 준비나 수업 중에 넣어요.</p>`});return true}
     if(modal) return true;
@@ -257,7 +257,7 @@ function drawHello(){
    <p>저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
-   ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':empty?'<p class="sm">같이 해 보기는 회원을 넣고 PT를 잡아 수업을 한 번 해 보는 거예요. 넣은 것은 그대로 남아요.</p>':''}`});
+   ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
   // 정지 화면 3처럼: 말풍선은 가운데, 케틀벨은 그 오른쪽에서 말한다
   const app=document.getElementById('app'),d=app.querySelector(':scope>.tt'),b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb');
   const W=app.offsetWidth,H=app.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight,kw=112,kh=kw;
