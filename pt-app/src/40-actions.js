@@ -14,7 +14,7 @@ function render(o={}){
   /* 맨 위 메뉴는 모든 화면에 (2026-11-30 이현아: 기록부 안에서 다 하고 나면 뒤로 가기밖에 없어 돌아가기 힘듦) */
   if(!NO_NAV.includes(r.name)&&!html.includes('class="tabbar')) html+=tabBar(navCur(r));
   if(typeof tutStrip==='function') html+=tutStrip(); // 따라 하기 진행 줄: 맨 아래 한 곳 (D142)
-  if(UI.modal&&MOD[UI.modal.type]){let mh;try{mh=MOD[UI.modal.type](UI.modal)}catch(err){console.error(err);mh=`<h3>창을 열지 못했어요</h3>${btn('닫기','closeModal')}`}const mc=UI.modal.type==='ntDrawer'?' drawer':'';html+=`<div class="overlay${mc}" data-act="overlay"><div class="modal${mc}" role="dialog" aria-modal="true">${mh}</div></div>`}
+  if(UI.modal&&MOD[UI.modal.type]){let mh;try{mh=MOD[UI.modal.type](UI.modal)}catch(err){console.error(err);mh=`<h3>창을 열 수 없음</h3>${btn('닫기','closeModal')}`}const mc=UI.modal.type==='ntDrawer'?' drawer':'';html+=`<div class="overlay${mc}" data-act="overlay"><div class="modal${mc}" role="dialog" aria-modal="true">${mh}</div></div>`}
   if(UI.ask) html+=askHTML();
   if(UI.toast) html+=`<div class="toast${UI.toastAct?' snack':''}" role="status">${esc(UI.toast)}${UI.toastAct?` <button class="toast-b" data-act="${UI.toastAct.act}">${esc(UI.toastAct.label)}</button>`:''}</div>`;
   const prevOv=app.querySelector(':scope>.overlay'), hadToast=!!app.querySelector(':scope>.toast');

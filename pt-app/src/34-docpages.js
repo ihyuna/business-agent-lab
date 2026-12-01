@@ -26,8 +26,7 @@ function membersDoc(){
       <td class="small">${g?esc(g.text):'<span class="faint">—</span>'}</td><td class="nowrap">${u?`${mdw(u.date)} ${pill(splitName(u))}`:''}</td>
       <td class="nowrap">${l?`${md(l.date)} <span class="muted small">(${daysBetween(l.date,t)}일 전)</span>`:''}</td><td class="num c">${completed(m.id).length}회</td>
       <td class="c">${oc?`<b class="bad">${oc}</b>`:'<span class="faint">0</span>'}</td></tr>`}).join('');
-  return `<div class="f-cap">Ⅰ. 회원 ${S.members.length}명</div>
-    <table class="f-prog"><tr><th style="width:84px">회원 번호</th><th style="width:76px">회원</th><th>목표</th><th style="width:130px">다음 PT</th><th style="width:130px">지난 수업</th><th style="width:56px">총 수업</th><th style="width:56px">주의사항</th></tr>${rows}</table>
+  return gp('회원'+gpN(S.members.length),`<table class="f-prog"><tr><th style="width:84px">회원 번호</th><th style="width:76px">회원</th><th>목표</th><th style="width:130px">다음 PT</th><th style="width:130px">지난 수업</th><th style="width:56px">총 수업</th><th style="width:56px">주의사항</th></tr>${rows}</table>`,{flush:1})+`
     ${WEBAPP?'':`<div class="f-cap">Ⅱ. 이 프로토타입</div>
     ${fsec('알림',`<ul class="small" style="margin:0 0 8px;padding-left:18px">
         <li>회원 기록은 트레이너 수첩의 실제 숫자이고, 이름은 성+00 코드로 바꿨어요.</li>
@@ -44,25 +43,17 @@ function historyDoc(m,list,f){
     rows+=`<tr class="click" data-act="go" data-to="detail" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}</td>
       <td class="small">${s.exercises.filter(x=>x.status==='done'||!ok).map(x=>esc(EX(x.exId).name)).join(', ')||''}</td>
       <td class="c">${ok?'<span class="f-chk">✓</span> 완료':`<span class="tag${s.status==='planned'||s.status==='in_progress'?' good':''}">${statusLabel[s.status]}</span>`}</td><td class="num" style="text-align:right">${v?v.toLocaleString():''}</td></tr>`}
-  const cells=[['회원',`<b class="f-name">${esc(m.code)}</b>`],['총 수업',`${completed(m.id).length}회`]];
-  if(m.templates.length>1) cells.push(['루틴별로 보기',`<div class="row" style="gap:4px">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join(' ')}</div>`,2]);
-  return idTable(cells,4)+
-    `<div class="f-cap">Ⅰ. 수업 기록</div>
-    <table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>
-    <div class="tiny muted" style="margin-top:6px">※ 볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요.</div>`}
+  const chips=m.templates.length>1?`<div class="row gp-chips">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`:'';
+  return gp('수업 기록'+gpN(`완료 ${completed(m.id).length}회`),`<table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>`,{flush:1,right:chips})}
 
 /* 수업 기록지 (상세) */
 function detailDoc(s,m,rows,nt,parts){
   const n=sessNo(s);
-  const id=idTable([['회원',`<b class="f-name">${esc(m.code)}</b>`],['날짜',`${s.date} ${esc(s.time||'')}`],['루틴',esc(splitName(s))],['상태',`${statusLabel[s.status]}${s.seeded?' <span class="muted small">수첩에서 옮김</span>':''}`],
-    ['회차',n?`${n} / ${pkgTotal(m)}`:''],['오늘 목표',s.goal?esc(s.goal):'<span class="faint">—</span>',3]],4);
+  const info=gpInfo([['날짜',`${s.date} ${esc(s.time||'')}`],['회차',n?`${n} / ${pkgTotal(m)}`:''],['상태',`${statusLabel[s.status]}${s.seeded?' <span class="muted small">수첩에서 옮김</span>':''}`],['오늘 목표',s.goal?esc(s.goal):'']]);
   const subj=[s.cond?`<div><span class="muted small">컨디션</span> ${condLine(s.cond)}</div>`:'',s.memo?`<div><span class="muted small">수업 메모</span> ${esc(s.memo)}</div>`:'',
     (s.observations||[]).length?`<div><span class="muted small">관찰</span> ${s.observations.map(o=>lab(OBS,o.kind)+(o.dir==='up'?' 좋아짐':' 나빠짐')).join(', ')}</div>`:''].join('');
-  return `${id}
-    <div class="f-cap">Ⅰ. 컨디션 · 메모</div>${fsec('메모',subj||'')}
-    <div class="f-cap">Ⅱ. 운동</div>
-    <table class="f-prog"><tr><th style="width:30px">#</th><th style="width:170px">종목</th><th style="width:130px">계획</th><th style="width:150px">실제</th><th>메모 · 수첩 원문</th></tr>${rows}</table>
-    ${Object.keys(parts).length?`<div class="tiny muted" style="margin-top:4px">부위별 본세트 수: ${Object.entries(parts).map(([p,c])=>`${p} ${c}`).join(', ')} · 볼륨 ${sessionVolume(s).toLocaleString()}</div>`:''}
-    ${s.status==='completed'?`<div class="f-cap">Ⅲ. 지난번과 비교</div><div class="f-row3 two">${fsec('지난번<br><small>비교</small>',deltaChart(m,s))}${fsec('쓴 근육',muscleBlock([s],260,'이 수업'))}</div>`:''}
-    ${nt.length?`<div class="f-cap">Ⅳ. 다음 계획</div>${fsec('다음<br><small>목표</small>',esc(nt.join(' / ')))}`:''}
-    ${signLine('위 기록은 트레이너 수첩과 수업 기록을 옮긴 것이에요.',s.date)}`}
+  return gp('수업 정보',info,{flush:1})+gp('컨디션 · 메모',subj)+
+    gp('운동'+gpN(s.exercises.length+'종목'),`<table class="f-prog"><tr><th style="width:30px">#</th><th style="width:170px">종목</th><th style="width:130px">계획</th><th style="width:150px">실제</th><th>메모 · 수첩 원문</th></tr>${rows}</table>`,
+      {flush:1,foot:Object.keys(parts).length?`부위별 본세트 수: ${Object.entries(parts).map(([p,c])=>`${p} ${c}`).join(', ')} · 볼륨 ${sessionVolume(s).toLocaleString()}`:''})+
+    (s.status==='completed'?gp('지난번과 비교',`<div class="gp-two"><div>${deltaChart(m,s)}</div><div>${muscleBlock([s],260,'이 수업')}</div></div>`):'')+
+    (nt.length?gp('다음 목표',esc(nt.join(' / '))):'')}

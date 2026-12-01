@@ -35,7 +35,7 @@ function ttTypeEnd(){clearInterval(TY.iv);clearTimeout(TY.to);if(TY.items)ttType
   const k=document.querySelector('#app>.tt .tt-kb');if(k)k.classList.remove('typing');const b=document.querySelector('#app>.tt .tt-bub');if(b)b.style.minHeight=''}
 function ttType(d,o,isNew){clearInterval(TY.iv);clearTimeout(TY.to);TY.items=null;
   const b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb'),ms=ttTypeMs();
-  if(!b||!o.key||!ms){TY.done=true;return}
+  if(!b||!o.key||!ms||o.cls==='help'){TY.done=true;return} // ? 도움말은 타이핑 없이 한 번에, 글씨체도 앱 글씨 (D145)
   if(isNew){TY.key=o.key;TY.n=0;TY.done=false}else if(TY.key!==o.key||TY.done)return;
   const items=[];const walk=el=>{for(const c of [...el.childNodes]){
     if(c.nodeType===3){if(/\S/.test(c.nodeValue)){items.push({t:c,a:Array.from(c.nodeValue)});c.nodeValue=''}}
@@ -350,7 +350,7 @@ function tutClass(t,s,m,r,onS,modal){
     if(modal==='delSet'){ttBeside({w:300,prog:2,key:'2l3m',only:'[data-act="doDelSet"]',html:`<h4>빼는 이유</h4><p>이유를 하나 고르고 {{d:빼기}}를 눌러요.</p><p class="sm">빼고 나면 아래에 '되돌리기'가 잠깐 떠요.</p>`});return true}
     if(modal) return true; if(focus(t.xa))return true;
     const mi=UI.edit&&UI.edit.uid===t.xa?ttQ('.setmenu [data-act="askDelSet"]'):null;
-    if(mi){ttDraw({hole:ttRect(mi),el:mi,finger:'tap',prog:2,key:'2l3e',w:320,html:`<h4>세트 메뉴</h4><p>{{d:이 세트 빼기}}를 눌러요.</p><p class="sm">세트 종류(워밍업·드롭 등)나 그 세트의 통증도 여기서 남겨요.</p>`});return true}
+    if(mi){ttDraw({hole:ttRect(mi),el:mi,finger:'tap',prog:2,key:'2l3e',w:320,html:`<h4>세트 메뉴</h4><p>{{d:세트 빼기}}를 눌러요.</p><p class="sm">세트 종류(워밍업·드롭 등)와 그 세트의 통증도 여기서 바꿔요.</p>`});return true}
     const ms=[...document.querySelectorAll('#app .excard .set-row .setmore')]; const el=ms[ms.length-1]; if(!el) return false;
     ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l3',w:360,html:`<h4>세트 빼기</h4><p>잘못 넣은 세트는 그 줄 오른쪽 {{⋯}}에서 빼요. 방금 생긴 줄의 {{⋯}}을 눌러요.</p>`});return true}
   if(sub===4) return addFlow('2l4','종목 넣기','수업 중에 종목을 더 하려면');
@@ -381,10 +381,10 @@ function tutWrap(t,s,r,onS,modal){
   if(modal) return true;
   if(!onS||!['summary','show','nextplan'].includes(r)){ttDraw({dim:true,prog:3,key:'3x',html:`<h4>④ 마무리 보기</h4><p>오늘 수업 마무리로 돌아가요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoSes">마무리로</button></div>`});return true}
   if(r==='summary'){
-    if(!t.ss){const h=ttArea({q:'.f-sec',has:'한 것',pair:1});
+    if(!t.ss){const h=ttArea({q:'.gp',has:'한 것',pair:1});
       ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3s',w:430,html:`<h4>④ 트레이너가 보는 마무리</h4><p>회원이 간 뒤 1분이면 오늘 수업을 확인해요. <mark>오늘 한 것</mark>은 지난번 같은 루틴과 나란히 있고, <mark>계획과 다른 것</mark>에는 방금 넣고 바꾸고 뺀 종목이 남아요. 최고 기록과 주의사항에 넣을 것도 여기 있어요.</p><p class="sm">종목 줄을 누르면 수업 화면으로 돌아가 숫자를 고칠 수 있어요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="ss">다음</button></div>`});return true}
     const el=ttQ('.actbar [data-act="go"][data-to="show"]');if(!el)return false;
-    return ttGo(t,el,{prog:3,key:'3s2',w:380,html:`<h4>회원이 아직 옆에 있다면</h4><p>{{b:회원에게 보여 주기}}를 눌러 회원과 같이 볼 화면을 열어요.</p>`,tap:['{{b:회원에게 보여 주기}} 누르기','회원과 같이 볼 화면이 열려요.']})}
+    return ttGo(t,el,{prog:3,key:'3s2',w:380,html:`<h4>회원에게 보여 주기</h4><p>{{b:회원에게 보여 주기}}를 눌러 회원과 같이 볼 화면을 열어요.</p>`,tap:['{{b:회원에게 보여 주기}} 누르기','회원과 같이 볼 화면이 열려요.']})}
   if(r==='show'){
     // 회원 화면은 두 번에 나눠 그 자리를 밝히며 무엇이 있는지 말한다 (2026-12-01 이현아님: 회원과 같이 보면서 이야기할 수 있어서 좋아)
     if(!t.sv){const h=ttArea({q:'.f-cap',has:'Ⅰ.',pair:1});
@@ -392,14 +392,13 @@ function tutWrap(t,s,r,onS,modal){
     if(t.sv===1){const h=ttArea({q:'.f-row2'});
       ttDraw({hole:h,dim:!h,block:false,prefer:'above',prog:3,key:'3v1',w:540,html:`<h4>오늘 쓴 근육 · 무게 흐름</h4><p><mark>오늘 쓴 근육</mark>은 한 세트 수만큼 진하게 칠한 몸 그림이고, <mark>무게 흐름</mark>은 종목을 누르면 그동안 무게가 어떻게 바뀌었는지 보여 주는 그래프예요.</p><p>메모·특이사항·트레이너 판단은 이 화면에 안 나와서 그대로 보여 줘도 돼요. "오늘은 다리를 이만큼 썼어요, 스쿼트는 처음보다 이만큼 늘었어요" 하고 <mark>회원과 같이 보면서 이야기하기 좋아요.</mark></p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
     const el=ttQ('.actbar [data-act="go"][data-to="nextplan"]');if(!el)return false;
-    return ttGo(t,el,{prog:3,key:'3v2',w:380,html:`<h4>다음 PT 계획으로</h4><p>다 봤으면 {{p:다음 PT 계획 ›}}을 눌러요. 회원이 간 뒤에 정해도 돼요.</p>`,tap:['{{p:다음 PT 계획 ›}} 누르기','다음 수업을 정하는 화면으로 가요.']})}
+    return ttGo(t,el,{prog:3,key:'3v2',w:380,html:`<h4>다음 PT 계획 열기</h4><p>다 봤으면 {{p:다음 PT 계획 ›}}을 눌러요. 회원이 간 뒤에 정해도 돼요.</p>`,tap:['{{p:다음 PT 계획 ›}} 누르기','다음 수업을 정하는 화면으로 가요.']})}
   const el=ttQ('.actbar [data-act="finish"]');if(!el)return false;
   return ttGo(t,el,{prog:3,key:'3n',w:400,html:`<h4>다음 PT 계획</h4><p>다음 수업 무게·횟수와 다음 PT 날짜를 정하는 곳이에요. 여기서 정한 것은 <mark>다음 수업 준비에 저절로</mark> 들어가요.</p><p>지금은 {{p:끝내기}}를 눌러 오늘 수업을 저장해요.</p>`,tap:['{{p:끝내기}} 누르기','오늘 수업이 저장돼요.']});
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<h4>안녕하세요, ${nm}! 👋</h4>
-   <p>저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
@@ -436,7 +435,7 @@ ACT.ttSub2=()=>{const t=S.profile.tut;if(!t||t.step!==2)return;const s=SES(t.sid
    돌아가기 전에 모달로 여기로 돌아갈건지+지금까지 만든건 저장되지 않는다는 말도 넣어서 표시하고 ! 좌버튼 취소, 우버튼 확인') */
 ACT.ttRedo=d=>{const t=S.profile.tut;if(!t||typeof t!=='object'||!(+d.v<t.step))return;UI.help=false;UI.exDrop=null;UI.edit=null;UI.modal={type:'ttRedo',n:+d.v};render()};
 MOD.ttRedo=o=>{const n=+o.n;const what=['넣은 회원과 PT, 수업 기록','잡은 PT와 수업 기록','적은 수업 기록'][n];
-  return `<h3>${'①②③④'[n]} ${TUT_STEPS[n]}부터 다시 할까요?</h3><p class="small" style="margin:6px 0 0">지금까지 만든 것은 저장되지 않아요.</p>${what?`<p class="tiny muted" style="margin:4px 0 0">따라 하며 ${what}이 지워져요.</p>`:''}<div class="row ds-btns">${btn('취소','closeModal')}${btn('확인','ttRedoGo',{v:n},'primary')}</div>`};
+  return `<h3>${'①②③④'[n]} ${TUT_STEPS[n]}부터 다시 할까요?</h3><p class="small" style="margin:6px 0 0">지금까지 따라 하며 만든 ${what||'것'}은 저장되지 않아요.</p><div class="row ds-btns">${btn('취소','closeModal')}${btn('확인','ttRedoGo',{v:n},'primary')}</div>`};
 ACT.ttRedoGo=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;const n=+d.v;UI.modal=null;UI.exDrop=null;UI.edit=null;UI.ddOpen=null;UI.ttLast=null;
   if(n===0){if(t.mid){S.sessions=S.sessions.filter(x=>x.memberId!==t.mid);S.members=S.members.filter(x=>x.id!==t.mid)}
     S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members');return}
@@ -460,10 +459,10 @@ const FIRST={
  prep:{q:'.prep-head',t:'수업 준비',w:430,d:'지난 수업 기록을 보고 오늘 할 무게·횟수를 정하는 곳이에요. 앱이 지난 기록으로 먼저 채운 값은 {{tag:제안}}이고, <b>근거 보기</b>로 어떤 기록을 참고했는지 볼 수 있어요. <mark>최종 계획은 트레이너가</mark> 숫자를 눌러 정해요.'},
  start:{q:'h2',has:'컨디션',up:'.card',t:'수업 시작',w:380,d:'수업 전에 회원 컨디션을 골라요. 수면·피로·근육통이 나쁨이면 <mark>오늘 무게·횟수 제안이 조금 가벼워지고</mark>, 바뀐 숫자는 {{cond:주황색}}으로 보여요.'},
  live:{q:'.sets',t:'수업 중',w:390,d:'세트마다 한 번씩 누르면 기록이 쌓여요. 계획대로 했으면 <b>그대로</b>만, 다르면 그 자리에서 숫자를 고쳐요. <mark>오늘 기록은 다음 수업 준비에 그대로</mark> 쓰여요.'},
- summary:{q:'.f-sec',has:'한 것',t:'마무리',w:390,d:'오늘 한 것을 지난번 같은 루틴과 나란히 봐요. 기대보다 덜 나온 세트는 까닭을 남겨 두면 <mark>다음 PT 계획을 세울 때 참고</mark>가 돼요.'},
+ summary:{q:'.gp',has:'한 것',t:'마무리',w:390,d:'오늘 한 것을 지난번 같은 루틴과 나란히 봐요. 기대보다 덜 나온 세트는 까닭을 남겨 두면 <mark>다음 PT 계획을 세울 때 참고</mark>가 돼요.'},
  nextplan:{q:'h2',has:'다음 PT 날짜',up:'.card',t:'다음 PT 계획',w:390,d:'다음 수업을 미리 정해요. 여기서 정한 <mark>다음 목표와 확인할 것은 다음 수업 준비에 저절로</mark> 들어가요.'},
  show:{q:'.f-cap',has:'Ⅰ.',pair:1,t:'회원 안내서',w:380,d:'회원에게 그대로 보여 주는 안내서예요. 오늘 결과와 지난번보다 나아진 것을 <mark>회원이 한눈에</mark> 볼 수 있어요.'},
- history:{q:'.f-prog, .list',t:'수업 기록',w:380,d:'이 회원이 받은 모든 수업이에요. 확인하고 싶은 수업을 누르면 <mark>그날 종목별 세트 기록</mark>이 열려요.'},
+ history:{q:'.gp, .list',t:'수업 기록',w:380,d:'이 회원이 받은 모든 수업이에요. 확인하고 싶은 수업을 누르면 <mark>그날 종목별 세트 기록</mark>이 열려요.'},
  search:{q:'[data-on="search"]',t:'검색',w:400,d:'지난 기록을 문장이나 낱말로 찾아요. 예: <b>김서연 지난달 벤치프레스</b>. <mark>저장된 기록만</mark> 찾고, 결과를 누르면 원본이 열려요.'},
  settings:{q:'.st-side, .st-list',t:'설정',w:380,d:'백업, 세트 기준, 운동 종목, 화면 모양을 여기서 내게 맞춰요.'}};
 function drawFirst(key){
@@ -491,16 +490,16 @@ const HELP={
  members:['회원','회원마다 PT 일정과 운동 기록을 한곳에서 관리해요.',['{{p:+ 회원}}을 누르고 이름(또는 부르는 이름)과 목표를 적은 뒤 <b>넣기</b>를 눌러요','넣으면 그 회원의 <b>회원 기록부</b>가 바로 생겨요','회원 이름을 누르면 회원 기록부가 열려요']],
  member:['회원 기록부','회원 한 명의 정보와 기록을 한 장에서 관리해요.',['<b>Ⅰ. 회원 정보</b>에서 첫 수업, 마지막 수업, 다음 PT, 누적 수업 횟수와 회차를 봐요','<b>Ⅱ. 특이사항 · 목표</b>에 적은 주의사항과 다음에 확인할 것은 수업 준비 화면 맨 위에 저절로 떠요. 확인한 것은 지워지지 않고 <b>확인 완료</b>로 남아요','<b>Ⅲ. 운동 기록</b>에서 종목별로 최근 수업의 무게·횟수·세트를 이전 수업과 비교해요. 무게 변화 그래프는 회원에게 첫 기록보다 얼마나 늘었는지 보여 줄 때 좋아요','<b>Ⅳ. 다음 PT 계획</b>에서 다음 PT를 잡으면 고른 루틴의 종목이 수업 준비에 들어가요','<b>Ⅴ. PT 일지</b>에서 수업을 누르면 그날 기록이 펼쳐지고, 종목을 누르면 그 종목의 무게·횟수가 다음 PT 계획에 그대로 들어가요','※ 무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요. 트레이너가 회원 상태를 보고 판단해요'],['goal','수업 준비 맨 위']],
  templates:['루틴 틀','자주 하는 종목 묶음을 루틴으로 저장해 수업 준비 시간을 줄여요.',['{{p:+ 루틴}}으로 루틴을 만들고 이름을 적어요 (예: 하체, 밀기)','{{s:+ 종목}}으로 종목을 넣고 역할(메인·보조·마무리)과 세트 방식을 골라요','맨 위 <b>분할법</b>에 전체 구성(예: 3분할)을 적어요. 다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록으로 채워져요','※ 루틴을 지워도 그 루틴으로 한 지난 수업 기록은 남아요'],['tpl','루틴 틀']],
- prep:['수업 준비','지난 수업 기록을 보고 오늘 할 무게·횟수를 정해요.',['맨 위에 지난 수업, 주의사항, 다음에 확인할 것, 목표가 펼쳐져 있어요. {{fold}}를 누르면 아래 표가 넓어져요','표는 왼쪽부터 <b>지난 수업 기록 → 오늘은 → 오늘 할 세트</b> 칸이에요. <b>오늘은</b> 칸에는 지난번과 견준 {{up}} {{keep}} {{down}}이 보이고, 기록이 없으면 {{find}}예요','미리 채운 무게·횟수는 앱의 {{tag:제안}}이에요. <b>근거 보기</b>를 누르면 어떤 기록을 참고했는지 보여요','숫자를 누르면 고칠 수 있고, 고친 값이 <b>오늘의 계획</b>이 돼요','종목 오른쪽 {{…}}을 누르면 근거 보기, 종목 바꾸기, 계획에서 빼기를 할 수 있어요','준비가 끝나면 아래 <b>수업 시작</b>을 눌러요'],['prep','수업 준비']],
+ prep:['수업 준비','지난 수업 기록을 보고 오늘 할 무게·횟수를 정해요.',['맨 위에 지난 수업, 주의사항, 다음에 확인할 것, 목표가 펼쳐져 있어요. {{fold}}를 누르면 아래 표가 넓어져요','표는 왼쪽부터 <b>지난 수업 기록 → 오늘은 → 오늘 할 세트</b> 칸이에요. <b>오늘은</b> 칸에는 지난번과 견준 {{up}} {{keep}} {{down}}이 보이고, 기록이 없으면 {{find}}예요','미리 채운 무게·횟수는 앱의 {{tag:제안}}이에요. <b>근거 보기</b>를 누르면 어떤 기록을 참고했는지 보여요','숫자를 누르면 고칠 수 있고, 고친 값이 <b>오늘의 계획</b>이 돼요','종목 오른쪽 {{…}}을 누르면 근거 보기, 종목 바꾸기, 계획에서 빼기를 할 수 있어요','준비가 끝나면 아래 <b>수업 시작</b>을 눌러요','※ 제안은 컨디션을 \'평소\'로 보고 채워요. 무게 칸의 ?는 아직 무게를 안 정했다는 뜻이에요'],['prep','수업 준비']],
  start:['수업 시작','수업 전에 컨디션을 골라 오늘 제안을 맞춰요.',['컨디션이 나쁘면 오늘 무게·횟수 제안이 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요','<b>시작</b>을 누른 시각부터 수업 시계가 가요']],
  live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요']],
- summary:['마무리','오늘 수업을 돌아보고 다음 계획에 남겨요.',['오늘 한 것과 지난번 같은 루틴을 나란히 봐요','기대보다 덜 나온 세트는 까닭을 골라요. 다음 PT 계획을 세울 때 참고가 돼요']],
- nextplan:['다음 PT 계획','다음 수업을 미리 정해요.',['목표를 넘은 종목에 표시가 있어요. 올릴 종목만 눌러요','다음 PT 날짜와 다음에 확인할 것을 여기서 남기면 다음 수업 준비에 저절로 들어가요']],
+ summary:['마무리','오늘 수업을 돌아보고 다음 계획에 남겨요.',['오늘 한 것과 지난번 같은 루틴을 나란히 봐요. 최고 세트는 종목마다 가장 무거운 세트를 바로 전 수업과 견준 거예요(무게가 같으면 횟수로)','기록 안 한 종목은 다음 무게·횟수 채우기에 쓰지 않아요','<b>예상과 비교</b>의 예상은 바로 전에 이 종목을 한 날 최고 본세트로 구한 추정 1RM에서, 오늘 무게로 역할 기준 여유를 남기고 나올 횟수예요. 2회 이상 적으면 ▼, 3회 이상 많으면 ▲','▼ 세트는 까닭을 트레이너가 골라요. 다음 PT 계획을 세울 때 참고가 돼요. 앱은 까닭을 판단하지 않아요']],
+ nextplan:['다음 PT 계획','다음 수업을 미리 정해요.',['목표를 넘은 종목에 표시가 있어요. 올릴 종목만 눌러요','다음 PT 날짜와 다음에 확인할 것을 여기서 남기면 다음 수업 준비에 저절로 들어가요','루틴은 차례대로 다음 것이 골라져 있어요. 끝내면 그 루틴의 무게·횟수가 미리 채워져요. 루틴이 없으면 종목은 그날 수업 준비에서 넣어요']],
  show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 결과와 지난번에서 바뀐 것이 있어요']],
- history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 종목별 세트 기록이 열려요','루틴별로 골라 볼 수 있어요']],
- detail:['지난 수업','그날 한 종목별 세트와 메모예요.',['계획과 실제가 나란히 있어요. 고칠 곳이 있으면 눌러서 고쳐요']],
+ history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 종목별 세트 기록이 열려요','루틴별로 골라 볼 수 있어요','볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요']],
+ detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['계획과 실제가 나란히 있어요. 고칠 곳이 있으면 눌러서 고쳐요','<b>지난번과 비교</b>는 종목마다 최고 세트를 그 종목을 한 바로 전 수업과 견줘요. 무게가 같으면 횟수로 견줘요','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
  search:['검색','지난 기록을 문장이나 낱말로 찾아요.',['예: <b>김서연 지난달 벤치프레스</b>, <b>서연 11월 스쿼트</b>, <b>무릎</b>','기간은 <b>지난달 · 이번 주 · 최근 2주 · 11월 · 3/5</b>처럼 적어요','같은 종목을 다른 이름으로 적은 기록은 따로 묶어 보여 줘요. 같은 운동이면 설정의 <b>운동 종목</b>에서 <b>다른 이름</b> 칸에 넣어 두세요','결과를 누르면 그날 기록 원본이 열려요','로그인한 계정이면 AI가 문장을 읽어요. 회원 이름은 <b>회원1</b>처럼 바꿔 보내고, 기록과 메모는 보내지 않아요','※ 저장된 기록만 보여 주고, 없는 기록을 만들지 않아요']],
- memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요']],
+ memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요']],
  settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요']]};
 /* 다른 도움말 목록: 주제마다 [이름, 하는 법, 그 화면, 결과 그림] */
 const HELP_TOPICS=[
@@ -510,7 +509,7 @@ const HELP_TOPICS=[
  ['prep','수업 준비하기',['일정에서 수업 칸을 누르면 수업 준비가 열려요','미리 채운 무게·횟수는 지난 기록과 정한 계산식으로 나온 {{tag:제안}}이에요','<b>근거 보기</b>로 어떤 기록을 참고했는지 보고, 숫자를 눌러 <b>오늘의 계획</b>으로 고쳐요','수업 중 실제로 한 값은 <b>실제 기록</b>으로 따로 남아요'],null,['prep','수업 준비']],
  ['records','운동 기록과 변화 보기',['회원 기록부 <b>Ⅲ. 운동 기록</b>의 <b>지난 PT 한눈에</b>: 종목별로 최근 수업의 무게·횟수·세트를 그 전 수업과 비교해요','<b>무게 변화 그래프</b>: 회원에게 첫 기록보다 얼마나 늘었는지 보여 줄 수 있어요','<b>인체도</b>: 지난 PT나 최근 30일에 쓴 근육이 세트 수만큼 진하게 칠해져요','<b>기대보다 덜 나온 세트</b>: 계산식이 낸 예상 횟수와 실제 횟수를 나란히 놓은 것뿐이에요. 왜 덜 나왔는지는 트레이너가 골라요','※ 무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요'],'members',null],
  ['routine','루틴과 분할법',['<b>루틴</b> = 하루 수업에 하는 종목 묶음 (예: 하체, 밀기, 당기기)','<b>분할법</b> = 루틴이 모인 전체 구성 (예: 3분할). 루틴 틀 맨 위에 적어요','다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','루틴을 지워도 지난 수업 기록은 남아요'],null,['tpl','루틴 틀']],
- ['search','지난 기록 찾기',['검색 칸에 문장이나 낱말을 적고 <b>찾기</b>를 눌러요','예: <b>김서연 지난달 벤치프레스</b>','<b>이렇게 알아들었어요</b>에서 회원·기간·종목을 어떻게 읽었는지 확인해요','같은 종목을 다른 이름으로 적은 기록은 따로 묶어 보여 줘요','결과를 누르면 그날 기록 원본이 열려요'],'search',null],
+ ['search','지난 기록 찾기',['검색 칸에 문장이나 낱말을 적고 <b>찾기</b>를 눌러요','예: <b>김서연 지난달 벤치프레스</b>','<b>알아들은 조건</b>에서 회원·기간·종목을 어떻게 읽었는지 확인해요','같은 종목을 다른 이름으로 적은 기록은 따로 묶어 보여 줘요','결과를 누르면 그날 기록 원본이 열려요'],'search',null],
  ['backup','백업과 아이패드',['설정의 <b>백업</b>에서 내 기록 전체를 파일로 받아요','아이패드 사파리의 \'공유\' 버튼에서 <b>홈 화면에 추가</b>를 누르면 앱처럼 꽉 찬 화면으로 열려요'],'settings',null]];
 function helpBody(title,why,steps,img){return `<h4>${esc(title)}</h4>${why?`<p>${esc(why)}</p>`:''}${steps.length?`<ul>${steps.map(x=>x.startsWith('※')?`<li class="sm" style="list-style:none;margin-left:-18px">${x}</li>`:`<li>${x}</li>`).join('')}</ul>`:''}${img?coachImg(img[0],img[1]):''}`}
 function drawHelp(){

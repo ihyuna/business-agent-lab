@@ -9,6 +9,11 @@ function docHead(title,m,right){return `<div class="f-title"><span class="f-tt">
 function idTable(cells,cols){/* cells: [라벨, 값, 칸 수?] */let h='',n=0,row='';
   for(const c of cells){const span=c[2]||1;row+=`<th>${c[0]}</th><td${span>1?` colspan="${span*2-1}"`:''}>${c[1]}</td>`;n+=span;if(n>=cols){h+=`<tr>${row}</tr>`;row='';n=0}}
   if(row)h+=`<tr>${row}</tr>`;return `<table class="f-id">${h}</table>`}
+/* 일정 화면과 같은 칸 (D145, 2026-12-01 22:15 '기록부처럼 두 줄은 회원에게 보여 주는 화면이랑 회원 기록부 화면에만, 나머지는 일정 화면과 맞춰'):
+   회색 바탕 위에 칸마다 위 띠 제목(일정의 '캘린더'·'PT 수업' 띠와 같은 모양)과 흰 몸. 왼쪽 이름칸·서식 번호·서명 줄 없음 */
+function gp(title,body,o){o=o||{};return `<section class="gp${o.cls?' '+o.cls:''}"${o.attr||''}>${title!=null?`<div class="gp-hd"><span class="gp-t">${title}</span>${o.right?`<span class="sp"></span>${o.right}`:''}</div>`:''}<div class="gp-bd${o.flush?' flush':''}">${body}</div>${o.foot?`<div class="gp-ft">${o.foot}</div>`:''}</section>`}
+const gpN=n=>` <span class="n">${n}</span>`;
+function gpInfo(cells){return `<div class="gp-info">${cells.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`}
 function fsec(label,body,cls){return `<div class="f-sec ${cls||''}"><div class="f-lb"><span>${label}</span></div><div class="f-bd">${body}</div></div>`}
 const trainerName=()=>(S.profile&&S.profile.name)||'';
 const signLine=(what,date)=>`<div class="f-sign"><span>${what}</span><span class="f-date">작성일 ${date}</span><span>담당 트레이너</span><i>${esc(trainerName())}</i><span class="faint">(서명)</span></div>`;
@@ -52,22 +57,16 @@ function memberDoc(o){
 /* 2. PT 경과기록지 (마무리) */
 function summaryDoc(o){
   const {s,m,done,ch,longs,prs,cands,candRows,tplQ}=o;
-  const n=sessNo(s);
-  const id=idTable([['회원',`<b class="f-name">${esc(m.code)}</b>`],['날짜',`${s.date} ${esc(s.time||'')}`],['루틴',esc(splitName(s))],['회차',n?`${n} / ${pkgTotal(m)}`:'']],4);
   const c=s.cond||{};
   const condT=`<table class="f-cond"><tr><th></th>${['좋음/없음','평소/약간','나쁨/뚜렷'].map(h=>`<th>${h}</th>`).join('')}</tr>${COND_ITEMS.map(([k,l])=>{const opts=k==='pain'?PAIN3:COND3;return `<tr><th>${l}</th>${opts.map(([v])=>`<td class="c">${c[k]===v?'<span class="f-chk">✓</span>':'<span class="f-box"></span>'}</td>`).join('')}</tr>`}).join('')}</table>${c.painWhere?`<div class="small">통증 부위: ${esc(c.painWhere)}</div>`:''}${s.memo?`<div class="small" style="margin-top:4px">회원 말 · 메모: ${esc(s.memo)}</div>`:''}`;
   const res=done.map(x=>{const ls=lastSame(m,s,x.exId);const a=topSet({...x,sets:x.sets.filter(st=>st.done)});const b=ls&&topSet(ls.y);
     return `<tr class="click" data-act="backToEx" data-sid="${s.id}" data-uid="${x.uid}"><td><b>${esc(EX(x.exId).name)}</b></td><td class="small">${x.role}</td><td class="small">${esc(fsets(x.sets.filter(st=>st.done),x.exId,'a'))}</td><td class="small">${ls?`${md(ls.p.date)} · ${esc(fsets(ls.y.sets,x.exId,'a'))}`:'<span class="faint">처음</span>'}</td><td class="c small">${arrow(cmpTop(a,b))}</td></tr>`}).join('')||'';
   const li=a=>a.map(t=>`<div class="small">· ${esc(t)}</div>`).join('');
   return `<div class="scroll chartdoc gplain r-summary" data-sk="main"><div class="f-paper f-plain">
-    ${id}
-    <div class="f-soap">
-      ${fsec('수업 전<br><small>컨디션</small>',`<div class="f-sub">컨디션</div>${condT}`)}
-      ${fsec('오늘<br><small>한 것</small>',`<div class="f-sub">오늘 운동 · 지난번과 비교</div><table class="f-res"><tr><th>종목</th><th style="width:70px">역할</th><th>오늘</th><th>지난 같은 루틴</th><th style="width:74px">최고 세트</th></tr>${res}</table>`)}
-      ${fsec('돌아<br>보기',`<div class="f-two"><div><div class="f-sub">계획과 다른 것 ${ch.length+longs.length}</div>${li(ch)}${longs.map(t=>`<div class="small" style="color:var(--warn)">· ${esc(t)}</div>`).join('')||(ch.length?'':'<div class="empty">계획대로 했어요.</div>')}</div><div><div class="f-sub">최고 기록 ${prs.length}</div>${li(prs)||''}</div></div><div class="f-sub" style="margin-top:10px">예상과 비교</div>${devBlock(m,s)}`)}
-      ${fsec('다음<br><small>계획</small>',`<div class="f-sub">주의사항에 넣을 것</div>${cands.length?`<div class="list">${candRows}</div>`:''}${tplQ?`<div style="margin-top:8px">${tplQ}</div>`:''}`)}
-    </div>
-    ${signLine('기록 확인',s.date)}
+    ${gp('수업 전 컨디션',condT)}
+    ${gp('오늘 한 것',`<table class="f-res"><tr><th>종목</th><th style="width:70px">역할</th><th>오늘</th><th>지난 같은 루틴</th><th style="width:74px">최고 세트</th></tr>${res}</table>`,{flush:1})}
+    ${gp('돌아보기',`<div class="f-two"><div><div class="f-sub">계획과 다른 것 ${ch.length+longs.length}</div>${li(ch)}${longs.map(t=>`<div class="small" style="color:var(--warn)">· ${esc(t)}</div>`).join('')||(ch.length?'':'<div class="empty">계획대로 했어요.</div>')}</div><div><div class="f-sub">최고 기록 ${prs.length}</div>${li(prs)||''}</div></div><div class="f-sub" style="margin-top:10px">예상과 비교</div>${devBlock(m,s)}`)}
+    ${gp('다음 계획',`<div class="f-sub">주의사항에 넣을 것</div>${cands.length?`<div class="list">${candRows}</div>`:''}${tplQ?`<div style="margin-top:8px">${tplQ}</div>`:''}`)}
   </div></div>`;
 }
 
