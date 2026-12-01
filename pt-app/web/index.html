@@ -113,6 +113,13 @@ body #device .lp-cta,body #device .lp-ghost,body #device .lg-b,body #device .lg-
 .cm-card{padding:0 0 12px;overflow:hidden}
 .cm-card .cm-n{padding:8px 16px;margin:0;background:#e7f2f2;border-bottom:1px solid #c9d7d8;color:var(--navy,#074f53)}
 .cm-card b{padding:10px 16px 0;color:var(--navy,#074f53)}.cm-card p{padding:0 16px}.cm-b{padding:0 16px}
+
+/* 다른 기기에서 사용하는 방법 (D136): 처음 설정 두 번째 화면과 설정 → 도움말 */
+.od p{margin:0 0 12px;font-size:14.5px;line-height:1.6}
+.ob .od p{color:var(--muted)}
+.od p.od-note{font-size:13px;color:var(--muted);margin-bottom:6px}
+.od .od-link{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.od .ob-steps{margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -5242,12 +5249,12 @@ function webSettingsSections(){
     body:()=>`<div class="st-hero"><span class="st-av big">${esc(nm.trim().slice(0,1))}</span><b>${esc(nm)}</b><span>${esc(AUTH.user?AUTH.user.email:'')} · ${cloud?'클라우드 계정':'이 기기 계정'}</span>${syncHTML()}</div>`+
      stGroup('이름과 센터',`<div class="st-pad"><div class="row" style="flex-wrap:nowrap"><input class="ci" data-d="pf-name" value="${esc(P.name||'')}" placeholder="이름" style="width:160px"><input class="ci" data-d="pf-gym" value="${esc(P.gym||'')}" placeholder="센터 이름 (선택)" style="flex:1">${btn('저장','saveProfile',null,'small primary')}</div></div>`,'이름은 경과기록지와 회원 안내서의 서명 줄에 들어가요.')+
      (cloud&&AUTH.sync!=='saved'?stGroup('',stItem(stIcon('cloud'),'지금 저장','저장이 밀려 있으면 눌러서 바로 올려요.',btn('지금 저장','syncNow',null,'small'))):'')},
-   guide:{ic:['guide'],t:'도움말',sub:'따라 하기 · 화면 안내 · 홈 화면에 추가',body:()=>
-     stGroup('',stItem(stIcon('guide'),'따라 하기 처음부터','회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비를 다시 따라 해요. 넣은 회원과 수업은 실제 기록으로 남아요.',btn('따라 하기','helpTut',null,'small'))+
+   guide:{ic:['guide'],t:'도움말',sub:'따라 하기 · 화면 안내 · 다른 기기',body:()=>
+     stGroup('',stItem(stIcon('guide'),'따라 하기 처음부터','회원 넣기 → PT 잡기 → 수업 해 보기 → 마무리 보기를 다시 따라 해요. 넣은 회원과 수업은 실제 기록으로 남아요.',btn('따라 하기','helpTut',null,'small'))+
        stItem(stIcon('guide'),'화면 첫 안내 다시 보기','화면마다 처음 열 때 나오는 한 장 안내를 다시 봐요. 누르면 일정 화면부터 나와요.',btn('다시 보기','replayCoach',null,'small'))+
        stItem(stIcon('info'),'도움말 목록','어느 화면에서든 오른쪽 위 ?를 누르면 그 화면 설명과 다른 도움말 목록이 열려요.',btn('열기','help',null,'small')))+
-     /* F05 (2026-11-30): 처음 설정에 있던 홈 화면 추가 방법을 여기로 옮김. ? 도움말 목록의 '백업과 아이패드'에서도 연다 */
-     stGroup('아이패드 홈 화면에 추가',`<div class="st-pad"><ol class="ob-steps" id="help-a2hs"><li>사파리에서 짐노트를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol></div>`,'안 해도 쓸 수 있어요. 아이콘으로 열면 앱처럼 화면이 넓어져요.')},
+     /* D136 (2026-12-01 이현아님 글): '다른 기기에서 사용하는 방법'. 처음 설정 두 번째 화면과 같은 글. 홈 화면 추가 방법은 '여기를'을 누르면 펼쳐진다 */
+     stGroup('다른 기기에서 사용하는 방법',`<div class="st-pad">${otherDevHTML()}</div>`)},
    data:{ic:['archive'],t:'백업',sub:`지금 ${storedKB()}KB`,body:()=>
      stGroup('',stItem(stIcon('download'),'백업 파일 내려받기',lb?`마지막 백업: ${esc(lb.slice(0,10))}`:'',btn('내려받기','exportData',null,'small primary'))+
        stItem(stIcon('upload'),'백업 파일 불러오기','짐노트에서 받은 .json 파일로 기록을 바꿔요.',`<label class="btn small">불러오기<input type="file" accept="application/json,.json" data-on="importFile" style="display:none"></label>${before?btn('불러오기 전으로','undoImport',null,'small ghost'):''}`),
@@ -5326,6 +5333,16 @@ V.auth=()=>{
 };
 ACT.authKey=()=>{};
 
+/* 다른 기기에서 사용하는 방법 (D136, 2026-12-01 이현아님 글 그대로): 처음 설정 두 번째 화면과 설정 → 도움말에 같이 쓴다 */
+const A2HS_STEPS=`<ol class="ob-steps" id="help-a2hs"><li>사파리에서 짐노트를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol>`;
+function otherDevHTML(){
+  return `<div class="od"><p>어떤 기기에서든 상관없이 인터넷 주소로 열립니다.</p>
+    <p>${AUTH.mode==='cloud'?'기록은 계정에 저장되므로 같은 이메일로 로그인하면 이어서 쓸 수 있습니다.':'지금은 기록이 이 기기에만 저장됩니다. 기기를 바꿀 때는 설정 → 백업에서 백업 파일을 옮겨 주세요.'}</p>
+    <p class="od-note">※ 아이패드 홈 화면에 짐노트 아이콘을 두는 방법은 <button class="od-link" data-act="a2hs" aria-expanded="${UI.cur.a2hs?'true':'false'}">여기를</button> 클릭</p>
+    ${UI.cur.a2hs?A2HS_STEPS:''}</div>`;
+}
+ACT.a2hs=()=>{UI.cur.a2hs=!UI.cur.a2hs;render({noSave:true})};
+
 /* ---------- 화면: 처음 설정 (온보딩): 이름 → 어디서든 이어서 쓰기(홈 화면 추가 방법은 설정 → 도움말로, F05). 화면 쓰는 법은 각 화면을 처음 열 때 하나씩 안내한다 ---------- */
 V.onboard=()=>{
   const st=UI.cur.ob||0; const name=UI.draft.obName||'';
@@ -5336,11 +5353,8 @@ V.onboard=()=>{
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
     <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obNext">다음</button></div>`
-   :`<h2>노트북에서도, 아이패드에서도</h2>
-    <p class="ob-p">짐노트는 인터넷 창에서 열려요. 노트북이든 아이패드든 같은 주소로 열면 돼요.</p>
-    <p class="ob-p">${AUTH.mode==='cloud'?'기록은 내 계정에 저장돼서, 다른 기기에서도 같은 이메일로 로그인하면 이어서 쓸 수 있어요.':'지금 버전은 기록을 이 기기에만 저장해요. 기기를 바꿀 땐 설정 → 백업에서 백업 파일을 옮겨 주세요.'}</p>
-    <p class="ob-p tiny muted">아이패드 홈 화면에 짐노트 아이콘을 두는 방법은 설정 → 도움말에 있어요.</p>
-    <p class="ob-p">시작하면 화면마다 처음 열 때 무엇이 어디 있는지 하나씩 알려 드려요.</p>
+   :`<h2>다른 기기에서 사용하는 방법</h2>
+    ${otherDevHTML()}
     <div class="ob-nav"><button class="lg-b lg-out ob-prev" data-act="obBack">이전</button><button class="lg-b lg-go ob-next" data-act="obFinish">짐노트 시작하기</button></div>`;
   return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div>${dots}<span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
 };

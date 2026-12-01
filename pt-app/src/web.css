@@ -98,3 +98,10 @@ body #device .lp-cta,body #device .lp-ghost,body #device .lg-b,body #device .lg-
 .cm-card{padding:0 0 12px;overflow:hidden}
 .cm-card .cm-n{padding:8px 16px;margin:0;background:#e7f2f2;border-bottom:1px solid #c9d7d8;color:var(--navy,#074f53)}
 .cm-card b{padding:10px 16px 0;color:var(--navy,#074f53)}.cm-card p{padding:0 16px}.cm-b{padding:0 16px}
+
+/* 다른 기기에서 사용하는 방법 (D136): 처음 설정 두 번째 화면과 설정 → 도움말 */
+.od p{margin:0 0 12px;font-size:14.5px;line-height:1.6}
+.ob .od p{color:var(--muted)}
+.od p.od-note{font-size:13px;color:var(--muted);margin-bottom:6px}
+.od .od-link{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.od .ob-steps{margin:8px 0 4px}
