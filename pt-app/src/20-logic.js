@@ -422,7 +422,8 @@ function swapExercise(s,x,to,scope){
 function removeExercise(s,x,reason){x.status='removed';x.reason=reason}
 function tplTouched(t,note,date){const d=date||todayIso();const l=t.versions[t.versions.length-1];if(l&&l.date===d&&l.note===note)return;t.versions.push({date:d,note})}
 function nextTpl(m,s){const i=m.templates.findIndex(t=>t.id===s.templateId);return m.templates.length?m.templates[(i+1)%m.templates.length].id:''}
-function ensureNext(s){const m=M(s.memberId);if(!s.next)s.next={targets:{},np:{on:true,date:addDays(s.date,7),time:s.time||'',tid:nextTpl(m,s)}};return s.next}
+/* 루틴이 없는 회원은 다음 PT를 저절로 잡지 않는다('나중에'). '잡기'를 누르면 날짜·시간만으로 잡는다 (D134) */
+function ensureNext(s){const m=M(s.memberId);if(!s.next)s.next={targets:{},np:{on:m.templates.length>0,date:addDays(s.date,7),time:s.time||'',tid:nextTpl(m,s)}};return s.next}
 function answerTemplate(s,v){
   const m=M(s.memberId); s.tplAnswer=v;
   if(v==='yes'){const t=tplOf(m,s.templateId);if(t){t.items=todayItems(s).map(x=>({exId:x.exId,role:x.role,structure:x.structure}));tplTouched(t,`${md(s.date)} 수업의 종목·순서로 고침`,s.date)}}
@@ -436,7 +437,7 @@ function finishSession(s){
     const t=nx.targets[x.exId]; if(t&&(t.w!=null||t.r!=null||(t.text||'').trim())) s.nextTargets[x.exId]={w:t.w??null,r:t.r??null,text:(t.text||'').trim()};
   }
   s.status='completed'; s.endedAt=new Date().toISOString();
-  return nx.np.on&&nx.np.tid?createPlanned(m,nx.np.date||addDays(s.date,7),nx.np.time,nx.np.tid):null;
+  return nx.np.on&&(nx.np.tid||!m.templates.length)?createPlanned(m,nx.np.date||addDays(s.date,7),nx.np.time,nx.np.tid||''):null;
 }
 function lastWarmup(m,exId,date){
   for(const s of prevDone(m,date)){const x=s.exercises.find(e=>e.exId===exId&&e.status==='done');if(!x)continue;

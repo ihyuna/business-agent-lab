@@ -108,3 +108,10 @@ body #device.dark #app .tabbar.sidenav .tt-gp,#device.dark .au-carry{background:
 #device.chart:not(.apple) .sy-day::after{border-radius:0}
 /* 애플 디자인의 테두리 없는 버튼(… · 접기)은 글 속에서 말줄임표로 읽히지 않게 연한 바탕만 깐다 (앱에서 손을 올렸을 때 모양) */
 #device.apple .sy.btn.ghost{background:var(--soft)}
+/* 따라 하기 ③ 수업 해 보기: 말풍선 제목 옆 '2/6 세트 넣기' (D134) */
+.tt-sub{display:inline-block;margin-left:6px;vertical-align:2px;background:#e6f3f3;color:#0B5C61;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;letter-spacing:0}
+#device.dark .tt-sub{background:var(--soft);color:var(--accent)}
+/* 창 안에서 지금 누를 것만 남기고 나머지는 흐리게 (닫기는 둔다) */
+.modal.tt-only .btn:not(.tt-pick):not([data-act="closeModal"]){opacity:.35;pointer-events:none}
+.modal.tt-only .btn.tt-pick{box-shadow:0 0 0 3px #ffe15a,0 0 14px 4px rgba(255,225,90,.6)}
+.tt-prog.l{right:auto;left:16px}.tt-prog.t{bottom:auto;top:58px}
