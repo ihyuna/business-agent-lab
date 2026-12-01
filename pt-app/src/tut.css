@@ -35,15 +35,14 @@
 .tt-bub{position:absolute;box-sizing:border-box;background:var(--panel,#fff);color:var(--ink,#14232a);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.55;pointer-events:auto;max-height:calc(100% - 70px);overflow:auto}
 .tt-bub h4{margin:0 0 6px;font-size:18px;color:#0B5C61;letter-spacing:-.01em}
 /* 케틀벨 말풍선 글씨만 픽셀 글씨체 (D143, 2026-12-01 이현아 레퍼런스 '글씨체만'): 갈무리(Galmuri, OFL-1.1, web/fonts/OFL.md).
-   글씨가 또렷한 크기로만 쓴다: 본문 Galmuri14 15px, 제목 Galmuri11 Bold 24px, 작은 글씨 Galmuri11 12px. 버튼·기호(앱 버튼 모양)는 앱 글씨 그대로.
+   글씨가 또렷한 크기로만 쓴다: 본문 Galmuri14 15px, 작은 글씨 Galmuri11 12px. 버튼·기호(앱 버튼 모양)는 앱 글씨 그대로.
+   D144 (17:35 '소제목과 제목 부분 가시성, 가독성이 너무 떨어져', ? 도움말 두 화면은 '기존꺼'): 제목·굵은 글씨는 앱 글씨, ? 도움말 말풍선(.tt.help)은 전부 앱 글씨.
    파일은 자주 쓰는 한글 2,350자 + 기호만 남겨 줄였다(없는 글자는 앱 글씨로 보임) */
 @font-face{font-family:'Galmuri14';src:url(fonts/Galmuri14.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Galmuri11';src:url(fonts/Galmuri11.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'Galmuri11';font-weight:700;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
-.tt-bub{font-family:'Galmuri14',var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:none;font-smooth:never}
-.tt-bub h4{font-family:'Galmuri11',var(--font);font-weight:700;font-size:24px;line-height:1.25;letter-spacing:0;margin-bottom:8px}
-.tt-bub .sm{font-family:'Galmuri11',var(--font);font-size:12px}
-.tt-bub button,.tt-bub .sy,.tt-bub .tt-res .cap{font-family:var(--font);-webkit-font-smoothing:auto}
+.tt:not(.help) .tt-bub{font-family:'Galmuri14',var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:none;font-smooth:never}
+.tt:not(.help) .tt-bub .sm{font-family:'Galmuri11',var(--font);font-size:12px}
+.tt-bub h4,.tt-bub b,.tt-bub strong,.tt-bub button,.tt-bub .sy,.tt-bub .tt-res .cap{font-family:var(--font);-webkit-font-smoothing:auto}
 .tt-bub p{margin:0 0 8px}
 .tt-bub ul{margin:4px 0 0;padding-left:18px}.tt-bub li{margin:0 0 4px}
 .tt-bub .sm{font-size:12.5px;color:var(--muted,#5b6b72);margin:6px 0 0}
