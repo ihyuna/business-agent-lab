@@ -11,18 +11,21 @@
    상태는 S.profile.hello(첫 인사 봄), S.profile.tut({step,mid,sid,sub,...} · 'done' · 'skip')에 남는다. */
 const KB_PX=[[3,4,5,6],[2,7],[2,7],[1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8]];
 let KB_CHAR='';
-/* 케틀벨 그림자: 같은 모양을 한 칸 오른쪽 아래로 민 노랑(#FFC93C) 픽셀 그림자 (D139, 2026-12-01 이현아님 '노랑계열의 색깔이 케틀벨 그림자에') */
-function kbChar(){if(KB_CHAR)return KB_CHAR;let sh='',r='';KB_PX.forEach((cs,y)=>cs.forEach(x=>{sh+=`<rect x="${x+1}" y="${y+1}" width="1.02" height="1.02" fill="#FFC93C"/>`;let f='#0B7A80';if((y===5||y===6)&&(x===2||x===7))f='#111';if(y===8&&(x===4||x===5))f='#fff';r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
-  return KB_CHAR=`<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${sh}${r}</svg>`}
+/* 케틀벨 그림자: D139의 노랑 픽셀 그림자는 너무 진해서(2026-12-01 15:43 '시선강탈') 예전 아우라(흐린 그림자)로 돌리고 색만 노랑 계열로 (tut.css .tt-kb) */
+function kbChar(){if(KB_CHAR)return KB_CHAR;let r='';KB_PX.forEach((cs,y)=>cs.forEach(x=>{let f='#0B7A80';if((y===5||y===6)&&(x===2||x===7))f='#111';if(y===8&&(x===4||x===5))f='#fff';r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));
+  return KB_CHAR=`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 const TUT_STEPS=['회원 넣기','PT 잡기','수업 해 보기','마무리 보기'];
 const isGuest=()=>!!(AUTH.user&&AUTH.user.guest);
 const coachImg=(k,cap)=>{const s=(typeof COACH_IMG_SIZE!=='undefined'&&COACH_IMG_SIZE[k])||[600,300];return `<div class="tt-res"><div class="cap">이렇게 돼요 · ${cap}</div><img src="img/coach/${k}.jpg" width="${s[0]}" height="${s[1]}" alt=""><div class="src">그림은 실제 수첩 기록(이00_2)으로 찍은 예예요.</div></div>`};
 
-/* 맨 위 메뉴 오른쪽: 둘러보기 중 표시와 ? (30-views tabBar 가 부른다) */
+/* 맨 위 메뉴 오른쪽: 둘러보기 중 표시, ? 도움말, 알림(종), 메시지 (30-views tabBar 가 부른다. D140: ?도 다른 아이콘 크기, 알림 뱃지) */
 function navExtra(){
   if(!AUTH.user) return '';
-  return (isGuest()?`<span class="tt-gp">둘러보기 중 · 여기서 넣은 기록은 남아요<button data-act="goAuth" data-v="signup">계정 만들기</button></span>`:'')+
-    `<button class="nav-help${UI.help?' on':''}" data-act="help" aria-label="이 화면 도움말">?</button>`;
+  const b=typeof ntBadges==='function'?ntBadges():{bell:0,msg:0}; const dk=UI.modal&&UI.modal.type==='ntDrawer'?UI.modal.k:'';
+  return (isGuest()?`<span class="tt-gp">둘러보기 중<button data-act="goAuth" data-v="signup">계정 만들기</button></span>`:'')+
+    `<button class="nav-ic nav-help${UI.help?' on':''}" data-act="help" aria-label="이 화면 도움말" title="도움말">${NAV_IC.help}</button>`+
+    `<button class="nav-ic nav-bell${dk==='bell'?' on':''}" data-act="ntOpen" data-v="bell" aria-label="알림${b.bell?' '+b.bell+'개':''}" title="알림">${NAV_IC.bell}${b.bell?`<span class="nb">${b.bell>9?'9+':b.bell}</span>`:''}</button>`+
+    `<button class="nav-ic nav-msg${dk==='msg'?' on':''}" data-act="ntOpen" data-v="msg" aria-label="저장 안 된 PT${b.msg?' 있음':''}" title="저장 안 된 PT">${NAV_IC.msg}${b.msg?'<span class="nd"></span>':''}</button>`;
 }
 
 /* ---------- 먼저 둘러보기 (둘러보기 노트) ---------- */
@@ -54,7 +57,7 @@ function ttRect(el){const app=document.getElementById('app');const ar=app.getBou
 /* 창(모달)은 들어오는 동안 작게 시작해서 커진다. 그 동안 재면 작게 나와 말풍선이 창 버튼에 붙으므로, 움직임과 상관없는 자리로 잰다 */
 function ttBox(el){const app=document.getElementById('app');let x=0,y=0,e=el;while(e&&e!==app){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return e===app?{x,y,w:el.offsetWidth,h:el.offsetHeight}:ttRect(el)}
 function ttUnion(a,b){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}}
-function ttScroll(el){const sc=el.closest('[data-sk],.scroll');if(!sc)return;const er=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.top<sr.top+8||er.bottom>sr.bottom-90)sc.scrollTop+=er.top-sr.top-Math.max(40,(sr.height-er.height)/2)}
+function ttScroll(el){const sc=el.closest('[data-sk],.scroll');if(!sc)return;const er=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.top<sr.top+8||er.bottom>sr.bottom-90)glideScroll(sc,er.top-sr.top-Math.max(40,(sr.height-er.height)/2))}
 const ttQ=q=>{const els=[...document.querySelectorAll('#app '+q)].filter(e=>!e.closest('.tt,.cm')&&e.getClientRects().length);return els[0]||null};
 const prog=n=>`<div class="tt-prog"><b>따라 해 보기</b>${TUT_STEPS.map((t,i)=>`<span class="st ${i<n?'done':i===n?'on':''}"><i>${i<n?'✓':i+1}</i>${t}</span>`).join('')}<button class="sk" data-act="ttSkip">건너뛰기</button></div>`;
 const okTag=n=>`<span class="tt-ok">${'①②③④'[n]} 완료</span>`;

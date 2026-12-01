@@ -350,7 +350,7 @@ V.onboard=()=>{
    그래서 두 디자인(기록부·애플)과 다크 모드에서도 화면에 보이는 모양과 같다. 눌리지는 않는다(.sy).
    앱에 없는 표시(경로 '›', 사파리 버튼 등)는 기호 대신 따옴표로 쓴다. */
 const SYM={
- '?':()=>'<span class="sy sy-help">?</span>',
+ '?':()=>`<span class="sy sy-help">${NAV_IC.help}</span>`, bell:()=>`<span class="sy sy-help">${NAV_IC.bell}</span>`, msg:()=>`<span class="sy sy-help">${NAV_IC.msg}</span>`,
  '…':()=>'<span class="btn ghost more sy">…</span>',
  cal:()=>{const [y,m]=String((S&&S.today)||'').split('-');return `<span class="sy sy-cal"><i>‹</i>${y?`${+y}. ${+m}`:''}<i>›</i></span>`},
  dot:()=>'<span class="sy sy-day">12</span>',
@@ -427,8 +427,17 @@ function coachFind(app,st){
   if(st.up&&el.closest(st.up)) el=el.closest(st.up);
   return el;
 }
+/* 한 화면 안에서 위아래로 옮길 때도 움직임으로 보여 준다 (D141, 15:43 '위아래 움직이는거도 애니메이션으로').
+   자리는 바로 옮겨서(안내가 제자리를 재도록) 그리고, 그린 뒤 내용만 원래 자리에서 미끄러져 오게 한다(FLIP). 안내는 다 온 뒤 나타난다 */
+function glideScroll(sc,dy){const b=sc.scrollTop;sc.scrollTop=b+dy;const moved=sc.scrollTop-b;if(!moved||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  Promise.resolve().then(()=>{const kids=[...sc.children];kids.forEach(k=>{k.style.transition='none';k.style.transform=`translateY(${moved}px)`});void sc.offsetHeight;
+    document.querySelectorAll('#app>.tt,#app>.cm').forEach(t=>{t.classList.remove('glide');void t.offsetWidth;t.classList.add('glide')});
+    requestAnimationFrame(()=>{kids.forEach(k=>{k.style.transition='transform 420ms cubic-bezier(.25,.8,.25,1)';k.style.transform=''});setTimeout(()=>kids.forEach(k=>k.style.transition=''),460)})})}
 function guideAfter(){
   const app=document.getElementById('app'); app.querySelector('.cm')?.remove();
+  ntPaint(); if(!UI.ntFirst&&ntOn()){UI.ntFirst=1;setTimeout(ntTick,1200)}
+  // 화면이 밀려 들어오는 동안(0.38초)에는 안내를 그리지 않는다. 다 들어온 뒤 render 가 다시 부른다 (자리 재기가 어긋나지 않게)
+  if(UI.rtBusy){app.querySelector(':scope>.tt')?.remove();return}
   // 첫 인사 · 따라 하기 · ? 도움말(51-tut)이 먼저. 따라 하는 동안에는 화면 안내를 띄우지 않는다
   if(tutAfter()||(S.profile&&S.profile.tut&&typeof S.profile.tut==='object')) return;
   if(!AUTH.user||S._fresh||NO_COACH.includes(UI.route.name)||UI.modal||!S.profile) return;
@@ -442,7 +451,7 @@ function guideAfter(){
   if(!live.length||UI.cm.i>=live.length){S.profile.coach[key]=true;save();UI.cm=null;return}
   const {st,el}=live[UI.cm.i];
   const sc=el.closest('[data-sk],.scroll');
-  if(sc){const er=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.top<sr.top||er.top>sr.bottom-80)sc.scrollTop+=er.top-sr.top-16}
+  if(sc){const er=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.top<sr.top||er.top>sr.bottom-80)glideScroll(sc,er.top-sr.top-16)}
   const ar=app.getBoundingClientRect(); const k=ar.width/app.offsetWidth||1;
   let r=el.getBoundingClientRect(); let L=r.left,T=r.top,R=r.right,B=r.bottom;
   if(st.pair&&el.nextElementSibling){const n=el.nextElementSibling.getBoundingClientRect();L=Math.min(L,n.left);R=Math.max(R,n.right);B=Math.max(B,n.bottom)}
@@ -483,6 +492,45 @@ async function searchAI(q,fixedMid){
   }catch(e){console.warn('searchAI',e);return null}
 }
 
+/* ---------- 알림 (D140, 2026-12-01 이현아님 레퍼런스) ----------
+   맨 위 오른쪽 종 = 곧(30분 안) 시작할 PT. 아직 안 본 수를 빨간 숫자로. 메시지 = 아직 저장 안 된 PT(수업 중인 채로 둔 것,
+   시작 시간 + 수업 시간이 지났는데 시작 안 한 것)가 있으면 빨간 점. 누르면 오른쪽에서 드로어가 나온다(15:43 '뱃지는 누르면 드로어로').
+   새로 생긴 알림은 우측 하단에 잠깐(5초) 뜬다. 1개면 그 글, 2개 이상이면 '새 알림이 N개 있어요'. 따라 하는 동안은 띄우지 않는다.
+   본 것·띄운 것은 이 기기에만 남긴다(localStorage 'jimnote-nt:'+계정). 나중에 폰·아이패드 알림으로 바꿀 자리 */
+const NT_SOON=30;
+const ntKey=()=>'jimnote-nt:'+(AUTH.user?AUTH.user.id:'x');
+function ntState(){let o={};try{o=JSON.parse(LS.get(ntKey())||'{}')||{}}catch(e){}o.seen=o.seen||{};o.shown=o.shown||{};return o}
+function ntStore(o){LS.set(ntKey(),JSON.stringify(o))}
+function startAt(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s.date||''))return null;const [y,mo,d]=s.date.split('-').map(Number);const [h,mi]=/^\d{1,2}:\d{2}$/.test(s.time||'')?s.time.split(':').map(Number):[23,59];return new Date(y,mo-1,d,h,mi)}
+const ntOn=()=>!!(AUTH.user&&S&&!S._fresh&&S.sessions);
+function ntSoon(){if(!ntOn())return [];const now=Date.now();
+  return S.sessions.filter(s=>s.status==='planned'&&/^\d{1,2}:\d{2}$/.test(s.time||'')&&M(s.memberId)).map(s=>({s,min:Math.ceil((startAt(s)-now)/60000)})).filter(x=>x.min>=0&&x.min<=NT_SOON).sort((a,b)=>a.min-b.min)
+    .map(({s,min})=>({id:`soon:${s.id}:${s.date}T${s.time}`,sid:s.id,k:'bell',text:`${M(s.memberId).code} PT가 ${min?min+'분 뒤에':'곧'} 시작해요`,sub:`${mdw(s.date)} ${s.time} · ${splitName(s)}`}))}
+function ntUnsaved(){if(!ntOn())return [];const now=Date.now(),open=UI.route&&UI.route.sid;
+  return S.sessions.filter(s=>M(s.memberId)&&s.id!==open&&(s.status==='in_progress'||(s.status==='planned'&&startAt(s)&&now-startAt(s)>CLASS_MIN*60000))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)
+    .map(s=>({id:'uns:'+s.id,sid:s.id,k:'msg',text:`${M(s.memberId).code} PT ${s.status==='in_progress'?'기록을 끝내지 않았어요':'기록이 없어요'}`,sub:`${mdw(s.date)}${s.time?' '+s.time:''} · ${splitName(s)}`}))}
+function ntBadges(){const st=ntState();return {bell:ntSoon().filter(x=>!st.seen[x.id]).length,msg:ntUnsaved().length}}
+const tutBusy=()=>!!(S&&S.profile&&S.profile.tut&&typeof S.profile.tut==='object');
+function ntTick(){
+  if(!ntOn())return;
+  const nav=document.querySelector('#app>nav .nav-r');if(nav&&typeof navExtra==='function'){const h=navExtra();if(nav.innerHTML!==h)nav.innerHTML=h}
+  if(tutBusy()||UI.route.name==='live')return;
+  const st=ntState();const fresh=[...ntSoon(),...ntUnsaved()].filter(x=>!st.shown[x.id]);
+  if(!fresh.length)return;fresh.forEach(x=>st.shown[x.id]=1);ntStore(st);
+  UI.nt={text:fresh.length===1?fresh[0].text:`새 알림이 ${fresh.length}개 있어요`,k:fresh.length===1?fresh[0].k:'bell',until:Date.now()+5000};ntPaint();
+  clearTimeout(UI.ntT);UI.ntT=setTimeout(()=>{UI.nt=null;ntPaint()},5000)}
+/* 우측 하단 알림: 다시 그려도(render) 남도록 guideAfter 에서 다시 붙인다. 누르면 드로어, 다른 곳을 누르면 사라진다 */
+function ntPaint(){const app=document.getElementById('app');const old=app.querySelector(':scope>.nt-toast');const n=UI.nt&&Date.now()<UI.nt.until?UI.nt:null;
+  if(!n){if(old){old.classList.add('out');setTimeout(()=>old.remove(),200)}return}
+  const h=`<button class="nt-toast" data-act="ntOpen" data-v="${n.k}"><span class="nt-ic">${NAV_IC[n.k]}</span><span>${esc(n.text)}</span></button>`;
+  if(old&&old.outerHTML===h)return;if(old)old.remove();app.insertAdjacentHTML('beforeend',h)}
+ACT.ntOpen=d=>{UI.nt=null;const k=d.v==='msg'?'msg':'bell';if(k==='bell'){const st=ntState();ntSoon().forEach(x=>st.seen[x.id]=1);ntStore(st)}UI.modal={type:'ntDrawer',k};render()};
+ACT.ntGo=d=>{const s=SES(d.sid);UI.modal=null;if(s)go(openSessionRoute(s),{sid:s.id});else render()};
+MOD.ntDrawer=o=>{const bell=o.k!=='msg';const xs=bell?ntSoon():ntUnsaved();const b=ntBadges();
+  return `<div class="dw-hd"><h3>알림</h3><button class="dw-x" data-act="closeModal" aria-label="닫기">✕</button></div>
+  <div class="dw-tabs" role="tablist"><button role="tab" class="${bell?'on':''}" data-act="ntOpen" data-v="bell">곧 시작할 PT</button><button role="tab" class="${bell?'':'on'}" data-act="ntOpen" data-v="msg">저장 안 된 PT${b.msg?' <i></i>':''}</button></div>
+  <div class="dw-list">${xs.map(x=>`<button class="dw-i" data-act="ntGo" data-sid="${x.sid}"><span class="dw-ic">${NAV_IC[x.k]}</span><span class="dw-t"><b>${esc(x.text)}</b><small>${esc(x.sub)}</small></span><span class="dw-go">›</span></button>`).join('')}</div>`};
+
 /* ---------- 시작 ---------- */
 function webBoot(){
   document.body.classList.add('full','web');
@@ -492,7 +540,8 @@ function webBoot(){
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
   authInit().then(()=>{if(AUTH.user)return enterAccount();if(LS.get('jimnote-guest-on')==='1')return enterGuest();if(/type=recovery/.test(location.hash))return;render({noSave:true})}).catch(e=>{console.error(e);render({noSave:true})});
   const roll=()=>{const t=realToday();if(t!==day){day=t;S.today=t;if(!S._fresh)save();if(!UI.modal&&!UI.edit)render()}};
+  document.addEventListener('pointerdown',e=>{if(UI.nt&&!(e.target.closest&&e.target.closest('.nt-toast'))){UI.nt=null;ntPaint()}},true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)roll();else if(AUTH.mode==='cloud'&&AUTH.user&&!AUTH.user.guest&&LS.get(dataKey(AUTH.user.id)+'-dirty')){clearTimeout(pushT);pushCloud()}});
-  setInterval(()=>{roll();const a=document.activeElement;if(UI.route.name==='live'&&!UI.modal&&!UI.edit&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},30000);
+  setInterval(()=>{roll();const a=document.activeElement;if(UI.route.name==='live'&&!UI.modal&&!UI.edit&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();ntTick()},30000);
   document.getElementById('app').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-d^="au-"]')){const b=document.querySelector('#app [data-act="doAuth"],#app [data-act="setNewPw"]');if(b)b.click()}});
 }

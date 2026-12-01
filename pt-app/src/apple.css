@@ -30,12 +30,6 @@
 #device.apple .tabbar.sidenav button{height:32px;padding:0 14px;border-radius:999px;font-weight:500;color:var(--ink)}
 #device.apple .tabbar.sidenav button svg{stroke:var(--accent)}
 #device.apple .tabbar.sidenav button.on{background:var(--fill);color:var(--accent);font-weight:600;box-shadow:none}
-/* 애플 모양 세그먼트 (iPadOS 분할 컨트롤): 회색 바탕 위 흰 칸이 떠 있다 */
-#device.apple .tabbar.sidenav .nav-seg{background:var(--fill);border:0;border-radius:999px;padding:3px;gap:2px;height:40px}
-#device.apple .tabbar.sidenav .nav-seg button{height:auto;padding:0 6px;border-radius:999px;font-size:15px;font-weight:550;color:var(--ink)}
-#device.apple .tabbar.sidenav .nav-seg button.on{background:var(--panel);color:var(--accent);font-weight:650;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-#device.apple.dark .tabbar.sidenav .nav-seg button.on{background:#636366;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
-#device.apple .tabbar.sidenav button.nav-set{height:34px;border-radius:999px}
 #device.apple .top{background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--line)}
 #device.apple .top .sub{color:var(--muted)}
 #device.apple .pbar{background:var(--panel);border-bottom:.5px solid var(--line);gap:12px}

@@ -13,14 +13,27 @@ function render(o={}){
   try{html=(V[r.name]||V.today)(r);if(chartLayout()&&DOC_TITLES[r.name])html=docify(html,r)}catch(err){console.error(err);html=topBar('화면을 그리지 못했어요',esc(err.message),'',{noBack:true})+`<div class="scroll">${btn('처음 화면으로','home',null,'primary')}</div>`}
   /* 맨 위 메뉴는 모든 화면에 (2026-11-30 이현아: 기록부 안에서 다 하고 나면 뒤로 가기밖에 없어 돌아가기 힘듦) */
   if(!NO_NAV.includes(r.name)&&!html.includes('class="tabbar')) html+=tabBar(navCur(r));
-  if(UI.modal&&MOD[UI.modal.type]){let mh;try{mh=MOD[UI.modal.type](UI.modal)}catch(err){console.error(err);mh=`<h3>창을 열지 못했어요</h3>${btn('닫기','closeModal')}`}html+=`<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true">${mh}</div></div>`}
+  if(UI.modal&&MOD[UI.modal.type]){let mh;try{mh=MOD[UI.modal.type](UI.modal)}catch(err){console.error(err);mh=`<h3>창을 열지 못했어요</h3>${btn('닫기','closeModal')}`}const mc=UI.modal.type==='ntDrawer'?' drawer':'';html+=`<div class="overlay${mc}" data-act="overlay"><div class="modal${mc}" role="dialog" aria-modal="true">${mh}</div></div>`}
   if(UI.ask) html+=askHTML();
   if(UI.toast) html+=`<div class="toast" role="status">${esc(UI.toast)}${UI.toastAct?` <button class="toast-b" data-act="${UI.toastAct.act}">${esc(UI.toastAct.label)}</button>`:''}</div>`;
   const prevOv=app.querySelector(':scope>.overlay'), hadToast=!!app.querySelector(':scope>.toast');
-  const prevRk=UI.rk; app.innerHTML=html; UI.rk=routeKey();
+  /* 화면이 바뀌면 앞 화면도 같이 보여 준다 (D141, 2026-12-01 15:43 '화면이 넘어간지 몰랐어'): 앞 화면을 떼어 낸 판(.rt-ghost)에 담아
+     왼쪽으로 밀어내고, 새 화면은 오른쪽에서 붙어 들어온다. 뒤로 가거나 왼쪽 탭으로 가면 반대로. 위 메뉴·창·안내는 그대로 */
+  const prevRk=UI.rk, nk=routeKey(); let ghost=null;
+  const moving=WEBAPP&&prevRk&&prevRk!==nk&&!NO_NAV.includes(prevRk.split(':')[0])&&!NO_NAV.includes(r.name)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(moving){const old=[...app.children].filter(n=>!n.matches('.tabbar,.overlay,.toast,.tt,.cm,.nt-toast,.rt-ghost,.askbar'));
+    if(old.length){const sk=[];old.forEach(n=>{if(n.matches('[data-sk]'))sk.push(n);sk.push(...n.querySelectorAll('[data-sk]'))});const tops=sk.map(e=>e.scrollTop);
+      ghost=document.createElement('div');ghost.className='rt-ghost';ghost.setAttribute('aria-hidden','true');old.forEach(n=>ghost.appendChild(n));ghost._sk=[sk,tops];
+      /* 떼어 낸 앞 화면은 그림일 뿐: 눌림·스크롤 저장·입력 칸 찾기에 걸리지 않게 표시를 지운다 */
+      ghost.querySelectorAll('[data-act],[data-sk],[data-k],[id]').forEach(e=>{e.removeAttribute('data-act');e.removeAttribute('data-sk');e.removeAttribute('data-k');e.removeAttribute('id')})}}
+  app.innerHTML=html; UI.rk=nk;
+  if(ghost){const back=UI.navBack||UI.segDir<0;ghost.classList.add(back?'back':'fwd');if(!app.querySelector(':scope>.tabbar'))ghost.classList.add('nonav');app.appendChild(ghost);ghost._sk[0].forEach((e,i)=>e.scrollTop=ghost._sk[1][i]);
+    app.style.setProperty('--rt-d','0ms');app.classList.remove('rt-in','rt-back');void app.offsetWidth;app.classList.add(back?'rt-back':'rt-in');UI.rtBusy=true;UI.rtGhost=ghost;UI.rtStart=performance.now();clearTimeout(UI.rtT);
+    UI.rtT=setTimeout(()=>{app.classList.remove('rt-in','rt-back');app.querySelectorAll(':scope>.rt-ghost').forEach(g=>g.remove());UI.rtBusy=false;UI.rtGhost=null;if(typeof guideAfter==='function')guideAfter()},380)}
+  else if(UI.rtBusy&&UI.rtGhost){/* 미는 도중에 다시 그리면 그 자리부터 이어서 */const g=UI.rtGhost;app.appendChild(g);g._sk[0].forEach((e,i)=>e.scrollTop=g._sk[1][i]);app.style.setProperty('--rt-d',-Math.round(performance.now()-UI.rtStart)+'ms')}
+  UI.segDir=0;
+  {const sg=app.querySelector(':scope>nav .nav-seg');if(sg&&+sg.dataset.i>=0&&sg.style.getPropertyValue('--i')!==sg.dataset.i){void sg.offsetWidth;requestAnimationFrame(()=>sg.style.setProperty('--i',sg.dataset.i))}} // 세그먼트 흰 칸 미끄러짐
   sheetMotion(app,prevOv,hadToast);
-  /* 화면이 바뀔 때만 짧게(0.2초) 들어온다. 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 (피드백 17번) */
-  if(prevRk&&prevRk!==UI.rk){app.classList.remove('rt-in','rt-back');void app.offsetWidth;app.classList.add(UI.navBack?'rt-back':'rt-in');clearTimeout(UI.rtT);UI.rtT=setTimeout(()=>app.classList.remove('rt-in','rt-back'),260)}
   UI.navBack=false;
   app.querySelectorAll('[data-sk]').forEach(el=>{const v=UI.scrolls[UI.rk+'|'+el.dataset.sk];if(v!=null)el.scrollTop=v});
   if(fk){const el=app.querySelector(`[data-k="${CSS.escape(fk)}"]`);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
@@ -65,7 +78,7 @@ function openSessionRoute(s){return s.status==='in_progress'?'live':s.status==='
 let askT=null;
 function showAsk(o){UI.ask=o;clearTimeout(askT);render()}
 function askHTML(){const a=UI.ask;const {x}=gx(a);if(!x)return '';const cur=x.reason;
-  return `<div class="askbar" role="status"><span class="small"><b>${esc(EX(x.exId).name)}</b> ${a.kind==='remove'?'뺐어요':'바꿨어요'}. 이유</span>${REMOVE_REASONS.map(r=>`<button class="chip${cur===r?' on':''}" data-act="askPick" data-v="${r}">${r}</button>`).join('')}<span class="tiny muted">안 누르면 '${esc(cur||'이유 없음')}'으로 남아요 · 다른 곳을 누르면 닫혀요</span>${a.kind==='remove'?btn('되돌리기','askUndo',null,'small ghost'):''}</div>`}
+  return `<div class="askbar" role="status"><span class="small"><b>${esc(EX(x.exId).name)}</b> ${a.kind==='remove'?'뺐어요':'바꿨어요'}. 이유</span>${REMOVE_REASONS.map(r=>`<button class="chip${cur===r?' on':''}" data-act="askPick" data-v="${r}">${r}</button>`).join('')}<span class="tiny muted">안 누르면 '${esc(cur||'이유 없음')}'으로 남아요</span>${a.kind==='remove'?btn('되돌리기','askUndo',null,'small ghost'):''}</div>`}
 
 /* ---------- 누르기 ---------- */
 function resetAll(){if(WEBAPP)return webWipe();try{localStorage.removeItem(KEY)}catch(e){}S=buildSeed();save();clearTimeout(askT);Object.assign(UI,{ask:null,stack:[],route:{name:'today'},modal:null,draft:{},cur:{},open:{},search:'',timer:null,confirmReset:false,scrolls:{},edit:null,flags:{}})}
