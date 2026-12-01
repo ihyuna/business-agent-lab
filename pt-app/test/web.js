@@ -7,7 +7,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webman
 const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';if(f==='/config.js'){r.writeHead(200,{'content-type':'text/javascript'});r.end("window.JIMNOTE_CONFIG={supabaseUrl:'',supabaseAnonKey:''};");return} /* 이 기기 계정 확인: 진짜 설정(D135) 대신 빈 설정 */const p=path.join(root,f);if(!fs.existsSync(p)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(8765);
 const U='http://localhost:8765/index.html';
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++};
-async function page(ctx,errs){const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_|net::|404/.test(m.text()))errs.push('console '+m.text())});await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());return p}
+async function page(ctx,errs){const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_|net::|404/.test(m.text()))errs.push('console '+m.text())});await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());await p.addInitScript('window.TT_TYPE_MS=0');return p}
 const st=p=>p.evaluate(()=>({route:__pt.UI.route.name,members:__pt.S.members.length,sessions:__pt.S.sessions.length,name:__pt.S.profile&&__pt.S.profile.name,fresh:!!__pt.S._fresh}));
 async function signup(p,name,email,pw,pw2){if(await p.$('[data-act="goAuth"][data-v="signup"]'))await p.click('[data-act="goAuth"][data-v="signup"]');else await p.click('[data-act="authTab"][data-v="signup"]');await p.fill('[data-d="au-name"]',name);await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.fill('[data-d="au-pw2"]',pw2??pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
 const appText=p=>p.evaluate(()=>{const a=document.getElementById('app');return a.innerText});
@@ -163,6 +163,24 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.setViewportSize({width:810,height:1080});await logout(p);await p.waitForTimeout(300);await p.screenshot({path:out+'/w6-landing-port.png'});
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
 
+  console.log('== 케틀벨 말풍선 빠른 타이핑 · 아무 데나 누르면 다 채움 (D143)');
+  {const errs=[];const ctx=await b.newContext({viewport:{width:1080,height:810}});const p=await page(ctx,errs);await p.addInitScript('window.TT_TYPE_MS=18');
+   const ty=()=>p.evaluate(()=>{const b=document.querySelector('#app .tt-bub'),k=document.querySelector('#app .tt-kb');const v=e=>e&&getComputedStyle(e).visibility!=='hidden';
+     return {len:b?b.textContent.replace(/\s+/g,'').length:0,typing:!!(k&&k.classList.contains('typing')),btn:v(document.querySelector('#app [data-act="ttStart"]')),say:v(document.querySelector('#app .tt-kb .kp.say')),tut:__pt.S&&__pt.S.profile&&__pt.S.profile.tut}});
+   await p.goto(U);await p.waitForTimeout(400);await p.click('[data-act="tryGuest"]');await p.waitForTimeout(1900);
+   const a=await ty();await p.waitForTimeout(250);const a2=await ty();
+   ok(a.typing&&a.len>0&&a2.len>a.len&&!a.btn,'글씨가 한 글자씩 나오는 중에는 버튼이 아직 안 보임 '+JSON.stringify([a.len,a2.len]));
+   const bc=await p.evaluate(()=>{const e=document.querySelector('#app .tt-bub').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height-30]});
+   await p.mouse.click(bc[0],bc[1]);await p.waitForTimeout(120);const c=await ty();
+   const r=await p.evaluate(()=>{const e=document.querySelector('#app [data-act="ttStart"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]});
+   ok(!c.typing&&c.len>a2.len&&c.btn&&c.tut==null&&/혼자 둘러볼게요/.test(await p.textContent('#app .tt-bub')),'나오는 중에 누르면 글씨가 다 채워지고, 그 누름은 버튼을 누르지 않음');
+   await p.mouse.click(r[0],r[1]);await p.waitForTimeout(1700);
+   ok(await p.evaluate(()=>typeof __pt.S.profile.tut==='object'),'다 나온 뒤에 누르면 그대로 눌림');
+   const d=await ty();ok(d.typing&&d.say,'① 말풍선도 타이핑, 나오는 동안 케틀벨은 말하는 그림');
+   await p.click('#app .tt-skip [data-act="ttSkip"]');await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>__pt.S.profile.tut==='skip')&&!(await p.$('#app .tt')),'나오는 중에도 건너뛰기는 바로 눌림');
+   ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
+
   console.log('== 먼저 둘러보기 · 첫 인사 · 따라 하기 · ? 도움말 (D124)');
   {const errs=[];const ctx=await b.newContext({viewport:{width:1080,height:810}});const p=await page(ctx,errs);
    const bub=()=>p.textContent('#app .tt-bub').catch(()=>'');const imgsOk=()=>p.evaluate(()=>{const a=[...document.querySelectorAll('#app .tt-res img')];return a.length>0&&a.every(i=>i.complete&&i.naturalWidth>0)});
@@ -173,6 +191,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 같이 해 볼래요');
    ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
    ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
+   ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.main[data-pose="hello"] svg.kbs.n2 .f1 rect')),'첫 인사 케틀벨: 걸어 들어와서 손 흔들기 (픽셀 그림 2장씩, D143)');
    await p.waitForTimeout(1800);await p.screenshot({path:out+'/t1-hello.png'});
    await p.click('[data-act="ttStart"]');await p.waitForTimeout(250);
    ok((await st(p)).route==='members'&&!(await p.$('#app .tt')),'같이 해 볼래요 → 회원 화면을 먼저 그대로 보여 줌 (D138)');await p.waitForTimeout(1500);
@@ -191,6 +210,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    s=await st(p);ok(s.route==='member'&&s.members===1&&!/완료/.test(await bub())&&/다음 PT 잡기/.test(await bub())&&await imgsOk()&&(await p.$$('#app .tt-strip .st.done')).length===1,"② PT 잡기: 루틴 없이 회원 기록부에서 다음 PT 잡기. '① 완료' 대신 진행 줄에 ✓ (D142)");
    ok(/^① 첫 회원 넣기|^② 다음 PT 잡기/.test((await p.textContent('#app .tt-bub h4')).trim())&&/일정 화면 예시/.test(await bub())&&!/그림은|이렇게 돼요/.test(await bub())&&!!(await p.$('#app .tt .tt-finger'))&&!!(await p.$('#app [data-type="schedule"].tt-demo')),"제목은 이름으로만, 그림 글은 '○○ 예시'만, 다음 PT 잡기에 손가락 (D142)");
    ok(!(await p.$('#app > .toast'))||!(await p.isVisible('#app > .toast')),'따라 하는 동안 알림은 숨김');
+   ok(!!(await p.$('#app .tt .tt-kb .kp.pre[data-pose="yay"]'))&&!!(await p.$('#app .tt .tt-kb .kp.say[data-pose="talk"]'))&&!!(await p.$('#app .tt .tt-kb .kp.idle[data-pose="idle"]')),'① 끝나고 ② 말풍선: 케틀벨이 먼저 만세 → 말하기 · 눈 깜빡 (D143)');
    await p.click('#app [data-act="modal"][data-type="schedule"]');await p.waitForTimeout(200);
    {const d=await p.inputValue('#app .modal [data-d="sc-d"]'),t=await p.inputValue('#app .modal [data-d="sc-t"]');const today=await p.evaluate(()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`});
     ok(/지금 시간/.test(await bub())&&d===today&&/^\d\d:\d0$/.test(t),`PT 잡기 창: 오늘·지금 시간으로 채워 둠 (${d} ${t})`)}
@@ -215,6 +235,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.click('#app .actbar [data-act="go"][data-to="live"]');await p.waitForTimeout(600);ok(/컨디션 고르기/.test(await bub())&&/나쁨/.test(await bub()),'수업 시작: 수면 나쁨을 눌러 보게 함');
    await p.click('#app .chip[data-act="cond"][data-item="sleep"][data-v="poor"]');await p.waitForTimeout(300);
    ok(/주황/.test(await bub())&&/20kg × 8 → 17\.5kg × 8/.test(await bub())&&(await p.$$('#app .card .setchip.a-cond:not(.sy)')).length===3,'나쁨 → 주황으로 바뀐 숫자 설명 (20kg → 17.5kg)');
+   ok(!!(await p.$('#app .tt .tt-kb .kp.say[data-pose="look"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre')),'밝힌 곳 설명은 케틀벨이 뒤돌아 그곳을 가리킴, 같은 단계라 만세 없음 (D143)');
    await p.click('#app .tt-bub [data-act="ttWrapNext"]');await p.waitForTimeout(200);ok(/시작/.test(await p.textContent('#app .tt-bub h4')),'다음 → 시작 누르기');
    await p.click('#app [data-act="startSession"]');await p.waitForTimeout(700);
    const sub=()=>p.textContent('#app .tt-strip .st.on small').catch(()=>'');
@@ -251,6 +272,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok((await st(p)).route==='nextplan'&&/끝내기/.test(await bub()),'다음 PT 계획 → 끝내기');
    await p.click('#app .actbar [data-act="finish"]');await p.waitForTimeout(300);
    ok((await st(p)).route==='today'&&/첫 수업 완료/.test(await bub())&&!(await p.$('#app > .tt-strip'))&&!!(await p.$('#app [data-act="ttEnd"][data-v="signup"]')),'끝: 수업 저장 · 계정 만들기로 이어짐');await noDnum(p,'따라 하기 끝');
+   ok(!!(await p.$('#app .tt .tt-kb .kp.main[data-pose="party"] svg.kbs.n4')),'다 끝나면 케틀벨이 작은 폭죽 (그림 4장, D143)');
    ok(await p.evaluate(()=>{const S=__pt.S;const x=S.sessions[0];const sq=x.exercises.find(e=>e.status==='done');return S.sessions.length===1&&x.status==='completed'&&sq&&sq.sets.some(t=>t.done&&t.aw===17.5&&t.ar===5)&&(sq.dropSets||[]).length===1&&x.exercises.some(e=>e.status==='swapped')&&x.exercises.some(e=>e.status==='removed')}),'적은 무게·횟수(17.5×5)와 뺀 세트(이유)가 기록으로 남고, 바꾼·뺀 종목도 남음. 다음 PT는 저절로 안 생김');
    await p.click('#app [data-act="ttEnd"]:not([data-v])');await p.waitForTimeout(200);
    ok(!(await p.$('#app .tt'))&&await p.evaluate(()=>__pt.S.profile.tut==='done'),'계속 둘러보기 누르면 닫힘');
