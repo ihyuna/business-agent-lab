@@ -85,10 +85,10 @@ node test/check.js   # 장면 1~7을 한 단계씩 돌리며 시간 띠·색 표
 
 트레이너마다 자기 계정으로 들어가고, 자기 기록만 봅니다.
 
-- **클라우드 계정 (Supabase)**: `web/config.js` 에 Supabase Project URL과 anon 키를 넣으면 켜집니다. 이메일·비밀번호로 가입하고 어느 기기에서든 로그인합니다. 기록은 `notebooks` 표에 계정당 한 줄(앱 상태 전체 JSON)로 저장되고, 행 단위 보안으로 본인 줄만 읽고 씁니다(`web/supabase.sql`). 기기에도 사본을 두어 인터넷이 끊겨도 쓰고, 연결되면 다시 올립니다.
+- **클라우드 계정 (Supabase)**: `web/config.js` 에 Supabase Project URL과 anon 키를 넣으면 켜집니다. 2026-12-01부터 켜져 있습니다(프로젝트 jimnote, D135). 가입 확인 메일은 꺼 두었고(기본 메일은 팀 이메일로만 보냄), 이 기기 계정으로 쓰던 기록은 같은 이메일로 계정을 만들면 옮겨 옵니다. 이메일·비밀번호로 가입하고 어느 기기에서든 로그인합니다. 기록은 `notebooks` 표에 계정당 한 줄(앱 상태 전체 JSON)로 저장되고, 행 단위 보안으로 본인 줄만 읽고 씁니다(`web/supabase.sql`). 기기에도 사본을 두어 인터넷이 끊겨도 쓰고, 연결되면 다시 올립니다.
 - **이 기기 계정**: `config.js` 가 비어 있으면 서버 없이 이 브라우저 안에서만 계정을 나눕니다(비밀번호는 해시로만 저장). 다른 기기에서는 같은 계정으로 들어갈 수 없습니다.
 
-Supabase 준비: 프로젝트 만들기 → SQL Editor에서 `web/supabase.sql` 실행 → Authentication → URL Configuration의 Site URL을 앱 주소로 → Project URL과 anon 키를 `config.js` 에. service_role 키는 넣지 않습니다.
+Supabase 준비(새 프로젝트일 때): 프로젝트 만들기 → SQL Editor에서 `web/supabase.sql` 실행 → Authentication → URL Configuration의 Site URL을 앱 주소로 → (메일 서비스가 없으면) Sign In / Providers → Email의 Confirm email 끄기 → Project URL과 anon 키를 `config.js` 에. service_role 키는 넣지 않습니다. 테스트(`test/web.js`, `test/coach-img.js`)는 이 설정 대신 빈 설정으로 이 기기 계정을 씁니다.
 
 - **검색 AI (D129)**: 클라우드 계정으로 로그인하면 검색 문장을 Claude가 '찾기 조건'(회원 표시, 기간, 종목, 낱말)으로 바꿉니다. 회원 이름은 검색마다 새로 섞은 '회원1' 같은 표시로 바꿔 보내고 돌려받은 뒤 다시 이름으로 바꾸며, 수업 기록과 메모는 보내지 않습니다. 결과는 늘 기기에 저장된 기록만입니다. AI가 없거나 안 되면 기기 안 규칙으로 같은 문장을 읽습니다.
   - 서버 함수: `supabase/functions/jimnote-ask/index.ts` (Deno). Supabase 대시보드 → Edge Functions → 새 함수 `jimnote-ask`에 붙여 넣고 배포, Edge Functions → Secrets에 `ANTHROPIC_API_KEY`. 키는 이 저장소와 앱 코드에 두지 않습니다.

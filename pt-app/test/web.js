@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const root=process.argv[2]||path.resolve(__dirname,'../web'), out=process.argv[3]||__dirname;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
-const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';const p=path.join(root,f);if(!fs.existsSync(p)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(8765);
+const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';if(f==='/config.js'){r.writeHead(200,{'content-type':'text/javascript'});r.end("window.JIMNOTE_CONFIG={supabaseUrl:'',supabaseAnonKey:''};");return} /* 이 기기 계정 확인: 진짜 설정(D135) 대신 빈 설정 */const p=path.join(root,f);if(!fs.existsSync(p)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(8765);
 const U='http://localhost:8765/index.html';
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++};
 async function page(ctx,errs){const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_|net::|404/.test(m.text()))errs.push('console '+m.text())});await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());return p}
@@ -279,6 +279,18 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await logout(p2);await signup(p2,'김 트레이너','b@test.kr','password-b');s=await st(p2);ok(s.route==='onboard'&&s.members===0,'다른 트레이너는 빈 상태로 시작');
    await onboard(p2,'empty');await p2.waitForTimeout(2000);const db2=await p2.evaluate(()=>window.__DB);
    ok(db2.rows['uuid-1']&&db2.rows['uuid-1'].data.members.length===0&&db2.rows['uuid-0'].data.members.length===6,'계정마다 따로 저장');
+   // 계정 저장을 켜기 전 이 기기 계정의 기록 → 같은 이메일로 만든 클라우드 계정으로 옮김 (D135)
+   {const c3=await mk();const p3=await page(c3,errs);await p3.addInitScript(`window.__DB=${JSON.stringify(db2)};`);await p3.route(/supabase-js/,r=>r.fulfill({contentType:'text/javascript',body:fake}));
+    await p3.goto(U);await p3.waitForTimeout(500);
+    await p3.evaluate(()=>{const t=__pt.notebookState();t.profile=Object.assign({},t.profile,{name:'박 트레이너',onboarded:true});
+      localStorage.setItem('jimnote-accounts',JSON.stringify({'c@test.kr':{id:'u_dev1',email:'c@test.kr',salt:'s',hash:'h'}}));localStorage.setItem('jimnote-data:u_dev1',JSON.stringify(t))});
+    await p3.reload();await p3.waitForTimeout(500);await p3.click('[data-act="goAuth"][data-v="login"]');await p3.waitForTimeout(150);
+    ok(/같은 이메일로 만들어 주세요/.test(await appText(p3)),'이 기기 계정이 있으면 같은 이메일로 계정을 만들라는 안내');await p3.screenshot({path:out+'/w8-cloud-carry-hint.png'});
+    await signup(p3,'박 트레이너','c@test.kr','password-c');await p3.waitForTimeout(300);s=await st(p3);
+    ok(s.route==='onboard'&&s.members===6&&/이 기기 계정에 있던 회원 6명/.test(await appText(p3)),'같은 이메일로 만들면 이 기기 계정의 기록이 옮겨 옴: '+JSON.stringify(s));await p3.screenshot({path:out+'/w8b-cloud-carried.png'});
+    await onboard(p3,'keep');await p3.waitForTimeout(2000);const db3=await p3.evaluate(()=>window.__DB);
+    ok(db3.rows['uuid-2']&&db3.rows['uuid-2'].data.members.length===6&&await p3.evaluate(()=>localStorage.getItem('jimnote-moved:u_dev1')==='uuid-2'&&!!localStorage.getItem('jimnote-data:u_dev1')),'옮긴 기록이 클라우드에 저장, 기기 사본은 남고 두 번 옮기지 않음');
+    await logout(p3);await p3.click('[data-act="goAuth"][data-v="login"]').catch(()=>{});await p3.waitForTimeout(150);ok(!/같은 이메일로 만들어 주세요/.test(await appText(p3)),'옮긴 뒤에는 안내가 안 나옴');await c3.close()}
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await c1.close();await c2.close()}
   await b.close();srv.close();console.log(fails?`FAILED ${fails}`:'ALL OK');process.exit(fails?1:0);
 })().catch(e=>{console.error('FAIL',e);process.exit(1)});

@@ -6,6 +6,7 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/coach');fs.mk
 (async()=>{
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1080,height:810},deviceScaleFactor:2});const p=await ctx.newPage();
   await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
+  await p.addInitScript(()=>Object.defineProperty(window,'JIMNOTE_CONFIG',{value:{supabaseUrl:'',supabaseAnonKey:''},writable:false})); // 찍기는 이 기기 계정으로: config.js 의 진짜 설정(D135)을 덮어 둔다
   await p.goto('file://'+path.join(web,'index.html'));await p.waitForTimeout(400);
   await p.click('[data-act="goAuth"][data-v="signup"]');await p.fill('[data-d="au-name"]','트레이너');await p.fill('[data-d="au-email"]','img@coach.kr');await p.fill('[data-d="au-pw"]','password1');await p.fill('[data-d="au-pw2"]','password1');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
   await p.click('[data-act="obNext"]');await p.click('[data-act="obFinish"]');await p.waitForTimeout(200);
