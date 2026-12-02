@@ -31,7 +31,7 @@ function numIn(s,x,i,f,val,unit,cls){return `<span class="numwrap"><input class=
 function adjTag(s,x,i){const st=x.sets[i];if(!adjCls(st))return '';return `<button class="tag t-${st.adj.by} adjbtn" data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" title="바뀐 까닭">${ADJ_NAME[st.adj.by]} · 원래 ${esc(fwr(st.adj.from.w,st.adj.from.r,x.exId))} !</button>`}
 function timeBar(s){
   const T=timeState(s);
-  return `<div class="timebar${T.tight?' tight':''}" role="status"><span>지금 <b>${clockText(s,T.now)}</b></span><span>끝까지 남은 <b>${Math.max(0,Math.round(T.left))}분</b></span><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${T.tight?'<span><b>시간 빠듯</b></span>':''}<span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
+  return `<div class="timebar${T.tight?' tight':''}" role="status"><span>지금 <b>${clockText(s,T.now)}</b></span><span>끝까지 남은 <b>${Math.max(0,Math.round(T.left))}분</b></span><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${T.tight?'<span class="tb-warn"><b>시간 빠듯</b></span>':''}<span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
 }
 V.live=r=>{
   const s=SES(r.sid), m=M(s.memberId);
@@ -42,6 +42,7 @@ V.live=r=>{
   if(x){
     const e=EX(x.exId); const h=exHistory(m,x.exId,s.date,4); const ls=h.find(o=>o.s.templateId===s.templateId)||h[0]; const memo=m.exMemos[x.exId];
     const ri=rirIndex(x);
+    const nx=x.sets.findIndex(t=>!t.done); // D151: 채운 '그대로'는 다음에 할 세트 하나만
     const rows=x.sets.map((st,i)=>{
       const w=st.done?st.aw:st.pw, rp=st.done?st.ar:st.pr; const a=st.done?'':adjCls(st);
       const aw=a&&st.adj.from.w!==st.pw?a:'', ar=a&&String(st.adj.from.r)!==String(st.pr)?a:'';
@@ -52,7 +53,7 @@ V.live=r=>{
         <div>${numIn(s,x,i,'w',w,(e.unit||'')+(e.side?' 한쪽':''),(st.done?'':'plan ')+aw)}</div>
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
         <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
-        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},'primary',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
+        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
         ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
@@ -61,7 +62,7 @@ V.live=r=>{
       <div class="row small" style="margin:6px 0 2px">${ls?`<span class="muted">지난번</span><span>${md(ls.s.date)} <b>${esc(fsets(ls.x.sets,x.exId,'a'))}</b></span>`:''}${x.setting?`<span class="muted" style="margin-left:8px">세팅</span><span>${esc(x.setting)}</span>`:''}</div>
       ${memo&&memo.memo?`<div class="note-box" style="margin:4px 0">종목 메모 (${memo.date?md(memo.date):''}): ${esc(memo.memo)}</div>`:''}
       <div class="sets">${rows||''}</div>
-      <div class="row" style="margin-top:8px">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid},'small')}<span class="sp"></span>${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid},'small ghost')}</div>
+      <div class="splitbar">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid})}${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid})}</div>
       ${UI.open['exx-'+x.uid]?`<div class="row small" style="margin-top:6px"><span class="muted">세팅</span>${bIn('exSetting',x.setting,{sid:s.id,uid:x.uid},{w:190,ph:'예: 발판:1, 밴드o'})}${bIn('exNote',x.note,{sid:s.id,uid:x.uid},{grow:1,ph:'종목 메모 (다음 수업 준비에 다시 떠요)'})}</div>`:''}
       ${x.sets.some(st=>adjCls(st))?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`;
     nextLine=nxt?`<div class="next${allDone?' ready':''}" data-act="pickEx" data-sid="${s.id}" data-uid="${nxt.uid}"><span class="muted">다음</span> <b>${esc(EX(nxt.exId).name)}</b> <span class="small muted">${esc(fsets(nxt.sets,nxt.exId,'p'))}</span>${canDrop(s,nxt)?' <span class="tag bad">뺄 수 있음</span>':''}<span class="sp"></span>${allDone?'<span class="btn primary">다음 종목: '+esc(EX(nxt.exId).name)+' ›</span>':'<span class="faint">›</span>'}</div>`

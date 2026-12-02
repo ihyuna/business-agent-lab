@@ -43,8 +43,8 @@ function historyDoc(m,list,f){
     rows+=`<tr class="click" data-act="go" data-to="detail" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}</td>
       <td class="small">${s.exercises.filter(x=>x.status==='done'||!ok).map(x=>esc(EX(x.exId).name)).join(', ')||''}</td>
       <td class="c">${ok?'<span class="f-chk">✓</span> 완료':`<span class="tag${s.status==='planned'||s.status==='in_progress'?' good':''}">${statusLabel[s.status]}</span>`}</td><td class="num" style="text-align:right">${v?v.toLocaleString():''}</td></tr>`}
-  const chips=m.templates.length>1?`<div class="row gp-chips">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`:'';
-  return gp('수업 기록'+gpN(`완료 ${completed(m.id).length}회`),`<table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>`,{flush:1,right:chips})}
+  const chips=m.templates.length>1?`<div class="ftabs">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`:'';
+  return gp('수업 기록'+gpN(`완료 ${completed(m.id).length}회`),`${chips}<table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>`,{flush:1})}
 
 /* 수업 기록지 (상세) */
 function detailDoc(s,m,rows,nt,parts){

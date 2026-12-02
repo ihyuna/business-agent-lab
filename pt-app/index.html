@@ -1532,6 +1532,53 @@ body #device.chart.dark:not(.apple) .lp-mrow.h{background:var(--soft)}
 body #device.chart.dark:not(.apple) :is(.lp-mh span,.lp-st b){color:var(--navy)}
 body #device.chart.dark:not(.apple) .au-msg{background:var(--bad-soft);color:var(--bad)}
 body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);color:var(--navy)}
+/* ===== D151 (2026-12-02 이현아: 전문가 피드백 전·후 사진 두 장) 장식 줄이기 =====
+   분석: /mnt/project-files/jimnote/디자인-정리-피드백/01-전후-분석.md
+   P1 채운 강한 색은 구역마다 하나(주 행동)만   P2 고르는 필터는 글자 + 밑줄
+   P3 상태 표시는 연한 바탕 + 같은 계열 진한 글자, 테두리 없음   P4 회색 판 대신 흰 바탕 + 가는 선
+   P5 보조 숫자는 작은 회색   P6 반복 버튼은 채우지 않고 선으로 나눈 칸   P7 '더 보기'는 목록 끝 가운데 연회색 알약
+   두 디자인(기록부·애플)과 다크 모드에 같이 쓴다. 색은 변수만 쓴다 */
+
+/* P2 필터 = 글자 탭 */
+#device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]){
+  border:0!important;background:transparent!important;color:var(--muted)!important;border-radius:0!important;
+  padding:4px 1px 5px!important;margin:0 10px 0 0;font-weight:500;box-shadow:inset 0 -2px 0 transparent;transform:none!important}
+#device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]).on{
+  color:var(--ink)!important;font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+#device #app .ftabs{display:flex;flex-wrap:wrap;gap:0;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+
+/* P1·P3 고르는 버튼(컨디션, 이유, 역할 등): 고른 것은 꽉 채우지 않고 연한 바탕 + 진한 글자 */
+#device #app .chip.on:not([data-act="recentTab"]):not([data-act="pickHist"]):not([data-act="pickTpl"]):not([data-act="exPart"]):not([data-act="pickRt"]):not([data-act="pickRtPer"]):not([data-act="pickRtRole"]):not([data-act="pickShow"]):not([data-act="musRange"]){
+  background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important;font-weight:700}
+
+/* P3 상태 표시: 테두리 없는 연한 알약 */
+#device #app .tag{border:0!important;background:color-mix(in srgb,var(--muted) 13%,transparent);color:var(--muted);opacity:1;border-radius:999px;padding:1px 8px;font-weight:600;letter-spacing:0}
+#device #app .tag.warn,#device #app .tag.t-규칙,#device #app .tag.t-무게{background:var(--warn-soft);color:var(--warn)}
+#device #app .tag.bad{background:var(--bad-soft);color:var(--bad)}
+#device #app .tag.good,#device #app .tag.t-목표{background:var(--good-soft);color:var(--good)}
+#device #app .tag.t-고침{background:var(--accent-soft);color:var(--accent)}
+#device #app .tag.t-cond{background:var(--cond-soft);color:var(--cond)}
+#device #app .tag.t-live{background:var(--live-soft);color:var(--live)}
+#device #app .pill{border:0!important;border-radius:999px;padding:1px 8px}
+
+/* P4·P5 최근 수업 기록: 회색 칸 대신 흰 바탕 + 가는 선 */
+#device #app .recent .ri,#device #app .recent .ri.fin{background:transparent;border-radius:0;margin:0;padding:8px 2px;border-bottom:1px solid var(--line)}
+#device #app .recent .dhd{margin-top:8px}
+
+/* P7 '전체 보기'는 목록 끝 가운데 연회색 알약 */
+#device #app .pl-right .recent-all{display:table;width:auto;margin:12px auto 2px;background:var(--soft);border:0;border-radius:999px;color:var(--ink);font-weight:600;padding:6px 16px}
+
+/* P1 수업 중: 채운 '그대로'는 다음에 할 세트 하나만, 나머지는 선만 */
+#device #app .btn.quiet{background:transparent;border-color:var(--line);color:var(--ink);font-weight:500}
+/* P6 세트 추가 · 종목 메모 = 위 가는 선 + 가운데 세로선으로 나눈 두 칸 */
+#device #app .splitbar{display:flex;margin-top:10px;border-top:1px solid var(--line)}
+#device #app .splitbar .btn{flex:1;justify-content:center;text-align:center;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink);padding:10px 8px;font-weight:500}
+#device #app .splitbar .btn+.btn{border-left:1px solid var(--line)!important}
+
+/* P1 시간 빠듯: 줄 전체를 빨갛게 칠하지 않고 '시간 빠듯'만 빨간 글자 */
+#device #app .timebar.tight{background:var(--soft);color:var(--ink)}
+#device.apple #app .timebar.tight{background:var(--panel)}
+#device #app .timebar .tb-warn{color:var(--bad)}
 </style>
 <script>
 (()=>{
@@ -3679,7 +3726,7 @@ function numIn(s,x,i,f,val,unit,cls){return `<span class="numwrap"><input class=
 function adjTag(s,x,i){const st=x.sets[i];if(!adjCls(st))return '';return `<button class="tag t-${st.adj.by} adjbtn" data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" title="바뀐 까닭">${ADJ_NAME[st.adj.by]} · 원래 ${esc(fwr(st.adj.from.w,st.adj.from.r,x.exId))} !</button>`}
 function timeBar(s){
   const T=timeState(s);
-  return `<div class="timebar${T.tight?' tight':''}" role="status"><span>지금 <b>${clockText(s,T.now)}</b></span><span>끝까지 남은 <b>${Math.max(0,Math.round(T.left))}분</b></span><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${T.tight?'<span><b>시간 빠듯</b></span>':''}<span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
+  return `<div class="timebar${T.tight?' tight':''}" role="status"><span>지금 <b>${clockText(s,T.now)}</b></span><span>끝까지 남은 <b>${Math.max(0,Math.round(T.left))}분</b></span><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${T.tight?'<span class="tb-warn"><b>시간 빠듯</b></span>':''}<span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
 }
 V.live=r=>{
   const s=SES(r.sid), m=M(s.memberId);
@@ -3690,6 +3737,7 @@ V.live=r=>{
   if(x){
     const e=EX(x.exId); const h=exHistory(m,x.exId,s.date,4); const ls=h.find(o=>o.s.templateId===s.templateId)||h[0]; const memo=m.exMemos[x.exId];
     const ri=rirIndex(x);
+    const nx=x.sets.findIndex(t=>!t.done); // D151: 채운 '그대로'는 다음에 할 세트 하나만
     const rows=x.sets.map((st,i)=>{
       const w=st.done?st.aw:st.pw, rp=st.done?st.ar:st.pr; const a=st.done?'':adjCls(st);
       const aw=a&&st.adj.from.w!==st.pw?a:'', ar=a&&String(st.adj.from.r)!==String(st.pr)?a:'';
@@ -3700,7 +3748,7 @@ V.live=r=>{
         <div>${numIn(s,x,i,'w',w,(e.unit||'')+(e.side?' 한쪽':''),(st.done?'':'plan ')+aw)}</div>
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
         <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
-        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},'primary',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
+        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
         ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
@@ -3709,7 +3757,7 @@ V.live=r=>{
       <div class="row small" style="margin:6px 0 2px">${ls?`<span class="muted">지난번</span><span>${md(ls.s.date)} <b>${esc(fsets(ls.x.sets,x.exId,'a'))}</b></span>`:''}${x.setting?`<span class="muted" style="margin-left:8px">세팅</span><span>${esc(x.setting)}</span>`:''}</div>
       ${memo&&memo.memo?`<div class="note-box" style="margin:4px 0">종목 메모 (${memo.date?md(memo.date):''}): ${esc(memo.memo)}</div>`:''}
       <div class="sets">${rows||''}</div>
-      <div class="row" style="margin-top:8px">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid},'small')}<span class="sp"></span>${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid},'small ghost')}</div>
+      <div class="splitbar">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid})}${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid})}</div>
       ${UI.open['exx-'+x.uid]?`<div class="row small" style="margin-top:6px"><span class="muted">세팅</span>${bIn('exSetting',x.setting,{sid:s.id,uid:x.uid},{w:190,ph:'예: 발판:1, 밴드o'})}${bIn('exNote',x.note,{sid:s.id,uid:x.uid},{grow:1,ph:'종목 메모 (다음 수업 준비에 다시 떠요)'})}</div>`:''}
       ${x.sets.some(st=>adjCls(st))?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`;
     nextLine=nxt?`<div class="next${allDone?' ready':''}" data-act="pickEx" data-sid="${s.id}" data-uid="${nxt.uid}"><span class="muted">다음</span> <b>${esc(EX(nxt.exId).name)}</b> <span class="small muted">${esc(fsets(nxt.sets,nxt.exId,'p'))}</span>${canDrop(s,nxt)?' <span class="tag bad">뺄 수 있음</span>':''}<span class="sp"></span>${allDone?'<span class="btn primary">다음 종목: '+esc(EX(nxt.exId).name)+' ›</span>':'<span class="faint">›</span>'}</div>`
@@ -4601,8 +4649,8 @@ function historyDoc(m,list,f){
     rows+=`<tr class="click" data-act="go" data-to="detail" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}</td>
       <td class="small">${s.exercises.filter(x=>x.status==='done'||!ok).map(x=>esc(EX(x.exId).name)).join(', ')||''}</td>
       <td class="c">${ok?'<span class="f-chk">✓</span> 완료':`<span class="tag${s.status==='planned'||s.status==='in_progress'?' good':''}">${statusLabel[s.status]}</span>`}</td><td class="num" style="text-align:right">${v?v.toLocaleString():''}</td></tr>`}
-  const chips=m.templates.length>1?`<div class="row gp-chips">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`:'';
-  return gp('수업 기록'+gpN(`완료 ${completed(m.id).length}회`),`<table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>`,{flush:1,right:chips})}
+  const chips=m.templates.length>1?`<div class="ftabs">${[['all','전체'],...m.templates.map(t=>[t.id,t.name])].map(([v,l])=>`<button class="chip${f===v?' on':''}" data-act="pickHist" data-mid="${m.id}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`:'';
+  return gp('수업 기록'+gpN(`완료 ${completed(m.id).length}회`),`${chips}<table class="f-prog"><tr><th style="width:96px">날짜</th><th style="width:84px">루틴</th><th>종목</th><th style="width:96px">상태</th><th style="width:80px">볼륨</th></tr>${rows||''}</table>`,{flush:1})}
 
 /* 수업 기록지 (상세) */
 function detailDoc(s,m,rows,nt,parts){

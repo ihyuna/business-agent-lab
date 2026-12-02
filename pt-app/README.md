@@ -113,3 +113,7 @@ Supabase 준비(새 프로젝트일 때): 프로젝트 만들기 → SQL Editor�
 sh build.sh          # index.html, demo.html, web/index.html, app.html(웹앱 입구)
 node test/web.js     # 이 기기 계정 + 가짜 Supabase로 가입·처음 설정·수업·새로고침·로그아웃·계정 분리·다른 기기 로그인·문장 검색(AI에 이름을 안 보내는지) 확인
 ```
+
+## 장식 줄이기 (D151)
+
+`src/refine.css`가 두 디자인(기록부·애플)과 다크 모드에 공통으로 붙는다(build.sh에서 dark.css 다음). 필터는 글자+밑줄, 상태는 연한 알약, 채운 색은 구역마다 하나. 모든 화면 찍기: `node test/tour.js <폴더> [chart|emr] [light|dark]`.

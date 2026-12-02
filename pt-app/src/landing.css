@@ -149,3 +149,7 @@ body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!importan
   .lw-ctakb .kbicon{width:120px;height:120px}
   .lw-card.row{padding-right:24px}
 }
+/* D151 전문가 피드백 전·후 사진: 카드 위 작은 제목은 상태 알약처럼(P3 연한 바탕 + 진한 같은 계열 글자), 아이콘 회색 판은 없앰(P4) */
+.lw-card .lw-txt>.lw-eye,.lw-sm>.lw-eye{display:inline-flex;align-self:flex-start;width:max-content;height:32px;align-items:center;padding:0 14px;border-radius:999px;background:rgba(11,122,128,.08);color:var(--lw-key);font-size:15px;line-height:20px;letter-spacing:-.01em}
+.lw-ict{width:auto;height:auto;background:none;border-radius:0;place-items:start;justify-self:start}
+.lw-ict svg{width:36px;height:36px}
