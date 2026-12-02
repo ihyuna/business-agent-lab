@@ -121,3 +121,8 @@ node test/web.js     # 이 기기 계정 + 가짜 Supabase로 가입·처음 설
 ## 디자인 규칙 적용 (D152)
 
 검색 화면은 제목·검색창 가운데(`.sx-head`), 추천어는 실제 기록에서 고른 밑줄 글자(`searchWord`), 긴 결과 끝 '검색으로 돌아가기'(`searchBack`). 탭 줄은 넘치면 가로 스크롤, 고른 분류와 건수는 `.fcount`. 오류 칸은 `.lg-f.bad`. CSS는 `src/refine.css`와 `src/landing.css` 끝 D152 블록.
+
+## 전체 기록 (D153)
+
+보고서용으로 처음(10/14)부터 이현아 요청과 Claude가 한 일을 시간순으로 모은 기록은 [docs/전체-기록/](docs/전체-기록/README.md)(주별 8개), 그때 보낸 사진은 [docs/process-photos/](docs/process-photos/)에 있다. 회원은 코드 이름, 이메일·키는 가렸다.
+
