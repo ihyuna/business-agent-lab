@@ -120,6 +120,157 @@ body #device .lp-cta,body #device .lp-ghost,body #device .lg-b,body #device .lg-
 .od p.od-note{font-size:13px;color:var(--muted);margin-bottom:6px}
 .od .od-link{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .od .ob-steps{margin:8px 0 4px}
+/* 소개 페이지 (D148): Woday(woday.app) 2026-12-02 실측값을 따른다.
+   검은 바탕, 폭 1200·모서리 60·안쪽 60 흰 카드, 카드 사이 60, 바깥 30, 작은 카드 모서리 40, 칩 #F5F5F5 알약,
+   버튼 높이 52(작은 것 40)·모서리 30, 그림자·테두리 없음. 분기점 1200 / 810 (Woday와 같음).
+   짐노트와 다른 점(일부러): 글꼴은 앱 글꼴, 큰 버튼은 키컬러 진청록(D118), 캐릭터 대신 짐노트 케틀벨 */
+body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!important}body.lwon #device{border:0!important;border-radius:0!important;box-shadow:none!important}
+#app .lw.scroll{background:#000!important;padding:0!important;color:#000;container-type:inline-size;scroll-behavior:auto}
+.lw{--lw-w:1200px;--lw-pad:60px;--lw-r:60px;--lw-g:60px;--lw-out:30px;--lw-grey:#666;--lw-mute:#757575;--lw-chip:#f5f5f5;--lw-key:#0b7a80;font-family:var(--font)}
+.lw button{font-family:inherit}
+.lw h1,.lw h2,.lw h3,.lw p{margin:0}
+/* 위 줄: 높이 80, 검정, 안쪽 폭 1200 */
+.lw-top{position:sticky;top:0;z-index:5;background:#000}
+.lw-bar{display:flex;align-items:center;gap:20px;height:80px;max-width:var(--lw-w);margin:0 auto;padding:0 var(--lw-out);box-sizing:content-box}
+.lw-brand{display:flex;align-items:center;gap:10px;color:#fff}.lw-brand b{font-size:20px;font-weight:700;letter-spacing:-.04em}.lw-brand .kbicon{display:block;border-radius:10px}
+.lw-nav{display:flex;gap:20px;margin-left:auto;margin-right:auto}
+.lw-nav button,.lw-link{border:0;background:none;padding:0;color:#fff;font-size:16px;font-weight:400;line-height:24px;cursor:pointer}
+.lw-nav button:hover,.lw-link:hover,.lw-fcol button:hover{color:rgba(255,255,255,.8)}
+.lw-bar .sp{display:none}
+.lw-burger{display:none;width:40px;height:40px;border:0;background:none;cursor:pointer;position:relative;margin-left:auto}
+.lw-burger i{position:absolute;left:10px;right:10px;height:2px;background:#fff;border-radius:1px;transition:transform .2s}
+.lw-burger i:first-child{top:15px}.lw-burger i:last-child{top:23px}
+.lw-top.open .lw-burger i:first-child{transform:translateY(4px) rotate(45deg)}.lw-top.open .lw-burger i:last-child{transform:translateY(-4px) rotate(-45deg)}
+.lw-drop{display:none}
+/* 버튼: 알약 52 / 작은 것 40, hover 때 배경 80% (0.3초) */
+.lw-pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 20px;border:0;border-radius:30px;background:var(--lw-key);color:#fff;font-size:16px;font-weight:600;line-height:22.4px;cursor:pointer;transition:background-color .3s ease-out}
+.lw-pill:hover{background:rgba(11,122,128,.8)}
+.lw-pill.sm{height:40px;padding:0 15px;font-size:14px}
+.lw-pill.w{background:#fff;color:#000}.lw-pill.w:hover{background:rgba(255,255,255,.8)}
+.lw-pill.g{background:var(--lw-chip);color:#000}.lw-pill.g:hover{background:rgba(245,245,245,.8)}
+.lw-pill.d{background:rgba(255,255,255,.1);color:#fff}.lw-pill.d:hover{background:rgba(255,255,255,.2)}
+.lw-pill:focus-visible,.lw-qb:focus-visible,.lw-nav button:focus-visible,.lw-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lw-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* 카드 */
+.lw-card{position:relative;max-width:var(--lw-w);margin:0 auto var(--lw-g);padding:var(--lw-pad);box-sizing:border-box;background:#fff;border-radius:var(--lw-r);overflow:hidden;display:flex;flex-direction:column;gap:40px}
+.lw>.lw-card,.lw>.lw-band,.lw>.lw-trio,.lw>.lw-faq{width:calc(100% - var(--lw-out)*2)}
+.lw-eye{font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.02em;color:var(--lw-grey)}
+.lw-card h2{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-.04em}
+.lw-txt p,.lw-hero p,.lw-cta p{font-size:20px;line-height:32px;color:var(--lw-mute)}
+.lw-txt{display:flex;flex-direction:column;gap:16px;max-width:720px}
+.lw-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.lw-chips span{height:38px;box-sizing:border-box;padding:8px 16px;border-radius:120px;background:var(--lw-chip);color:var(--lw-grey);font-size:16px;font-weight:600;line-height:22px;letter-spacing:-.02em}
+/* 제품 화면: 짐노트 실제 화면을 검은 틀에 넣는다. 카드 끝에서 잘림 */
+.lw-shot{background:#111;padding:10px;border-radius:24px;box-sizing:border-box;width:100%;max-width:1000px;align-self:center;flex:none}
+.lw-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;background:#f3f6fb}
+.lw-crop{border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0;aspect-ratio:1000/560;overflow:hidden}
+.lw-crop img{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.lw-card.row{display:grid;grid-template-columns:400px 1000px;align-items:start;padding-right:0}
+.lw-card.row .lw-shot{align-self:start}
+/* 첫 카드: 위 60, 옆 30, 아래 0, 가운데 정렬 */
+.lw-hero{align-items:center;text-align:center;padding:60px 30px 0;gap:20px;margin-top:0}
+.lw-hero .kbicon{display:block;border-radius:20px}
+.lw-hero h1{font-size:72px;font-weight:700;line-height:1.12;letter-spacing:-.04em;color:#000;margin:6px 0 4px}
+.lw-hero p{max-width:740px}
+.lw-btns,.lw-hero .lw-btns{margin-top:12px}
+.lw-notes{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:14px;line-height:22.4px;color:var(--lw-mute);margin:20px 0 30px}
+/* 검은 띠: 케틀벨 + 흰 30px 문장 + 흰 칸 */
+.lw-band{max-width:var(--lw-w);margin:0 auto var(--lw-g);padding:80px var(--lw-out) 40px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center;color:#fff}
+.lw-band .kbicon{display:block;border-radius:20px}
+.lw-band h3{font-size:30px;font-weight:700;line-height:42px;letter-spacing:-.04em}
+.lw-tiles{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+.lw-tiles>div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lw-tiles i{display:grid;place-items:center;width:80px;height:80px;border-radius:20px;background:#fff}
+.lw-tiles svg,.lw-ict svg{width:40px;height:40px;fill:none;stroke:#000;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lw-tiles span{font-size:16px;font-weight:600;line-height:22.4px;letter-spacing:-.02em}
+.lw-band small{font-size:14px;line-height:22.4px;color:var(--lw-mute);max-width:640px}
+/* 작은 카드 3개: 모서리 40, 안쪽 40, 사이 20 */
+.lw-trio{max-width:var(--lw-w);margin:0 auto var(--lw-g);display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lw-sm{background:#fff;border-radius:40px;padding:40px;display:flex;flex-direction:column;gap:24px}
+.lw-ict{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--lw-chip)}
+.lw-ict svg{width:28px;height:28px}
+.lw-sm .lw-eye{font-size:16px;line-height:22px;margin-bottom:-12px}
+.lw-sm h3{font-size:30px;font-weight:700;line-height:42px;letter-spacing:-.04em}
+.lw-sm p{font-size:16px;line-height:26px;color:var(--lw-mute)}
+.lw-sm .lw-chips{margin-top:auto}
+/* 마지막 권유 카드: 가운데, 케틀벨 위로 화면이 겹침 */
+.lw-cta{align-items:center;text-align:center;padding-bottom:0;gap:20px}
+.lw-cta h2{margin-top:0}
+.lw-ctakb{margin:20px 0 -70px;position:relative;z-index:0}.lw-ctakb .kbicon{display:block;border-radius:40px}
+.lw-cta .lw-shot{position:relative;z-index:1}
+/* 자주 묻는 질문: 왼쪽 제목, 오른쪽 줄 (줄 폭 500, 모서리 20, 흰색 5% → 열면 10%, + 가 45° 돌아 ×) */
+.lw-faq{max-width:var(--lw-w);margin:0 auto;padding:100px;box-sizing:border-box;display:flex;gap:60px}
+.lw-fl{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:20px;color:#fff}
+.lw-fl h2{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-.04em}
+.lw-fl p{font-size:18px;line-height:28px;color:var(--lw-mute);max-width:320px}
+.lw-fkb{margin-top:10px}.lw-fkb .kbicon{display:block;border-radius:28px}
+.lw-fr{width:500px;flex:none;display:flex;flex-direction:column;gap:20px}
+.lw-q{background:rgba(255,255,255,.05);border-radius:20px;transition:background-color .55s cubic-bezier(.22,1,.36,1)}
+.lw-q.open{background:rgba(255,255,255,.1)}
+.lw-qb{display:block;width:100%;border:0;background:none;text-align:left;color:#fff;font-size:18px;font-weight:700;line-height:25.2px;letter-spacing:-.04em;padding:20px 20px 20px 60px;position:relative;cursor:pointer}
+.lw-qb i{position:absolute;left:20px;top:24px;width:16px;height:16px;transition:transform .55s cubic-bezier(.22,1,.36,1);opacity:.6}
+.lw-qb i::before,.lw-qb i::after{content:'';position:absolute;background:#fff;border-radius:1px}
+.lw-qb i::before{left:7px;top:0;width:2px;height:16px}.lw-qb i::after{left:0;top:7px;width:16px;height:2px}
+.lw-q.open .lw-qb i{transform:rotate(45deg);opacity:1}
+.lw-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1)}
+.lw-a>div{overflow:hidden}
+.lw-a p{padding:0 20px 20px 60px;font-size:16px;line-height:25px;color:rgba(255,255,255,.6)}
+.lw-q.open .lw-a{grid-template-rows:1fr}
+/* 아래 */
+.lw-foot{max-width:var(--lw-w);margin:0 auto;padding:100px 40px 60px;box-sizing:border-box;display:flex;gap:40px;color:#fff}
+.lw-fbrand{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lw-fbrand>b{font-size:18px;font-weight:700;letter-spacing:-.03em;margin-top:8px}
+.lw-fbrand>span{font-size:14px;color:rgba(255,255,255,.6)}
+.lw-fbrand small{font-size:13px;color:rgba(255,255,255,.4);margin-top:12px}
+.lw-fbrand .lw-pill{margin-top:4px}
+.lw-fcol{width:160px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lw-fcol b{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.lw-fcol button{border:0;background:none;padding:0;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer}
+/* 나타남: 아래 30px에서 투명도 0 → 1, 약 1초 (Woday 실측: 250ms 50%, 450ms 83%, 700ms 97%) */
+.lw-in{opacity:0;transform:translateY(30px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.lw-in.on{opacity:1;transform:none;transition-delay:.12s}
+/* 첫 화면 차례 (Woday 실측: 제목 → +100 설명 → +250 버튼 → +300 아이콘·작은 제목 → +400 안내, 각 0.8초. 아이콘·작은 제목은 위에서) */
+.lw-h{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.lw-h0,.lw-h1{transform:translateY(-30px)}
+.lw.ready .lw-h{opacity:1;transform:none}
+.lw.ready .lw-h3{transition-delay:.1s}.lw.ready .lw-h4{transition-delay:.25s}.lw.ready .lw-h0,.lw.ready .lw-h1{transition-delay:.3s}.lw.ready .lw-h5{transition-delay:.4s}.lw.ready .lw-h6{transition-delay:.5s}
+/* 일부러 다름: Woday는 첫 카드 제품 화면도 스크롤해야 나오지만, 아이패드 첫 화면이 비어 보여 첫 차례에 넣음 */
+@media (prefers-reduced-motion:reduce){.lw-in,.lw-h{opacity:1!important;transform:none!important;transition:none!important}.lw-a,.lw-q,.lw-qb i{transition:none}}
+/* 태블릿 810~1199 (아이패드 가로 1080·세로 810) */
+@container (max-width:1199px){
+  .lw{--lw-pad:40px}
+  .lw-nav,.lw-bar>.lw-link,.lw-bar>.lw-pill{display:none}
+  .lw-burger{display:block}
+  .lw-top.open .lw-drop{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 20px 24px}
+  .lw-drop .lw-nav{display:flex;flex-direction:column;align-items:center;gap:22px;margin:10px 0}
+  .lw-drop .lw-nav button{font-size:18px}
+  .lw-drop .lw-pill{width:100%;max-width:560px}
+  .lw-hero{padding:60px 30px 0}
+  .lw-hero h1{font-size:56px}
+  .lw-card h2,.lw-fl h2{font-size:44px}
+  .lw-txt p,.lw-hero p,.lw-cta p{font-size:18px;line-height:28.8px}
+  .lw-card.row{display:flex;padding-right:var(--lw-pad)}
+  .lw-trio{grid-template-columns:1fr}
+  .lw-faq{flex-direction:column;padding:60px var(--lw-out)}
+  .lw-fr{width:100%}
+  .lw-foot{flex-wrap:wrap;padding:60px var(--lw-out) 40px}.lw-fbrand{flex-basis:100%}
+}
+/* 폰 ≤809 */
+@container (max-width:809px){
+  .lw{--lw-r:30px;--lw-pad:30px 24px;--lw-out:16px;--lw-g:40px}
+  .lw-hero{padding:40px 20px 0}
+  .lw-hero h1{font-size:36px}
+  .lw-card h2,.lw-fl h2{font-size:32px}
+  .lw-txt p,.lw-hero p,.lw-cta p{font-size:17px;line-height:27.2px}
+  .lw-notes{flex-direction:column;gap:6px}
+  .lw-band h3{font-size:24px;line-height:34px}
+  .lw-tiles{gap:12px;flex-wrap:nowrap}.lw-tiles i{width:60px;height:60px;border-radius:16px}.lw-tiles svg{width:30px;height:30px}.lw-tiles span{font-size:14px}
+  .lw-sm{padding:30px 24px;border-radius:30px}.lw-sm h3{font-size:26px;line-height:36px}
+  .lw-shot{padding:6px;border-radius:16px}.lw-shot img{border-radius:10px}
+  .lw-fcol{width:auto;flex:1}
+  .lw-ctakb .kbicon{width:120px;height:120px}
+  .lw-card.row{padding-right:24px}
+}
 </style>
 </head>
 <body>
@@ -5037,6 +5188,8 @@ function render(o={}){
   document.getElementById('b-look').textContent=UI.look==='chart'?'디자인: 기록부':'디자인: 애플';
   document.getElementById('b-orient').textContent=UI.orient==='land'?'세로로 보기':'가로로 보기';
   document.getElementById('b-fit').textContent=UI.fit?'실제 크기':'창에 맞추기';
+  if(WEBAPP&&!!UI._lw!==(r.name==='landing')) fit();
+  if(typeof lwAfter==='function') lwAfter(app);
   if(typeof guideAfter==='function') guideAfter();
 }
 /* 창(시트)과 알림의 나타남·사라짐: 새로 열릴 때만 움직이고(다시 그릴 때마다 깜빡이지 않게),
@@ -5276,8 +5429,11 @@ function fit(){
   if(document.body.classList.contains('full')){const o=innerWidth>=innerHeight?'land':'port';if(o!==UI.orient){UI.orient=o;render()}UI.fit=true}
   const st=document.getElementById('stage'),fr=document.getElementById('frame'),dev=document.getElementById('device');
   dev.classList.toggle('port',UI.orient==='port'); st.classList.toggle('actual',!UI.fit);
-  const W=(UI.orient==='land'?1080:810)+2,H=(UI.orient==='land'?810:1080)+2;
-  const sc=UI.fit?Math.min(st.clientWidth/W,st.clientHeight/H):1;
+  let W=(UI.orient==='land'?1080:810)+2,H=(UI.orient==='land'?810:1080)+2;
+  /* 소개 페이지는 아이패드 틀이 아니라 창 전체 폭으로 (D148): Woday처럼 1200·810 분기점이 창 크기를 따른다 */
+  const lw=WEBAPP&&UI.route&&UI.route.name==='landing'; UI._lw=lw; document.body.classList.toggle('lwon',lw);
+  if(lw){W=st.clientWidth;H=st.clientHeight;dev.style.width=W+'px';dev.style.height=H+'px'}else{dev.style.width='';dev.style.height=''}
+  const sc=lw?1:UI.fit?Math.min(st.clientWidth/W,st.clientHeight/H):1;
   fr.style.transform=`scale(${sc})`; fr.style.left=Math.max(0,(st.clientWidth-W*sc)/2)+'px'; fr.style.width=W+'px'; fr.style.height=H+'px';
 }
 function saveView(){try{localStorage.setItem(KEY+'-view',JSON.stringify({look:UI.look,theme:UI.theme,orient:UI.orient,fit:UI.fit,guide:{open:G.open,scene:G.scene,step:G.step}}))}catch(e){}}
@@ -5620,36 +5776,76 @@ function webSettingsSections(){
 }
 
 /* ---------- 화면: 소개 ---------- */
-const LP_FEATS=[
-  ['지난 수업이 한눈에','회원을 누르면 지난 같은 루틴의 무게·횟수, 주의사항, 오늘 확인할 것이 한 장에 모여요. 수첩을 넘기지 않아도 돼요.'],
-  ['오늘 무게·횟수는 근거와 함께','지난 실제값으로 세트·무게·횟수를 미리 채우고, 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.'],
-  ['수업 중에는 한 번 누르기','세트마다 \'그대로\' 한 번. 계획과 많이 다르면 남은 세트를 다시 맞춰 주고, 남은 시간도 알려 줘요.'],
-  ['마무리가 다음 수업 준비','오늘 바뀐 것과 다음 같은 루틴 수업의 초안이 바로 만들어져요. 회원에게 보여 줄 안내서도 같이요.']];
+/* 소개 페이지 (D148, 2026-12-02 이현아 "이부분을 이제 방금 레퍼런스처럼 바꿀거야"):
+   Woday(woday.app) 실측 구조를 따른다 — 검은 바탕 + 폭 1200·모서리 60 흰 카드, 제품 화면이 카드 끝에서 잘림,
+   회색 알약 칩, 작은 카드 3개, 오른쪽 FAQ(+ → ×), 나타날 때 아래 30px에서 올라옴(약 1초).
+   Woday의 글·그림·캐릭터는 쓰지 않는다. 그림은 짐노트 실제 화면(수첩 기록, 코드 이름, test/landing-img.js).
+   짐노트에 없는 것(상, 별점, 사용자 수, 가격, 연동)은 넣지 않는다 */
+const LW_IC={class:`<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>`,
+ done:`<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>`,
+ lock:`<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`,
+ pad:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M11 16h2"/></svg>`,
+ save:`<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>`};
+const LW_FAQ=[
+  ['가입 없이 먼저 써 볼 수 있나요?','네. 소개 화면의 \'먼저 둘러보기\'를 누르면 가입 없이 바로 써요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.'],
+  ['내 회원 기록은 누가 볼 수 있나요?','트레이너마다 자기 계정으로 들어가요. 다른 트레이너의 회원 기록은 볼 수 없어요.'],
+  ['무게·횟수는 누가 정하나요?','짐노트는 지난 실제 기록으로 숫자를 미리 채우고 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.'],
+  ['아이패드에서 앱처럼 쓸 수 있나요?','아이패드 사파리에서 \'홈 화면에 추가\'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.'],
+  ['다른 기기에서도 이어서 쓸 수 있나요?','같은 계정으로 로그인하면 기록이 이어져요. 방법은 설정 → 도움말의 \'다른 기기에서 사용하는 방법\'에 있어요.'],
+  ['기록을 따로 보관할 수 있나요?','설정에서 내 기록 전체를 파일로 내려받을 수 있어요.'],
+  ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적던 무게·횟수·메모를 그대로 옮겨 적어요. 지어낸 숫자를 채우지 않아요.']];
 V.landing=()=>{
-  // 숫자는 트레이너 수첩의 실제 기록(이00_3 하체 9/15 → 9/22) 그대로. 지어낸 숫자를 넣지 않는다
-  const mock=`<div class="lp-mock" aria-hidden="true"><div class="lp-mh"><i></i><i></i><i></i><span>PT 경과기록지</span><em>수첩 실제 기록</em></div>
-    <div class="lp-mrow h"><span>종목</span><span>9/15</span><span>9/22</span></div>
-    <div class="lp-mrow"><span>핵스쿼트 · 메인</span><span>40 × 8-12</span><span class="up">40 × 16 ▲</span></div>
-    <div class="lp-mrow"><span>시티드 레그컬 · 보조</span><span>50 × 20</span><span>50 × 20</span></div>
-    <div class="lp-mrow"><span>레그프레스 · 보조</span><span>60 × 8</span><span>40 × 20</span></div>
-    <div class="lp-mfoot">이00_3 하체 · 이름은 코드로 바꿨어요</div></div>`;
-  return `<div class="lp scroll" data-sk="lp">
-    <header class="lp-top"><div class="lp-brand">${kbIcon(30)}<b>짐노트</b></div><span class="sp"></span>
-      <button class="lp-link" data-act="goAuth" data-v="login">로그인</button><button class="lp-cta sm" data-act="goAuth" data-v="signup">시작하기</button></header>
-    <section class="lp-hero"><div class="lp-ht">
-      <div class="lp-eye">PT 트레이너 전용 회원 기록</div>
-      <h1>지난 수업 기록이<br>다음 수업의 근거가 되게</h1>
-      <p>수첩에 적던 무게·횟수·메모를 그대로 옮기고, 다음 수업 숫자를 근거와 함께 정하세요. 판단은 트레이너가, 기억과 계산은 짐노트가 해요.</p>
-      <div class="lp-btns"><button class="lp-cta" data-act="goAuth" data-v="signup">시작하기</button><button class="lp-ghost lp-try" data-act="tryGuest">먼저 둘러보기</button><button class="lp-ghost" data-act="goAuth" data-v="login">이미 계정이 있어요</button></div>
-      <p class="lp-try-note">먼저 둘러보기는 가입 없이 바로 써 보는 거예요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.</p>
-    </div>${mock}</section>
-    <section class="lp-feats">${LP_FEATS.map(([t,d],i)=>`<div class="lp-f"><h3><span class="lp-n">${i+1}</span>${t}</h3><p>${d}</p></div>`).join('')}</section>
-    <section class="lp-flow"><h2>수업 하나의 흐름</h2><div class="lp-steps">${[['일정','오늘 수업과 회원별 확인할 것'],['수업 준비','지난 기록 → 오늘 무게·횟수'],['수업','컨디션 · 세트 기록 · 다시 맞추기'],['마무리','바뀐 것 · 다음 PT 초안']].map(([a,b],i)=>`<div class="lp-st"><b>${a}</b><span>${b}</span></div>${i<3?'<i>›</i>':''}`).join('')}</div></section>
-    <section class="lp-trust"><div><b>내 기록은 내 계정에만</b><span>트레이너마다 자기 계정으로 들어가고, 다른 트레이너의 회원 기록은 볼 수 없어요.</span></div>
-      <div><b>아이패드에 맞춘 화면</b><span>아이패드 사파리에서 '홈 화면에 추가'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.</span></div>
-      <div><b>언제든 백업</b><span>설정에서 내 기록 전체를 파일로 내려받을 수 있어요.</span></div></section>
-    <footer class="lp-foot">짐노트 ${APP_VER} · 26-2 프로젝트학기제</footer></div>`;
+  const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
+  const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
+  const card=(id,eye,title,desc,ch,img,alt,row)=>`<section class="lw-card lw-in${row?' row':''}"${id?` id="lw-${id}"`:''}><div class="lw-txt"><div class="lw-eye">${eye}</div><h2>${title}</h2><p>${desc}</p>${chips(ch)}</div>${shot(img,alt)}</section>`;
+  const nav=`<nav class="lw-nav"><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></nav>`;
+  return `<div class="lw scroll" data-sk="lp">
+  <header class="lw-top"><div class="lw-bar"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div>${nav}<span class="sp"></span>
+    <button class="lw-link" data-act="lwAuth" data-v="login">로그인</button><button class="lw-pill w sm" data-act="lwAuth" data-v="signup">시작하기</button>
+    <button class="lw-burger" data-act="lwMenu" aria-label="메뉴"><i></i><i></i></button></div>
+    <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">시작하기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
+  <section class="lw-card lw-hero">
+    <div class="lw-h lw-h0">${kbIcon(80)}</div>
+    <div class="lw-eye lw-h lw-h1">PT 트레이너 전용 회원 기록</div>
+    <h1 class="lw-h lw-h2">지난 수업 기록이<br>다음 수업의 근거가 되게</h1>
+    <p class="lw-h lw-h3">수첩에 적던 무게·횟수·메모를 그대로 옮기고, 다음 수업 숫자를 근거와 함께 정하세요. 판단은 트레이너가, 기억과 계산은 짐노트가 해요.</p>
+    <div class="lp-btns lw-btns lw-h lw-h4"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g lp-try" data-act="tryGuest">먼저 둘러보기</button></div>
+    <div class="lw-notes lw-h lw-h5"><span>가입 없이 먼저 둘러보기</span><span>기록은 내 계정에만</span><span>아이패드 홈 화면에 추가</span></div>
+    ${shot('today','짐노트 일정 화면',' lw-h lw-h6 lw-crop')}
+  </section>
+  <section class="lw-band lw-in" id="lw-flow"><div class="lw-bkb">${kbIcon(80)}</div>
+    <h3>일정에서 시작해 마무리까지,<br>수업 하나가 한 흐름으로 이어져요.</h3>
+    <div class="lw-tiles">${[['today','일정'],['members','회원 기록부'],['class','수업'],['done','마무리']].map(([k,t])=>`<div><i>${NAV_IC[k]||LW_IC[k]}</i><span>${t}</span></div>`).join('')}</div>
+    <small>오늘 수업과 회원별 확인할 것 → 지난 기록으로 오늘 무게·횟수 → 컨디션·세트 기록 → 바뀐 것과 다음 PT 초안</small></section>
+  ${card('feat','회원 기록부','지난 수업이<br>한눈에','회원을 누르면 지난 같은 루틴의 무게·횟수, 주의사항, 오늘 확인할 것이 한 장에 모여요. 수첩을 넘기지 않아도 돼요.',['회원 정보','특이사항','확인할 것','운동 기록'],'member','짐노트 회원 기록부 화면',true)}
+  ${card('','수업 준비','오늘 무게·횟수는<br>근거와 함께','지난 실제값으로 세트·무게·횟수를 미리 채우고, 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.',['지난 수업 기록','오늘 할 세트','근거 보기','예상 시간'],'prep','짐노트 수업 준비 화면')}
+  <div class="lw-trio">${[['lock','내 기록','내 기록은<br>내 계정에만','트레이너마다 자기 계정으로 들어가고, 다른 트레이너의 회원 기록은 볼 수 없어요.',['계정 저장','이 기기에도 남음']],
+    ['pad','아이패드','아이패드에<br>맞춘 화면','아이패드 사파리에서 \'홈 화면에 추가\'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.',['가로·세로','다크 모드','디자인 두 가지']],
+    ['save','백업','언제든<br>백업','설정에서 내 기록 전체를 파일로 내려받을 수 있어요.',['파일로 내려받기']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
+  ${card('','수업','수업 중에는<br>한 번 누르기','세트마다 \'그대로\' 한 번. 계획과 많이 다르면 남은 세트를 다시 맞춰 주고, 남은 시간도 알려 줘요.',['컨디션','오늘 목표','세트 기록','다시 맞추기'],'live','짐노트 수업 시작 화면',true)}
+  ${card('','마무리','마무리가<br>다음 수업 준비','오늘 바뀐 것과 다음 같은 루틴 수업의 초안이 바로 만들어져요. 회원에게 보여 줄 안내서도 같이요.',['계획과 실제','수첩 원문','지난번과 비교','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
+  <section class="lw-card lw-cta lw-in"><h2>수첩 대신<br>짐노트로 준비하세요.</h2><p>지난 기록을 찾느라 넘기던 시간을 다음 수업 계획에 쓰세요.</p>
+    <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g" data-act="tryGuest">먼저 둘러보기</button></div>
+    <div class="lw-ctakb">${kbIcon(180)}</div>${shot('today','짐노트 일정 화면',' lw-crop')}</section>
+  <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 것을 모았어요.</p>
+    <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${kbIcon(120)}</div></div>
+    <div class="lw-fr">${LW_FAQ.map(([q,a])=>`<div class="lw-q lw-in"><button class="lw-qb" data-act="lwFaq" aria-expanded="false"><i></i>${q}</button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
+  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div><b>지난 수업 기록이 다음 수업의 근거가 되게.</b><span>PT 트레이너 전용 회원 기록</span>
+    <button class="lw-pill w sm" data-act="goAuth" data-v="signup">시작하기</button><small>짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></div>
+    <div class="lw-fcol"><b>메뉴</b><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div>
+    <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">시작하기</button><button data-act="tryGuest">먼저 둘러보기</button></div></footer>
+  </div>`;
 };
+ACT.lwGo=d=>{const t=document.getElementById('lw-'+d.v);if(t){t.scrollIntoView({block:'start'});const tp=document.querySelector('.lw-top');if(tp)tp.classList.remove('open')}};
+ACT.lwAuth=d=>ACT.goAuth(d); // 위 줄·펼친 메뉴의 버튼 (본문 버튼과 구분)
+ACT.lwMenu=()=>{const t=document.querySelector('.lw-top');if(t)t.classList.toggle('open')};
+ACT.lwFaq=(d,el)=>{const q=el.closest('.lw-q');const on=!q.classList.contains('open');q.classList.toggle('open',on);el.setAttribute('aria-expanded',on)};
+/* 나타남: 화면 아래쪽 45%를 넘어 들어오면 한 번만 (Woday 실측: 약 40~50% 보일 때, 다시 숨지 않음). 움직임 줄이기면 바로 보임 */
+function lwAfter(app){const root=app.querySelector('.lw');if(!root||root._io)return;root._io=1;
+  const els=root.querySelectorAll('.lw-in');
+  if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){els.forEach(e=>e.classList.add('on'));root.classList.add('ready');return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{root,rootMargin:'0px 0px -45% 0px'});
+  els.forEach(e=>io.observe(e));requestAnimationFrame(()=>root.classList.add('ready'));}
 
 /* ---------- 화면: 로그인 · 가입 ---------- */
 V.auth=()=>{

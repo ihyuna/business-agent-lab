@@ -265,36 +265,76 @@ function webSettingsSections(){
 }
 
 /* ---------- 화면: 소개 ---------- */
-const LP_FEATS=[
-  ['지난 수업이 한눈에','회원을 누르면 지난 같은 루틴의 무게·횟수, 주의사항, 오늘 확인할 것이 한 장에 모여요. 수첩을 넘기지 않아도 돼요.'],
-  ['오늘 무게·횟수는 근거와 함께','지난 실제값으로 세트·무게·횟수를 미리 채우고, 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.'],
-  ['수업 중에는 한 번 누르기','세트마다 \'그대로\' 한 번. 계획과 많이 다르면 남은 세트를 다시 맞춰 주고, 남은 시간도 알려 줘요.'],
-  ['마무리가 다음 수업 준비','오늘 바뀐 것과 다음 같은 루틴 수업의 초안이 바로 만들어져요. 회원에게 보여 줄 안내서도 같이요.']];
+/* 소개 페이지 (D148, 2026-12-02 이현아 "이부분을 이제 방금 레퍼런스처럼 바꿀거야"):
+   Woday(woday.app) 실측 구조를 따른다 — 검은 바탕 + 폭 1200·모서리 60 흰 카드, 제품 화면이 카드 끝에서 잘림,
+   회색 알약 칩, 작은 카드 3개, 오른쪽 FAQ(+ → ×), 나타날 때 아래 30px에서 올라옴(약 1초).
+   Woday의 글·그림·캐릭터는 쓰지 않는다. 그림은 짐노트 실제 화면(수첩 기록, 코드 이름, test/landing-img.js).
+   짐노트에 없는 것(상, 별점, 사용자 수, 가격, 연동)은 넣지 않는다 */
+const LW_IC={class:`<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>`,
+ done:`<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>`,
+ lock:`<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`,
+ pad:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M11 16h2"/></svg>`,
+ save:`<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>`};
+const LW_FAQ=[
+  ['가입 없이 먼저 써 볼 수 있나요?','네. 소개 화면의 \'먼저 둘러보기\'를 누르면 가입 없이 바로 써요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.'],
+  ['내 회원 기록은 누가 볼 수 있나요?','트레이너마다 자기 계정으로 들어가요. 다른 트레이너의 회원 기록은 볼 수 없어요.'],
+  ['무게·횟수는 누가 정하나요?','짐노트는 지난 실제 기록으로 숫자를 미리 채우고 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.'],
+  ['아이패드에서 앱처럼 쓸 수 있나요?','아이패드 사파리에서 \'홈 화면에 추가\'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.'],
+  ['다른 기기에서도 이어서 쓸 수 있나요?','같은 계정으로 로그인하면 기록이 이어져요. 방법은 설정 → 도움말의 \'다른 기기에서 사용하는 방법\'에 있어요.'],
+  ['기록을 따로 보관할 수 있나요?','설정에서 내 기록 전체를 파일로 내려받을 수 있어요.'],
+  ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적던 무게·횟수·메모를 그대로 옮겨 적어요. 지어낸 숫자를 채우지 않아요.']];
 V.landing=()=>{
-  // 숫자는 트레이너 수첩의 실제 기록(이00_3 하체 9/15 → 9/22) 그대로. 지어낸 숫자를 넣지 않는다
-  const mock=`<div class="lp-mock" aria-hidden="true"><div class="lp-mh"><i></i><i></i><i></i><span>PT 경과기록지</span><em>수첩 실제 기록</em></div>
-    <div class="lp-mrow h"><span>종목</span><span>9/15</span><span>9/22</span></div>
-    <div class="lp-mrow"><span>핵스쿼트 · 메인</span><span>40 × 8-12</span><span class="up">40 × 16 ▲</span></div>
-    <div class="lp-mrow"><span>시티드 레그컬 · 보조</span><span>50 × 20</span><span>50 × 20</span></div>
-    <div class="lp-mrow"><span>레그프레스 · 보조</span><span>60 × 8</span><span>40 × 20</span></div>
-    <div class="lp-mfoot">이00_3 하체 · 이름은 코드로 바꿨어요</div></div>`;
-  return `<div class="lp scroll" data-sk="lp">
-    <header class="lp-top"><div class="lp-brand">${kbIcon(30)}<b>짐노트</b></div><span class="sp"></span>
-      <button class="lp-link" data-act="goAuth" data-v="login">로그인</button><button class="lp-cta sm" data-act="goAuth" data-v="signup">시작하기</button></header>
-    <section class="lp-hero"><div class="lp-ht">
-      <div class="lp-eye">PT 트레이너 전용 회원 기록</div>
-      <h1>지난 수업 기록이<br>다음 수업의 근거가 되게</h1>
-      <p>수첩에 적던 무게·횟수·메모를 그대로 옮기고, 다음 수업 숫자를 근거와 함께 정하세요. 판단은 트레이너가, 기억과 계산은 짐노트가 해요.</p>
-      <div class="lp-btns"><button class="lp-cta" data-act="goAuth" data-v="signup">시작하기</button><button class="lp-ghost lp-try" data-act="tryGuest">먼저 둘러보기</button><button class="lp-ghost" data-act="goAuth" data-v="login">이미 계정이 있어요</button></div>
-      <p class="lp-try-note">먼저 둘러보기는 가입 없이 바로 써 보는 거예요. 넣은 기록은 이 기기에 남고, 계정을 만들면 그대로 옮겨 가요.</p>
-    </div>${mock}</section>
-    <section class="lp-feats">${LP_FEATS.map(([t,d],i)=>`<div class="lp-f"><h3><span class="lp-n">${i+1}</span>${t}</h3><p>${d}</p></div>`).join('')}</section>
-    <section class="lp-flow"><h2>수업 하나의 흐름</h2><div class="lp-steps">${[['일정','오늘 수업과 회원별 확인할 것'],['수업 준비','지난 기록 → 오늘 무게·횟수'],['수업','컨디션 · 세트 기록 · 다시 맞추기'],['마무리','바뀐 것 · 다음 PT 초안']].map(([a,b],i)=>`<div class="lp-st"><b>${a}</b><span>${b}</span></div>${i<3?'<i>›</i>':''}`).join('')}</div></section>
-    <section class="lp-trust"><div><b>내 기록은 내 계정에만</b><span>트레이너마다 자기 계정으로 들어가고, 다른 트레이너의 회원 기록은 볼 수 없어요.</span></div>
-      <div><b>아이패드에 맞춘 화면</b><span>아이패드 사파리에서 '홈 화면에 추가'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.</span></div>
-      <div><b>언제든 백업</b><span>설정에서 내 기록 전체를 파일로 내려받을 수 있어요.</span></div></section>
-    <footer class="lp-foot">짐노트 ${APP_VER} · 26-2 프로젝트학기제</footer></div>`;
+  const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
+  const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
+  const card=(id,eye,title,desc,ch,img,alt,row)=>`<section class="lw-card lw-in${row?' row':''}"${id?` id="lw-${id}"`:''}><div class="lw-txt"><div class="lw-eye">${eye}</div><h2>${title}</h2><p>${desc}</p>${chips(ch)}</div>${shot(img,alt)}</section>`;
+  const nav=`<nav class="lw-nav"><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></nav>`;
+  return `<div class="lw scroll" data-sk="lp">
+  <header class="lw-top"><div class="lw-bar"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div>${nav}<span class="sp"></span>
+    <button class="lw-link" data-act="lwAuth" data-v="login">로그인</button><button class="lw-pill w sm" data-act="lwAuth" data-v="signup">시작하기</button>
+    <button class="lw-burger" data-act="lwMenu" aria-label="메뉴"><i></i><i></i></button></div>
+    <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">시작하기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
+  <section class="lw-card lw-hero">
+    <div class="lw-h lw-h0">${kbIcon(80)}</div>
+    <div class="lw-eye lw-h lw-h1">PT 트레이너 전용 회원 기록</div>
+    <h1 class="lw-h lw-h2">지난 수업 기록이<br>다음 수업의 근거가 되게</h1>
+    <p class="lw-h lw-h3">수첩에 적던 무게·횟수·메모를 그대로 옮기고, 다음 수업 숫자를 근거와 함께 정하세요. 판단은 트레이너가, 기억과 계산은 짐노트가 해요.</p>
+    <div class="lp-btns lw-btns lw-h lw-h4"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g lp-try" data-act="tryGuest">먼저 둘러보기</button></div>
+    <div class="lw-notes lw-h lw-h5"><span>가입 없이 먼저 둘러보기</span><span>기록은 내 계정에만</span><span>아이패드 홈 화면에 추가</span></div>
+    ${shot('today','짐노트 일정 화면',' lw-h lw-h6 lw-crop')}
+  </section>
+  <section class="lw-band lw-in" id="lw-flow"><div class="lw-bkb">${kbIcon(80)}</div>
+    <h3>일정에서 시작해 마무리까지,<br>수업 하나가 한 흐름으로 이어져요.</h3>
+    <div class="lw-tiles">${[['today','일정'],['members','회원 기록부'],['class','수업'],['done','마무리']].map(([k,t])=>`<div><i>${NAV_IC[k]||LW_IC[k]}</i><span>${t}</span></div>`).join('')}</div>
+    <small>오늘 수업과 회원별 확인할 것 → 지난 기록으로 오늘 무게·횟수 → 컨디션·세트 기록 → 바뀐 것과 다음 PT 초안</small></section>
+  ${card('feat','회원 기록부','지난 수업이<br>한눈에','회원을 누르면 지난 같은 루틴의 무게·횟수, 주의사항, 오늘 확인할 것이 한 장에 모여요. 수첩을 넘기지 않아도 돼요.',['회원 정보','특이사항','확인할 것','운동 기록'],'member','짐노트 회원 기록부 화면',true)}
+  ${card('','수업 준비','오늘 무게·횟수는<br>근거와 함께','지난 실제값으로 세트·무게·횟수를 미리 채우고, 왜 그 숫자인지 한 줄로 보여 줘요. 고르는 건 트레이너가 해요.',['지난 수업 기록','오늘 할 세트','근거 보기','예상 시간'],'prep','짐노트 수업 준비 화면')}
+  <div class="lw-trio">${[['lock','내 기록','내 기록은<br>내 계정에만','트레이너마다 자기 계정으로 들어가고, 다른 트레이너의 회원 기록은 볼 수 없어요.',['계정 저장','이 기기에도 남음']],
+    ['pad','아이패드','아이패드에<br>맞춘 화면','아이패드 사파리에서 \'홈 화면에 추가\'하면 앱처럼 열려요. 한 번 연 뒤에는 인터넷이 없어도 돼요.',['가로·세로','다크 모드','디자인 두 가지']],
+    ['save','백업','언제든<br>백업','설정에서 내 기록 전체를 파일로 내려받을 수 있어요.',['파일로 내려받기']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
+  ${card('','수업','수업 중에는<br>한 번 누르기','세트마다 \'그대로\' 한 번. 계획과 많이 다르면 남은 세트를 다시 맞춰 주고, 남은 시간도 알려 줘요.',['컨디션','오늘 목표','세트 기록','다시 맞추기'],'live','짐노트 수업 시작 화면',true)}
+  ${card('','마무리','마무리가<br>다음 수업 준비','오늘 바뀐 것과 다음 같은 루틴 수업의 초안이 바로 만들어져요. 회원에게 보여 줄 안내서도 같이요.',['계획과 실제','수첩 원문','지난번과 비교','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
+  <section class="lw-card lw-cta lw-in"><h2>수첩 대신<br>짐노트로 준비하세요.</h2><p>지난 기록을 찾느라 넘기던 시간을 다음 수업 계획에 쓰세요.</p>
+    <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g" data-act="tryGuest">먼저 둘러보기</button></div>
+    <div class="lw-ctakb">${kbIcon(180)}</div>${shot('today','짐노트 일정 화면',' lw-crop')}</section>
+  <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 것을 모았어요.</p>
+    <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${kbIcon(120)}</div></div>
+    <div class="lw-fr">${LW_FAQ.map(([q,a])=>`<div class="lw-q lw-in"><button class="lw-qb" data-act="lwFaq" aria-expanded="false"><i></i>${q}</button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
+  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div><b>지난 수업 기록이 다음 수업의 근거가 되게.</b><span>PT 트레이너 전용 회원 기록</span>
+    <button class="lw-pill w sm" data-act="goAuth" data-v="signup">시작하기</button><small>짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></div>
+    <div class="lw-fcol"><b>메뉴</b><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div>
+    <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">시작하기</button><button data-act="tryGuest">먼저 둘러보기</button></div></footer>
+  </div>`;
 };
+ACT.lwGo=d=>{const t=document.getElementById('lw-'+d.v);if(t){t.scrollIntoView({block:'start'});const tp=document.querySelector('.lw-top');if(tp)tp.classList.remove('open')}};
+ACT.lwAuth=d=>ACT.goAuth(d); // 위 줄·펼친 메뉴의 버튼 (본문 버튼과 구분)
+ACT.lwMenu=()=>{const t=document.querySelector('.lw-top');if(t)t.classList.toggle('open')};
+ACT.lwFaq=(d,el)=>{const q=el.closest('.lw-q');const on=!q.classList.contains('open');q.classList.toggle('open',on);el.setAttribute('aria-expanded',on)};
+/* 나타남: 화면 아래쪽 45%를 넘어 들어오면 한 번만 (Woday 실측: 약 40~50% 보일 때, 다시 숨지 않음). 움직임 줄이기면 바로 보임 */
+function lwAfter(app){const root=app.querySelector('.lw');if(!root||root._io)return;root._io=1;
+  const els=root.querySelectorAll('.lw-in');
+  if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){els.forEach(e=>e.classList.add('on'));root.classList.add('ready');return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{root,rootMargin:'0px 0px -45% 0px'});
+  els.forEach(e=>io.observe(e));requestAnimationFrame(()=>root.classList.add('ready'));}
 
 /* ---------- 화면: 로그인 · 가입 ---------- */
 V.auth=()=>{
