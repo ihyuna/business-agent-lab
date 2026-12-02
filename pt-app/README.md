@@ -124,5 +124,5 @@ node test/web.js     # 이 기기 계정 + 가짜 Supabase로 가입·처음 설
 
 ## 전체 기록 (D153)
 
-보고서용으로 처음(10/14)부터 이현아 요청과 Claude가 한 일을 시간순으로 모은 기록은 [docs/전체-기록/](docs/전체-기록/README.md)(주별 8개), 그때 보낸 사진은 [docs/process-photos/](docs/process-photos/)에 있다. 회원은 코드 이름, 이메일·키는 가렸다. 주별 요약 [docs/과정-기록.md](docs/과정-기록.md)는 이 기록과 교차검증해 v3로 고쳤다(그 문서 6장).
+보고서용으로 처음(10/14)부터 이현아 요청과 Claude가 한 일을 시간순으로 모은 기록은 [docs/전체-기록/](docs/전체-기록/README.md)(주별 8개), 그때 보낸 사진은 [docs/process-photos/](docs/process-photos/)에 있다. 회원은 코드 이름, 이메일·키는 가렸다. 같은 기록을 이현아 계정 노션의 비공개 페이지 [짐노트 전체 기록](https://app.notion.com/p/42ab858d658d8153ad61de8812c8df6d)에도 주별 8쪽으로 올렸다(사진 포함, 이현아 계정에서만 열림). 주별 요약 [docs/과정-기록.md](docs/과정-기록.md)는 이 기록과 교차검증해 v3로 고쳤다(그 문서 6장).
 
