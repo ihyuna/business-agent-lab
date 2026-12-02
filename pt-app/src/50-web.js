@@ -269,20 +269,22 @@ function webSettingsSections(){
    Woday(woday.app) 실측 구조를 따른다 — 검은 바탕 + 폭 1200·모서리 60 흰 카드, 제품 화면이 카드 끝에서 잘림,
    회색 알약 칩, 작은 카드 3개, 오른쪽 FAQ(+ → ×), 나타날 때 아래 30px에서 올라옴(약 1초).
    Woday의 글·그림·캐릭터는 쓰지 않는다. 그림은 짐노트 실제 화면(수첩 기록, 코드 이름, test/landing-img.js).
-   짐노트에 없는 것(상, 별점, 사용자 수, 가격, 연동)은 넣지 않는다 */
+   짐노트에 없는 것(상, 별점, 사용자 수, 가격, 연동)은 넣지 않는다.
+   D150 (2026-12-02 13:42 이현아): 'PT 트레이너를 위한 AI 비서'로 소개, 기능 = 차별점(앱-정의 11-1), 근거 학술지는 literature-defaults.md에서 실제로 쓰는 두 곳, 예시 문장 없음 */
 const LW_IC={class:`<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>`,
  done:`<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>`,
  lock:`<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`,
  pad:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M11 16h2"/></svg>`,
  save:`<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>`};
+const LW_SRC='Sports Medicine, Journal of Strength and Conditioning Research';
 const LW_FAQ=[
+  ['AI 초안은 무엇을 근거로 하나요?',`회원의 지난 PT 기록과, ${LW_SRC} 등 국제 학술지에 실린 연구의 기준(여유 횟수, 세트 사이 휴식, 추정 1RM 공식)을 함께 씁니다. 숫자마다 근거가 붙어 있고, 트레이너가 확인해 최종 확정합니다.`],
   ['가입 없이 먼저 써 볼 수 있나요?','네. \'먼저 둘러보기\'를 누르면 가입 없이 바로 시작합니다. 넣은 회원과 수업은 이 기기의 브라우저에 저장되고, 나중에 계정을 만들면 그대로 옮겨집니다.'],
   ['내 회원 기록은 누가 볼 수 있나요?','로그인한 트레이너 본인만 봅니다. 같은 센터의 트레이너라도 다른 계정이면 내 회원 기록을 볼 수 없습니다.'],
-  ['무게·횟수는 누가 정하나요?','짐노트가 지난 같은 루틴의 실제 기록으로 오늘 세트 칸을 채우고, 칸마다 \'지난 같은 루틴(10/9) 실제값 그대로\'처럼 근거를 붙입니다. 숫자를 바꿀지는 트레이너가 정합니다.'],
-  ['아이패드에서 앱처럼 쓸 수 있나요?','사파리에서 공유(□↑) → \'홈 화면에 추가\'를 누르면 주소창 없이 앱처럼 열립니다. 한 번 연 뒤에는 인터넷이 없어도 열립니다.'],
+  ['아이패드에서 앱처럼 쓸 수 있나요?','아이패드 9세대 화면(1080 × 810)을 기준으로 만들었습니다. 사파리에서 공유(□↑) → \'홈 화면에 추가\'를 누르면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷이 없어도 열립니다.'],
   ['다른 기기에서도 이어서 쓸 수 있나요?','같은 이메일로 로그인하면 아이패드와 노트북 어디서든 같은 기록이 열립니다. 방법은 설정 → 도움말 → \'다른 기기에서 사용하는 방법\'에 있습니다.'],
   ['기록을 따로 보관할 수 있나요?','설정 → 백업에서 \'내려받기\'를 누르면 회원과 수업 기록 전체가 .json 파일 하나로 저장됩니다. \'불러오기\'로 그 파일을 다시 넣을 수 있습니다.'],
-  ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적은 무게·횟수·메모를 수업 기록으로 옮기면, 그 기록이 다음 수업의 오늘 세트를 채우는 근거가 됩니다. 짐노트가 숫자를 지어내 채우지 않습니다.']];
+  ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적은 무게·횟수·메모를 수업 기록으로 옮기면, 그 기록이 다음 PT 초안의 근거가 됩니다. 기록에 없는 숫자를 지어내 채우지 않습니다.']];
 V.landing=()=>{
   const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
   const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
@@ -295,31 +297,31 @@ V.landing=()=>{
     <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">시작하기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
   <section class="lw-card lw-hero">
     <div class="lw-h lw-h0">${kbIcon(80)}</div>
-    <div class="lw-eye lw-h lw-h1">PT 트레이너 전용 회원 기록 앱</div>
-    <h1 class="lw-h lw-h2">지난 수업 기록으로<br>오늘 무게·횟수를 채웁니다</h1>
-    <p class="lw-h lw-h3">회원의 PT를 열면 지난 같은 루틴의 실제 무게·횟수가 오늘 세트 칸에 미리 들어갑니다. 예를 들어 이00_2의 시티드 레그컬에는 10/9 기록인 40 × 20이 채워집니다. 바꿀지는 트레이너가 정합니다.</p>
+    <div class="lw-eye lw-h lw-h1">PT 트레이너를 위한 AI 비서</div>
+    <h1 class="lw-h lw-h2">지난 PT를 읽고<br>오늘 운동을 짜 둡니다</h1>
+    <p class="lw-h lw-h3">회원 PT를 시작하면 AI 에이전트가 지난 PT 기록으로 오늘 PT 초안을 만듭니다. 무게·횟수·휴식은 ${LW_SRC} 등 국제 학술지에 실린 연구를 근거로 정하고, 트레이너는 그 근거를 확인해 최종 확정합니다.</p>
     <div class="lp-btns lw-btns lw-h lw-h4"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g lp-try" data-act="tryGuest">먼저 둘러보기</button></div>
     <div class="lw-notes lw-h lw-h5"><span>가입 없이 바로 체험</span><span>기록은 내 계정에만 저장</span><span>아이패드 홈 화면에 추가</span></div>
     ${shot('today','짐노트 일정 화면',' lw-h lw-h6 lw-crop')}
   </section>
   <section class="lw-band lw-in" id="lw-flow"><div class="lw-bkb">${kbIcon(80)}</div>
-    <h3>일정 → 회원 기록부 → 수업 → 마무리,<br>PT 한 번을 네 화면에서 끝냅니다.</h3>
+    <h3>일정 → 회원 기록부 → 수업 → 마무리,<br>PT 한 번의 모든 단계를 AI 비서가 돕습니다.</h3>
     <div class="lw-tiles">${[['today','일정'],['members','회원 기록부'],['class','수업'],['done','마무리']].map(([k,t])=>`<div><i>${NAV_IC[k]||LW_IC[k]}</i><span>${t}</span></div>`).join('')}</div>
-    <small>일정에서 오늘 PT 확인 → 회원 기록부에서 지난 수업과 주의사항 확인 → 수업에서 컨디션과 세트 기록 → 마무리에서 계획과 실제 비교</small></section>
-  ${card('feat','회원 기록부','회원 한 명의 기록을<br>한 장에 모읍니다','첫 수업일, 총 수업 횟수, 회차(예: 24 / 30), 마지막 수업이 며칠 전인지가 맨 위 표에 나옵니다. 아래에는 지난 수업의 종목마다 지난번 세트, 그 전과 비교(예: 레그프레스 60/60kg → 20/20kg), 다음 PT 계획이 표로 정리됩니다.',['회차 24 / 30','마지막 수업 48일 전','특이사항·확인할 것','그 전과 비교'],'member','짐노트 회원 기록부 화면',true)}
-  ${card('','수업 준비','오늘 할 세트를<br>지난 실제값으로 채웁니다','종목마다 지난 수업 기록 옆에 오늘 할 세트(무게 × 횟수)가 채워지고, 아래에 \'지난 같은 루틴(10/9) 실제값 그대로\'처럼 근거가 붙습니다. 화면 아래에는 예상 시간(예: 6종목 21세트, 약 69분)이 나옵니다. 마지막 수업이 48일 전이면 위에 따로 알려 줍니다.',['유지 · 횟수 ↑','근거 보기','예상 시간','오래 쉰 회원 알림'],'prep','짐노트 수업 준비 화면')}
-  <div class="lw-trio">${[['lock','내 기록','트레이너마다<br>따로 저장합니다','이메일로 계정을 만들면 회원과 수업 기록이 그 계정에만 저장됩니다. 다른 트레이너는 내 회원 기록을 볼 수 없습니다.',['이메일 계정','계정별 저장']],
-    ['pad','아이패드','아이패드 9세대<br>화면 기준입니다','1080 × 810 화면에 맞춰 만들었습니다. 사파리에서 \'홈 화면에 추가\'하면 앱처럼 열리고, 한 번 연 뒤에는 인터넷 없이도 열립니다.',['가로·세로','다크 모드','기록부·애플 디자인']],
-    ['save','백업','.json 파일로<br>백업합니다','설정 → 백업에서 회원과 수업 기록 전체를 .json 파일 하나로 내려받고, 같은 파일로 다시 불러옵니다.',['내려받기','불러오기','불러오기 전으로']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
-  ${card('','수업','컨디션을 고르고<br>세트마다 한 번 누릅니다','시작 전에 수면·피로·근육통을 좋음·평소·나쁨으로, 통증을 없음·약간·뚜렷으로 고릅니다. 수업 중에는 계획대로 한 세트마다 \'그대로\'를 한 번 누릅니다. 컨디션 때문에 바뀐 숫자는 주황, 앞 세트 결과로 바뀐 남은 세트 숫자는 보라로 표시됩니다.',['수면·피로·근육통·통증','오늘 목표','\'그대로\' 한 번','남은 세트 다시 맞추기'],'live','짐노트 수업 시작 화면',true)}
-  ${card('','마무리','계획과 실제를<br>한 표로 남깁니다','수업이 끝나면 종목마다 계획, 실제, 메모가 한 표로 남습니다. 수첩에서 옮긴 수업은 수첩 원문도 같이 보입니다. 지난번과 비교해 오름·내림·같음과 변화율(예: 레그프레스 -67%)을 보여 줍니다.',['계획과 실제','수첩 원문','지난번과 비교','부위별 세트 수'],'summary','짐노트 수업 기록지 화면')}
-  <section class="lw-card lw-cta lw-in"><h2>지난 기록 찾기는<br>짐노트가 합니다.</h2><p>가입 없이 \'먼저 둘러보기\'로 바로 써 볼 수 있습니다. 그동안 넣은 기록은 계정을 만들면 그대로 옮겨집니다.</p>
+    <small>일정에서 오늘 PT 확인 → 회원 기록부에서 지난 수업과 주의사항 확인 → AI 초안으로 수업 진행 → 마무리 기록이 다음 PT 초안으로</small></section>
+  ${card('feat','오늘 PT 초안','숫자마다<br>근거가 붙습니다','AI 에이전트가 종목마다 지난 기록을 읽고 오늘 할 세트의 무게·횟수를 채웁니다. 칸마다 어떤 기록과 어떤 연구를 근거로 했는지 함께 보여 주므로, 트레이너는 근거만 확인하고 바로 확정합니다. 오랜만에 오는 회원은 따로 알리고, 예상 수업 시간도 계산합니다.',['오늘 PT 초안','근거 보기','논문 기준','예상 시간'],'prep','짐노트 수업 준비 화면',true)}
+  <div class="lw-trio">${[['done','기록 앱과 다른 점','기록에서 끝나지 않고<br>다음 수업을 준비합니다','트레이너용 앱 대부분은 일지·일정·횟수 관리에서 끝납니다. 짐노트는 쌓인 기록으로 다음 수업의 무게·횟수까지 준비합니다.',['기록 → 오늘 초안']],
+    ['class','개인 운동 앱과 다른 점','회원 혼자가 아니라<br>트레이너가 씁니다','무게·횟수 추천은 지금까지 회원 혼자 쓰는 운동 앱에 있었습니다. 짐노트는 1:1 대면 수업에서 트레이너가 추천과 근거를 함께 봅니다.',['1:1 대면 수업','트레이너 확정']],
+    ['lock','근거를 보여 줍니다','계산식과 연구를<br>숨기지 않습니다','추천 숫자마다 계산식과 근거 연구를 보여 줍니다. 회복 %나 준비도 점수 하나로 회원의 몸 상태를 판단하지 않습니다.',['계산식 공개','연구 출처']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
+  ${card('','컨디션 반영','오늘 컨디션과 앞 세트로<br>남은 세트를 다시 맞춥니다','수업 전에 수면·피로·근육통·통증을 고르면 AI 비서가 그날 숫자를 조정합니다. 수업 중에는 앞 세트 결과를 보고 남은 세트를 다시 맞추고, 바뀐 숫자는 색으로 구분해 보여 줍니다.',['컨디션 4가지','남은 세트 다시 맞추기','바뀐 숫자 색 표시',"'그대로' 한 번"],'live','짐노트 수업 시작 화면')}
+  ${card('','회원 기록부','회원 한 명의 PT를<br>한 장에 정리합니다','첫 수업일, 총 수업 횟수, 회차, 마지막 수업이 며칠 전인지가 맨 위에 정리됩니다. 지난 수업은 종목마다 지난번 세트, 그 전과 비교, 다음 PT 계획을 표로 보여 줍니다.',['회차·마지막 수업','특이사항·확인할 것','그 전과 비교','다음 PT 계획'],'member','짐노트 회원 기록부 화면',true)}
+  ${card('','마무리','끝난 수업이<br>다음 PT 초안이 됩니다','수업이 끝나면 종목마다 계획·실제·메모가 한 표로 남고, 지난번과 비교한 오름·내림·같음이 정리됩니다. 이 기록이 그대로 다음 PT 초안의 근거가 됩니다.',['계획과 실제','수첩 원문','지난번과 비교','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
+  <section class="lw-card lw-cta lw-in"><h2>다음 PT 준비는<br>AI 비서에게 맡기세요.</h2><p>가입 없이 '먼저 둘러보기'로 바로 써 볼 수 있습니다. 그동안 넣은 기록은 계정을 만들면 그대로 옮겨집니다.</p>
     <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g" data-act="tryGuest">먼저 둘러보기</button></div>
     <div class="lw-ctakb">${kbIcon(180)}</div>${shot('today','짐노트 일정 화면',' lw-crop')}</section>
   <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 질문 7가지를 모았습니다.</p>
     <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${kbIcon(120)}</div></div>
     <div class="lw-fr">${LW_FAQ.map(([q,a])=>`<div class="lw-q lw-in"><button class="lw-qb" data-act="lwFaq" aria-expanded="false"><i></i>${q}</button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
-  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div><b>지난 수업 기록으로 오늘 무게·횟수를 채웁니다.</b><span>PT 트레이너 전용 회원 기록 앱</span>
+  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div><b>지난 PT를 읽고 오늘 운동을 짜 두는 AI 비서.</b><span>PT 트레이너를 위한 AI 비서</span>
     <button class="lw-pill w sm" data-act="goAuth" data-v="signup">시작하기</button><small>짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></div>
     <div class="lw-fcol"><b>메뉴</b><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div>
     <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">시작하기</button><button data-act="tryGuest">먼저 둘러보기</button></div></footer>
