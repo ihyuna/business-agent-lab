@@ -44,6 +44,8 @@ function render(o={}){
   document.getElementById('b-look').textContent=UI.look==='chart'?'디자인: 기록부':'디자인: 애플';
   document.getElementById('b-orient').textContent=UI.orient==='land'?'세로로 보기':'가로로 보기';
   document.getElementById('b-fit').textContent=UI.fit?'실제 크기':'창에 맞추기';
+  if(WEBAPP&&!!UI._lw!==(r.name==='landing')) fit();
+  if(typeof lwAfter==='function') lwAfter(app);
   if(typeof guideAfter==='function') guideAfter();
 }
 /* 창(시트)과 알림의 나타남·사라짐: 새로 열릴 때만 움직이고(다시 그릴 때마다 깜빡이지 않게),
@@ -239,6 +241,8 @@ const ACT={
   pickRtRole:d=>{UI.cur['rtr-'+d.mid]=d.v;render()},
   pickRtPer:d=>{UI.cur['rtp-'+d.mid]=d.v;render()},
   pickHist:d=>{UI.cur['hist-'+d.mid]=d.v;render()},
+  searchWord:d=>{const el=document.querySelector('#app [data-k="search"]');if(el)el.value=d.v;delete UI.draft.search;ACT.doSearch()},
+  searchBack:()=>{const sc=document.querySelector('#app .scroll[data-sk="main"]');if(sc)sc.scrollTop=0;const el=document.querySelector('#app [data-k="search"]');if(el){el.focus();el.select()}},
   doSearch:()=>{const q=fv('search').trim();UI.search=q;if(!q){UI.sr=null;render();return}
     const cond=searchParse(q,UI.route.mid);UI.sr={q,cond,busy:false};
     // 두 낱말 이상인 문장이고 AI를 쓸 수 있으면(웹앱 클라우드 계정) AI가 찾기 조건을 다시 만든다. 안 되면 기기 안 규칙 그대로
@@ -283,8 +287,11 @@ function fit(){
   if(document.body.classList.contains('full')){const o=innerWidth>=innerHeight?'land':'port';if(o!==UI.orient){UI.orient=o;render()}UI.fit=true}
   const st=document.getElementById('stage'),fr=document.getElementById('frame'),dev=document.getElementById('device');
   dev.classList.toggle('port',UI.orient==='port'); st.classList.toggle('actual',!UI.fit);
-  const W=(UI.orient==='land'?1080:810)+2,H=(UI.orient==='land'?810:1080)+2;
-  const sc=UI.fit?Math.min(st.clientWidth/W,st.clientHeight/H):1;
+  let W=(UI.orient==='land'?1080:810)+2,H=(UI.orient==='land'?810:1080)+2;
+  /* 소개 페이지는 아이패드 틀이 아니라 창 전체 폭으로 (D148): Woday처럼 1200·810 분기점이 창 크기를 따른다 */
+  const lw=WEBAPP&&UI.route&&UI.route.name==='landing'; UI._lw=lw; document.body.classList.toggle('lwon',lw);
+  if(lw){W=st.clientWidth;H=st.clientHeight;dev.style.width=W+'px';dev.style.height=H+'px'}else{dev.style.width='';dev.style.height=''}
+  const sc=lw?1:UI.fit?Math.min(st.clientWidth/W,st.clientHeight/H):1;
   fr.style.transform=`scale(${sc})`; fr.style.left=Math.max(0,(st.clientWidth-W*sc)/2)+'px'; fr.style.width=W+'px'; fr.style.height=H+'px';
 }
 function saveView(){try{localStorage.setItem(KEY+'-view',JSON.stringify({look:UI.look,theme:UI.theme,orient:UI.orient,fit:UI.fit,guide:{open:G.open,scene:G.scene,step:G.step}}))}catch(e){}}

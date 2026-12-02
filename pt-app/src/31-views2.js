@@ -31,7 +31,7 @@ function numIn(s,x,i,f,val,unit,cls){return `<span class="numwrap"><input class=
 function adjTag(s,x,i){const st=x.sets[i];if(!adjCls(st))return '';return `<button class="tag t-${st.adj.by} adjbtn" data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" title="바뀐 까닭">${ADJ_NAME[st.adj.by]} · 원래 ${esc(fwr(st.adj.from.w,st.adj.from.r,x.exId))} !</button>`}
 function timeBar(s){
   const T=timeState(s);
-  return `<div class="timebar${T.tight?' tight':''}" role="status"><span>지금 <b>${clockText(s,T.now)}</b></span><span>끝까지 남은 <b>${Math.max(0,Math.round(T.left))}분</b></span><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${T.tight?'<span><b>시간 빠듯</b></span>':''}<span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
+  return `<div class="timebar${T.tight?' tight':''}" role="status"><span>지금 <b>${clockText(s,T.now)}</b></span><span>끝까지 남은 <b>${Math.max(0,Math.round(T.left))}분</b></span><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${T.tight?'<span class="tb-warn"><b>시간 빠듯</b></span>':''}<span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
 }
 V.live=r=>{
   const s=SES(r.sid), m=M(s.memberId);
@@ -42,6 +42,7 @@ V.live=r=>{
   if(x){
     const e=EX(x.exId); const h=exHistory(m,x.exId,s.date,4); const ls=h.find(o=>o.s.templateId===s.templateId)||h[0]; const memo=m.exMemos[x.exId];
     const ri=rirIndex(x);
+    const nx=x.sets.findIndex(t=>!t.done); // D151: 채운 '그대로'는 다음에 할 세트 하나만
     const rows=x.sets.map((st,i)=>{
       const w=st.done?st.aw:st.pw, rp=st.done?st.ar:st.pr; const a=st.done?'':adjCls(st);
       const aw=a&&st.adj.from.w!==st.pw?a:'', ar=a&&String(st.adj.from.r)!==String(st.pr)?a:'';
@@ -52,7 +53,7 @@ V.live=r=>{
         <div>${numIn(s,x,i,'w',w,(e.unit||'')+(e.side?' 한쪽':''),(st.done?'':'plan ')+aw)}</div>
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
         <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
-        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},'primary',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
+        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
         ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
@@ -61,7 +62,7 @@ V.live=r=>{
       <div class="row small" style="margin:6px 0 2px">${ls?`<span class="muted">지난번</span><span>${md(ls.s.date)} <b>${esc(fsets(ls.x.sets,x.exId,'a'))}</b></span>`:''}${x.setting?`<span class="muted" style="margin-left:8px">세팅</span><span>${esc(x.setting)}</span>`:''}</div>
       ${memo&&memo.memo?`<div class="note-box" style="margin:4px 0">종목 메모 (${memo.date?md(memo.date):''}): ${esc(memo.memo)}</div>`:''}
       <div class="sets">${rows||''}</div>
-      <div class="row" style="margin-top:8px">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid},'small')}<span class="sp"></span>${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid},'small ghost')}</div>
+      <div class="splitbar">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid})}${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid})}</div>
       ${UI.open['exx-'+x.uid]?`<div class="row small" style="margin-top:6px"><span class="muted">세팅</span>${bIn('exSetting',x.setting,{sid:s.id,uid:x.uid},{w:190,ph:'예: 발판:1, 밴드o'})}${bIn('exNote',x.note,{sid:s.id,uid:x.uid},{grow:1,ph:'종목 메모 (다음 수업 준비에 다시 떠요)'})}</div>`:''}
       ${x.sets.some(st=>adjCls(st))?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`;
     nextLine=nxt?`<div class="next${allDone?' ready':''}" data-act="pickEx" data-sid="${s.id}" data-uid="${nxt.uid}"><span class="muted">다음</span> <b>${esc(EX(nxt.exId).name)}</b> <span class="small muted">${esc(fsets(nxt.sets,nxt.exId,'p'))}</span>${canDrop(s,nxt)?' <span class="tag bad">뺄 수 있음</span>':''}<span class="sp"></span>${allDone?'<span class="btn primary">다음 종목: '+esc(EX(nxt.exId).name)+' ›</span>':'<span class="faint">›</span>'}</div>`
@@ -345,13 +346,24 @@ V.search=r=>{
   const ex=res.filter(o=>o.k!=='similar'), sim=res.filter(o=>o.k==='similar');
   const m=r.mid?M(r.mid):null;
   const how=!c?'':sr&&sr.busy?'<span class="tiny muted">AI가 문장을 읽는 중이에요…</span>':c.how==='ai'?`<span class="tiny muted">AI가 문장을 찾기 조건으로 바꿨어요${c.said?': '+esc(c.said):''}. 회원 이름과 기록은 AI에 보내지 않았어요.</span>`:`<span class="tiny muted">${sr&&sr.aiFail?'AI에 닿지 않아 ':''}기기 안에서 문장을 읽었어요.</span>`;
+  /* D152 (디자인 규칙 1): 제목과 검색창을 가운데 세로로 묶고(최대 540, 높이 52), 바로 아래 추천어는 밑줄 글자 버튼(누르면 바로 찾기).
+     추천어는 실제 기록에서만 고른다: 가장 최근 수업 회원, 그 회원 + 지난달, 가장 많이 한 종목, 열린 주의사항 부위 */
+  const sugg=(()=>{const done=S.sessions.filter(x=>x.status==='completed'&&(!m||x.memberId===m.id)).sort((a,b)=>a.date<b.date?1:-1);const out=[];
+    const lm=done[0]?M(done[0].memberId):null;if(lm&&!m){out.push(lm.code);out.push(lm.code+' 지난달')}else if(m)out.push('지난달');
+    const cnt={};for(const x of done)for(const e of x.exercises)if(e.status==='done')cnt[e.exId]=(cnt[e.exId]||0)+1;
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top)out.push(EX(top[0]).name);
+    const cp=(m?[m]:S.members).flatMap(mm=>openCautions(mm).map(cc=>cc.part)).find(Boolean);if(cp)out.push(cp);
+    return [...new Set(out)].slice(0,4)})();
+  const box=`<div class="sx-box"><input data-on="search" data-k="search" value="${esc(UI.search)}" placeholder="회원, 기간, 종목, 메모로 찾기" aria-label="검색어">${btn('찾기','doSearch',null,'primary')}</div>`;
+  const suggHTML=sugg.length?`<div class="sx-sugg"><span>추천</span>${sugg.map(w=>`<button class="sx-w" data-act="searchWord" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'';
   return topBar((m?esc(m.code)+' ':'')+'검색','')+
-   `<div class="scroll" data-sk="main"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><input data-on="search" data-k="search" value="${esc(UI.search)}" placeholder="예: ${esc(S.members[0]?.code||'김서연')} 지난달 벤치프레스 · 무릎 · 발판" style="flex:1">${btn('찾기','doSearch',null,'primary')}</div>
+   `<div class="scroll" data-sk="main"><div class="sx-head${c?' on':''}">${c?'':`<h1 class="sx-t">${m?esc(m.code)+' 기록 검색':'기록 검색'}</h1>`}${box}${suggHTML}</div>
     ${c?`<div class="sq-row"><span class="small" style="font-weight:700">알아들은 조건</span>${condChips(c)||'<span class="tiny muted">회원·기간·종목을 찾지 못했어요</span>'}</div><div style="margin:2px 0 8px">${how}</div>
-    <div class="small muted" style="margin-bottom:6px">${res.length?`${ex.length}건${sim.length?` · 다른 이름으로 적힌 비슷한 종목 ${sim.length}건`:''}`:''}</div>
+    <div class="fcount">${res.length?`검색 결과 <b>${ex.length}</b>건${sim.length?` · 다른 이름으로 적힌 비슷한 종목 ${sim.length}건`:''}`:''}</div>
     ${ex.length?`<div class="card"><div class="list">${ex.slice(0,80).map(row).join('')}</div></div>`:''}
     ${sim.length?`<div class="small" style="margin:12px 2px 4px"><b>다른 이름으로 적힌 비슷한 종목</b></div><div class="card"><div class="list">${sim.slice(0,80).map(row).join('')}</div></div>`:''}
-    ${!res.length&&!(sr&&sr.busy)?'<div class="empty">찾은 기록이 없어요. 회원 이름, 기간, 종목 이름을 바꿔서 다시 찾아보세요.</div>':''}`
+    ${!res.length&&!(sr&&sr.busy)?'<div class="empty">찾은 기록이 없어요. 회원 이름, 기간, 종목 이름을 바꿔서 다시 찾아보세요.</div>':''}
+    ${res.length>5?'<button class="sx-back" data-act="searchBack">검색으로 돌아가기 ↑</button>':''}`
     :''}</div>`;
 };
 

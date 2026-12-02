@@ -1,0 +1,78 @@
+/* ===== D151 (2026-12-02 이현아: 전문가 피드백 전·후 사진 두 장) 장식 줄이기 =====
+   분석: /mnt/project-files/jimnote/디자인-정리-피드백/01-전후-분석.md
+   P1 채운 강한 색은 구역마다 하나(주 행동)만   P2 고르는 필터는 글자 + 밑줄
+   P3 상태 표시는 연한 바탕 + 같은 계열 진한 글자, 테두리 없음   P4 회색 판 대신 흰 바탕 + 가는 선
+   P5 보조 숫자는 작은 회색   P6 반복 버튼은 채우지 않고 선으로 나눈 칸   P7 '더 보기'는 목록 끝 가운데 연회색 알약
+   두 디자인(기록부·애플)과 다크 모드에 같이 쓴다. 색은 변수만 쓴다 */
+
+/* P2 필터 = 글자 탭 */
+#device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]){
+  border:0!important;background:transparent!important;color:var(--muted)!important;border-radius:0!important;
+  padding:4px 1px 5px!important;margin:0 10px 0 0;font-weight:500;box-shadow:inset 0 -2px 0 transparent;transform:none!important}
+#device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]).on{
+  color:var(--ink)!important;font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+#device #app .ftabs{display:flex;flex-wrap:wrap;gap:0;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+
+/* P1·P3 고르는 버튼(컨디션, 이유, 역할 등): 고른 것은 꽉 채우지 않고 연한 바탕 + 진한 글자 */
+#device #app .chip.on:not([data-act="recentTab"]):not([data-act="pickHist"]):not([data-act="pickTpl"]):not([data-act="exPart"]):not([data-act="pickRt"]):not([data-act="pickRtPer"]):not([data-act="pickRtRole"]):not([data-act="pickShow"]):not([data-act="musRange"]){
+  background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important;font-weight:700}
+
+/* P3 상태 표시: 테두리 없는 연한 알약 */
+#device #app .tag{border:0!important;background:color-mix(in srgb,var(--muted) 13%,transparent);color:var(--muted);opacity:1;border-radius:999px;padding:1px 8px;font-weight:600;letter-spacing:0}
+#device #app .tag.warn,#device #app .tag.t-규칙,#device #app .tag.t-무게{background:var(--warn-soft);color:var(--warn)}
+#device #app .tag.bad{background:var(--bad-soft);color:var(--bad)}
+#device #app .tag.good,#device #app .tag.t-목표{background:var(--good-soft);color:var(--good)}
+#device #app .tag.t-고침{background:var(--accent-soft);color:var(--accent)}
+#device #app .tag.t-cond{background:var(--cond-soft);color:var(--cond)}
+#device #app .tag.t-live{background:var(--live-soft);color:var(--live)}
+#device #app .pill{border:0!important;border-radius:999px;padding:1px 8px}
+
+/* P4·P5 최근 수업 기록: 회색 칸 대신 흰 바탕 + 가는 선 */
+#device #app .recent .ri,#device #app .recent .ri.fin{background:transparent;border-radius:0;margin:0;padding:8px 2px;border-bottom:1px solid var(--line)}
+#device #app .recent .dhd{margin-top:8px}
+
+/* P7 '전체 보기'는 목록 끝 가운데 연회색 알약 */
+#device #app .pl-right .recent-all{display:table;width:auto;margin:12px auto 2px;background:var(--soft);border:0;border-radius:999px;color:var(--ink);font-weight:600;padding:6px 16px}
+
+/* P1 수업 중: 채운 '그대로'는 다음에 할 세트 하나만, 나머지는 선만 */
+#device #app .btn.quiet{background:transparent;border-color:var(--line);color:var(--ink);font-weight:500}
+/* P6 세트 추가 · 종목 메모 = 위 가는 선 + 가운데 세로선으로 나눈 두 칸 */
+#device #app .splitbar{display:flex;margin-top:10px;border-top:1px solid var(--line)}
+#device #app .splitbar .btn{flex:1;justify-content:center;text-align:center;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink);padding:10px 8px;font-weight:500}
+#device #app .splitbar .btn+.btn{border-left:1px solid var(--line)!important}
+
+/* P1 시간 빠듯: 줄 전체를 빨갛게 칠하지 않고 '시간 빠듯'만 빨간 글자 */
+#device #app .timebar.tight{background:var(--soft);color:var(--ink)}
+#device.apple #app .timebar.tight{background:var(--panel)}
+#device #app .timebar .tb-warn{color:var(--bad)}
+
+/* ===== D152 (2026-12-02 16:02 이현아가 보낸 '디자인 규칙') =====
+   분석: /mnt/project-files/jimnote/디자인-정리-피드백/02-디자인-규칙-적용.md. 색·글꼴은 짐노트 것(진청록, 지금 글꼴) */
+/* 2장: 선택 탭 = 진한 글자 + 3px 밑줄 (색을 못 구별해도 선으로 보임) */
+#device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]).on{box-shadow:inset 0 -3px 0 var(--accent)}
+/* 2장: 탭이 넘치면 글자를 줄이지 않고 탭 줄만 가로로 스크롤 */
+#device #app .ftabs,#device #app .ftabs-row{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center}
+#device #app .ftabs::-webkit-scrollbar,#device #app .ftabs-row::-webkit-scrollbar{display:none}
+#device #app .ftabs-row{gap:0;margin:2px 0 0;border-bottom:1px solid var(--line)}
+#device #app .ftabs .chip,#device #app .ftabs-row .chip{flex:none}
+/* 2장: 목록 바로 위에 고른 분류와 결과 수 */
+#device #app .fcount{font-size:12px;color:var(--muted);margin:8px 0 2px;white-space:nowrap}
+#device #app .fcount b{color:var(--ink);font-weight:700}
+#device #app .ftabs .fcount{margin:0 0 0 auto;padding-left:12px}
+/* 1장: 검색 = 제목과 검색창을 가운데 세로로, 검색창 최대 540 · 높이 52, 바로 아래 추천어(밑줄 글자) */
+#device #app .sx-head{display:flex;flex-direction:column;align-items:center;gap:14px;padding:64px 16px 28px}
+#device #app .sx-head.on{padding:6px 16px 16px}
+#device #app .sx-t{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.2;text-align:center}
+#device #app .sx-box{display:flex;gap:8px;width:100%;max-width:540px}
+#device #app .sx-box input{flex:1;min-width:0;height:52px;box-sizing:border-box;font-size:16px;padding:0 16px;border-radius:12px}
+#device #app .sx-box .btn{height:52px;padding:0 22px;border-radius:12px;font-size:15px}
+#device #app .sx-sugg{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13.5px}
+#device #app .sx-sugg>span{color:var(--faint)}
+#device #app .sx-w{background:none;border:0;padding:2px 0;color:var(--ink);font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2,var(--line));text-underline-offset:4px}
+#device #app .sx-w:hover{text-decoration-color:var(--accent)}
+/* 1장: 긴 목록 끝 가운데 '검색으로 돌아가기' (누르면 위로 + 검색창 초점) */
+#device #app .sx-back{display:table;margin:18px auto 10px;background:var(--soft);border:0;border-radius:999px;color:var(--ink);font-weight:600;padding:8px 18px;cursor:pointer;font:inherit;font-weight:600}
+/* 선택값과 기호: 값은 왼쪽, 펼침 화살표는 오른쪽 끝 */
+#device #app .btn.expick{display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
+/* 5장: 오류는 문제 칸 바로 붉은 테두리 + 바로 밑 문구 */
+.lg-f.bad input{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}

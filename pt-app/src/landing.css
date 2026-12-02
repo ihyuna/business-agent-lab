@@ -1,0 +1,164 @@
+/* 소개 페이지 (D148): Woday(woday.app) 2026-12-02 실측값을 따른다.
+   검은 바탕, 폭 1200·모서리 60·안쪽 60 흰 카드, 카드 사이 60, 바깥 30, 작은 카드 모서리 40, 칩 #F5F5F5 알약,
+   버튼 높이 52(작은 것 40)·모서리 30, 그림자·테두리 없음. 분기점 1200 / 810 (Woday와 같음).
+   짐노트와 다른 점(일부러): 글꼴은 앱 글꼴, 큰 버튼은 키컬러 진청록(D118), 캐릭터 대신 짐노트 케틀벨 */
+body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!important}body.lwon #device{border:0!important;border-radius:0!important;box-shadow:none!important}
+#app .lw.scroll{background:#000!important;padding:0!important;color:#000;container-type:inline-size;scroll-behavior:auto}
+.lw{--lw-w:1200px;--lw-pad:60px;--lw-r:60px;--lw-g:60px;--lw-out:30px;--lw-grey:#666;--lw-mute:#757575;--lw-chip:#f5f5f5;--lw-key:#0b7a80;font-family:var(--font)}
+.lw button{font-family:inherit}
+.lw h1,.lw h2,.lw h3,.lw p{margin:0}
+/* 위 줄: 높이 80, 검정, 안쪽 폭 1200 */
+.lw-top{position:sticky;top:0;z-index:5;background:#000}
+.lw-bar{display:flex;align-items:center;gap:20px;height:80px;max-width:var(--lw-w);margin:0 auto;padding:0 var(--lw-out);box-sizing:content-box}
+.lw-brand{display:flex;align-items:center;gap:10px;color:#fff}.lw-brand b{font-size:20px;font-weight:700;letter-spacing:-.04em}.lw-brand .kbicon{display:block;border-radius:10px}
+.lw-nav{display:flex;gap:20px;margin-left:auto;margin-right:auto}
+.lw-nav button,.lw-link{border:0;background:none;padding:0;color:#fff;font-size:16px;font-weight:400;line-height:24px;cursor:pointer}
+.lw-nav button:hover,.lw-link:hover,.lw-fcol button:hover{color:rgba(255,255,255,.8)}
+.lw-bar .sp{display:none}
+.lw-burger{display:none;width:40px;height:40px;border:0;background:none;cursor:pointer;position:relative;margin-left:auto}
+.lw-burger i{position:absolute;left:10px;right:10px;height:2px;background:#fff;border-radius:1px;transition:transform .2s}
+.lw-burger i:first-child{top:15px}.lw-burger i:last-child{top:23px}
+.lw-top.open .lw-burger i:first-child{transform:translateY(4px) rotate(45deg)}.lw-top.open .lw-burger i:last-child{transform:translateY(-4px) rotate(-45deg)}
+.lw-drop{display:none}
+/* 버튼: 알약 52 / 작은 것 40, hover 때 배경 80% (0.3초) */
+.lw-pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 20px;border:0;border-radius:30px;background:var(--lw-key);color:#fff;font-size:16px;font-weight:600;line-height:22.4px;cursor:pointer;transition:background-color .3s ease-out}
+.lw-pill:hover{background:rgba(11,122,128,.8)}
+.lw-pill.sm{height:40px;padding:0 15px;font-size:14px}
+.lw-pill.w{background:#fff;color:#000}.lw-pill.w:hover{background:rgba(255,255,255,.8)}
+.lw-pill.g{background:var(--lw-chip);color:#000}.lw-pill.g:hover{background:rgba(245,245,245,.8)}
+.lw-pill.d{background:rgba(255,255,255,.1);color:#fff}.lw-pill.d:hover{background:rgba(255,255,255,.2)}
+.lw-pill:focus-visible,.lw-qb:focus-visible,.lw-nav button:focus-visible,.lw-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lw-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* 카드 */
+.lw-card{position:relative;max-width:var(--lw-w);margin:0 auto var(--lw-g);padding:var(--lw-pad);box-sizing:border-box;background:#fff;border-radius:var(--lw-r);overflow:hidden;display:flex;flex-direction:column;gap:40px}
+.lw>.lw-card,.lw>.lw-band,.lw>.lw-trio,.lw>.lw-faq{width:calc(100% - var(--lw-out)*2)}
+.lw-eye{font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.02em;color:var(--lw-grey)}
+.lw-card h2{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-.04em}
+.lw-txt p,.lw-hero p,.lw-cta p{font-size:20px;line-height:32px;color:var(--lw-mute)}
+.lw-txt{display:flex;flex-direction:column;gap:16px;max-width:720px}
+.lw-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.lw-chips span{height:38px;box-sizing:border-box;padding:8px 16px;border-radius:120px;background:var(--lw-chip);color:var(--lw-grey);font-size:16px;font-weight:600;line-height:22px;letter-spacing:-.02em}
+/* 제품 화면: 짐노트 실제 화면을 검은 틀에 넣는다. 카드 끝에서 잘림 */
+.lw-shot{background:#111;padding:10px;border-radius:24px;box-sizing:border-box;width:100%;max-width:1000px;align-self:center;flex:none}
+.lw-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;background:#f3f6fb}
+.lw-crop{border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0;aspect-ratio:1000/560;overflow:hidden}
+.lw-crop img{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.lw-card.row{display:grid;grid-template-columns:400px 1000px;align-items:start;padding-right:0}
+.lw-card.row .lw-shot{align-self:start}
+/* 첫 카드: 위 60, 옆 30, 아래 0, 가운데 정렬 */
+.lw-hero{align-items:center;text-align:center;padding:60px 30px 0;gap:20px;margin-top:0}
+.lw-hero .kbicon{display:block;border-radius:20px}
+.lw-hero h1{font-size:72px;font-weight:700;line-height:1.12;letter-spacing:-.04em;color:#000;margin:6px 0 4px}
+.lw-hero p{max-width:740px}
+.lw-btns,.lw-hero .lw-btns{margin-top:12px}
+.lw-notes{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:14px;line-height:22.4px;color:var(--lw-mute);margin:20px 0 30px}
+/* 검은 띠: 케틀벨 + 흰 30px 문장 + 흰 칸 */
+.lw-band{max-width:var(--lw-w);margin:0 auto var(--lw-g);padding:80px var(--lw-out) 40px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center;color:#fff}
+.lw-band .kbicon{display:block;border-radius:20px}
+.lw-band h3{font-size:30px;font-weight:700;line-height:42px;letter-spacing:-.04em}
+.lw-tiles{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+.lw-tiles>div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lw-tiles i{display:grid;place-items:center;width:80px;height:80px;border-radius:20px;background:#fff}
+.lw-tiles svg,.lw-ict svg{width:40px;height:40px;fill:none;stroke:#000;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lw-tiles span{font-size:16px;font-weight:600;line-height:22.4px;letter-spacing:-.02em}
+.lw-band small{font-size:14px;line-height:22.4px;color:var(--lw-mute);max-width:640px}
+/* 작은 카드 3개: 모서리 40, 안쪽 40, 사이 20 */
+.lw-trio{max-width:var(--lw-w);margin:0 auto var(--lw-g);display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lw-sm{background:#fff;border-radius:40px;padding:40px;display:flex;flex-direction:column;gap:24px}
+.lw-ict{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--lw-chip)}
+.lw-ict svg{width:28px;height:28px}
+.lw-sm .lw-eye{font-size:16px;line-height:22px;margin-bottom:-12px}
+.lw-sm h3{font-size:30px;font-weight:700;line-height:42px;letter-spacing:-.04em}
+.lw-sm p{font-size:16px;line-height:26px;color:var(--lw-mute)}
+.lw-sm .lw-chips{margin-top:auto}
+/* 마지막 권유 카드: 가운데, 케틀벨 위로 화면이 겹침 */
+.lw-cta{align-items:center;text-align:center;padding-bottom:0;gap:20px}
+.lw-cta h2{margin-top:0}
+.lw-ctakb{margin:20px 0 -70px;position:relative;z-index:0}.lw-ctakb .kbicon{display:block;border-radius:40px}
+.lw-cta .lw-shot{position:relative;z-index:1}
+/* 자주 묻는 질문: 왼쪽 제목, 오른쪽 줄 (줄 폭 500, 모서리 20, 흰색 5% → 열면 10%, + 가 45° 돌아 ×) */
+.lw-faq{max-width:var(--lw-w);margin:0 auto;padding:100px;box-sizing:border-box;display:flex;gap:60px}
+.lw-fl{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:20px;color:#fff}
+.lw-fl h2{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-.04em}
+.lw-fl p{font-size:18px;line-height:28px;color:var(--lw-mute);max-width:320px}
+.lw-fkb{margin-top:10px}.lw-fkb .kbicon{display:block;border-radius:28px}
+.lw-fr{width:500px;flex:none;display:flex;flex-direction:column;gap:20px}
+.lw-q{background:rgba(255,255,255,.05);border-radius:20px;transition:background-color .55s cubic-bezier(.22,1,.36,1)}
+.lw-q.open{background:rgba(255,255,255,.1)}
+.lw-qb{display:block;width:100%;border:0;background:none;text-align:left;color:#fff;font-size:18px;font-weight:700;line-height:25.2px;letter-spacing:-.04em;padding:20px 20px 20px 60px;position:relative;cursor:pointer}
+.lw-qb i{position:absolute;left:20px;top:24px;width:16px;height:16px;transition:transform .55s cubic-bezier(.22,1,.36,1);opacity:.6}
+.lw-qb i::before,.lw-qb i::after{content:'';position:absolute;background:#fff;border-radius:1px}
+.lw-qb i::before{left:7px;top:0;width:2px;height:16px}.lw-qb i::after{left:0;top:7px;width:16px;height:2px}
+.lw-q.open .lw-qb i{transform:rotate(45deg);opacity:1}
+.lw-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1)}
+.lw-a>div{overflow:hidden}
+.lw-a p{padding:0 20px 20px 60px;font-size:16px;line-height:25px;color:rgba(255,255,255,.6)}
+.lw-q.open .lw-a{grid-template-rows:1fr}
+/* 아래 */
+.lw-foot{max-width:var(--lw-w);margin:0 auto;padding:100px 40px 60px;box-sizing:border-box;display:flex;gap:40px;color:#fff}
+.lw-fbrand{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lw-fbrand>b{font-size:18px;font-weight:700;letter-spacing:-.03em;margin-top:8px}
+.lw-fbrand>span{font-size:14px;color:rgba(255,255,255,.6)}
+.lw-fbrand small{font-size:13px;color:rgba(255,255,255,.4);margin-top:12px}
+.lw-fbrand .lw-pill{margin-top:4px}
+.lw-fcol{width:160px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lw-fcol b{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.lw-fcol button{border:0;background:none;padding:0;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer}
+/* 나타남: 아래 30px에서 투명도 0 → 1, 약 1초 (Woday 실측: 250ms 50%, 450ms 83%, 700ms 97%) */
+.lw-in{opacity:0;transform:translateY(30px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.lw-in.on{opacity:1;transform:none;transition-delay:.12s}
+/* 첫 화면 차례 (Woday 실측: 제목 → +100 설명 → +250 버튼 → +300 아이콘·작은 제목 → +400 안내, 각 0.8초. 아이콘·작은 제목은 위에서) */
+.lw-h{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.lw-h0,.lw-h1{transform:translateY(-30px)}
+.lw.ready .lw-h{opacity:1;transform:none}
+.lw.ready .lw-h3{transition-delay:.1s}.lw.ready .lw-h4{transition-delay:.25s}.lw.ready .lw-h0,.lw.ready .lw-h1{transition-delay:.3s}.lw.ready .lw-h5{transition-delay:.4s}.lw.ready .lw-h6{transition-delay:.5s}
+/* 일부러 다름: Woday는 첫 카드 제품 화면도 스크롤해야 나오지만, 아이패드 첫 화면이 비어 보여 첫 차례에 넣음 */
+@media (prefers-reduced-motion:reduce){.lw-in,.lw-h{opacity:1!important;transform:none!important;transition:none!important}.lw-a,.lw-q,.lw-qb i{transition:none}}
+/* 태블릿 810~1199 (아이패드 가로 1080·세로 810) */
+@container (max-width:1199px){
+  .lw{--lw-pad:40px}
+  .lw-nav,.lw-bar>.lw-link,.lw-bar>.lw-pill{display:none}
+  .lw-burger{display:block}
+  .lw-top.open .lw-drop{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 20px 24px}
+  .lw-drop .lw-nav{display:flex;flex-direction:column;align-items:center;gap:22px;margin:10px 0}
+  .lw-drop .lw-nav button{font-size:18px}
+  .lw-drop .lw-pill{width:100%;max-width:560px}
+  .lw-hero{padding:60px 30px 0}
+  .lw-hero h1{font-size:56px}
+  .lw-card h2,.lw-fl h2{font-size:44px}
+  .lw-txt p,.lw-hero p,.lw-cta p{font-size:18px;line-height:28.8px}
+  .lw-card.row{display:flex;padding-right:var(--lw-pad)}
+  .lw-trio{grid-template-columns:1fr}
+  .lw-faq{flex-direction:column;padding:60px var(--lw-out)}
+  .lw-fr{width:100%}
+  .lw-foot{flex-wrap:wrap;padding:60px var(--lw-out) 40px}.lw-fbrand{flex-basis:100%}
+}
+/* 폰 ≤809 */
+@container (max-width:809px){
+  .lw{--lw-r:30px;--lw-pad:30px 24px;--lw-out:16px;--lw-g:40px}
+  .lw-hero{padding:40px 20px 0}
+  .lw-hero h1{font-size:36px}
+  .lw-card h2,.lw-fl h2{font-size:32px}
+  .lw-txt p,.lw-hero p,.lw-cta p{font-size:17px;line-height:27.2px}
+  .lw-notes{flex-direction:column;gap:6px}
+  .lw-band h3{font-size:24px;line-height:34px}
+  .lw-tiles{gap:12px;flex-wrap:nowrap}.lw-tiles i{width:60px;height:60px;border-radius:16px}.lw-tiles svg{width:30px;height:30px}.lw-tiles span{font-size:14px}
+  .lw-sm{padding:30px 24px;border-radius:30px}.lw-sm h3{font-size:26px;line-height:36px}
+  .lw-shot{padding:6px;border-radius:16px}.lw-shot img{border-radius:10px}
+  .lw-fcol{width:auto;flex:1}
+  .lw-ctakb .kbicon{width:120px;height:120px}
+  .lw-card.row{padding-right:24px}
+}
+/* D151 전문가 피드백 전·후 사진: 카드 위 작은 제목은 상태 알약처럼(P3 연한 바탕 + 진한 같은 계열 글자), 아이콘 회색 판은 없앰(P4) */
+.lw-card .lw-txt>.lw-eye,.lw-sm>.lw-eye{display:inline-flex;align-self:flex-start;width:max-content;height:32px;align-items:center;padding:0 14px;border-radius:999px;background:rgba(11,122,128,.08);color:var(--lw-key);font-size:15px;line-height:20px;letter-spacing:-.01em}
+.lw-ict{width:auto;height:auto;background:none;border-radius:0;place-items:start;justify-self:start}
+.lw-ict svg{width:36px;height:36px}
+/* D152 디자인 규칙 4·6장: 390·320 폭 확인. 한국어는 낱말 단위로 줄바꿈, 359 이하에서는 바깥 여백과 큰 제목을 먼저 줄임 */
+.lw h1,.lw h2,.lw h3,.lw p,.lw-eye{word-break:keep-all;overflow-wrap:anywhere}
+@container (max-width:359px){
+  .lw{--lw-out:10px}
+  .lw-hero{padding:32px 14px 0}
+  .lw-hero h1{font-size:30px}
+  .lw-card h2,.lw-fl h2{font-size:27px}
+  .lw-txt p,.lw-hero p,.lw-cta p{font-size:16px;line-height:25.6px}
+}

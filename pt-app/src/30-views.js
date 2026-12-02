@@ -152,7 +152,7 @@ V.today=()=>{
        <div class="tl" style="height:${(h1-h0)*HH+10}px">${grid}${blocks}</div>
        ${list.length?'':''}</div>
      <div class="pl-right"><div class="pl-colhd">최근 30일 수업 현황</div>${stat}
-       <div class="pl-sec recent-hd">최근 수업 기록</div><div class="recent-sec"><div class="row" style="gap:4px;margin:2px 0 2px">${tabs}</div><div class="recent">${recHTML}</div>
+       <div class="pl-sec recent-hd">최근 수업 기록</div><div class="recent-sec"><div class="ftabs-row">${tabs}</div><div class="fcount">${({all:'전체',done:'완료',cx:'취소·미출석',moved:'옮김'})[tab]} <b>${allRec.length}</b>건</div><div class="recent">${recHTML}</div>
        ${allRec.length>10?`<button class="btn small ghost recent-all" data-act="toggle" data-t="recentAll">${recAll?'접기 ▴':`전체 수업 기록 보기 · ${allRec.length}건 ▾`}</button>`:''}</div></div>
    </div>`+tabBar('today');
 };
