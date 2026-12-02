@@ -1,0 +1,15 @@
+{
+ "stats": {
+  "reply": 570,
+  "req": 307,
+  "decide": 28,
+  "photo": 167,
+  "pr": 81
+ },
+ "skipped": [
+  [
+   "/mnt/project-files/jimnote/상세페이지-woday/evidence/W02/전체-1440.png",
+   "excluded (실제 수첩 사진 또는 남의 사이트·사진)"
+  ]
+ ]
+}
