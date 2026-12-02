@@ -346,13 +346,24 @@ V.search=r=>{
   const ex=res.filter(o=>o.k!=='similar'), sim=res.filter(o=>o.k==='similar');
   const m=r.mid?M(r.mid):null;
   const how=!c?'':sr&&sr.busy?'<span class="tiny muted">AI가 문장을 읽는 중이에요…</span>':c.how==='ai'?`<span class="tiny muted">AI가 문장을 찾기 조건으로 바꿨어요${c.said?': '+esc(c.said):''}. 회원 이름과 기록은 AI에 보내지 않았어요.</span>`:`<span class="tiny muted">${sr&&sr.aiFail?'AI에 닿지 않아 ':''}기기 안에서 문장을 읽었어요.</span>`;
+  /* D152 (디자인 규칙 1): 제목과 검색창을 가운데 세로로 묶고(최대 540, 높이 52), 바로 아래 추천어는 밑줄 글자 버튼(누르면 바로 찾기).
+     추천어는 실제 기록에서만 고른다: 가장 최근 수업 회원, 그 회원 + 지난달, 가장 많이 한 종목, 열린 주의사항 부위 */
+  const sugg=(()=>{const done=S.sessions.filter(x=>x.status==='completed'&&(!m||x.memberId===m.id)).sort((a,b)=>a.date<b.date?1:-1);const out=[];
+    const lm=done[0]?M(done[0].memberId):null;if(lm&&!m){out.push(lm.code);out.push(lm.code+' 지난달')}else if(m)out.push('지난달');
+    const cnt={};for(const x of done)for(const e of x.exercises)if(e.status==='done')cnt[e.exId]=(cnt[e.exId]||0)+1;
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top)out.push(EX(top[0]).name);
+    const cp=(m?[m]:S.members).flatMap(mm=>openCautions(mm).map(cc=>cc.part)).find(Boolean);if(cp)out.push(cp);
+    return [...new Set(out)].slice(0,4)})();
+  const box=`<div class="sx-box"><input data-on="search" data-k="search" value="${esc(UI.search)}" placeholder="회원, 기간, 종목, 메모로 찾기" aria-label="검색어">${btn('찾기','doSearch',null,'primary')}</div>`;
+  const suggHTML=sugg.length?`<div class="sx-sugg"><span>추천</span>${sugg.map(w=>`<button class="sx-w" data-act="searchWord" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'';
   return topBar((m?esc(m.code)+' ':'')+'검색','')+
-   `<div class="scroll" data-sk="main"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><input data-on="search" data-k="search" value="${esc(UI.search)}" placeholder="예: ${esc(S.members[0]?.code||'김서연')} 지난달 벤치프레스 · 무릎 · 발판" style="flex:1">${btn('찾기','doSearch',null,'primary')}</div>
+   `<div class="scroll" data-sk="main"><div class="sx-head${c?' on':''}">${c?'':`<h1 class="sx-t">${m?esc(m.code)+' 기록 검색':'기록 검색'}</h1>`}${box}${suggHTML}</div>
     ${c?`<div class="sq-row"><span class="small" style="font-weight:700">알아들은 조건</span>${condChips(c)||'<span class="tiny muted">회원·기간·종목을 찾지 못했어요</span>'}</div><div style="margin:2px 0 8px">${how}</div>
-    <div class="small muted" style="margin-bottom:6px">${res.length?`${ex.length}건${sim.length?` · 다른 이름으로 적힌 비슷한 종목 ${sim.length}건`:''}`:''}</div>
+    <div class="fcount">${res.length?`검색 결과 <b>${ex.length}</b>건${sim.length?` · 다른 이름으로 적힌 비슷한 종목 ${sim.length}건`:''}`:''}</div>
     ${ex.length?`<div class="card"><div class="list">${ex.slice(0,80).map(row).join('')}</div></div>`:''}
     ${sim.length?`<div class="small" style="margin:12px 2px 4px"><b>다른 이름으로 적힌 비슷한 종목</b></div><div class="card"><div class="list">${sim.slice(0,80).map(row).join('')}</div></div>`:''}
-    ${!res.length&&!(sr&&sr.busy)?'<div class="empty">찾은 기록이 없어요. 회원 이름, 기간, 종목 이름을 바꿔서 다시 찾아보세요.</div>':''}`
+    ${!res.length&&!(sr&&sr.busy)?'<div class="empty">찾은 기록이 없어요. 회원 이름, 기간, 종목 이름을 바꿔서 다시 찾아보세요.</div>':''}
+    ${res.length>5?'<button class="sx-back" data-act="searchBack">검색으로 돌아가기 ↑</button>':''}`
     :''}</div>`;
 };
 

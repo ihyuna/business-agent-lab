@@ -241,6 +241,8 @@ const ACT={
   pickRtRole:d=>{UI.cur['rtr-'+d.mid]=d.v;render()},
   pickRtPer:d=>{UI.cur['rtp-'+d.mid]=d.v;render()},
   pickHist:d=>{UI.cur['hist-'+d.mid]=d.v;render()},
+  searchWord:d=>{const el=document.querySelector('#app [data-k="search"]');if(el)el.value=d.v;delete UI.draft.search;ACT.doSearch()},
+  searchBack:()=>{const sc=document.querySelector('#app .scroll[data-sk="main"]');if(sc)sc.scrollTop=0;const el=document.querySelector('#app [data-k="search"]');if(el){el.focus();el.select()}},
   doSearch:()=>{const q=fv('search').trim();UI.search=q;if(!q){UI.sr=null;render();return}
     const cond=searchParse(q,UI.route.mid);UI.sr={q,cond,busy:false};
     // 두 낱말 이상인 문장이고 AI를 쓸 수 있으면(웹앱 클라우드 계정) AI가 찾기 조건을 다시 만든다. 안 되면 기기 안 규칙 그대로

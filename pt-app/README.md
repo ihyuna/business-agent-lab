@@ -117,3 +117,7 @@ node test/web.js     # 이 기기 계정 + 가짜 Supabase로 가입·처음 설
 ## 장식 줄이기 (D151)
 
 `src/refine.css`가 두 디자인(기록부·애플)과 다크 모드에 공통으로 붙는다(build.sh에서 dark.css 다음). 필터는 글자+밑줄, 상태는 연한 알약, 채운 색은 구역마다 하나. 모든 화면 찍기: `node test/tour.js <폴더> [chart|emr] [light|dark]`.
+
+## 디자인 규칙 적용 (D152)
+
+검색 화면은 제목·검색창 가운데(`.sx-head`), 추천어는 실제 기록에서 고른 밑줄 글자(`searchWord`), 긴 결과 끝 '검색으로 돌아가기'(`searchBack`). 탭 줄은 넘치면 가로 스크롤, 고른 분류와 건수는 `.fcount`. 오류 칸은 `.lg-f.bad`. CSS는 `src/refine.css`와 `src/landing.css` 끝 D152 블록.

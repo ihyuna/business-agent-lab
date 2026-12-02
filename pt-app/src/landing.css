@@ -153,3 +153,12 @@ body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!importan
 .lw-card .lw-txt>.lw-eye,.lw-sm>.lw-eye{display:inline-flex;align-self:flex-start;width:max-content;height:32px;align-items:center;padding:0 14px;border-radius:999px;background:rgba(11,122,128,.08);color:var(--lw-key);font-size:15px;line-height:20px;letter-spacing:-.01em}
 .lw-ict{width:auto;height:auto;background:none;border-radius:0;place-items:start;justify-self:start}
 .lw-ict svg{width:36px;height:36px}
+/* D152 디자인 규칙 4·6장: 390·320 폭 확인. 한국어는 낱말 단위로 줄바꿈, 359 이하에서는 바깥 여백과 큰 제목을 먼저 줄임 */
+.lw h1,.lw h2,.lw h3,.lw p,.lw-eye{word-break:keep-all;overflow-wrap:anywhere}
+@container (max-width:359px){
+  .lw{--lw-out:10px}
+  .lw-hero{padding:32px 14px 0}
+  .lw-hero h1{font-size:30px}
+  .lw-card h2,.lw-fl h2{font-size:27px}
+  .lw-txt p,.lw-hero p,.lw-cta p{font-size:16px;line-height:25.6px}
+}

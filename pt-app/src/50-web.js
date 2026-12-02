@@ -160,7 +160,7 @@ function authCheck(k){const v=dval(k);
   if(k==='au-pw') return !v||v.length>=8?'':`8자 이상으로 해 주세요 (지금 ${v.length}자)`;
   if(k==='au-pw2'){const a=dval('au-pw');return !v||v===a?'':'비밀번호가 서로 달라요'}
   return ''}
-function authShow(k,msg){UI.cur['fm-'+k]=msg;const el=document.getElementById('fm-'+k);if(el)el.textContent=msg}
+function authShow(k,msg){UI.cur['fm-'+k]=msg;const el=document.getElementById('fm-'+k);if(el)el.textContent=msg;const f=document.querySelector(`#app [data-d="${k}"]`);if(f&&f.closest('.lg-f'))f.closest('.lg-f').classList.toggle('bad',!!msg)} // D152: 문제 칸에 붉은 테두리 + 바로 밑 문구
 ON.auCheck=(v,d,el)=>{authShow(el.dataset.d,authCheck(el.dataset.d));if(el.dataset.d==='au-pw'&&dval('au-pw2'))authShow('au-pw2',authCheck('au-pw2'))};
 ACT.pwShow=()=>{UI.cur.pwShow=!UI.cur.pwShow;document.querySelectorAll('#app input[data-d="au-pw"],#app input[data-d="au-pw2"]').forEach(i=>i.type=UI.cur.pwShow?'text':'password');const b=document.querySelector('#app .pw-eye');if(b){b.classList.toggle('on',!!UI.cur.pwShow);b.setAttribute('aria-label',UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기')}};
 ACT.doAuth=async d=>{
@@ -297,7 +297,7 @@ V.landing=()=>{
     <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">시작하기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
   <section class="lw-card lw-hero">
     <div class="lw-h lw-h0">${kbIcon(80)}</div>
-    <div class="lw-eye lw-h lw-h1">PT 트레이너를 위한 AI 비서</div>
+    <div class="lw-eye lw-h lw-h1">PT 트레이너를 위한 AI&nbsp;비서</div>
     <h1 class="lw-h lw-h2">지난 PT를 읽고<br>오늘 운동을 짜 둡니다</h1>
     <p class="lw-h lw-h3">회원 PT를 시작하면 AI 에이전트가 지난 PT 기록으로 오늘 PT 초안을 만듭니다. 무게·횟수·휴식은 ${LW_SRC} 등 국제 학술지에 실린 연구를 근거로 정하고, 트레이너는 그 근거를 확인해 최종 확정합니다.</p>
     <div class="lp-btns lw-btns lw-h lw-h4"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g lp-try" data-act="tryGuest">먼저 둘러보기</button></div>
@@ -344,7 +344,7 @@ V.auth=()=>{
   const m=msg?`<div class="au-msg${msg.startsWith('ok:')?' ok':''}" role="alert">${esc(msg.replace(/^ok:/,''))}</div>`:'';
   const signup=tab==='signup';
   const fm=k=>signup?`<div class="fm" id="fm-${k}" role="alert">${esc(UI.cur['fm-'+k]||'')}</div>`:'';
-  const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
+  const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}${signup&&UI.cur['fm-'+k]?' bad':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
   if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
   const gc=guestCount();
   return `<div class="lg">${gc?'<button class="au-back" data-act="tryGuest">‹ 둘러보기로 돌아가기</button>':'<button class="au-back" data-act="goLanding">‹ 짐노트 소개</button>'}<div class="lg-col">
