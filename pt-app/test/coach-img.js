@@ -27,6 +27,11 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/coach');fs.mk
   await shot('prep','.prep-head',{l:2,t:2,b:170,w:740});
   await p.evaluate(mid=>{__pt.UI.cur['tpl-'+mid]='t2d';__pt.ACT.go({to:'templates',mid})},m2);await p.waitForTimeout(250);
   await shot('tpl','#app .scroll .card',{l:2,t:2,b:2,w:600,h:330});
+  // 검색 도움말 그림 (2026-12-02): 찾기 전 빈 화면 + 찾은 뒤(이00_3 두 날짜 나란히). 기기 안 규칙으로 읽은 결과 그대로
+  await p.evaluate(()=>{__pt.UI.search='';__pt.UI.sr=null;__pt.ACT.go({to:'search'})});await p.waitForTimeout(250);
+  await shot('search0','.sx-head',{l:20,r:20,t:14,b:14});
+  await p.fill('#app input[data-on="search"]','이00_3 9/15랑 9/22 비교');await p.press('#app input[data-on="search"]','Enter');await p.waitForTimeout(300);
+  await shot('search','.sq-row',{l:4,t:8,w:1000,h:400});
   fs.writeFileSync(path.join(dir,'sizes.json'),JSON.stringify(sizes));console.log(JSON.stringify(sizes));
   await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});

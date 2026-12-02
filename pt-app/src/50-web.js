@@ -284,6 +284,7 @@ const LW_FAQ=[
   ['아이패드에서 앱처럼 쓸 수 있나요?','아이패드 9세대 화면(1080 × 810)을 기준으로 만들었습니다. 사파리에서 공유(□↑) → \'홈 화면에 추가\'를 누르면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷이 없어도 열립니다.'],
   ['다른 기기에서도 이어서 쓸 수 있나요?','같은 이메일로 로그인하면 아이패드와 노트북 어디서든 같은 기록이 열립니다. 방법은 설정 → 도움말 → \'다른 기기에서 사용하는 방법\'에 있습니다.'],
   ['기록을 따로 보관할 수 있나요?','설정 → 백업에서 \'내려받기\'를 누르면 회원과 수업 기록 전체가 .json 파일 하나로 저장됩니다. \'불러오기\'로 그 파일을 다시 넣을 수 있습니다.'],
+  ['AI 검색은 어떻게 찾나요? 회원 기록이 AI로 가나요?','검색 칸에 \'김서연 지난달 벤치프레스\'처럼 말하듯 적으면 AI가 문장을 회원·기간·종목·부위 같은 찾기 조건으로만 바꿉니다. 회원 이름은 검색할 때마다 \'회원1\' 같은 표시로 바꿔 보내고, 수업 기록과 메모는 보내지 않습니다. 기록을 찾아 보여 주는 일은 기기 안에서 하므로, 저장된 기록만 나오고 없는 기록을 만들지 않습니다.'],
   ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적은 무게·횟수·메모를 수업 기록으로 옮기면, 그 기록이 다음 PT 초안의 근거가 됩니다. 기록에 없는 숫자를 지어내 채우지 않습니다.']];
 V.landing=()=>{
   const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
@@ -314,11 +315,12 @@ V.landing=()=>{
     ['lock','근거를 보여 줍니다','계산식과 연구를<br>숨기지 않습니다','추천 숫자마다 계산식과 근거 연구를 보여 줍니다. 회복 %나 준비도 점수 하나로 회원의 몸 상태를 판단하지 않습니다.',['계산식 공개','연구 출처']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
   ${card('','컨디션 반영','오늘 컨디션과 앞 세트로<br>남은 세트를 다시 맞춥니다','수업 전에 수면·피로·근육통·통증을 고르면 AI 비서가 그날 숫자를 조정합니다. 수업 중에는 앞 세트 결과를 보고 남은 세트를 다시 맞추고, 바뀐 숫자는 색으로 구분해 보여 줍니다.',['컨디션 4가지','남은 세트 다시 맞추기','바뀐 숫자 색 표시',"'그대로' 한 번"],'live','짐노트 수업 시작 화면')}
   ${card('','회원 기록부','회원 한 명의 PT를<br>한 장에 정리합니다','첫 수업일, 총 수업 횟수, 회차, 마지막 수업이 며칠 전인지가 맨 위에 정리됩니다. 지난 수업은 종목마다 지난번 세트, 그 전과 비교, 다음 PT 계획을 표로 보여 줍니다.',['회차·마지막 수업','특이사항·확인할 것','그 전과 비교','다음 PT 계획'],'member','짐노트 회원 기록부 화면',true)}
+  ${card('search','AI 기록 검색','말하듯 물으면<br>지난 기록을 찾아 줍니다','\'김서연 지난달 벤치프레스\', \'9/15랑 9/22 비교\', \'지난번 하체\'처럼 적으면 AI가 회원·기간·종목·부위를 알아듣고, 저장된 기록 가운데 맞는 것만 보여 줍니다. 플랫 벤치 프레스처럼 같은 종목을 다른 이름으로 적은 기록도 함께 찾고, 두 날짜는 나란히 놓아 봅니다. 회원 이름과 기록은 AI에 보내지 않습니다.',['문장으로 찾기','알아들은 조건','다른 이름도 함께','두 날짜 나란히'],'search','짐노트 검색 화면')}
   ${card('','마무리','끝난 수업이<br>다음 PT 초안이 됩니다','수업이 끝나면 종목마다 계획·실제·메모가 한 표로 남고, 지난번과 비교한 오름·내림·같음이 정리됩니다. 이 기록이 그대로 다음 PT 초안의 근거가 됩니다.',['계획과 실제','수첩 원문','지난번과 비교','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
   <section class="lw-card lw-cta lw-in"><h2>다음 PT 준비는<br>AI 비서에게 맡기세요.</h2><p>가입 없이 '먼저 둘러보기'로 바로 써 볼 수 있습니다. 그동안 넣은 기록은 계정을 만들면 그대로 옮겨집니다.</p>
     <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g" data-act="tryGuest">먼저 둘러보기</button></div>
     <div class="lw-ctakb">${kbIcon(180)}</div>${shot('today','짐노트 일정 화면',' lw-crop')}</section>
-  <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 질문 7가지를 모았습니다.</p>
+  <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 질문 ${LW_FAQ.length}가지를 모았습니다.</p>
     <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${kbIcon(120)}</div></div>
     <div class="lw-fr">${LW_FAQ.map(([q,a])=>`<div class="lw-q lw-in"><button class="lw-qb" data-act="lwFaq" aria-expanded="false"><i></i>${q}</button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
   <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div><b>지난 PT를 읽고 오늘 운동을 짜 두는 AI 비서.</b><span>PT 트레이너를 위한 AI 비서</span>
@@ -455,6 +457,11 @@ const COACH={
   {q:'h2',has:'다음 PT 날짜',up:'.card',t:'다음 PT 날짜',d:'다음 PT를 여기서 잡아요. 나중에 잡아도 돼요.'},
   {q:'h2',has:'확인할 것',up:'.card',t:'다음에 확인할 것',d:'다음 수업 때 확인할 것을 남기면 그 수업 준비 맨 위에 떠요.'},
   {q:'[data-act="finish"]',t:'끝내기',d:'끝내면 기록이 저장되고 다음 수업 준비가 미리 채워져요.'}],
+ search:[
+  {q:'.sx-box',t:'검색 칸',d:'회원·기간·종목을 섞어 말하듯 적고 찾기를 눌러요. 예: 김서연 지난달 벤치프레스, 김서연 9/15랑 9/22 비교, 지난번 하체'},
+  {q:'.sx-sugg',t:'추천',d:'내 기록에서 고른 말이에요. 누르면 바로 찾아져요.'},
+  {q:'.sq-row',t:'알아들은 조건',d:'문장을 회원·기간·종목·낱말로 어떻게 읽었는지예요. 생각과 다르면 문장을 고쳐 다시 찾아요. 아래 작은 글에 AI가 읽었는지, 기기 안에서 읽었는지 나와요.'},
+  {q:'.fcount',up:'.scroll',t:'검색 결과',d:'저장된 기록 가운데 조건에 맞는 것만 있어요. 날짜·그날 세트·수첩에 적힌 원문이 같이 있고, 줄을 누르면 그날 수업 기록지가 열려요. 없으면 찾은 기록이 없다고만 나와요.'}],
  settings:[
   {q:'.st-prof',t:'내 계정',d:'이름은 서명 줄에 들어가요. 로그아웃도 여기 있어요.'},
   {q:'.st-row',has:'백업',t:'백업',d:'내 기록 전체를 백업 파일로 내려받거나 불러와요.'},
@@ -530,7 +537,13 @@ async function searchAI(q,fixedMid){
     const mids=(c.members||[]).map(t=>back[t]).filter(Boolean); if(fixedMid&&!mids.length) mids.push(fixedMid);
     const exact=okEx(c.exact), similar=okEx(c.similar).filter(id=>!exact.includes(id));
     let said=String(c.note||''); for(const [t,id] of Object.entries(back).sort((a,b)=>b[0].length-a[0].length)) said=said.split(t).join(M(id).code);
-    return {mids:[...new Set(mids)],from:okD(c.from),to:okD(c.to)||okD(c.from),exact,similar,words:(c.words||[]).map(String).filter(w=>w&&!/^회원\d+$/.test(w)).slice(0,8),how:'ai',said};
+    /* 서버 함수가 아직 days·parts·last 를 모르는 판(2026-12-02 전 배포)이면 그 셋은 기기 안 규칙으로 읽은 것을 쓴다 */
+    const old=!('days' in c), rule=old?searchParse(q,fixedMid):null;
+    const days=old?rule.days.slice():[...new Set((Array.isArray(c.days)?c.days:[]).map(okD).filter(Boolean))].slice(0,8);
+    const parts=old?rule.parts.slice():(Array.isArray(c.parts)?c.parts:[]).filter(x=>S_PARTS.includes(x));
+    const last=old?rule.last:c.last===true;
+    const one=days.length===1?days[0]:'';
+    return {mids:[...new Set(mids)],from:one||(days.length?'':okD(c.from)),to:one||(days.length?'':okD(c.to)||okD(c.from)),days:days.length>1?days:[],parts,last,exact,similar,words:(c.words||[]).map(String).filter(w=>w&&!/^회원\d+$/.test(w)&&!S_PARTS.includes(w)&&!(old&&(S_STOP.has(w)||/^(지난\s*번|저번|비교)/.test(w)||/\d{1,2}\s*\/\s*\d{1,2}|\d+\s*월\s*\d+\s*일/.test(w)))).slice(0,8),how:'ai',said};
   }catch(e){console.warn('searchAI',e);return null}
 }
 

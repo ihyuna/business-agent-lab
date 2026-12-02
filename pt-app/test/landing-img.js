@@ -25,5 +25,9 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/landing');fs.
   await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),sid);await p.waitForTimeout(200);await shot('live');
   const done=await p.evaluate(mid=>{const ss=__pt.S.sessions.filter(s=>s.memberId===mid&&s.status==='completed');return ss.length?ss[ss.length-1].id:null},m2);
   if(done){await p.evaluate(sid=>__pt.ACT.go({to:'summary',sid}),done);await shot('summary');}
+  // AI 기록 검색 (2026-12-02): 두 날짜 나란히 보기. 검색 칸 글자도 임시 이름으로
+  await p.evaluate(()=>{__pt.UI.search='';__pt.UI.sr=null;__pt.ACT.go({to:'search'})});await p.waitForTimeout(250);
+  await p.fill('#app input[data-on="search"]','이00_3 9/15랑 9/22 비교');await p.press('#app input[data-on="search"]','Enter');await p.waitForTimeout(300);
+  await p.evaluate(()=>{const i=document.querySelector('#app input[data-on="search"]');i.value=i.value.split('이00_3').join('이도윤');i.blur()});await shot('search');
   await b.close();console.log(fs.readdirSync(dir).join(' '));
 })().catch(e=>{console.error(e);process.exit(1)});
