@@ -297,6 +297,8 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(s.route==='today'&&s.members===1&&s.sessions===1&&!(await p.$('#app .tt')),'다시 열어도 둘러보기 기록이 남아 있음');
    await p.evaluate(()=>{window.TT_TYPE_MS=18});await p.click('#app .nav-help');await p.waitForTimeout(150);ok(/일정/.test(await p.textContent('#app .tt-bub h4'))&&!!(await p.$('#app .nav-help.on')),'? 누르면 그 화면 도움말');
    ok(await p.evaluate(()=>{const b=document.querySelector('#app .tt.help .tt-bub');return /최근 수업 기록/.test(b.innerText)&&!document.querySelector('#app .tt.help .tt-kb.typing')&&getComputedStyle(b).fontFamily.indexOf('Galmuri')<0}),'? 도움말은 타이핑 없이 한 번에, 앱 글씨 (D145)');await p.evaluate(()=>{window.TT_TYPE_MS=0});await p.screenshot({path:out+'/t5-help.png'});
+   ok(!(await p.$('#app .tt.help .tt-kb')),'? 도움말에는 케틀벨 없음');
+   await p.click('#app .tt.help [data-act="helpTopic"][data-v]:not([data-v=""])');await p.waitForTimeout(150);ok(!!(await p.$('#app .tt.help .tt-tp.on'))&&!(await p.$('#app .tt.help .tt-kb')),'다른 도움말에도 케틀벨 없음');
    await p.click('#app [data-act="helpClose"]');await p.waitForTimeout(100);ok(!(await p.$('#app .tt')),'도움말 닫기');
    await p.click('#app .tabbar .tt-gp [data-act="goAuth"]');await p.waitForTimeout(150);
    ok(/회원 1명과 수업 1개는 계정을 만들면 그대로 옮겨 가요/.test(await appText(p)),'가입 화면: 둘러본 기록이 옮겨 간다고 알려 줌');
