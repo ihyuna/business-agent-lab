@@ -1,26 +1,27 @@
 /* ---------- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (사용자 피드백 1차 F03 F07 F08 F11 F12 F16, 18절 A·C·E·F, D124) ----------
    - 먼저 둘러보기: 가입 없이 이 기기 안 '둘러보기 노트'로 바로 시작한다. 연습용이 아니라 넣은 회원·수업이 남고,
      계정을 만들면 그대로 그 계정으로 옮겨 간다(이현아 2026-11-30 "거기서 한거도 저장되어야지 게임 튜토리얼처럼").
-   - 첫 인사: 빈 노트를 처음 열 때 한 번, 짐선생이 걸어 들어와 인사한다. [같이 해 볼래요]를 누르면 따라 하기.
+   - 첫 인사: 빈 노트를 처음 열 때 한 번, 케틀벨이 오른쪽에서 나와 인사한다. [같이 해 볼래요]를 누르면 따라 하기.
    - 따라 하기 (2026-12-01 다시, D134): 실제 수업 한 번을 처음부터 끝까지 해 본다. 할 곳만 밝고 그곳만 눌린다.
      ① 회원 넣기(이름·특이사항만) → ② PT 잡기(오늘, 지금 시간. 루틴 없이) → ③ 수업 해 보기(수업 준비에서 종목 하나,
      시작, 수업 중 무게·횟수 적기 · 세트 넣기·빼기 · 종목 넣기·바꾸기·빼기, 마무리) → ④ 마무리 보기(트레이너 화면,
      회원에게 보여 주는 화면, 다음 PT 계획, 끝내기). 넣은 회원과 수업 기록은 그대로 남는다.
      (예전 D124: 회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비 열기)
-   - ? 도움말: 맨 위 메뉴의 ?를 누르면 그 화면에 무엇이 있는지 알려 준다.
+   - ? 도움말: 맨 위 메뉴의 ?를 누르면 케틀벨이 그 화면에 무엇이 있는지 알려 준다.
    상태는 S.profile.hello(첫 인사 봄), S.profile.tut({step,mid,sid,sub,...} · 'done' · 'skip')에 남는다. */
 /* 케틀벨 동작 (D143): 그림 자료와 kbSprite 는 51-kb.js. 말풍선 하나에 층을 겹쳐 둔다.
    pre(먼저 잠깐: 걸어 들어옴 · 만세) → say(글씨가 나오는 동안: 옆으로 서서 말하기 · 뒤돌아 화면 가리키기) → idle(다 나오면: 앞을 보고 눈 깜빡).
    첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
-/* 짐선생(D154): 같은 층 구조. 옆에는 늘 케틀벨 펫이 뽀잉뽀잉 뛴다(.kb-petw) */
-function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`, pet=`<div class="kb-petw">${petSprite()}</div>`;
-  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('hello','main')+pet;
-  if(o.kbPose==='party') return L('party','main')+pet;
+function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`;
+  if(o.kbPose==='hello') return (isNew?L('walk','pre flip'):'')+L('hello','main');
+  if(o.kbPose==='party') return L('party','main');
   const say=o.kbSay||'talk';
-  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')+pet}
+  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre flip'):'')+L(say,'say')+L('idle','idle')}
 /* 옆·뒤 그림이 바라볼 쪽: 말하기는 말풍선 쪽, 가리키기는 밝힌 곳 쪽. 자리를 옮긴 뒤(첫 인사·도움말) 다시 부른다 */
-// 짐선생은 늘 왼쪽 아래에서 앞이나 뒤를 보므로(D154) 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
-function kbFace(){}
+function kbFace(d){const k=d&&d.querySelector('.tt-kb'),b=d&&d.querySelector('.tt-bub');if(!k||!b)return;
+  const kx=parseFloat(k.style.left)+k.offsetWidth/2, h=d.querySelector('.tt-hole');
+  k.querySelectorAll('.kp').forEach(p=>{const pose=p.dataset.pose;if(pose==='walk')return;
+    const tx=pose==='look'&&h?parseFloat(h.style.left)+h.offsetWidth/2:parseFloat(b.style.left)+b.offsetWidth/2; p.classList.toggle('flip',tx<kx)})}
 
 /* 말풍선 글씨 빠른 타이핑 (D143, "케틀벨 말풍선의 글씨는 좀 빠른 타이핑으로 … 글씨가 나오는 중 아무데나 누르면 글씨가 전부 채워지게").
    글자 수가 많아도 2.4초 안에 다 나온다. 버튼·기호·그림은 글씨가 그 자리까지 오면 보인다. '건너뛰기'는 처음부터 보이고 바로 눌린다.
@@ -141,13 +142,8 @@ function ttDraw(o){
   const fc=o.finger&&o.hole?[o.hole.x+o.hole.w/2,o.hole.y+o.hole.h/2]:null;
   const isNew=!!o.key&&UI.ttLast!==o.key, yay=isNew&&o.prog!=null&&UI.kbProg!=null&&o.prog>UI.kbProg; if(o.prog!=null)UI.kbProg=o.prog;
   if(!o.kbSay&&h&&!fc&&o.block===false&&o.cls!=='first')o.kbSay='look'; // 밝힌 곳을 설명할 땐 뒤돌아 그곳을 가리킨다
-  const dock=!o.noKb; // 짐선생 말풍선은 늘 화면 아래에 붙는다(D154). ? 도움말(noKb)만 예전 자리
-  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">짐선생</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
+  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
-  if(dock){d.classList.add('dock');ttDock(d,o,h,fc,W,H);
-    if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
-    if(o.key){UI.ttCurK=o.key;if(UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}}
-    ttType(d,o,isNew); return d}
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||102,kh=kw; if(kb)kb.style.width=kw+'px';
   const bottomRoom=stripH()+12, gapB=fc?44:16; // 손가락이 밝힌 곳 아래로 내려오므로 아래쪽 말풍선은 더 띄운다
   let bx,by,side=o.side||'auto';
@@ -172,24 +168,6 @@ function ttDraw(o){
   if(o.key){UI.ttCurK=o.key;if(UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}}
   kbFace(d); ttType(d,o,isNew);
   return d;
-}
-/* 아래에 붙는 말풍선 (D154, 2026-12-02 이현아 "오박사 캐릭터는 게임에서처럼 항상 아래쪽에서 설명 … 위치고정", 12-03 "흰 창 … 왼쪽 밖에 서 있는 건 어때?").
-   짐선생은 왼쪽 아래에 서고 옆에 펫, 말풍선은 그 오른쪽에 화면 폭을 거의 다 쓴다(꼬리는 짐선생 쪽).
-   밝힌 곳·손가락·창(avoid)과 겹치면 그때만 위쪽에 붙인다(누를 곳을 가리지 않게, D133). 위도 겹치면 덜 겹치는 쪽 */
-function ttDock(d,o,h,fc,W,H){
-  const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const sm=W<600;
-  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*.34), bx=12+kw+pw+(sm?8:14);
-  const bw=Math.min(W-bx-12,760); bub.style.width=bw+'px'; bub.classList.add('k-l');
-  const bh=bub.offsetHeight, bottom=stripH()+12;
-  const fr=fc?{x:fc[0]-FW/2,y:fc[1],w:FW+20,h:FH+8}:null;
-  const lay=y=>{const kt=Math.max(50,y+bh-kw);return {by:y,kt,r:{x:0,y:Math.min(y,kt),w:W,h:Math.max(y+bh,kt+kw)-Math.min(y,kt)}}};
-  const ov=(a,b)=>!a||!b?0:Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-  const cost=L=>ov(L.r,h)*4+ov(L.r,fr)*4+ov(L.r,o.avoid);
-  const lo=lay(Math.max(56,H-bottom-bh)), hi=lay(56);
-  const L=cost(lo)===0||cost(lo)<=cost(hi)?lo:hi; d.classList.toggle('dock-top',L===hi);
-  bub.style.left=bx+'px'; bub.style.top=L.by+'px';
-  bub.style.setProperty('--ay',Math.max(14,Math.min(bh-30,L.kt+kw*.3-L.by))+'px');
-  if(kb){kb.style.width=kw+'px';kb.style.left='12px';kb.style.top=L.kt+'px';kb.style.setProperty('--pw',pw+'px')}
 }
 /* 말풍선 밖(밝힌 버튼 포함)을 누르면 (D138 → D142, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 그 화면을 그대로 보여 준다.
    다음 화면으로 넘어가는 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
@@ -226,10 +204,6 @@ function ttBeside(o){
   // only: 창 안에서 지금 누를 것만 남기고 나머지 버튼은 흐리게 (닫기는 둔다)
   if(o.only){m.classList.add('tt-only');m.querySelectorAll(o.only).forEach(e=>e.classList.add('tt-pick'))}
   const W=app.offsetWidth; let r=ttBox(m); const bw=o.w||320;
-  if(!o.noKb){ // 짐선생 말풍선은 아래에 붙으므로(D154) 창을 위로 올리고, 그래도 겹치면 결과 그림을 뺀다(compact)
-    app.classList.add('tt-top');r=ttBox(m);const opt=Object.assign({},o,{hole:null,dim:false,avoid:r});let d=ttDraw(opt);
-    const b=ttRect(d.querySelector('.tt-bub'));if(b.y<r.y+r.h+8&&b.y+b.h>r.y){d.remove();d=ttDraw(Object.assign(opt,{cls:((o.cls||'')+' compact').trim()}))}
-    return d}
   if(W-(r.x+r.w)<bw+36){app.classList.add('tt-side');r=ttBox(m)}
   if(W-(r.x+r.w)>=bw+32) return ttDraw(Object.assign({},o,{hole:null,dim:false,avoid:r,at:[r.x+r.w+20,Math.max(60,r.y)]}));
   app.classList.remove('tt-side');app.classList.add('tt-top');r=ttBox(m);
@@ -424,11 +398,16 @@ function tutWrap(t,s,r,onS,modal){
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>짐선생</b>이에요. 옆에서 뛰는 건 제 짝꿍 케틀벨이고요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
-  // 짐선생은 다른 안내처럼 왼쪽 아래, 말풍선은 그 오른쪽 아래 (D154)
+  // 정지 화면 3처럼: 말풍선은 가운데, 케틀벨은 그 오른쪽에서 말한다
+  const app=document.getElementById('app'),d=app.querySelector(':scope>.tt'),b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb');
+  const W=app.offsetWidth,H=app.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight,kw=136,kh=kw;
+  const bx=Math.max(12,Math.round((W-bw-kw-24)/2)),by=Math.max(60,Math.round((H-bh)/2)+20);
+  b.style.left=bx+'px';b.style.top=by+'px';k.style.left=(bx+bw+24)+'px';k.style.top=(by+bh-kh)+'px';
+  b.classList.add('k-r');b.style.setProperty('--ay',Math.max(18,bh-kh/2-9)+'px'); kbFace(d);
   document.querySelector('#app .nav-help')?.classList.add('glow');
 }
 function drawEnd(){
@@ -473,7 +452,7 @@ ACT.ttWrapNext=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;t[d.v
 ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub, #app .tt-tap .cm-card');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
 
 /* ---------- 화면별 첫 안내 한 장 (D127, 2026-11-30 이현아님 고름: '한 장만, 자세히는 ?') ----------
-   처음 여는 화면에서 정상 화면이 먼저 보이고(0.7초), 천천히 어두워지며 짐선생이 들어와 '이 화면이 무엇에 좋은지' 한 장으로 말한다.
+   처음 여는 화면에서 정상 화면이 먼저 보이고(0.7초), 천천히 어두워지며 케틀벨이 들어와 '이 화면이 무엇에 좋은지' 한 장으로 말한다.
    눈에 보이는 이름을 읽어 주지 않고, 입력하면 어디에 이어지는지(가치)를 말한다(피드백 12·22·23번). 자세한 사용법은 ? 도움말.
    본 화면은 S.profile.coach[key] 에 남긴다(예전 여러 장 안내와 같은 표시). q = 밝힐 곳, has = 그 안 글자, up = 넓혀 밝힐 상자 */
 const FIRST={
