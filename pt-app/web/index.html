@@ -1912,6 +1912,12 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 #device #app .timebar.tbn .tb-dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45;flex:none}
 #device #app .timebar.tbn.tight{background:var(--bad-soft);color:var(--bad)}
 #device #app .timebar.tbn .tb-warn{font-size:15px;font-weight:800;color:inherit}
+#device #app .timebar.tbn .tb-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:none;color:inherit;opacity:.6;cursor:pointer}
+#device #app .timebar.tbn .tb-x:hover{opacity:1;background:rgba(0,0,0,.06)}
+#device #app .timebar.tbn .tb-x svg{width:16px;height:16px}
+/* 닫기: 위로 올라가며 흐려지고, 자리도 같이 접혀 아래 카드가 따라 올라온다 */
+#device #app .timebar.tbn{overflow:hidden;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .24s ease,height .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),padding .3s cubic-bezier(.4,0,.2,1)}
+#device #app .timebar.tbn.closing{transform:translateY(-110%);opacity:0;height:0!important;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}
 /* ---- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (D124, 정지 화면 11장 그대로) ----
    .tt 는 #app 안 전체를 덮는 층. 밝힌 곳(.tt-hole) 밖은 투명한 막(.tt-blk)이 눌림을 받아 말풍선을 흔든다.
    창(모달)이 열린 단계에는 막이 없어서 창을 그대로 쓴다. */
@@ -4334,10 +4340,11 @@ function numBtn(s,x,i,f,label,cls){return `<button class="numbtn ${cls||''}" dat
 function numIn(s,x,i,f,val,unit,cls){return `<span class="numwrap"><input class="numin ${cls||''}" inputmode="${f==='w'?'decimal':'text'}" data-on="ev" data-k="ev-${x.uid}-${i}-${f}" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" data-f="${f}" value="${esc(val??'')}" placeholder="${f==='w'?'무게':'횟수'}" aria-label="${f==='w'?'무게':'횟수'}"><span class="unit">${unit}</span></span>`}
 function adjTag(s,x,i){const st=x.sets[i];if(!adjCls(st))return '';return `<button class="tag t-${st.adj.by} adjbtn" data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" title="바뀐 까닭">${ADJ_NAME[st.adj.by]} · 원래 ${esc(fwr(st.adj.from.w,st.adj.from.r,x.exId))} !</button>`}
 function timeBar(s){
+  if(WEBAPP&&UI.open['tbOff-'+s.id]) return ''; // X로 닫은 배너는 이 수업 동안 안 나온다
   const T=timeState(s);
   // D160 시안: 위 시간 줄 = 배너 (둥근 연한 판 + 동그란 아이콘 + 진한 색 글). 빠듯하면 빨간 판에 '시간 빠듯'이 맨 앞
   const ic=T.tight?'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 5.2v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.3" fill="#fff"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 5.4V10l3 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return `<div class="timebar tbn${T.tight?' tight':''}" role="status"><span class="tb-ic">${ic}</span>${T.tight?'<b class="tb-warn">시간 빠듯</b><i class="tb-dot"></i>':''}<span>지금 <b>${clockText(s,T.now)}</b></span><i class="tb-dot"></i><span>끝까지 <b>${Math.max(0,Math.round(T.left))}분</b></span><i class="tb-dot"></i><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span><span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}</div>`;
+  return `<div class="timebar tbn${T.tight?' tight':''}" role="status"><span class="tb-ic">${ic}</span>${T.tight?'<b class="tb-warn">시간 빠듯</b><i class="tb-dot"></i>':''}<span>지금 <b>${clockText(s,T.now)}</b></span><i class="tb-dot"></i><span>끝까지 <b>${Math.max(0,Math.round(T.left))}분</b></span><i class="tb-dot"></i><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span><span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}${WEBAPP?`<button class="tb-x" data-act="tbClose" data-sid="${s.id}" aria-label="시간 배너 닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:''}</div>`;
 }
 V.live=r=>{
   const s=SES(r.sid), m=M(s.memberId);
@@ -5529,6 +5536,10 @@ const ACT={
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
   startSession:d=>{const s=SES(d.sid);if(!s.cond)s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};applyCondition(s);s.clock=START_MIN;s.extraRest=0;s.status='in_progress';s.startedAt=new Date().toISOString();s.cond.checkedAt=s.startedAt;UI.edit=null;save();saveScroll();UI.stack=[{name:'today'}];UI.route={name:'live',sid:s.id};render({noSave:true})},
   // 수업 진행
+  /* D160 시안: 시간 배너 X. 위로 올라가며 접히고 사라진 뒤, 이 수업 동안은 닫힌 채로 */
+  tbClose:(d,el)=>{const b=el&&el.closest('.timebar');const done=()=>{UI.open['tbOff-'+d.sid]=1;render({noSave:true})};
+    if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+    b.style.height=b.offsetHeight+'px';b.offsetHeight;b.classList.add('closing');setTimeout(done,320)},
   exDrop:d=>{UI.exDrop=UI.exDrop===d.sid?null:d.sid;UI.ddOpen=null;UI.edit=null;render()},
   setBasis:d=>{const {st}=gx(d);if(st&&adjCls(st))return ACT.adj(d);ACT.basis(d)},
   pickEx:d=>{saveScroll();UI.exDrop=null;UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},

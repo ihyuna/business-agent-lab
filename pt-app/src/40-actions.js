@@ -217,6 +217,10 @@ const ACT={
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
   startSession:d=>{const s=SES(d.sid);if(!s.cond)s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};applyCondition(s);s.clock=START_MIN;s.extraRest=0;s.status='in_progress';s.startedAt=new Date().toISOString();s.cond.checkedAt=s.startedAt;UI.edit=null;save();saveScroll();UI.stack=[{name:'today'}];UI.route={name:'live',sid:s.id};render({noSave:true})},
   // 수업 진행
+  /* D160 시안: 시간 배너 X. 위로 올라가며 접히고 사라진 뒤, 이 수업 동안은 닫힌 채로 */
+  tbClose:(d,el)=>{const b=el&&el.closest('.timebar');const done=()=>{UI.open['tbOff-'+d.sid]=1;render({noSave:true})};
+    if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+    b.style.height=b.offsetHeight+'px';b.offsetHeight;b.classList.add('closing');setTimeout(done,320)},
   exDrop:d=>{UI.exDrop=UI.exDrop===d.sid?null:d.sid;UI.ddOpen=null;UI.edit=null;render()},
   setBasis:d=>{const {st}=gx(d);if(st&&adjCls(st))return ACT.adj(d);ACT.basis(d)},
   pickEx:d=>{saveScroll();UI.exDrop=null;UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},
