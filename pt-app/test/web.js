@@ -274,12 +274,19 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(/2\/7/.test(await sub())&&/앞 세트 결과로 바뀐 숫자/.test(await bub())&&/컨디션 때문에 바뀐 숫자/.test(await bub())&&await p.evaluate(()=>{const x=__pt.S.sessions[0].exercises[0];return x.sets[1].pw===15&&x.sets[1].adj.by==='live'}),'5회를 적으면 남은 세트가 보라(15kg)로 바뀌고, 주황·보라 두 가지를 같이 보여 줌');
    await p.click('#app [data-act="ttSub2"]');await p.waitForTimeout(250);ok(/3\/7/.test(await sub())&&/세트 넣기/.test(await bub()),'다음 → 3/7 세트 넣기');
    await p.click('#app .excard [data-act="addSet"]');await p.waitForTimeout(250);ok(/4\/7/.test(await sub()),'+ 세트 → 4/7 세트 빼기');
-   {const n=(await p.$$('#app .excard .set-row .setmore')).length;await p.click(`#app .excard .set-row >> nth=${n-1} >> .setmore`);await p.waitForTimeout(250)}
-   ok(!!(await p.$('#app .setmenu [data-act="askDelSet"]'))&&/세트 메뉴/.test(await bub()),'⋯ → 작은 세트 메뉴');
-   await p.click('#app .setmenu [data-act="askDelSet"]');await p.waitForTimeout(250);await p.click('#app .modal [data-act="doDelSet"]');await p.waitForTimeout(200);
-   ok(/이 세트를 뺄까요/.test(await p.textContent('#app .modal'))&&!!(await p.$('#app .modal .ferr'))&&(await st(p)).route==='live','이유 없이 빼기 → 빨간 안내, 안 빠짐');
-   await p.click('#app .modal .ds-chips .chip >> nth=0');await p.click('#app .modal [data-act="doDelSet"]');await p.waitForTimeout(300);
-   ok(/5\/7/.test(await sub())&&/세트를 삭제했어요/.test(await p.textContent('#app > .toast.snack'))&&!!(await p.$('#app > .toast.snack [data-act="undoDelSet"]')),"빼면 5/7, 아래 '세트를 삭제했어요 · 되돌리기'");
+   ok(/왼쪽으로 밀어요/.test(await bub())&&!!(await p.$('#app .tt-finger.swipe')),'세트 빼기도 종목처럼 줄을 밀라고 손가락이 밀어 보임 (D159)');
+   {const n=(await p.$$('#app .excard .set-row .setmore')).length;await p.click(`#app .excard .set-row >> nth=${n-1} >> .setmore`);await p.waitForTimeout(250);
+    ok(!!(await p.$('#app .setmenu'))&&!(await p.$('#app .setmenu [data-act="askDelSet"]'))&&!(await p.$('#app .setmenu .sm-del')),'⋯ 세트 메뉴에는 빼기가 없음 (D159)');
+    await p.click(`#app .excard .set-row >> nth=${n-1} >> .setmore`);await p.waitForTimeout(200);
+    const r=await p.evaluate(()=>{const a=[...document.querySelectorAll('#app .excard .sr-row .dd-slide')];const e=a[a.length-1].getBoundingClientRect();return [e.x+e.width*0.55,e.y+e.height/2]});
+    await p.mouse.move(r[0],r[1]);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(r[0]-i*14,r[1]);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(300)}
+   ok(!!(await p.$('#app .excard .sr-row.open-r'))&&/−/.test(await p.textContent('#app .tt-bub h4 ~ p')),'세트 줄을 밀면 − 가 나오고 그것을 짚음');
+   await p.screenshot({path:out+'/t5b-set-swipe.png'});
+   await p.click('#app .excard .sr-row.open-r .dd-del.r');await p.waitForTimeout(300);
+   ok(/5\/7/.test(await sub())&&/뺐어요/.test(await p.textContent('#app > .askbar'))&&!!(await p.$('#app > .askbar [data-act="askUndo"]'))&&(await p.$$('#app > .askbar .chip')).length===5&&await p.evaluate(()=>{const x=__pt.S.sessions[0].exercises[0];return x.dropSets&&x.dropSets.length===1&&x.dropSets[0].reason===''}),"− → 바로 빠지고 5/7, 종목 빼기와 같은 아래 막대(이유 칩 · 되돌리기)");
+   await p.screenshot({path:out+'/t5c-set-askbar.png'});
+   await p.evaluate(()=>document.querySelector('#app > .askbar .chip').click());await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>__pt.S.sessions[0].exercises[0].dropSets[0].reason==='잘못 넣음')&&!!(await p.$('#app > .askbar .chip.on')),"막대에서 이유 '잘못 넣음'을 고르면 뺀 세트에 남음");
    await p.click('#app .dd-wrap>[data-act="exDrop"]');await p.waitForTimeout(250);await p.click('#app .exdrop .dd-add');await p.waitForTimeout(250);await p.click('#app .modal .expick-list .chip >> nth=1');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doAddEx"]').click());await p.waitForTimeout(300);
    ok(/6\/7/.test(await sub())&&!(await p.$('#app .exdrop')),'종목 ▾ → + 종목 넣기 → 6/7 종목 바꾸기');
    await p.click('#app .excard [data-type="exMenu"]');await p.waitForTimeout(200);

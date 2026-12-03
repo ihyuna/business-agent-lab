@@ -373,12 +373,12 @@ function tutClass(t,s,m,r,onS,modal){
   if(sub===2){if(modal)return true;if(focus(t.xa))return true;const el=ttQ('.excard [data-act="addSet"]');if(!el)return false;
     ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l2',w:360,html:`<h4>세트 넣기</h4><p>계획보다 한 세트 더 하면 {{s:+ 세트}}를 눌러요. 맨 아래 세트와 같은 숫자로 한 줄이 생겨요.</p>`});return true}
   if(sub===3){
-    if(modal==='delSet'){ttBeside({w:300,prog:2,key:'2l3m',only:'[data-act="doDelSet"]',html:`<h4>빼는 이유</h4><p>이유를 하나 고르고 {{d:빼기}}를 눌러요.</p><p class="sm">빼고 나면 아래에 '되돌리기'가 잠깐 떠요.</p>`});return true}
     if(modal) return true; if(focus(t.xa))return true;
-    const mi=UI.edit&&UI.edit.uid===t.xa?ttQ('.setmenu [data-act="askDelSet"]'):null;
-    if(mi){ttDraw({hole:ttRect(mi),el:mi,finger:'tap',prog:2,key:'2l3e',w:320,html:`<h4>세트 메뉴</h4><p>{{d:세트 빼기}}를 눌러요.</p><p class="sm">세트 종류(워밍업·드롭 등)와 그 세트의 통증도 여기서 바꿔요.</p>`});return true}
-    const ms=[...document.querySelectorAll('#app .excard .set-row .setmore')]; const el=ms[ms.length-1]; if(!el) return false;
-    ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l3',w:360,html:`<h4>세트 빼기</h4><p>잘못 넣은 세트는 그 줄 오른쪽 {{⋯}}에서 빼요. 방금 생긴 줄의 {{⋯}}을 눌러요.</p>`});return true}
+    // D159: 세트 빼기도 종목 빼기처럼 줄을 밀어서
+    const rs=[...document.querySelectorAll('#app .excard .sr-row')]; const row=rs[rs.length-1]; if(!row) return false;
+    const del=row.classList.contains('open-r')?row.querySelector('.dd-del.r'):row.classList.contains('open-l')?row.querySelector('.dd-del.l'):null;
+    if(del){ttDraw({hole:ttRect(del),el:del,finger:'tap',prog:2,key:'2l3d',w:300,html:`<h4>세트 빼기</h4><p>{{d:−}}를 눌러요.</p>`});return true}
+    ttDraw({hole:ttRect(row),finger:'swipe',prog:2,key:'2l3',w:360,html:`<h4>세트 빼기</h4><p>잘못 넣은 세트는 종목처럼 밀어서 빼요. 방금 생긴 세트 줄을 왼쪽으로 밀어요. 빼기 {{d:−}}가 나와요.</p>`});return true}
   if(sub===4) return addFlow('2l4','종목 넣기','수업 중에 종목을 더 하려면');
   if(sub===5){
     if(modal==='exMenu'){ttBeside({w:300,prog:2,key:'2l5m',only:'[data-type="swap"]',html:`<h4>종목 메뉴</h4><p>{{b:다른 종목으로 바꾸기}}를 눌러요.</p>`});return true}
@@ -527,7 +527,7 @@ const HELP={
  templates:['루틴 틀','자주 하는 종목 묶음을 루틴으로 저장해 수업 준비 시간을 줄여요.',['{{p:+ 루틴}}으로 루틴을 만들고 이름을 적어요 (예: 하체, 밀기)','{{s:+ 종목}}으로 종목을 넣고 역할(메인·보조·마무리)과 세트 방식을 골라요','맨 위 <b>분할법</b>에 전체 구성(예: 3분할)을 적어요. 다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록으로 채워져요','※ 루틴을 지워도 그 루틴으로 한 지난 수업 기록은 남아요'],['tpl','루틴 틀']],
  prep:['수업 준비','지난 수업 기록을 보고 오늘 할 무게·횟수를 정해요.',['맨 위에 지난 수업, 주의사항, 다음에 확인할 것, 목표가 펼쳐져 있어요. {{fold}}를 누르면 아래 표가 넓어져요','표는 왼쪽부터 <b>지난 수업 기록 → 오늘은 → 오늘 할 세트</b> 칸이에요. <b>오늘은</b> 칸에는 지난번과 견준 {{up}} {{keep}} {{down}}이 보이고, 기록이 없으면 {{find}}예요','미리 채운 무게·횟수는 앱의 {{tag:제안}}이에요. <b>근거 보기</b>를 누르면 어떤 기록을 참고했는지 보여요','숫자를 누르면 고칠 수 있고, 고친 값이 <b>오늘의 계획</b>이 돼요','종목 오른쪽 {{…}}을 누르면 근거 보기, 종목 바꾸기, 계획에서 빼기를 할 수 있어요','준비가 끝나면 아래 <b>수업 시작</b>을 눌러요','※ 제안은 컨디션을 \'평소\'로 보고 채워요. 무게 칸의 ?는 아직 무게를 안 정했다는 뜻이에요'],['prep','수업 준비']],
  start:['수업 시작','수업 전에 컨디션을 골라 오늘 제안을 맞춰요.',['컨디션이 나쁘면 오늘 무게·횟수 제안이 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요','<b>시작</b>을 누른 시각부터 수업 시계가 가요']],
- live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요']],
+ live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요','세트와 종목은 둘 다 줄을 옆으로 밀어 빨간 {{d:−}}로 빼요. 세트는 그 세트 줄, 종목은 위 종목 목록의 줄이에요. 빼고 나면 아래에서 이유를 고르거나 되돌려요']],
  summary:['마무리','오늘 수업을 돌아보고 다음 계획에 남겨요.',['오늘 한 것과 지난번 같은 루틴을 나란히 봐요. 최고 세트는 종목마다 가장 무거운 세트를 바로 전 수업과 견준 거예요(무게가 같으면 횟수로)','기록 안 한 종목은 다음 무게·횟수 채우기에 쓰지 않아요','<b>예상과 비교</b>의 예상은 바로 전에 이 종목을 한 날 최고 본세트로 구한 추정 1RM에서, 오늘 무게로 역할 기준 여유를 남기고 나올 횟수예요. 2회 이상 적으면 ▼, 3회 이상 많으면 ▲','▼ 세트는 까닭을 트레이너가 골라요. 다음 PT 계획을 세울 때 참고가 돼요. 앱은 까닭을 판단하지 않아요']],
  nextplan:['다음 PT 계획','다음 수업을 미리 정해요.',['목표를 넘은 종목에 표시가 있어요. 올릴 종목만 눌러요','다음 PT 날짜와 다음에 확인할 것을 여기서 남기면 다음 수업 준비에 저절로 들어가요','루틴은 차례대로 다음 것이 골라져 있어요. 끝내면 그 루틴의 무게·횟수가 미리 채워져요. 루틴이 없으면 종목은 그날 수업 준비에서 넣어요']],
  show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 결과와 지난번에서 바뀐 것이 있어요']],
