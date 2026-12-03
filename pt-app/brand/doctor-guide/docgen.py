@@ -12,10 +12,10 @@ BODY = ["..KWWKddddKWWK..",".KWWWgTTTTgWWWK.",".KWWWgTTTTgWWwK.","KWWWWTgTTgTWWw
  "KsWWWTTGGTTWWWsK","KsKWWWTTTTWWWKsK",".KKWWWKnnKWWWKK.","..KwwwKnnKwwwK..","....KnnK.KnnK...",
  "....KbbK.KbbK...","....KKKK.KKKK..."]
 BHEAD = ["....KKKKKKK.....","...KhhhhhhhKK...","..KhhhhhhhhhhK..",".KhhhhhhhhhhhhK.",".KhhhhhhhhhhhjK.",
- ".KhhhhhhhhhhhjK.",".KhhhhhhhhhhhjK.",".KshhhhhhhhhhsK.",".KshhhhhhhhhhsK.",".KhhhhhhhhhhhjK.",
- "..KhhhhhhhhhjK..","...KKddddddKK..."]
-BBODY = ["..KWWWWWWWWWWK..",".KWWWWWWWWWWWWK.",".KWWWWWWWWWWWwK.","KWWWWWWwWWWWWwWK","KWWWWWWwWWWWWwWK",
- "KsWWWWWwWWWWWWsK","KsKWWWWwWWWWWKsK",".KKWWWWwWWWWWKK.","..KwwwwwwwwwwK..","....KnnK.KnnK...",
+ ".KhhhhhhhhhhhjK.",".KhhhhhhhhhhhjK.",".KshhhhhhhhhjsK.",".KshhhhhhhhhjsK.",".KhhhhhhhhhhjjK.",
+ "..KhhhhhhhhjjK..","...KKKssssKKK..."]
+BBODY = ["..KWWWwwwwWWWK..",".KWWWWWWWWWWWWK.",".KWWWWWWWWWWWwK.","KWWWWWWWWWWWWwWK","KWWWWWWWWWWWWwWK",
+ "KsWWWWWWWWWWWWsK","KsKWWWWWWWWWWKsK",".KKWWWWwwWWWWKK.","..KwwwwKKwwwwK..","....KnnK.KnnK...",
  "....KbbK.KbbK...","....KKKK.KKKK..."]
 P = 4
 def grid(head, body): return [list('.'*P + r + '.'*P) for r in head + body]
@@ -31,23 +31,26 @@ def eyes(g, kind):
         elif kind == 'happy': g[7][ex] = 'K'; g[8][ex-1] = g[8][ex+1] = 'K'
 def mouth(g, kind):
     for x in range(P+6, P+10): g[10][x] = 's'
+    g[11][P+7] = g[11][P+8] = 's'
     if kind == 'smile': g[10][P+7] = g[10][P+8] = 'm'
-    elif kind == 'open': g[10][P+6] = g[10][P+9] = 'K'; g[10][P+7] = g[10][P+8] = 'M'
-ARM = ["   KK ","  KssK","  KssK","  KWWK","  KWWK","KKKWWK","WWWWWK","WWWWWK"," KKKKK"]
-ARM_T = ["  KK  "," KssK "," KssK ","  KWWK","  KWWK","KKKWWK","WWWWWK","WWWWWK"," KKKKK"]
-def arm_pts(tilt):
-    out = []
-    for dy, row in enumerate(ARM_T if tilt else ARM):
-        for dx, c in enumerate(row):
-            if c != ' ': out.append((P + 14 + dx, 6 + dy, c))
-    return out
-def arm_r(g, tilt=0):  # 오른손(보는 사람 기준 오른쪽)을 든다
-    for y in (17, 18): g[y][P+14] = 'W'
-    for x, y, c in arm_pts(tilt):
-        if x < 24: g[y][x] = c
+    elif kind == 'open': g[10][P+7] = g[10][P+8] = 'M'; g[11][P+7] = g[11][P+8] = 'm'
+# 손 흔드는 팔 (12/03 10:27 "팔을 든게 지금 되게 부자연스럽다 다시 해줘"): 어깨에서 비스듬히 위로, 소매 3칸 굵기. [(y, x, 글자)]
+WAVE = ([(6,21,'KK'),(7,20,'KssK'),(8,20,'KssK'),(9,19,'KWWWK'),(10,18,'KWWWK'),(11,17,'KWWWK'),(12,17,'KWWWK'),(13,18,'WWK')],
+        [(5,20,'KK'),(6,19,'KssK'),(7,19,'KssK'),(8,19,'KWWK'),(9,19,'KWWWK'),(10,18,'KWWWK'),(11,17,'KWWWK'),(12,17,'KWWWK'),(13,18,'WWK')])
+def drop_side(g, mir):  # 든 팔 쪽 몸 옆에 남아 있던 내린 팔(소매·손)을 지운다 (12/03 10:30)
+    X = (lambda x: 23 - x) if mir else (lambda x: x)
+    for y in (15, 16, 17): g[y][X(P+15)] = '.'; g[y][X(P+14)] = 'K'
+    g[18][X(P+15)] = '.'; g[18][X(P+14)] = '.'; g[19][X(P+14)] = '.'
+def arm_r(g, tilt=0):
+    drop_side(g, False)
+    for y, x, s in WAVE[tilt]:
+        for i, c in enumerate(s):
+            if x + i < 24: g[y][x+i] = c
 def arm_l(g, tilt=0):
-    for y in (17, 18): g[y][P+1] = 'W'
-    for x, y, c in arm_pts(tilt): g[y][23 - x] = c
+    drop_side(g, True)
+    for y, x, s in WAVE[tilt]:
+        for i, c in enumerate(s):
+            if x + i < 24: g[y][23-(x+i)] = c
 def shift_up(g, n=1):
     body = g[:21]; legs = g[21:]
     g2 = body[n:] + [list('.'*24) for _ in range(n)]
@@ -65,34 +68,28 @@ def confetti(g, k):
 S = lambda g: [''.join(r) for r in g]
 FR = {}
 FR['front'] = [S(front())]
-g = grid(BHEAD, BBODY); FR['back'] = [S(g)]
 FR['idle'] = [S(front()), S(front('shut'))]
 FR['talk'] = [S(front(m='smile')), S(front(m='open'))]
 a = front(m='open'); arm_r(a); b = front(m='open'); arm_r(b, 1); FR['hello'] = [S(a), S(b)]
 a = front(); b = shift_up(front()); walk_legs(b); FR['walk'] = [S(a), S(b)]
-a = grid(BHEAD, BBODY); arm_r(a); b = grid(BHEAD, BBODY); arm_r(b, 1); FR['look'] = [S(a), S(b)]
-def yay(hop):
-    g = front('happy', 'open'); arm_r(g); arm_l(g)
-    return shift_up(g) if hop else g
+def yay(hop):  # 만세: 두 팔을 같은 소매로 비스듬히 위로 (12/03 10:28 "만세도 넣어줘 그냥")
+    g = front('open', 'open'); arm_r(g, hop); arm_l(g, hop)
+    return g
 FR['yay'] = [S(yay(0)), S(yay(1))]
-FR['party'] = []
-for k in range(4):
-    g = yay(k % 2); confetti(g, k); FR['party'].append(S(g))
-# 케틀벨 펫: 앱 아이콘 모양 그대로, 진청록 몸 (2026-12-03 이현아 "케틀벨은 우리 키색깔로 칠해줘")
-PET_N = ["....OOOO....","...OAAAAO...","..OAO..OAO..","..OAO..OAO..",".OAAAAAAAAO.","OAALAAAAAAAO",
-         "OAAXAAAAXAAO","OAAXAAAAXAAO","OAAAAAAAAAAO","OAAAAXXAAAAO",".OAAAAAAAAO.","..OOOOOOOO.."]
-PET_S = [".....OOOO.....","....OAAAAO....","...OAO..OAO...","...OAO..OAO...",".OAAAAAAAAAO..","OAALAAAAAAAAO.",
-         "OAAXAAAAAXAAO.","OAAAAXXXAAAAO.",".OAAAAAAAAAO..","..OOOOOOOOO..."]
+# 케틀벨 펫: 앱 아이콘 모양·색 그대로(흰 몸, 진청록 테두리·입). 12/03 09:56 "케틀벨 기존 흰색으로 돌려놔줘"
+# 펫 픽셀 한 칸 = 짐선생 픽셀 한 칸 (12/03 10:32 "픽셀 크기가 둘이 비슷했으면 해 크기는 최대한 두고"). 9x9 칸, 캔버스 11x14
+PET_N = ["...AAA...","..AXXXA..",".AXAAAXA.",".AXAAAXA.","AXXXXXXXA","AXKXXXKXA","AXXXAXXXA",".AXXXXXA.","..AAAAA.."]
+PET_S = ["....AAA....","...AXXXA...","..AXAAAXA..",".AXXXXXXXA.","AXXKXXXKXXA","AXXXXAXXXXA",".AAAAAAAAA."]
 def pet(rows, top, shadow):
-    g = [list('.'*14) for _ in range(20)]
+    g = [list('.'*11) for _ in range(14)]
     for y, r in enumerate(rows):
-        off = (14 - len(r)) // 2
+        off = (11 - len(r)) // 2
         for x, c in enumerate(r):
             if c != '.': g[top+y][off+x] = c
-    for x in range(7 - shadow, 7 + shadow): 
-        if g[19][x] == '.': g[19][x] = 'Z'
+    for x in range(5 - shadow, 6 + shadow):
+        if g[13][x] == '.': g[13][x] = 'Z'
     return S(g)
-PET = [pet(PET_S, 9, 5), pet(PET_N, 5, 4), pet(PET_N, 1, 2), pet(PET_N, 5, 4)]
+PET = [pet(PET_S, 6, 4), pet(PET_N, 3, 3), pet(PET_N, 0, 1), pet(PET_N, 3, 3)]
 def pack(rows):
     out = []
     for r in rows:

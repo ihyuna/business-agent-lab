@@ -5,4 +5,4 @@ function kbFrame(s){let r='';s.split('/').forEach((row,y)=>{const t=row.replace(
 function kbSprite(pose,cls){const k=pose;if(!KB_SPR[k])KB_SPR[k]=KB_FR[pose].map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-${pose} n${KB_FR[pose].length}${cls?' '+cls:''}" viewBox="0 0 ${KB_N} ${KB_N}" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR[k]}</svg>`}
 function petSprite(){if(!KB_SPR._pet)KB_SPR._pet=PET_FR.map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
-  return `<svg class="kbs kb-pet n4" viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._pet}</svg>`}
+  return `<svg class="kbs kb-pet n4" viewBox="0 0 11 14" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._pet}</svg>`}
