@@ -76,3 +76,13 @@
 #device #app .btn.expick{display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
 /* 5장: 오류는 문제 칸 바로 붉은 테두리 + 바로 밑 문구 */
 .lg-f.bad input{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
+
+/* D160 시안 (12/03 16:06 '위에 예상시간부분은 위 레퍼런스처럼 배너로'): 수업 중 시간 줄 = 배너.
+   둥근 연한 진청록 판, 동그란 채운 아이콘, 진청록 굵은 글. 빠듯하면 연한 빨강 판 + 빨간 ! 아이콘 */
+#device #app .timebar.tbn{margin:10px 16px 2px;padding:11px 16px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent);gap:10px;font-size:14px;font-weight:600}
+#device #app .timebar.tbn b{font-size:15px;font-weight:800}
+#device #app .timebar.tbn .tb-ic{display:inline-flex;width:20px;height:20px;flex:none}
+#device #app .timebar.tbn .tb-ic svg{width:20px;height:20px}
+#device #app .timebar.tbn .tb-dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45;flex:none}
+#device #app .timebar.tbn.tight{background:var(--bad-soft);color:var(--bad)}
+#device #app .timebar.tbn .tb-warn{font-size:15px;font-weight:800;color:inherit}
