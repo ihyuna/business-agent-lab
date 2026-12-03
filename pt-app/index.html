@@ -1614,7 +1614,7 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 /* 5장: 오류는 문제 칸 바로 붉은 테두리 + 바로 밑 문구 */
 .lg-f.bad input{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
 
-/* D160 시안 (12/03 16:06 '위에 예상시간부분은 위 레퍼런스처럼 배너로'): 수업 중 시간 줄 = 배너.
+/* D161 (12/03 16:06 '위에 예상시간부분은 위 레퍼런스처럼 배너로'): 수업 중 시간 줄 = 배너.
    둥근 연한 진청록 판, 동그란 채운 아이콘, 진청록 굵은 글. 빠듯하면 연한 빨강 판 + 빨간 ! 아이콘 */
 #device #app .timebar.tbn{margin:10px 16px 2px;padding:11px 16px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent);gap:10px;font-size:14px;font-weight:600}
 #device #app .timebar.tbn b{font-size:15px;font-weight:800}
@@ -3783,7 +3783,7 @@ function elapsedText(s){return WEBAPP&&s.startedAt?mmss(Date.now()-Date.parse(s.
 function timeBar(s){
   if(WEBAPP&&UI.open['tbOff-'+s.id]) return ''; // X로 닫은 배너는 이 수업 동안 안 나온다
   const T=timeState(s);
-  // D160 시안: 위 시간 줄 = 배너 (둥근 연한 판 + 동그란 아이콘 + 진한 색 글). 빠듯하면 빨간 판 + ! 아이콘 ('시간 빠듯' 글자는 12/03 16:20 뺌)
+  // D161: 위 시간 줄 = 배너 (둥근 연한 판 + 동그란 아이콘 + 진한 색 글). 빠듯하면 빨간 판 + ! 아이콘 ('시간 빠듯' 글자는 12/03 16:20 뺌)
   const ic=T.tight?'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 5.2v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.3" fill="#fff"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 5.4V10l3 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // 12/03 16:24: 기기 시계·'지금'·'끝까지' 빼고, 왼쪽 = PT 시작부터 흐른 시간(분:초, 1초마다), 오른쪽 끝 = 남은 예상 + 마무리
   const st0=WEBAPP&&s.startedAt?Date.parse(s.startedAt):'';
@@ -5426,7 +5426,7 @@ const ACT={
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
   startSession:d=>{const s=SES(d.sid);if(!s.cond)s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};applyCondition(s);s.clock=START_MIN;s.extraRest=0;s.status='in_progress';s.startedAt=new Date().toISOString();s.cond.checkedAt=s.startedAt;UI.edit=null;save();saveScroll();UI.stack=[{name:'today'}];UI.route={name:'live',sid:s.id};render({noSave:true})},
   // 수업 진행
-  /* D160 시안: 시간 배너 X. 위로 올라가며 접히고 사라진 뒤, 이 수업 동안은 닫힌 채로 */
+  /* D161: 시간 배너 X. 위로 올라가며 접히고 사라진 뒤, 이 수업 동안은 닫힌 채로 */
   tbClose:(d,el)=>{const b=el&&el.closest('.timebar');const done=()=>{UI.open['tbOff-'+d.sid]=1;render({noSave:true})};
     if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
     b.style.height=b.offsetHeight+'px';b.offsetHeight;b.classList.add('closing');setTimeout(done,320)},
