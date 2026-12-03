@@ -7,7 +7,7 @@
 ## 어떻게 확인했나
 
 - 기기 안 규칙(searchParse → searchRun): 웹앱을 Playwright로 열고 문장마다 알아들은 조건과 결과 수를 뽑았다. 자동 시험 test/web.js에 5개를 넣었다.
-- AI 쪽(Supabase Edge Function jimnote-ask): 앱이 보내는 것과 돌려받은 조건을 바꾸는 부분은 가짜 서버로 시험한다(test/web.js 클라우드 계정). 진짜 서버 함수는 이 작업 환경에서 닿지 않아(supabase.co 막힘) 직접 부르지 못했다. 서버 함수 새 판(days, parts, last)은 저장소에만 있고, 배포는 이현아님 확인 뒤에 한다. 예전 서버 함수가 그대로여도 아래 고친 것은 기기 안 규칙으로 채워지게 했다.
+- AI 쪽(Supabase Edge Function jimnote-ask): 앱이 보내는 것과 돌려받은 조건을 바꾸는 부분은 가짜 서버로 시험한다(test/web.js 클라우드 계정). 진짜 서버 함수는 이 작업 환경에서 닿지 않아(supabase.co 막힘) 직접 부르지 못했다. 서버 함수 새 판(days, parts, last)은 2026-12-03 09:13 이현아님이 카드에서 '둘 다 하기'를 골라 PR #86을 합치고 배포했다(v3). 예전 서버 함수가 그대로여도 아래 고친 것은 기기 안 규칙으로 채워지게 했다.
 
 ## 결과
 
