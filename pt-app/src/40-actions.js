@@ -354,6 +354,8 @@ function boot(){
   window.addEventListener('resize',fit);
   try{new ResizeObserver(fit).observe(document.getElementById('stage'))}catch(e){}
   setInterval(()=>{const el=document.getElementById('timer-text');if(el&&UI.timer)el.innerHTML=timerText()},1000);
+  /* 시간 배너의 흐른 시간은 1초마다 글자만 바꾼다(다시 그리지 않음) */
+  setInterval(()=>{const el=document.querySelector('#app .tb-el[data-t0]');if(el&&el.dataset.t0)el.textContent=mmss(Date.now()-(+el.dataset.t0))},1000);
   // 누르는 순간 반응(:active)이 아이패드 사파리에서도 바로 보이게, 그리고 창이 누른 곳에서 나오게 누른 위치를 기억
   document.addEventListener('touchstart',()=>{},{passive:true});
   try{darkMQ&&darkMQ.addEventListener('change',()=>{if(UI.theme==='auto')render()})}catch(e){}

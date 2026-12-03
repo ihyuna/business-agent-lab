@@ -92,3 +92,4 @@
 /* 닫기: 위로 올라가며 흐려지고, 자리도 같이 접혀 아래 카드가 따라 올라온다 */
 #device #app .timebar.tbn{overflow:hidden;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .24s ease,height .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),padding .3s cubic-bezier(.4,0,.2,1)}
 #device #app .timebar.tbn.closing{transform:translateY(-110%);opacity:0;height:0!important;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}
+#device #app .timebar.tbn .tb-el{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}

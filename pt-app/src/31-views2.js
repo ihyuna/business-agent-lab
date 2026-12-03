@@ -29,12 +29,16 @@ function numBtn(s,x,i,f,label,cls){return `<button class="numbtn ${cls||''}" dat
 /* v4.2 (2026-11-05): 숫자는 세트 줄 안에서 바로 고친다. 칸을 누르면 그 자리에서 입력, 다른 곳을 누르면 저장 */
 function numIn(s,x,i,f,val,unit,cls){return `<span class="numwrap"><input class="numin ${cls||''}" inputmode="${f==='w'?'decimal':'text'}" data-on="ev" data-k="ev-${x.uid}-${i}-${f}" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" data-f="${f}" value="${esc(val??'')}" placeholder="${f==='w'?'무게':'횟수'}" aria-label="${f==='w'?'무게':'횟수'}"><span class="unit">${unit}</span></span>`}
 function adjTag(s,x,i){const st=x.sets[i];if(!adjCls(st))return '';return `<button class="tag t-${st.adj.by} adjbtn" data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" title="바뀐 까닭">${ADJ_NAME[st.adj.by]} · 원래 ${esc(fwr(st.adj.from.w,st.adj.from.r,x.exId))} !</button>`}
+function mmss(ms){const t=Math.max(0,Math.floor(ms/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function elapsedText(s){return WEBAPP&&s.startedAt?mmss(Date.now()-Date.parse(s.startedAt)):mmss((s.clock??START_MIN)*60000)}
 function timeBar(s){
   if(WEBAPP&&UI.open['tbOff-'+s.id]) return ''; // X로 닫은 배너는 이 수업 동안 안 나온다
   const T=timeState(s);
   // D160 시안: 위 시간 줄 = 배너 (둥근 연한 판 + 동그란 아이콘 + 진한 색 글). 빠듯하면 빨간 판 + ! 아이콘 ('시간 빠듯' 글자는 12/03 16:20 뺌)
   const ic=T.tight?'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 5.2v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.3" fill="#fff"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 5.4V10l3 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return `<div class="timebar tbn${T.tight?' tight':''}" role="status"><span class="tb-ic">${ic}</span><span>지금 <b>${clockText(s,T.now)}</b></span><i class="tb-dot"></i><span>끝까지 <b>${Math.max(0,Math.round(T.left))}분</b></span><i class="tb-dot"></i><span>남은 종목 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span><span class="sp"></span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}${WEBAPP?`<button class="tb-x" data-act="tbClose" data-sid="${s.id}" aria-label="시간 배너 닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:''}</div>`;
+  // 12/03 16:24: 기기 시계·'지금'·'끝까지' 빼고, 왼쪽 = PT 시작부터 흐른 시간(분:초, 1초마다), 오른쪽 끝 = 남은 예상 + 마무리
+  const st0=WEBAPP&&s.startedAt?Date.parse(s.startedAt):'';
+  return `<div class="timebar tbn${T.tight?' tight':''}" role="status"><span class="tb-ic">${ic}</span><b class="tb-el" data-t0="${st0}" aria-label="수업 시작부터 흐른 시간">${elapsedText(s)}</b><span class="sp"></span><span>남은 예상 <b>${Math.round(T.proj)}분</b> + 마무리 ${WRAP_MIN}분</span>${WEBAPP?'':`<button class="btn small" data-act="plusFive" data-sid="${s.id}" title="시연용: 휴식 시간을 5분 더 쓴 것으로 시계를 옮겨요">시연 시계 +5분</button>`}${WEBAPP?`<button class="tb-x" data-act="tbClose" data-sid="${s.id}" aria-label="시간 배너 닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:''}</div>`;
 }
 V.live=r=>{
   const s=SES(r.sid), m=M(s.memberId);
