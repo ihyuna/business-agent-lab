@@ -120,7 +120,19 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
     await p.fill('#app input[data-on="exAlias"][data-id="hacksq"]','핵 머신, 파워 스쿼트 머신');await p.press('#app input[data-on="exAlias"][data-id="hacksq"]','Tab');await p.waitForTimeout(100);
     ok(await p.evaluate(()=>JSON.stringify(__pt.S.exercises.hacksq.alias)==='["핵 머신","파워 스쿼트 머신"]'),'운동 종목에 다른 이름 칸 (쉼표로 여러 개)');
     await p.evaluate(()=>__pt.ACT.go({to:'search'}));await p.waitForTimeout(100);await p.fill(inp,'이00_3 핵 머신');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cond();
-    ok(c.exact.includes('hacksq')&&(await rows()).length>0,'다른 이름(핵 머신)으로 찾아도 핵스쿼트 기록');await noDnum(p,'검색')}
+    ok(c.exact.includes('hacksq')&&(await rows()).length>0,'다른 이름(핵 머신)으로 찾아도 핵스쿼트 기록');await noDnum(p,'검색')
+    // 피드백 예시 (2026-12-02 점검): 다른 이름 벤치, 부위, 두 날짜 비교, 지난번
+    const cnd=()=>p.evaluate(()=>__pt.UI.sr.cond);
+    await p.fill(inp,'바벨 체스트 프레스');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cnd();
+    ok(c.exact.join()==='bench'&&!c.words.length&&(await rows()).length>0&&/다른 이름도 같이/.test(await appText(p)),'바벨 체스트 프레스 → 벤치프레스 기록 (수첩 사전에도 다른 이름)');
+    await p.fill(inp,'이00_3 8월 하체 핵스쿼트 기록 보여 줘');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cnd();
+    ok(c.exact.includes('hacksq')&&!c.words.length&&(await rows()).length>0,'\'하체\'가 낱말로 남아 결과를 지우지 않음');
+    await p.fill(inp,'이00_3 하체');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cnd();
+    ok(c.parts.join()==='하체'&&(await rows()).length>0,'부위만 적으면 그 부위 종목 기록');
+    await p.fill(inp,'이00_3 9/15랑 9/22 기록 비교해 줘');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cnd();
+    {const t=await appText(p);ok(c.days.length===2&&!c.words.length&&/나란히 보기/.test(t)&&(await p.$$eval('#app .scroll table th',a=>a.length))===3,'두 날짜 → 나란히 보기 표');await p.screenshot({path:out+'/w12c-search-compare.png'})}
+    await p.fill(inp,'이00_3 지난번 핵스쿼트');await p.press(inp,'Enter');await p.waitForTimeout(150);c=await cnd();
+    ok(c.last&&!c.words.length&&(await rows()).length===1,'지난번 → 가장 최근 한 번')}
    await logout(p);ok((await st(p)).route==='landing'&&(await st(p)).members===0,'로그아웃하면 소개 화면, 기록 안 보임');
    await signup(p,'김 트레이너','b@test.kr','password-b');
    await onboard(p,'empty');s=await st(p);ok(s.members===0&&s.name==='김 트레이너','두 번째 트레이너는 빈 노트: '+JSON.stringify(s));
@@ -346,9 +358,12 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
     {const t=await appText(p1);ok(/AI가 문장을 찾기 조건으로 바꿨어요: 이00_3의 8월 핵스쿼트/.test(t)&&/회원 이름과 기록은 AI에 보내지 않았어요/.test(t)&&!/회원\d/.test(t),'화면에는 표시 대신 회원 이름으로');await p1.screenshot({path:out+'/w12b-search-ai.png'})}
     await p1.fill(inp,'서연 지난달 벤치프레스');await p1.press(inp,'Enter');await p1.waitForTimeout(400);
     {const b=await p1.evaluate(()=>window.__asks[window.__asks.length-1].body);ok(!/서연/.test(JSON.stringify(b))&&/회원\d/.test(b.q)&&b.members.length===1,'성을 뺀 이름(서연)도 표시로 바꿔 보냄: '+b.q)}
+    // 2026-12-02: 예전 서버 함수(days·parts·last 없음)여도 두 날짜·지난번은 기기 안 규칙으로 채움
+    await p1.fill(inp,'이00_3 9/15랑 9/22 비교해 줘');await p1.press(inp,'Enter');await p1.waitForTimeout(400);
+    {const c=await p1.evaluate(()=>__pt.UI.sr.cond);ok(c.how==='ai'&&c.days.length===2&&!c.from&&!c.words.some(w=>/비교|9\//.test(w)),'AI(예전 서버)여도 두 날짜 → 나란히 보기 '+JSON.stringify({days:c.days,from:c.from,words:c.words}))}
     await p1.evaluate(()=>{window.__askFail=true});await p1.fill(inp,'이00_3 8월 핵스쿼트');await p1.press(inp,'Enter');await p1.waitForTimeout(400);
     ok(/AI에 닿지 않아 기기 안에서 문장을 읽었어요/.test(await appText(p1))&&await p1.evaluate(()=>__pt.UI.sr.cond.how==='rule'&&__pt.UI.sr.cond.exact.includes('hacksq')),'AI가 안 되면 기기 안 규칙으로 그대로 찾음');
-    await p1.fill(inp,'발판');await p1.press(inp,'Enter');await p1.waitForTimeout(300);ok(await p1.evaluate(()=>window.__asks.length===3),'낱말 하나는 AI 없이 바로');
+    await p1.fill(inp,'발판');await p1.press(inp,'Enter');await p1.waitForTimeout(300);ok(await p1.evaluate(()=>window.__asks.length===4),'낱말 하나는 AI 없이 바로');
     await p1.evaluate(()=>{window.__askFail=false;const m=__pt.S.members.find(m=>m.code==='김서연');__pt.S.members=__pt.S.members.filter(x=>x!==m);__pt.save()})}
    // 기기 2 (같은 DB, 다른 브라우저)
    const c2=await mk();const p2=await page(c2,errs);await p2.addInitScript(`window.__DB=${JSON.stringify(db1)};`);await p2.route(/supabase-js/,r=>r.fulfill({contentType:'text/javascript',body:fake}));

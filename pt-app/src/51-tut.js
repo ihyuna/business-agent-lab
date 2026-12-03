@@ -415,7 +415,8 @@ function drawEnd(){
   ttDraw({dim:true,key:'end',w:440,kb:136,kbPose:'party',html:`<h4>첫 수업 완료 🎉</h4><p>회원 넣기 → PT 잡기 → 수업 → 마무리까지 해 봤어요. <mark>넣은 회원과 오늘 수업 기록은 그대로 남아 있어요.</mark> 일정 화면의 최근 수업 기록에서 다시 볼 수 있어요.</p>
    <p>다음 수업부터는 오늘 적은 무게·횟수가 수업 준비에 미리 채워져요. 자주 하는 종목은 회원 기록부 위 '루틴 틀'에 묶어 두면 PT를 잡을 때 저절로 들어가요.</p>
    ${g?'<p>계정을 만들면 지금 기록을 그대로 옮기고, 다른 기기에서도 이어서 써요.</p>':''}
-   <div class="btns">${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
+   <p>방금 저장한 수업은 <b>검색</b>에서도 찾을 수 있어요. 아래 {{p:방금 수업 찾아보기}}를 누르면 회원 이름과 '오늘'로 찾은 결과를 바로 보여 줘요.</p>
+   <div class="btns"><button class="tt-b g" data-act="ttEnd" data-v="search">방금 수업 찾아보기</button>${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
    <p class="sm">다음에 막히면 오른쪽 위 {{?}}를 눌러 주세요.</p>`});
 }
 ACT.ttSolo=()=>{S.profile.hello=true;UI.helloAgain=false;save();render()};
@@ -423,7 +424,10 @@ ACT.ttStart=()=>{UI.kbProg=null;S.profile.hello=true;UI.helloAgain=false;S.profi
 ACT.ttSkip=()=>{S.profile.tut='skip';save();render()};
 /* 따라 하며 본 화면은 화면 첫 안내를 건너뛴다 */
 ACT.ttEnd=d=>{S.profile.tut='done';S.profile.coach=S.profile.coach||{};for(const k of ['today','members','member','prep','start','live','summary','show','nextplan'])S.profile.coach[k]=true;save();
-  if(d.v==='signup'){UI.route={name:'auth'};UI.cur.authTab='signup';UI.cur.authMsg='';render({noSave:true})}else render()};
+  if(d.v==='signup'){UI.route={name:'auth'};UI.cur.authTab='signup';UI.cur.authMsg='';render({noSave:true})}
+  else if(d.v==='search'){const s0=S.sessions.filter(x=>x.status==='completed').sort((a,b)=>a.date<b.date?1:-1)[0];const m=s0&&M(s0.memberId);
+    go('search');const q=m?`${m.code} ${s0.date===todayIso()?'오늘':md(s0.date)}`:'';if(q){UI.search=q;setTimeout(()=>{const el=document.querySelector('#app [data-k="search"]');if(el){el.value=q;delete UI.draft.search;ACT.doSearch()}},60)}}
+  else render()};
 ACT.ttGoMember=()=>{const t=S.profile.tut;if(t&&t.mid)go('member',{mid:t.mid})};
 ACT.ttGoSes=()=>{const t=S.profile.tut;const s=t&&SES(t.sid);if(!s)return;if(t.step===3)go('summary',{sid:s.id});else go(openSessionRoute(s),{sid:s.id})};
 /* ③-1 '다 적었어요': 세트를 하나라도 적었으면 다음 (입력칸을 떠날 때 바로 저장되므로 그 뒤에 본다) */
@@ -463,7 +467,7 @@ const FIRST={
  nextplan:{q:'h2',has:'다음 PT 날짜',up:'.card',t:'다음 PT 계획',w:390,d:'다음 수업을 미리 정해요. 여기서 정한 <mark>다음 목표와 확인할 것은 다음 수업 준비에 저절로</mark> 들어가요.'},
  show:{q:'.f-cap',has:'Ⅰ.',pair:1,t:'회원 안내서',w:380,d:'회원에게 그대로 보여 주는 안내서예요. 오늘 결과와 지난번보다 나아진 것을 <mark>회원이 한눈에</mark> 볼 수 있어요.'},
  history:{q:'.gp, .list',t:'수업 기록',w:380,d:'이 회원이 받은 모든 수업이에요. 확인하고 싶은 수업을 누르면 <mark>그날 종목별 세트 기록</mark>이 열려요.'},
- search:{q:'[data-on="search"]',t:'검색',w:400,d:'지난 기록을 문장이나 낱말로 찾아요. 예: <b>김서연 지난달 벤치프레스</b>. <mark>저장된 기록만</mark> 찾고, 결과를 누르면 원본이 열려요.'},
+ search:{q:'.sx-box',t:'검색',w:420,img:['search','찾은 뒤'],d:'말하듯 적으면 AI가 회원·기간·종목을 알아듣고 <mark>저장된 기록 가운데 맞는 것만</mark> 찾아 줘요. 예: <b>김서연 지난달 벤치프레스</b>, <b>김서연 9/15랑 9/22 비교</b>. 아래 밑줄 친 추천을 누르면 바로 찾아져요.'},
  settings:{q:'.st-side, .st-list',t:'설정',w:380,d:'백업, 세트 기준, 운동 종목, 화면 모양을 여기서 내게 맞춰요.'}};
 function drawFirst(key){
   const F=FIRST[key]; if(!F) return false; const app=document.getElementById('app');
@@ -485,6 +489,16 @@ ACT.firstMore=()=>{const k=UI.first&&UI.first.key;if(k){S.profile.coach=S.profil
 
 /* ---------- ? 도움말 (D127): 이 화면 설명 + 다른 도움말 목록 + 따라 하기 처음부터 (피드백 9·13번) ----------
    [이름, 무엇에 좋은지, 하는 법(눌러서 생기는 일까지), 결과 그림] */
+/* 검색 도움말 (2026-12-02 이현아 '검색 페이지 AI 설명 제대로'): 찾기 전 → 적기 → 찾기 → 알아들은 조건 → 결과 → 원본, 없을 때까지 (피드백 F17·41번) */
+const SEARCH_STEPS=['① 처음에는 빈 검색 칸과 밑줄 친 <b>추천</b>만 있어요. 추천은 내 실제 기록에서 골라요',
+ '② 문장을 적고 {{p:찾기}}를 누르면 위에 <b>알아들은 조건</b>이 나와요(회원·기간·종목·낱말). 생각과 다르면 문장을 고쳐 다시 찾아요',
+ '③ 아래 결과 줄에 날짜, 루틴, 그날 세트, 수첩에 적힌 원문이 같이 있어요. 줄을 누르면 그날 수업 기록지가 열려요',
+ '④ 맞는 기록이 없으면 <b>찾은 기록이 없어요</b>라고만 나와요. 없는 기록을 만들지 않아요',
+ '알아듣는 말: 회원 이름이나 부르는 이름(김서연 → 서연) · 기간(지난달, 이번 주, 최근 2주, 11월, 어제) · 날짜(9/15, 9월 15일) · 부위(하체, 가슴, 등) · <b>지난번 · 저번 · 마지막</b>(가장 최근 한 번) · 메모 낱말(무릎, 발판)',
+ '날짜를 두 개 적으면(예: <b>김서연 9/15랑 9/22 비교</b>) 두 날의 종목을 <b>나란히 보기</b> 표로 보여 줘요. 좋아졌다 · 나빠졌다는 판단은 하지 않아요',
+ '같은 종목의 다른 이름(예: 벤치프레스 = 플랫 벤치 프레스 = 바벨 체스트 프레스)도 같이 찾아요. 다른 이름은 설정 › <b>운동 종목</b> › <b>다른 이름</b> 칸에서 고쳐요. 같은 운동인지 확실하지 않은 종목은 <b>다른 이름으로 적힌 비슷한 종목</b>에 따로 나와요',
+ 'AI가 하는 일: 계정에 로그인해 있으면 AI가 문장을 찾기 조건으로 바꿔요. 회원 이름은 검색마다 <b>회원1</b>처럼 바꿔 보내고, 수업 기록과 메모는 보내지 않아요. 기록을 찾아 보여 주는 일은 기기 안에서 해요',
+ 'AI에 닿지 않을 때(인터넷이 끊겼거나 가입 전 둘러보기)는 기기 안 규칙으로 같은 말을 알아들어요. 결과 위 작은 글에 어느 쪽으로 읽었는지 나와요'];
 const HELP={
  today:['일정','오늘 할 PT를 시간순으로 보고, 수업 칸에서 바로 수업 준비로 가요.',['<b>가운데 수업 칸</b>을 누르면 그 회원의 수업 준비가 열려요','<b>왼쪽 캘린더</b>에서 날짜 아래에 {{dot}}처럼 점이 있으면 그날 PT가 잡혀 있다는 뜻이에요. 날짜를 누르면 그날 수업이 가운데에 나와요','<b>오른쪽 위 최근 30일 수업 현황</b>은 완료·취소·미출석 횟수예요','<b>최근 수업 기록</b>에서 수업을 누르면 그날 기록이 열려요. 완료·취소·미출석 버튼을 누르면 그 상태의 수업만 남아요','수업 칸의 {{…}}에서 수업을 옮기거나, 취소·미출석으로 남겨요'],['today','일정 화면']],
  members:['회원','회원마다 PT 일정과 운동 기록을 한곳에서 관리해요.',['{{p:+ 회원}}을 누르고 이름(또는 부르는 이름)과 목표를 적은 뒤 <b>넣기</b>를 눌러요','넣으면 그 회원의 <b>회원 기록부</b>가 바로 생겨요','회원 이름을 누르면 회원 기록부가 열려요']],
@@ -498,7 +512,7 @@ const HELP={
  show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 결과와 지난번에서 바뀐 것이 있어요']],
  history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 종목별 세트 기록이 열려요','루틴별로 골라 볼 수 있어요','볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요']],
  detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['계획과 실제가 나란히 있어요. 고칠 곳이 있으면 눌러서 고쳐요','<b>지난번과 비교</b>는 종목마다 최고 세트를 그 종목을 한 바로 전 수업과 견줘요. 무게가 같으면 횟수로 견줘요','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
- search:['검색','지난 기록을 문장이나 낱말로 찾아요.',['예: <b>김서연 지난달 벤치프레스</b>, <b>서연 11월 스쿼트</b>, <b>무릎</b>','기간은 <b>지난달 · 이번 주 · 최근 2주 · 11월 · 3/5</b>처럼 적어요','같은 종목을 다른 이름으로 적은 기록은 따로 묶어 보여 줘요. 같은 운동이면 설정의 <b>운동 종목</b>에서 <b>다른 이름</b> 칸에 넣어 두세요','결과를 누르면 그날 기록 원본이 열려요','로그인한 계정이면 AI가 문장을 읽어요. 회원 이름은 <b>회원1</b>처럼 바꿔 보내고, 기록과 메모는 보내지 않아요','※ 저장된 기록만 보여 주고, 없는 기록을 만들지 않아요']],
+ search:['검색','지난 기록을 말하듯 적어서 찾아요. 문장을 회원·기간·종목 같은 찾기 조건으로 바꾸고, 저장된 기록 가운데 그 조건에 맞는 것만 보여 줘요.',SEARCH_STEPS,[['search0','찾기 전'],['search','찾은 뒤']]],
  memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요']],
  settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요']]};
 /* 다른 도움말 목록: 주제마다 [이름, 하는 법, 그 화면, 결과 그림] */
@@ -509,9 +523,9 @@ const HELP_TOPICS=[
  ['prep','수업 준비하기',['일정에서 수업 칸을 누르면 수업 준비가 열려요','미리 채운 무게·횟수는 지난 기록과 정한 계산식으로 나온 {{tag:제안}}이에요','<b>근거 보기</b>로 어떤 기록을 참고했는지 보고, 숫자를 눌러 <b>오늘의 계획</b>으로 고쳐요','수업 중 실제로 한 값은 <b>실제 기록</b>으로 따로 남아요'],null,['prep','수업 준비']],
  ['records','운동 기록과 변화 보기',['회원 기록부 <b>Ⅲ. 운동 기록</b>의 <b>지난 PT 한눈에</b>: 종목별로 최근 수업의 무게·횟수·세트를 그 전 수업과 비교해요','<b>무게 변화 그래프</b>: 회원에게 첫 기록보다 얼마나 늘었는지 보여 줄 수 있어요','<b>인체도</b>: 지난 PT나 최근 30일에 쓴 근육이 세트 수만큼 진하게 칠해져요','<b>기대보다 덜 나온 세트</b>: 계산식이 낸 예상 횟수와 실제 횟수를 나란히 놓은 것뿐이에요. 왜 덜 나왔는지는 트레이너가 골라요','※ 무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요'],'members',null],
  ['routine','루틴과 분할법',['<b>루틴</b> = 하루 수업에 하는 종목 묶음 (예: 하체, 밀기, 당기기)','<b>분할법</b> = 루틴이 모인 전체 구성 (예: 3분할). 루틴 틀 맨 위에 적어요','다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','루틴을 지워도 지난 수업 기록은 남아요'],null,['tpl','루틴 틀']],
- ['search','지난 기록 찾기',['검색 칸에 문장이나 낱말을 적고 <b>찾기</b>를 눌러요','예: <b>김서연 지난달 벤치프레스</b>','<b>알아들은 조건</b>에서 회원·기간·종목을 어떻게 읽었는지 확인해요','같은 종목을 다른 이름으로 적은 기록은 따로 묶어 보여 줘요','결과를 누르면 그날 기록 원본이 열려요'],'search',null],
+ ['search','지난 기록 찾기 (AI 검색)',SEARCH_STEPS,'search',[['search0','찾기 전'],['search','찾은 뒤']]],
  ['backup','백업과 아이패드',['설정의 <b>백업</b>에서 내 기록 전체를 파일로 받아요','아이패드 사파리의 \'공유\' 버튼에서 <b>홈 화면에 추가</b>를 누르면 앱처럼 꽉 찬 화면으로 열려요'],'settings',null]];
-function helpBody(title,why,steps,img){return `<h4>${esc(title)}</h4>${why?`<p>${esc(why)}</p>`:''}${steps.length?`<ul>${steps.map(x=>x.startsWith('※')?`<li class="sm" style="list-style:none;margin-left:-18px">${x}</li>`:`<li>${x}</li>`).join('')}</ul>`:''}${img?coachImg(img[0],img[1]):''}`}
+function helpBody(title,why,steps,img){return `<h4>${esc(title)}</h4>${why?`<p>${esc(why)}</p>`:''}${steps.length?`<ul>${steps.map(x=>x.startsWith('※')?`<li class="sm" style="list-style:none;margin-left:-18px">${x}</li>`:`<li>${x}</li>`).join('')}</ul>`:''}${img?(Array.isArray(img[0])?img:[img]).map(x=>coachImg(x[0],x[1])).join(''):''}`}
 function drawHelp(){
   const key=coachKey(); const H=UI.help||{}; const tp=H.topic?HELP_TOPICS.find(t=>t[0]===H.topic):null;
   const h=HELP[key]||HELP[UI.route.name]||[document.querySelector('#app .top h1')?.textContent||'이 화면','',[],null];

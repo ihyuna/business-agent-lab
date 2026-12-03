@@ -277,9 +277,11 @@ V.detail=r=>{
    문장으로 찾는다. 예: '김서연 지난달 벤치프레스'. 먼저 기기 안 규칙으로 회원·기간·종목·낱말을 읽고(searchParse),
    웹앱에서 클라우드 계정이면 AI가 같은 문장을 '찾기 조건'으로 바꾼다(50-web searchAI). AI에는 기록을 보내지 않고,
    회원 이름은 검색마다 새로 매긴 '회원1' 같은 표시로 바꿔 보낸다(이현아님 13:36). 결과는 늘 저장된 기록 그대로(searchRun).
-   cond = {mids, from, to, exact:[종목 id], similar:[종목 id], words:[낱말], how:'rule'|'ai', said} */
-const S_STOP=new Set(['찾아줘','찾아','줘','보여줘','보여','알려줘','기록','기록들','수업','회원','운동','종목','내용','관련','것','거','좀','전부','모두','다','했던','진행한','한','했어','했나','언제','마지막','마지막으로','최근','무게','횟수','세트','날','날짜','때','중','중에','에서','의']);
+   cond = {mids, from, to, days:[날짜], parts:[부위], last, exact:[종목 id], similar:[종목 id], words:[낱말], how:'rule'|'ai', said}
+   2026-12-02 피드백 예시 점검으로 더함: 두 날짜('9/15랑 9/22'), 부위('하체'), '지난번·저번·마지막'(가장 최근 한 번), '비교' 같은 말은 낱말에서 뺌 */
+const S_STOP=new Set(['찾아줘','찾아','줘','보여줘','보여','알려줘','기록','기록들','수업','회원','운동','종목','내용','관련','것','거','좀','전부','모두','다','했던','진행','진행한','한','했어','했나','했는지','언제','마지막','마지막으로','최근','무게','횟수','세트','날','날짜','때','중','중에','에서','의','비교','비교해','같이','나란히','어떻게','얼마','몇','봐줘','줘봐','주세요','해줘']);
 const S_JOSA=/(으로|에서|이랑|하고|까지|부터|에게|한테|은|는|이|가|을|를|의|에|도|만|랑|과|와)$/;
+const S_PARTS=['하체','가슴','등','어깨','팔','복근','전신'];
 /* 회원을 부르는 말: 이름 그대로 + 세 글자·네 글자 한글 이름이면 성을 뺀 이름(김서연 → 서연). 긴 것부터 */
 function searchNameKeys(){const out=[];for(const m of S.members){if(!m.code)continue;out.push([m.code,m]);if(/^[가-힣]{3,4}$/.test(m.code))out.push([m.code.slice(1),m])}
   return out.sort((a,b)=>b[0].length-a[0].length)}
@@ -289,47 +291,61 @@ function searchParse(q,fixedMid){
   if(fixedMid&&!mids.length) mids.push(fixedMid);
   let from='',to=''; const mon=(yy,mm)=>[iso(new Date(yy,mm,1)),iso(new Date(yy,mm+1,0))];
   const wk=off=>{const k=(d.getDay()+6)%7;return [iso(new Date(y,mo,d.getDate()-k+off*7)),iso(new Date(y,mo,d.getDate()-k+off*7+6))]};
-  const day=(mm,dd)=>{let yy=y;if(mm>mo||(mm===mo&&dd>d.getDate()))yy--;const t=iso(new Date(yy,mm,dd));return [t,t]};
+  const dayOf=(mm,dd)=>{let yy=y;if(mm>mo||(mm===mo&&dd>d.getDate()))yy--;return iso(new Date(yy,mm,dd))};
+  /* 날짜 하나하나(9/15, 9월 15일). 둘 이상이면 그 날들만(비교), 하나면 그날 하루 */
+  const days=[]; rest=rest.replace(/(\d{1,2})\s*월\s*(\d{1,2})\s*일|(\d{1,2})\s*\/\s*(\d{1,2})/g,(t,a,b,c,e)=>{const mm=+(a||c),dd=+(b||e);if(mm>=1&&mm<=12&&dd>=1&&dd<=31){const v=dayOf(mm-1,dd);if(!days.includes(v))days.push(v)}return ' '});
+  if(days.length===1){from=to=days[0];days.length=0}
   const R=[[/(지난|저번)\s*달/,()=>mon(y,mo-1)],[/이번\s*달/,()=>mon(y,mo)],[/(지난|저번)\s*주/,()=>wk(-1)],[/이번\s*주/,()=>wk(0)],
     [/최근\s*(\d+)\s*(일|주|개월|달)/,t=>{const n=+t[1];const k=t[2]==='일'?n:t[2]==='주'?n*7:n*30;return [addDays(today,-k+1),today]}],
-    [/(\d{1,2})\s*월\s*(\d{1,2})\s*일/,t=>day(+t[1]-1,+t[2])],[/(\d{1,2})\/(\d{1,2})/,t=>day(+t[1]-1,+t[2])],
-    [/(\d{1,2})\s*월/,t=>{const mm=+t[1]-1;return mon(mm>mo?y-1:y,mm)}],[/어제/,()=>[addDays(today,-1),addDays(today,-1)]],[/오늘/,()=>[today,today]]];
-  for(const [re,f] of R){const t=rest.match(re);if(t){[from,to]=f(t);rest=rest.replace(t[0],' ');break}}
+    [/(\d{1,2})\s*월/,t=>{const mm=+t[1]-1;return mon(mm>mo?y-1:y,mm)}],[/그저께|그제/,()=>[addDays(today,-2),addDays(today,-2)]],[/어제/,()=>[addDays(today,-1),addDays(today,-1)]],[/오늘/,()=>[today,today]]];
+  if(!from&&!days.length)for(const [re,f] of R){const t=rest.match(re);if(t){[from,to]=f(t);rest=rest.replace(t[0],' ');break}}
+  /* '지난번', '저번', '마지막' = 가장 최근 한 번 */
+  let last=false; rest=rest.replace(/지난\s*번|저번|마지막(으로)?|가장\s*최근/g,()=>{last=true;return ' '});
   const names=[];for(const [id,e] of Object.entries(S.exercises))for(const nm of [e.name,...(e.alias||[])])if(exNorm(nm).length>=2)names.push([exNorm(nm),id]);
   names.sort((a,b)=>b[0].length-a[0].length);
   const exact=[]; let nr=exNorm(rest); const hitN=[];
   for(const [n,id] of names){if(nr.includes(n)){if(!exact.includes(id))exact.push(id);hitN.push(n);nr=nr.split(n).join('|')}}
-  const words=rest.split(/[\s,.?!·]+/).map(w=>w.replace(S_JOSA,'')).filter(w=>w&&!S_STOP.has(w)&&!/^\d+$/.test(w)&&!hitN.some(n=>n.includes(exNorm(w))));
-  return {mids,from,to,exact,similar:[],words:[...new Set(words)],how:'rule'};
+  const toks=rest.split(/[\s,.?!·~]+/).map(w=>w.replace(S_JOSA,'')).filter(w=>w&&!S_STOP.has(w)&&!/^\d+$/.test(w)&&!hitN.some(n=>n.includes(exNorm(w))));
+  const parts=[];const words=[];for(const w of toks){if(S_PARTS.includes(w)){if(!parts.includes(w))parts.push(w)}else words.push(w)}
+  return {mids,from,to,days,parts,last,exact,similar:[],words:[...new Set(words)],how:'rule'};
 }
 function searchRun(c){
-  const res=[]; const inR=s=>(!c.from||s.date>=c.from)&&(!c.to||s.date<=c.to);
+  const res=[]; const days=c.days||[], parts=c.parts||[];
+  const inR=s=>days.length?days.includes(s.date):(!c.from||s.date>=c.from)&&(!c.to||s.date<=c.to);
   const low=t=>String(t||'').toLowerCase(); const hit=t=>t&&c.words.every(w=>low(t).includes(low(w)));
-  const byEx=c.exact.length||c.similar.length;
+  const byEx=c.exact.length||c.similar.length, byPart=!byEx&&parts.length;
   for(const m of S.members){ if(c.mids.length&&!c.mids.includes(m.id)) continue;
     for(const s of msessions(m.id)){ if(s.status==='planned'||s.status==='in_progress'||!inR(s)) continue;
-      if(byEx){for(const x of s.exercises){const k=c.exact.includes(x.exId)?'exact':c.similar.includes(x.exId)?'similar':'';
+      if(byEx||byPart){for(const x of s.exercises){const k=byPart?(parts.includes(EX(x.exId).part)&&x.status!=='skipped'?'exact':''):c.exact.includes(x.exId)?'exact':c.similar.includes(x.exId)?'similar':'';
         if(k&&(!c.words.length||hit([EX(x.exId).name,x.raw,x.note,x.setting].filter(Boolean).join(' · '))))res.push({m,s,x,k})}}
       else if(c.words.length){ if(hit(s.memo)) res.push({m,s,k:'word',what:'수업 메모',t:s.memo});
         for(const x of s.exercises){const line=[EX(x.exId).name,x.raw,x.note,x.setting].filter(Boolean).join(' · ');if(hit(line))res.push({m,s,x,k:'word'})}}
-      else if(c.mids.length||c.from) res.push({m,s,k:'session'});
+      else if(c.mids.length||c.from||days.length||c.last) res.push({m,s,k:'session'});
     }
-    if(!byEx&&c.words.length&&!c.from){
+    if(!byEx&&!byPart&&c.words.length&&!c.from&&!days.length&&!c.last){
       for(const n of m.notes) if(hit(n.text)) res.push({m,k:'word',what:NOTE_KINDS[n.kind],t:n.text});
       for(const cc of m.cautions) if(hit(cc.part+' '+cc.text)) res.push({m,k:'word',what:'주의사항',t:cc.part+' '+cc.text});
       for(const [k,v] of Object.entries(m.exMemos)) if(hit(EX(k).name+' '+v.setting+' '+v.memo)) res.push({m,k:'word',what:'종목 메모',t:`${EX(k).name} ${v.setting} ${v.memo}`});
     }
   }
-  return res.sort((a,b)=>((b.s&&b.s.date)||'').localeCompare((a.s&&a.s.date)||''));
+  let out=res;
+  /* 가장 최근 한 번: 회원마다 찾은 것 가운데 가장 늦은 날짜만 (같은 종목 이름·다른 이름 묶음은 따로 센다) */
+  if(c.last){const top={};for(const o of res)if(o.s){const k=o.m.id+'|'+(o.k==='similar'?'s':'e');if(!top[k]||o.s.date>top[k])top[k]=o.s.date}
+    out=res.filter(o=>o.s&&o.s.date===top[o.m.id+'|'+(o.k==='similar'?'s':'e')])}
+  return out.sort((a,b)=>((b.s&&b.s.date)||'').localeCompare((a.s&&a.s.date)||''));
 }
 function condChips(c){
   const out=[];
   if(c.mids.length) out.push(['회원',c.mids.map(id=>M(id)?.code||'').join(', ')]);
-  if(c.from) out.push(['기간',c.from===c.to?mdw(c.from):`${md(c.from)} ~ ${md(c.to)}`]);
+  if((c.days||[]).length) out.push(['날짜',c.days.slice().sort().map(mdw).join(', ')]);
+  else if(c.from) out.push(['기간',c.from===c.to?mdw(c.from):`${md(c.from)} ~ ${md(c.to)}`]);
+  if(c.last) out.push(['','가장 최근 한 번']);
+  if((c.parts||[]).length&&!c.exact.length&&!c.similar.length) out.push(['부위',c.parts.join(', ')]);
   if(c.exact.length) out.push(['종목',c.exact.map(id=>EX(id).name).join(', ')]);
+  {const al=c.exact.flatMap(id=>EX(id).alias||[]);if(al.length) out.push(['다른 이름도 같이',al.join(', ')])}
   if(c.similar.length) out.push(['다른 이름일 수 있는 종목',c.similar.map(id=>EX(id).name).join(', ')]);
   if(c.words.length) out.push(['낱말',c.words.join(', ')]);
-  return out.map(([k,v])=>`<span class="sq"><i>${k}</i>${esc(v)}</span>`).join('');
+  return out.map(([k,v])=>`<span class="sq">${k?`<i>${k}</i>`:''}${esc(v)}</span>`).join('');
 }
 V.search=r=>{
   const q=UI.search.trim(); const sr=UI.sr&&UI.sr.q===q?UI.sr:null; const c=q?(sr?sr.cond:searchParse(q,r.mid)):null;
@@ -340,10 +356,19 @@ V.search=r=>{
     let body;
     if(o.x){const nm=EX(o.x.exId).name;const act=hasAct(o.x)?fsets(o.x.sets,o.x.exId,'a'):fsets(o.x.sets,o.x.exId,'p');
       body=`<div class="small"><b>${mark(nm)}</b> ${act?`<span class="num">${esc(act)}</span>`:''}</div>${o.x.raw?`<div class="tiny muted">수첩에 적힌 대로: ${mark(o.x.raw)}</div>`:''}${o.x.note?`<div class="tiny muted">${mark(o.x.note)}</div>`:''}`}
-    else if(o.k==='session'){body=`<div class="small">${esc(o.s.exercises.filter(x=>x.status==='done'||o.s.status!=='completed').map(x=>EX(x.exId).name).join(', '))}</div>`}
+    else if(o.k==='session'){/* 회원·날짜로 찾은 수업: 종목마다 그날 세트까지 (피드백 40번 예시 표처럼 '50kg × 10회') */
+      const xs=o.s.exercises.filter(x=>x.status==='done'||o.s.status!=='completed');
+      body=`<div class="small">${xs.map(x=>{const t=hasAct(x)?fsets(x.sets,x.exId,'a'):fsets(x.sets,x.exId,'p');return `<b>${esc(EX(x.exId).name)}</b>${t?` <span class="num">${esc(t)}</span>`:''}`}).join('<span class="faint"> · </span>')||esc(o.s.status==='completed'?'':statusLabel[o.s.status]||'')}</div>`}
     else body=`<div class="tiny muted">${esc(o.what)}</div><div class="small">${mark(o.t)}</div>`;
     return `<div class="li${o.s?' click':''}"${o.s?` data-act="go" data-to="detail" data-sid="${o.s.id}"`:''}><div style="width:130px" class="small"><b>${esc(o.m.code)}</b><div class="tiny muted">${sub}</div></div><div style="flex:1;min-width:0">${body}</div>${o.s?'<span class="faint">›</span>':''}</div>`};
   const ex=res.filter(o=>o.k!=='similar'), sim=res.filter(o=>o.k==='similar');
+  /* 날짜 두 개 이상(비교): 회원마다 종목을 줄로, 날짜를 칸으로 나란히. 숫자는 저장된 기록 그대로, 좋아졌다·나빠졌다는 말은 하지 않는다 (D58) */
+  const cmp=(()=>{if(!c||(c.days||[]).length<2)return '';const days=c.days.slice().sort();const by={};
+    for(const o of res){if(!o.s)continue;(by[o.m.id]=by[o.m.id]||{m:o.m,ss:{}}).ss[o.s.date]=o.s}
+    const blocks=Object.values(by).map(({m,ss})=>{const order=[];for(const dd of days){const s0=ss[dd];if(s0)for(const x of s0.exercises)if(!order.includes(x.exId)&&(!c.exact.length||c.exact.includes(x.exId)||c.similar.includes(x.exId)))order.push(x.exId)}
+      const cell=(dd,id)=>{const s0=ss[dd];if(!s0)return '';const x=s0.exercises.find(e=>e.exId===id);if(!x)return '';const t=hasAct(x)?fsets(x.sets,x.exId,'a'):fsets(x.sets,x.exId,'p');return t?`<span class="num">${esc(t)}</span>`:x.raw?`<span class="tiny muted">${esc(x.raw)}</span>`:''};
+      return `<div class="card" style="margin-bottom:10px"><div class="small" style="font-weight:700;margin-bottom:6px">${esc(m.code)}</div><table><tr><th>종목</th>${days.map(dd=>`<th>${ss[dd]?`<button class="sx-w" data-act="go" data-to="detail" data-sid="${ss[dd].id}">${mdw(dd)}</button>`:mdw(dd)}</th>`).join('')}</tr>${order.filter(id=>days.some(dd=>cell(dd,id))).map(id=>`<tr><td>${esc(EX(id).name)}</td>${days.map(dd=>`<td>${cell(dd,id)}</td>`).join('')}</tr>`).join('')}</table></div>`}).join('');
+    return blocks?`<div class="small" style="margin:4px 2px 6px"><b>나란히 보기</b> <span class="tiny muted">날짜를 누르면 그날 기록지가 열려요</span></div>${blocks}`:''})();
   const m=r.mid?M(r.mid):null;
   const how=!c?'':sr&&sr.busy?'<span class="tiny muted">AI가 문장을 읽는 중이에요…</span>':c.how==='ai'?`<span class="tiny muted">AI가 문장을 찾기 조건으로 바꿨어요${c.said?': '+esc(c.said):''}. 회원 이름과 기록은 AI에 보내지 않았어요.</span>`:`<span class="tiny muted">${sr&&sr.aiFail?'AI에 닿지 않아 ':''}기기 안에서 문장을 읽었어요.</span>`;
   /* D152 (디자인 규칙 1): 제목과 검색창을 가운데 세로로 묶고(최대 540, 높이 52), 바로 아래 추천어는 밑줄 글자 버튼(누르면 바로 찾기).
@@ -360,7 +385,7 @@ V.search=r=>{
    `<div class="scroll" data-sk="main"><div class="sx-head${c?' on':''}">${c?'':`<h1 class="sx-t">${m?esc(m.code)+' 기록 검색':'기록 검색'}</h1>`}${box}${suggHTML}</div>
     ${c?`<div class="sq-row"><span class="small" style="font-weight:700">알아들은 조건</span>${condChips(c)||'<span class="tiny muted">회원·기간·종목을 찾지 못했어요</span>'}</div><div style="margin:2px 0 8px">${how}</div>
     <div class="fcount">${res.length?`검색 결과 <b>${ex.length}</b>건${sim.length?` · 다른 이름으로 적힌 비슷한 종목 ${sim.length}건`:''}`:''}</div>
-    ${ex.length?`<div class="card"><div class="list">${ex.slice(0,80).map(row).join('')}</div></div>`:''}
+    ${cmp||(ex.length?`<div class="card"><div class="list">${ex.slice(0,80).map(row).join('')}</div></div>`:'')}
     ${sim.length?`<div class="small" style="margin:12px 2px 4px"><b>다른 이름으로 적힌 비슷한 종목</b></div><div class="card"><div class="list">${sim.slice(0,80).map(row).join('')}</div></div>`:''}
     ${!res.length&&!(sr&&sr.busy)?'<div class="empty">찾은 기록이 없어요. 회원 이름, 기간, 종목 이름을 바꿔서 다시 찾아보세요.</div>':''}
     ${res.length>5?'<button class="sx-back" data-act="searchBack">검색으로 돌아가기 ↑</button>':''}`

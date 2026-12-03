@@ -16,14 +16,18 @@ const cors = {
 };
 const anthropic = new Anthropic(); // ANTHROPIC_API_KEY 를 환경(Secrets)에서 읽는다
 
+const PARTS = ["하체", "가슴", "등", "어깨", "팔", "복근", "전신"];
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["members", "from", "to", "exact", "similar", "words", "note"],
+  required: ["members", "from", "to", "days", "parts", "last", "exact", "similar", "words", "note"],
   properties: {
     members: { type: "array", items: { type: "string" } },
     from: { type: "string" },
     to: { type: "string" },
+    days: { type: "array", items: { type: "string" } },
+    parts: { type: "array", items: { type: "string", enum: PARTS } },
+    last: { type: "boolean" },
     exact: { type: "array", items: { type: "string" } },
     similar: { type: "array", items: { type: "string" } },
     words: { type: "array", items: { type: "string" } },
@@ -39,13 +43,17 @@ const SYSTEM = `너는 PT 트레이너가 지난 운동 기록을 찾으려고 �
 출력 규칙:
 - members: q에 나온 회원 표시 중 members 목록에 있는 것만.
 - from, to: q에 기간이 있으면 YYYY-MM-DD로. today 기준으로 '지난달'은 지난달 1일부터 말일, '이번 주'는 월요일부터 일요일, '최근 2주'는 today를 포함한 14일, '11월'은 그해 11월(today보다 뒤면 작년). 하루면 from과 to가 같다. 기간이 없으면 둘 다 빈 문자열.
+- days: q에 날짜가 두 개 이상 따로 나오면(예: '9/15랑 9/22 비교') 그 날들을 YYYY-MM-DD로 모두 넣고 from, to는 빈 문자열. 날짜가 하나뿐이면 days는 빈 배열로 두고 from, to에 넣는다. 연도가 없으면 today보다 뒤가 아닌 가장 가까운 해.
+- parts: q가 종목 대신 부위(하체, 가슴, 등, 어깨, 팔, 복근, 전신)로 찾으면 그 부위. 종목 이름이 있으면 빈 배열.
+- last: '지난번', '저번', '마지막으로', '가장 최근'처럼 가장 최근 한 번만 묻는 말이 있으면 true, 아니면 false.
 - exact: q가 가리키는 종목과 이름이나 다른 이름이 같은 종목의 id.
 - similar: 같은 운동을 다른 이름으로 적었을 수 있는 종목의 id (예: 벤치프레스와 바벨 체스트 프레스). 같은 운동인지 확실하지 않으면 exact가 아니라 여기에 넣는다. 움직임이 다른 운동(예: Y 레이즈와 T 레이즈, 레그 컬과 레그 익스텐션)은 넣지 않는다.
 - exercises에 없는 id는 절대 쓰지 않는다. 맞는 종목이 없으면 빈 배열.
-- words: 회원·기간·종목을 뺀 나머지 가운데 메모에서 찾을 만한 낱말(예: 무릎, 통증, 발판). '찾아줘', '기록', '보여줘' 같은 말은 넣지 않는다.
+- words: 회원·기간·날짜·부위·종목을 뺀 나머지 가운데 메모에서 찾을 만한 낱말(예: 무릎, 통증, 발판). '찾아줘', '기록', '보여줘', '비교해줘', '진행한' 같은 말은 넣지 않는다.
 - note: 알아들은 내용을 한국어 한 문장으로 짧게 (예: '회원1의 11월 벤치프레스 기록').`;
 
 const isDay = (t: unknown) => typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t);
+// 2026-12-02: 피드백 예시('9/15랑 9/22 비교', '지난달 하체 핵스쿼트', '지난번') 점검으로 days, parts, last 를 더했다
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -95,6 +103,9 @@ Deno.serve(async (req) => {
         members: (Array.isArray(c.members) ? c.members : []).map(String).filter((m: string) => members.includes(m)),
         from: isDay(c.from) ? c.from : "",
         to: isDay(c.to) ? c.to : "",
+        days: (Array.isArray(c.days) ? c.days : []).filter(isDay).slice(0, 8),
+        parts: (Array.isArray(c.parts) ? c.parts : []).filter((x: string) => PARTS.includes(x)),
+        last: c.last === true,
         exact,
         similar: keep(c.similar).filter((x) => !exact.includes(x)),
         words: (Array.isArray(c.words) ? c.words : []).map(String).slice(0, 8),
