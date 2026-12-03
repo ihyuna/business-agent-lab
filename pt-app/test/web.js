@@ -264,7 +264,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.click('#app .actbar [data-act="go"][data-to="live"]');await p.waitForTimeout(600);ok(/컨디션 고르기/.test(await bub())&&/나쁨/.test(await bub()),'수업 시작: 수면 나쁨을 눌러 보게 함');
    await p.click('#app .chip[data-act="cond"][data-item="sleep"][data-v="poor"]');await p.waitForTimeout(300);
    ok(/주황/.test(await bub())&&/20kg × 8 → 17\.5kg × 8/.test(await bub())&&(await p.$$('#app .card .setchip.a-cond:not(.sy)')).length===3,'나쁨 → 주황으로 바뀐 숫자 설명 (20kg → 17.5kg)');
-   ok(!!(await p.$('#app .tt .tt-kb .kp.say[data-pose="look"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre')),'밝힌 곳 설명은 케틀벨이 뒤돌아 그곳을 가리킴, 같은 단계라 만세 없음 (D143)');
+   ok(!!(await p.$('#app .tt.dock .tt-kb .kp.say[data-pose="talk"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre'))&&!!(await p.$('#app .tt .tt-kb .kb-petw svg.kb-pet')),'밝힌 곳 설명도 짐선생이 앞을 보고 말하고 옆에 펫, 같은 단계라 만세 없음 (D155)');
    await p.click('#app .tt-bub [data-act="ttWrapNext"]');await p.waitForTimeout(200);ok(/시작/.test(await p.textContent('#app .tt-bub h4')),'다음 → 시작 누르기');
    await p.click('#app [data-act="startSession"]');await p.waitForTimeout(700);
    const sub=()=>p.textContent('#app .tt-strip .st.on small').catch(()=>'');
@@ -301,7 +301,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok((await st(p)).route==='nextplan'&&/끝내기/.test(await bub()),'다음 PT 계획 → 끝내기');
    await p.click('#app .actbar [data-act="finish"]');await p.waitForTimeout(300);
    ok((await st(p)).route==='today'&&/첫 수업 완료/.test(await bub())&&!(await p.$('#app > .tt-strip'))&&!!(await p.$('#app [data-act="ttEnd"][data-v="signup"]')),'끝: 수업 저장 · 계정 만들기로 이어짐');await noDnum(p,'따라 하기 끝');
-   ok(!!(await p.$('#app .tt .tt-kb .kp.main[data-pose="party"] svg.kbs.n4')),'다 끝나면 케틀벨이 작은 폭죽 (그림 4장, D143)');
+   ok(!!(await p.$('#app .tt .tt-kb .kp.main[data-pose="yay"] svg.kbs.n2')),'다 끝나면 짐선생이 만세 (그림 2장, D155)');
    ok(await p.evaluate(()=>{const S=__pt.S;const x=S.sessions[0];const sq=x.exercises.find(e=>e.status==='done');return S.sessions.length===1&&x.status==='completed'&&sq&&sq.sets.some(t=>t.done&&t.aw===17.5&&t.ar===5)&&(sq.dropSets||[]).length===1&&x.exercises.some(e=>e.status==='swapped')&&x.exercises.some(e=>e.status==='removed')}),'적은 무게·횟수(17.5×5)와 뺀 세트(이유)가 기록으로 남고, 바꾼·뺀 종목도 남음. 다음 PT는 저절로 안 생김');
    await p.click('#app [data-act="ttEnd"]:not([data-v])');await p.waitForTimeout(200);
    ok(!(await p.$('#app .tt'))&&await p.evaluate(()=>__pt.S.profile.tut==='done'),'계속 둘러보기 누르면 닫힘');
