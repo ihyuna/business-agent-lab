@@ -14,7 +14,7 @@
    첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
 /* 짐선생(D154): 같은 층 구조. 옆에는 늘 케틀벨 펫이 뽀잉뽀잉 뛴다(.kb-petw) */
 function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`, pet=`<div class="kb-petw">${petSprite()}</div>`;
-  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('hello','main')+pet;
+  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('talk','say')+L('idle','idle')+pet; // 손 흔들기 뺌, 기본 모습으로 (12/03 10:50 이현아)
   if(o.kbPose==='party') return L('yay','main')+pet; // 폭죽 동작은 뺐다(12/03), 만세로
   const say=o.kbSay==='look'?'talk':(o.kbSay||'talk'); // 뒤돌아 가리키기는 뺐다(12/03)
   return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')+pet}
