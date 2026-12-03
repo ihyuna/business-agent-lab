@@ -217,6 +217,10 @@ const ACT={
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
   startSession:d=>{const s=SES(d.sid);if(!s.cond)s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};applyCondition(s);s.clock=START_MIN;s.extraRest=0;s.status='in_progress';s.startedAt=new Date().toISOString();s.cond.checkedAt=s.startedAt;UI.edit=null;save();saveScroll();UI.stack=[{name:'today'}];UI.route={name:'live',sid:s.id};render({noSave:true})},
   // 수업 진행
+  /* D161: 시간 배너 X. 위로 올라가며 접히고 사라진 뒤, 이 수업 동안은 닫힌 채로 */
+  tbClose:(d,el)=>{const b=el&&el.closest('.timebar');const done=()=>{UI.open['tbOff-'+d.sid]=1;render({noSave:true})};
+    if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+    b.style.height=b.offsetHeight+'px';b.offsetHeight;b.classList.add('closing');setTimeout(done,320)},
   exDrop:d=>{UI.exDrop=UI.exDrop===d.sid?null:d.sid;UI.ddOpen=null;UI.edit=null;render()},
   setBasis:d=>{const {st}=gx(d);if(st&&adjCls(st))return ACT.adj(d);ACT.basis(d)},
   pickEx:d=>{saveScroll();UI.exDrop=null;UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},
@@ -350,6 +354,8 @@ function boot(){
   window.addEventListener('resize',fit);
   try{new ResizeObserver(fit).observe(document.getElementById('stage'))}catch(e){}
   setInterval(()=>{const el=document.getElementById('timer-text');if(el&&UI.timer)el.innerHTML=timerText()},1000);
+  /* 시간 배너의 흐른 시간은 1초마다 글자만 바꾼다(다시 그리지 않음) */
+  setInterval(()=>{const el=document.querySelector('#app .tb-el[data-t0]');if(el&&el.dataset.t0)el.textContent=mmss(Date.now()-(+el.dataset.t0))},1000);
   // 누르는 순간 반응(:active)이 아이패드 사파리에서도 바로 보이게, 그리고 창이 누른 곳에서 나오게 누른 위치를 기억
   document.addEventListener('touchstart',()=>{},{passive:true});
   try{darkMQ&&darkMQ.addEventListener('change',()=>{if(UI.theme==='auto')render()})}catch(e){}
