@@ -82,10 +82,11 @@ function openSessionRoute(s){return s.status==='in_progress'?'live':s.status==='
 /* 바꾸기·빼기 바로 뒤 이유 칩: 다른 버튼을 누르거나 화면을 옮길 때까지 떠 있다 (2026-11-05 이현아님). 안 누르면 미리 고른 이유(남은 시간이 모자라면 '시간')나 '이유 없음' */
 let askT=null;
 function showAsk(o){UI.ask=o;clearTimeout(askT);render()}
-function askHTML(){const a=UI.ask;const {x}=gx(a);if(!x)return '';const cur=x.reason;
-  return `<div class="askbar" role="status"><span class="small"><b>${esc(EX(x.exId).name)}</b> ${a.kind==='remove'?'뺐어요':'바꿨어요'}. 이유</span>${REMOVE_REASONS.map(r=>`<button class="chip${cur===r?' on':''}" data-act="askPick" data-v="${r}">${r}</button>`).join('')}<span class="tiny muted">안 누르면 '${esc(cur||'이유 없음')}'으로 남아요</span>${a.kind==='remove'?btn('되돌리기','askUndo',null,'small ghost'):''}</div>`}
-
-/* ---------- 누르기 ---------- */
+function askHTML(){const a=UI.ask;const {x}=gx(a);if(!x)return '';
+  // D159: 세트 빼기도 종목 빼기와 같은 막대 (이름 · 뺐어요 · 이유 칩 · 안 누르면 · 되돌리기)
+  const set=a.kind==='removeSet', ds=set&&x.dropSets&&x.dropSets[a.k]; if(set&&!ds) return '';
+  const cur=set?ds.reason:x.reason, rs=set?SET_DEL_REASONS:REMOVE_REASONS;
+  return `<div class="askbar" role="status"><span class="small"><b>${esc(EX(x.exId).name)}${set?' '+esc(a.label):''}</b> ${a.kind==='swap'?'바꿨어요':'뺐어요'}. 이유</span>${rs.map(r=>`<button class="chip${cur===r?' on':''}" data-act="askPick" data-v="${r}">${r}</button>`).join('')}<span class="tiny muted">안 누르면 '${esc(cur||'이유 없음')}'으로 남아요</span>${a.kind!=='swap'?btn('되돌리기','askUndo',null,'small ghost'):''}</div>`}
 function resetAll(){if(WEBAPP)return webWipe();try{localStorage.removeItem(KEY)}catch(e){}S=buildSeed();save();clearTimeout(askT);Object.assign(UI,{ask:null,stack:[],route:{name:'today'},modal:null,draft:{},cur:{},open:{},search:'',timer:null,confirmReset:false,scrolls:{},edit:null,flags:{}})}
 const ACT={
   back:()=>back(),
@@ -191,8 +192,15 @@ const ACT={
   doSwap:d=>{const o=UI.modal;const {s,x}=gx(o);const to=o.to;if(!to)return;const y=swapExercise(s,x,to,(d&&d.v)||o.scope||'today');
     UI.cur[s.id]=y.uid;UI.modal=null;save();showAsk({sid:s.id,uid:x.uid,kind:'swap'})},
   removeNow:d=>{UI.exDrop=null;const {s,x}=gx(d);const pre=canDrop(s,x)?'시간':'';removeExercise(s,x,pre);if(UI.cur[s.id]===x.uid)delete UI.cur[s.id];UI.modal=null;save();showAsk({sid:s.id,uid:x.uid,kind:'remove'})},
-  askPick:d=>{const a=UI.ask;if(!a)return;const {x}=gx(a);x.reason=x.reason===d.v?'':d.v;save();showAsk(a)},
-  askUndo:()=>{const a=UI.ask;if(!a)return;const {x}=gx(a);x.status='planned';x.reason='';updateExStatus(x);UI.ask=null;clearTimeout(askT);save();render()},
+  askPick:d=>{const a=UI.ask;if(!a)return;const {x}=gx(a);if(!x)return;const o=a.kind==='removeSet'?x.dropSets&&x.dropSets[a.k]:x;if(!o)return;o.reason=o.reason===d.v?'':d.v;save();showAsk(a)},
+  askUndo:()=>{const a=UI.ask;if(!a)return;const {x}=gx(a);if(!x)return;
+    if(a.kind==='removeSet'){const ds=x.dropSets&&x.dropSets[a.k];if(!ds)return;x.dropSets.splice(a.k,1);const {reason,at,...st}=ds;x.sets.splice(Math.min(at,x.sets.length),0,st)}
+    else{x.status='planned';x.reason=''}
+    updateExStatus(x);UI.ask=null;clearTimeout(askT);save();render()},
+  /* 세트 빼기 (D159): 종목 빼기(removeNow)와 같다. 줄을 밀어 나온 − 를 누르면 바로 빠지고, 아래 막대에서 이유·되돌리기. 뺀 세트는 dropSets에 남는다 */
+  removeSetNow:d=>{const {s,x}=gx(d);if(!x)return;const i=+d.i;if(!x.sets[i])return;const label=setLabel(x,i);const st=x.sets.splice(i,1)[0];
+    x.dropSets=(x.dropSets||[]).concat([{...st,reason:'',at:i}]);if(s.status==='planned')x.edited=true;updateExStatus(x);UI.ddOpen=null;UI.edit=null;UI.modal=null;save();
+    showAsk({sid:s.id,uid:x.uid,kind:'removeSet',k:x.dropSets.length-1,label})},
   adj:d=>{UI.modal={type:'adj',sid:d.sid,uid:d.uid,i:d.i};UI.edit=null;UI.flags.adjLast=d.uid+':'+d.i;render()},
   undoAdj:d=>{const {x,st}=gx(d);undoAdj(x,st);UI.modal=null;save();render()},
   plusFive:d=>{const s=SES(d.sid);s.clock=(s.clock??START_MIN)+5;s.extraRest=(s.extraRest||0)+5;save();render()},
@@ -211,13 +219,6 @@ const ACT={
   // 수업 진행
   exDrop:d=>{UI.exDrop=UI.exDrop===d.sid?null:d.sid;UI.ddOpen=null;UI.edit=null;render()},
   setBasis:d=>{const {st}=gx(d);if(st&&adjCls(st))return ACT.adj(d);ACT.basis(d)},
-  askDelSet:d=>{UI.edit=null;UI.modal={type:'delSet',sid:d.sid,uid:d.uid,i:+d.i,r:null,err:false};render()},
-  dsPick:d=>{if(!UI.modal)return;UI.modal.r=d.v;UI.modal.err=false;render()},
-  doDelSet:()=>{const o=UI.modal;if(!o)return;if(!o.r){o.err=true;return render()}const {s,x}=gx(o);const i=+o.i;const st=x.sets.splice(i,1)[0];
-    x.dropSets=(x.dropSets||[]).concat([{...st,reason:o.r,at:i}]);if(s.status==='planned')x.edited=true;updateExStatus(x);UI.lastDel={sid:s.id,uid:x.uid,i};UI.modal=null;save();
-    toast('세트를 삭제했어요',{label:'되돌리기',act:'undoDelSet'},4000)},
-  undoDelSet:()=>{const l=UI.lastDel;if(!l)return;const {s,x}=gx(l);if(!x||!x.dropSets||!x.dropSets.length)return;const k=x.dropSets.length-1;const {reason,at,...st}=x.dropSets[k];x.dropSets.splice(k,1);
-    x.sets.splice(Math.min(at,x.sets.length),0,st);updateExStatus(x);UI.lastDel=null;clearTimeout(toastT);UI.toast=null;UI.toastAct=null;save();render()},
   pickEx:d=>{saveScroll();UI.exDrop=null;UI.cur[d.sid]=d.uid;UI.edit=null;UI.modal=null;UI.scrolls[UI.rk+'|main']=0;render({noSave:true})},
   backToEx:d=>{UI.cur[d.sid]=d.uid;go('live',{sid:d.sid})},
   same:d=>{const {s,x,st}=gx(d);if(st.pr!=null&&!isNum(st.pr)){UI.edit={sid:d.sid,uid:d.uid,i:+d.i,f:'r'};render();return}confirmSet(x,st,s);UI.edit=null;startTimer(x);save();render()},

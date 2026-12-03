@@ -49,11 +49,14 @@ V.live=r=>{
       const changed=st.done&&(st.aw!==st.pw||String(st.ar)!==String(st.pr));
       const longRest=st.restMin!=null&&st.restMin>2*((x.rest||60)/60);
       const info=st.done?[changed?`계획 ${esc(fwr(st.pw,st.pr,x.exId))}`:'계획대로',st.restMin!=null?`<span${longRest?' style="color:var(--warn);font-weight:600"':''}>쉼 ${restText(st.restMin)}</span>`:''].filter(Boolean).join(' · '):'';
-      return `<div class="set-row${st.done?' done':''}${isEdit(x,i)?' sel':''}"><div class="small"><b>${setNo(x,i)}</b>${st.added?' <span class="tiny muted">추가</span>':''}</div>
+      // D159: 세트도 종목처럼 줄을 옆으로 밀면 빨간 '−'(빼기)
+      const sk=x.uid+'.'+i, op=UI.ddOpen&&UI.ddOpen.startsWith(sk+':')?' open-'+UI.ddOpen.slice(-1):'';
+      const dl=`data-act="removeSetNow" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="${esc(setLabel(x,i))} 빼기"`;
+      return `<div class="dd-row sr-row${op}" data-uid="${sk}"><button class="dd-del l" ${dl}>−</button><button class="dd-del r" ${dl}>−</button><div class="dd-slide"><div class="set-row${st.done?' done':''}${isEdit(x,i)?' sel':''}"><div class="small"><b>${setNo(x,i)}</b>${st.added?' <span class="tiny muted">추가</span>':''}</div>
         <div>${numIn(s,x,i,'w',w,(e.unit||'')+(e.side?' 한쪽':''),(st.done?'':'plan ')+aw)}</div>
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
         <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
-        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div>
+        <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div></div></div>
         ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
@@ -61,7 +64,7 @@ V.live=r=>{
         <span class="sp"></span><button class="btn ghost more" data-act="modal" data-type="exMenu" data-sid="${s.id}" data-uid="${x.uid}" aria-label="종목 메뉴">…</button></div>
       <div class="row small" style="margin:6px 0 2px">${ls?`<span class="muted">지난번</span><span>${md(ls.s.date)} <b>${esc(fsets(ls.x.sets,x.exId,'a'))}</b></span>`:''}${x.setting?`<span class="muted" style="margin-left:8px">세팅</span><span>${esc(x.setting)}</span>`:''}</div>
       ${memo&&memo.memo?`<div class="note-box" style="margin:4px 0">종목 메모 (${memo.date?md(memo.date):''}): ${esc(memo.memo)}</div>`:''}
-      <div class="sets">${rows||''}</div>
+      <div class="sets"><div class="dd-list sr-list" data-sid="${s.id}">${rows||''}</div></div>
       <div class="splitbar">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid})}${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid})}</div>
       ${UI.open['exx-'+x.uid]?`<div class="row small" style="margin-top:6px"><span class="muted">세팅</span>${bIn('exSetting',x.setting,{sid:s.id,uid:x.uid},{w:190,ph:'예: 발판:1, 밴드o'})}${bIn('exNote',x.note,{sid:s.id,uid:x.uid},{grow:1,ph:'종목 메모 (다음 수업 준비에 다시 떠요)'})}</div>`:''}
       ${x.sets.some(st=>adjCls(st))?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`;
@@ -86,16 +89,16 @@ function exDropHTML(s){const cur=UI.cur[s.id];
     return `<div class="dd-row${off?' off':''}${e.uid===cur?' cur':''}${op}" data-uid="${e.uid}">${off?'':`<button class="dd-del l" data-act="removeNow" ${d} aria-label="${esc(EX(e.exId).name)} 빼기">−</button><button class="dd-del r" data-act="removeNow" ${d} aria-label="${esc(EX(e.exId).name)} 빼기">−</button>`}
       <div class="dd-slide">${off?'<span class="dd-grip off"></span>':'<span class="dd-grip" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span>'}<button class="dd-main" ${off?'tabindex="-1"':`data-act="pickEx" ${d}`}><span class="${e.status==='removed'?'st-removed':e.status==='swapped'?'st-swapped':dn&&dn>=e.sets.length?'st-done':''}">${esc(EX(e.exId).name)}</span><small>${sub}${e.origin==='swap'?' · 바꿔 넣음':e.origin==='added'?' · 새로 넣음':''}</small></button>${e.status==='removed'?btn('되살리기','restoreEx',{sid:s.id,uid:e.uid},'small ghost'):''}</div></div>`}).join('');
   return `<div class="exdrop" role="menu"><div class="dd-list" data-sid="${s.id}">${rows}</div><button class="dd-add" data-act="modal" data-type="addEx" data-sid="${s.id}">+ 종목 넣기</button></div>`}
-/* 밀기(빼기)와 끌기(순서): 마우스·손가락 모두. 수업 중 '종목 ▾' 목록과 수업 준비 종목 줄에 같이 쓴다 (D145) */
+/* 밀기(빼기)와 끌기(순서): 마우스·손가락 모두. 수업 중 '종목 ▾' 목록과 수업 준비 종목 줄에 같이 쓴다 (D145). 수업 중 세트 줄도 밀기만 같이 쓴다 (D159) */
 function ddPointer(e){
   if(e.button>0) return;
   const grip=e.target.closest&&e.target.closest('.dd-list .dd-grip:not(.off)'); if(grip) return ddDrag(e,grip.closest('.dd-row'));
-  const sl=e.target.closest&&e.target.closest('.dd-list .dd-row:not(.off) .dd-slide'); if(!sl||e.target.closest('input,textarea,select')) return;
+  const sl=e.target.closest&&e.target.closest('.dd-list .dd-row:not(.off) .dd-slide'); if(!sl||e.target.closest('input,textarea,select,.setmenu')) return;
   const row=sl.closest('.dd-row'); const x0=e.clientX,y0=e.clientY; const base=row.classList.contains('open-l')?72:row.classList.contains('open-r')?-72:0; let dx=0,moving=false;
   const mv=ev=>{dx=ev.clientX-x0;const dy=ev.clientY-y0;if(!moving&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){moving=true;row.classList.add('swiping')}
     if(moving){ev.preventDefault();sl.style.transform=`translateX(${Math.max(-96,Math.min(96,base+dx))}px)`}};
   const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
-    if(!moving) return; const v=base+dx; row.classList.remove('swiping','open-l','open-r'); sl.style.transform='';
+    if(!moving) return; UI.edit=null; const v=base+dx; row.classList.remove('swiping','open-l','open-r'); sl.style.transform='';
     row.parentElement.querySelectorAll('.dd-row').forEach(r=>{if(r!==row)r.classList.remove('open-l','open-r')});
     if(v<-40)row.classList.add('open-r');else if(v>40)row.classList.add('open-l'); row.dataset.swiped='1';
     // 연 줄은 상태로 남긴다: 다시 그려도 열린 채로, 따라 하기는 나온 − 를 짚는다
@@ -114,15 +117,16 @@ function ddDrag(e,row){
     if(s.exercises.map(x=>x.uid).join()!==before){refillOrder(s);save()} render()};
   document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 /* 세트 ⋯ (D142 → D145, 22:15 '저거 누르면 저렇게 나오는거 왜 있는지 모르겠어 저거 좀 디자인이나 이런거 좀 수정해보고'):
-   ⋯ 바로 밑 작은 메뉴. 위 칸은 바꾸는 것(같은 숫자 · 세트 종류 · 통증 켜고 끄기), 줄을 긋고 아래 칸은 빨간 '세트 빼기' 하나. 선 아이콘, 설명 줄 없음 */
+   ⋯ 바로 밑 작은 메뉴: 같은 숫자 · 세트 종류 · 통증 켜고 끄기. 선 아이콘, 설명 줄 없음.
+   D159 (12/03 '세트 빼는것도 왼쪽으로 밀어서 하게 해줘 종목이랑 같이'): 세트 빼기는 메뉴에서 빠지고 종목처럼 줄을 밀어서 */
 const SM_IC={below:'<path d="M12 4v10M7.5 9.5 12 14l4.5-4.5M5 19h14"/>',kind:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',pain:'<path d="M12 3.5 21 19.5H3z"/><path d="M12 10v4.5M12 17.3v.2"/>',del:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12h7.6"/>'};
 const smIc=k=>`<svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true">${SM_IC[k]}</svg>`;
 function setMenuHTML(s,x,i){const st=x.sets[i];const d=attrs({sid:s.id,uid:x.uid,i});const later=x.sets.some((t,j)=>j>i&&sameGroup(t,st)&&!t.done);
   return `<div class="setmenu" role="menu"><div class="sm-hd">${setNo(x,i)==='워밍업'?'워밍업 세트':setNo(x,i)+'세트'} · 계획 ${esc(fwr(st.pw,st.pr,x.exId))}</div>
     <div class="sm-grp">${later?`<button role="menuitem" data-act="below"${d}>${smIc('below')}<span>아래 세트도 같은 숫자로</span></button>`:''}
     <button role="menuitem" data-act="modal" data-type="kind"${d}>${smIc('kind')}<span>세트 종류</span><span class="sm-v">${KINDS[st.kind]}<i>›</i></span></button>
-    <button role="menuitemcheckbox" aria-checked="${st.pain?'true':'false'}" class="${st.pain?'on':''}" data-act="pain"${d}>${smIc('pain')}<span>통증</span><span class="sm-sw" aria-hidden="true"></span></button></div>
-    <div class="sm-grp"><button role="menuitem" class="sm-del" data-act="askDelSet"${d}>${smIc('del')}<span>세트 빼기</span></button></div></div>`}
+    <button role="menuitemcheckbox" aria-checked="${st.pain?'true':'false'}" class="${st.pain?'on':''}" data-act="pain"${d}>${smIc('pain')}<span>통증</span><span class="sm-sw" aria-hidden="true"></span></button></div></div>`}
+const setLabel=(x,i)=>setNo(x,i)==='워밍업'?'워밍업 세트':setNo(x,i)+'세트';
 
 const SW={on:false,t0:0,acc:0,lapAcc:0,laps:[],fold:false};
 const swNow=()=>SW.acc+(SW.on?Date.now()-SW.t0:0);
@@ -460,12 +464,8 @@ V.settings=()=>{
 
 /* ---------- 창 ---------- */
 const MOD={};
-/* 세트 빼기 확인 (D142): 이유를 골라야 빠진다. 안 고르고 빼기를 누르면 빨간 글. 빼면 아래에 '세트를 삭제했어요 | 되돌리기' */
+/* 세트 빼는 이유 (D142 → D159): 종목 빼기와 같은 아래 막대에서 고른다(안 골라도 됨). 세트에는 '기구 없음' 대신 '잘못 넣음' */
 const SET_DEL_REASONS=['잘못 넣음','시간','컨디션','통증','기타'];
-MOD.delSet=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);const st=x&&x.sets[+o.i];if(!st)return `<h3>이 세트를 뺄까요?</h3><div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}</div>`;
-  return `<h3>이 세트를 뺄까요?</h3><div class="small muted" style="margin:-4px 0 12px">${esc(EX(x.exId).name)} · ${setNo(x,+o.i)==='워밍업'?'워밍업 세트':setNo(x,+o.i)+'세트'} · 계획 ${esc(fwr(st.pw,st.pr,x.exId))}</div>
-   <div class="field"><label>이유 <span class="bad">(필수)</span></label><div class="row ds-chips${o.err?' err':''}">${SET_DEL_REASONS.map(r=>`<button class="chip${o.r===r?' on':''}" data-act="dsPick" data-v="${r}">${r}</button>`).join('')}</div>${o.err?'<div class="ferr" role="alert">이유를 골라 주세요</div>':''}</div>
-   <div class="row ds-btns">${btn('취소','closeModal')}${btn('빼기','doDelSet',null,'danger')}</div>`};
 /* 종목 고르기 (사용자 피드백 1차 F42): 맨 위 검색칸(이름과 다른 이름으로 찾음) → '이 회원이 최근 한 종목' 한 줄 → 부위 탭.
    처음엔 바꾸는 종목과 같은 부위만 펼친다. 종목 바꾸기 · + 종목 · 루틴 틀 종목 고르기에 같이 쓴다 */
 const exNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
@@ -510,7 +510,7 @@ MOD.basis=o=>{
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`;
 };
 MOD.kind=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid),st=x.sets[+o.i];
-  return `<h3>${+o.i+1}세트 종류</h3><div class="row">${chips(Object.entries(KINDS),st.kind,'setKindPick',{sid:s.id,uid:x.uid,i:o.i})}</div><div class="row" style="justify-content:space-between;margin-top:12px">${btn('이 세트 지우기','delSet',{sid:s.id,uid:x.uid,i:o.i},'small danger')}${btn('닫기','closeModal')}</div>`};
+  return `<h3>${+o.i+1}세트 종류</h3><div class="row">${chips(Object.entries(KINDS),st.kind,'setKindPick',{sid:s.id,uid:x.uid,i:o.i})}</div><div class="row" style="justify-content:space-between;margin-top:12px">${WEBAPP?'<span></span>':btn('이 세트 지우기','delSet',{sid:s.id,uid:x.uid,i:o.i},'small danger')}${btn('닫기','closeModal')}</div>`};
 MOD.swap=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);const to=UI.modal.to;const scope=UI.modal.scope||'today';
   return `<h3>${esc(EX(x.exId).name)} 다른 종목으로 바꾸기</h3>${exPicker(EX(x.exId).part,to,'pickSwap',liveEx(s).map(e=>e.exId),M(s.memberId))}
    
