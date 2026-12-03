@@ -254,19 +254,15 @@ body #device.apple .cm .cm-n{color:var(--g-yt)!important}
    밝힌 곳이 아래에 있을 때만 위쪽에 붙는다(.dock-top). 노랑 아우라(D141)는 뺀다 */
 .tt.dock .tt-kb{filter:none;overflow:visible}
 .tt.dock .tt-kb .kp svg{image-rendering:pixelated}
-.tt-kb .kb-petw{position:absolute;left:100%;bottom:0;width:var(--pw,32px);aspect-ratio:11/14;margin-left:-4px}
+.tt-kb .kb-petw{position:absolute;left:100%;bottom:0;width:var(--pw,32px);aspect-ratio:11/13;margin-left:-4px}
 .tt-kb .kb-petw svg{width:100%;height:100%;display:block}
 .kb-pet{--kd:1.6s} /* 천천히 (12/03 10:50 '케틀벨 뛰는게 너무 빨라서 정신없어') */
-/* 뛰고 내려와서 한 번 쉬었다가 다시 뜀 (D157, 12/03 10:58 "1234121234 이런 느낌 … 잠깐 쉬었다가 다시 힘 받아서"): 한 바퀴 = 1 2 3 4 1 2 (한 장 0.4초, 2.4초)
-   1 납작 · 2 서 있음 · 3 맨 위 · 4 내려옴 */
-.kbs.kb-pet .f{animation:none;opacity:0}
-.kbs.kb-pet .f0{animation:pet-f0 2.4s linear infinite}.kbs.kb-pet .f1{animation:pet-f1 2.4s linear infinite}
-.kbs.kb-pet .f2{animation:pet-f2 2.4s linear infinite}.kbs.kb-pet .f3{animation:pet-f3 2.4s linear infinite}
-@keyframes pet-f0{0%,16.6%{opacity:1}16.7%,66.6%{opacity:0}66.7%,83.3%{opacity:1}83.4%,100%{opacity:0}}
-@keyframes pet-f1{0%,16.6%{opacity:0}16.7%,33.3%{opacity:1}33.4%,83.3%{opacity:0}83.4%,100%{opacity:1}}
-@keyframes pet-f2{0%,33.3%{opacity:0}33.4%,50%{opacity:1}50.1%,100%{opacity:0}}
-@keyframes pet-f3{0%,50%{opacity:0}50.1%,66.6%{opacity:1}66.7%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.kbs.kb-pet .f{animation:none!important}.kbs.kb-pet .f1{opacity:1!important}}
+/* 펫 뛰기 14장 (D158 ← D157): 납작 → 1칸씩 올라 4칸 → 1칸씩 내려옴 → 납작 → 쉼 4장. 한 장 0.15초(짐선생 걷기와 같음), 한 바퀴 2.1초.
+   쉴 때·납작할 때는 땅(캔버스 맨 아래 줄)에 붙는다 */
+.kbs.kb-pet .f{opacity:0;animation:pet-f 2.1s linear infinite}
+.kbs.kb-pet .f0{animation-delay:0.000s}.kbs.kb-pet .f1{animation-delay:-1.950s}.kbs.kb-pet .f2{animation-delay:-1.800s}.kbs.kb-pet .f3{animation-delay:-1.650s}.kbs.kb-pet .f4{animation-delay:-1.500s}.kbs.kb-pet .f5{animation-delay:-1.350s}.kbs.kb-pet .f6{animation-delay:-1.200s}.kbs.kb-pet .f7{animation-delay:-1.050s}.kbs.kb-pet .f8{animation-delay:-0.900s}.kbs.kb-pet .f9{animation-delay:-0.750s}.kbs.kb-pet .f10{animation-delay:-0.600s}.kbs.kb-pet .f11{animation-delay:-0.450s}.kbs.kb-pet .f12{animation-delay:-0.300s}.kbs.kb-pet .f13{animation-delay:-0.150s}
+@keyframes pet-f{0%,7.13%{opacity:1}7.14%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kbs.kb-pet .f{animation:none!important}.kbs.kb-pet .f10{opacity:1!important}}
 .tt.dock .tt-bub{border-radius:8px;border:3px solid var(--accent,#0b7a80);box-shadow:inset 0 0 0 2px var(--panel,#fff),inset 0 0 0 3px var(--accent,#0b7a80),0 10px 28px rgba(0,0,0,.22);padding:22px 26px 16px;overflow:visible;max-height:calc(100% - 80px)}
 .tt.dock .tt-bub>.tt-nm{position:absolute;left:18px;top:-14px;font:700 13px/1 var(--font);color:#fff;background:var(--accent,#0b7a80);padding:6px 11px;border-radius:5px;letter-spacing:.02em}
 .tt.dock .tt-bub.k-l:after{left:-12px;top:var(--ay,28px);width:16px;height:16px;border-radius:2px;background:var(--panel,#fff);border:3px solid var(--accent,#0b7a80);border-top:0;border-right:0;box-sizing:content-box}

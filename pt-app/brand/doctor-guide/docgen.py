@@ -80,16 +80,24 @@ FR['yay'] = [S(yay(0)), S(yay(1))]
 # 펫 픽셀 한 칸 = 짐선생 픽셀 한 칸 (12/03 10:32 "픽셀 크기가 둘이 비슷했으면 해 크기는 최대한 두고"). 9x9 칸, 캔버스 11x14
 PET_N = ["...AAA...","..AXXXA..",".AXAAAXA.",".AXAAAXA.","AXXXXXXXA","AXKXXXKXA","AXXXAXXXA",".AXXXXXA.","..AAAAA.."]
 PET_S = ["....AAA....","...AXXXA...","..AXAAAXA..",".AXXXXXXXA.","AXXKXXXKXXA","AXXXXAXXXXA",".AAAAAAAAA."]
-def pet(rows, top, shadow):
-    g = [list('.'*11) for _ in range(14)]
+# 뛰는 장면 14장 (D158, 12/03 11:06 "쉬었을 때 너무 땅과 떨어져있는 것 같아 … 의사랑 움직이는 분할 맞춰줄래?"):
+# 캔버스 11x13, 맨 아래 줄이 땅. 쉴 때·납작할 때는 땅에 붙고, 뛸 때는 1칸씩 올라갔다 내려온다(짐선생처럼 한 장에 1픽셀).
+# 납작 → 1 → 2 → 3 → 4 → 4 → 3 → 2 → 1 → 납작 → 쉼 ×4 (한 장 0.15초 = 짐선생 걷기와 같음)
+PH = 13
+def pet(rows, h):
+    g = [list('.'*11) for _ in range(PH)]
+    top = PH - len(rows) - h
     for y, r in enumerate(rows):
         off = (11 - len(r)) // 2
         for x, c in enumerate(r):
             if c != '.': g[top+y][off+x] = c
-    for x in range(5 - shadow, 6 + shadow):
-        if g[13][x] == '.': g[13][x] = 'Z'
+    if h >= 1:
+        w = max(1, 4 - h // 2)
+        for x in range(5 - w, 6 + w):
+            if g[PH-1][x] == '.': g[PH-1][x] = 'Z'
     return S(g)
-PET = [pet(PET_S, 6, 4), pet(PET_N, 3, 3), pet(PET_N, 0, 1), pet(PET_N, 3, 3)]
+PET_SEQ = ['s', 1, 2, 3, 4, 4, 3, 2, 1, 's', 0, 0, 0, 0]
+PET = [pet(PET_S, 0) if h == 's' else pet(PET_N, h) for h in PET_SEQ]
 def pack(rows):
     out = []
     for r in rows:
