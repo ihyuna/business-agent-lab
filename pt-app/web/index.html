@@ -2150,6 +2150,22 @@ body #device.apple .cm .cm-n{color:var(--g-yt)!important}
 .tt-leg>div{display:grid;grid-template-columns:64px 1fr;column-gap:10px;align-items:center;font-size:13.5px;line-height:1.4}
 .tt-leg>div>.sy{grid-row:span 2;margin:0;justify-self:start}
 .tt-leg>div>span:not(.sy){grid-column:2;font-size:12px;color:var(--muted,#5b6b72)}
+/* ---- 짐선생 + 케틀벨 펫, 아래에 붙는 흰 말풍선 (D154, 2026-12-03 이현아 "흰 창이 훨씬 좋아보이고 왼쪽 밖에 서 있는건 어때? … 말풍선 느낌으로 해도 괜찮아")
+   짐선생은 왼쪽 아래, 펫은 그 오른쪽 발밑에서 뽀잉뽀잉, 말풍선은 흰 바탕 + 진청록 두 줄 테두리, 꼬리는 짐선생 쪽, 위에 '짐선생' 이름표.
+   밝힌 곳이 아래에 있을 때만 위쪽에 붙는다(.dock-top). 노랑 아우라(D141)는 뺀다 */
+.tt.dock .tt-kb{filter:none;overflow:visible}
+.tt.dock .tt-kb .kp svg{image-rendering:pixelated}
+.tt-kb .kb-petw{position:absolute;left:100%;bottom:0;width:var(--pw,32px);aspect-ratio:14/20;margin-left:2px}
+.tt-kb .kb-petw svg{width:100%;height:100%;display:block}
+.kb-pet{--kd:.62s}
+.tt.dock .tt-bub{border-radius:8px;border:3px solid var(--accent,#0b7a80);box-shadow:inset 0 0 0 2px var(--panel,#fff),inset 0 0 0 3px var(--accent,#0b7a80),0 10px 28px rgba(0,0,0,.22);padding:22px 26px 16px;overflow:visible;max-height:calc(100% - 80px)}
+.tt.dock .tt-bub>.tt-nm{position:absolute;left:18px;top:-14px;font:700 13px/1 var(--font);color:#fff;background:var(--accent,#0b7a80);padding:6px 11px;border-radius:5px;letter-spacing:.02em}
+.tt.dock .tt-bub.k-l:after{left:-12px;top:var(--ay,28px);width:16px;height:16px;border-radius:2px;background:var(--panel,#fff);border:3px solid var(--accent,#0b7a80);border-top:0;border-right:0;box-sizing:content-box}
+.tt.dock.compact .tt-bub{max-height:none}
+.tt.dock .tt-bub{max-height:calc(100% - 80px)}
+.tt.dock.anim .tt-kb{animation:tt-hop .5s .15s ease-out both}
+.tt.dock.hello.anim .tt-kb,.tt.dock.first.anim .tt-kb{animation:tt-in-l .55s .3s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes tt-in-l{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
 </style>
 <script>
 (()=>{
@@ -6245,44 +6261,47 @@ function webBoot(){
   document.getElementById('app').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-d^="au-"]')){const b=document.querySelector('#app [data-act="doAuth"],#app [data-act="setNewPw"]');if(b)b.click()}});
 }
 const COACH_IMG_SIZE={"today":[1147,278],"goal":[699,340],"prep":[1480,402],"tpl":[1200,660],"search0":[2035,516],"search":[2000,800]};
-/* ---------- 케틀벨 안내 캐릭터 (D143, 2026-12-01 16:58 이현아 "앞, 옆, 뒤 이렇게 만들고 … 귀엽게 손과 다리 달아줘봐 픽셀 좀 더 작게") ----------
-   34x34 칸 픽셀 그림. 앞(front)·옆(side, 3/4로 오른쪽을 봄)·뒤(back)와 동작 그림:
-   hello 손 흔들기 2장 · walk 걸어 들어옴 2장 · talk 말하기 2장 · look 뒤돌아 화면 가리키기 2장 · idle 눈 깜빡 2장 · yay 만세 2장 · party 작은 폭죽 4장.
-   한 동작의 그림들을 같은 자리에 겹쳐 두고 CSS(tut.css .kbs)가 차례로 보였다 숨겼다 한다(움직이는 것은 픽셀 그림이 바뀌는 것뿐).
-   그림 자료는 pt-app/brand/kettlebell-guide/kbgen.py 로 만든다(한 줄 = 줄마다 '개수+글자' 압축). D132(다리 없음)는 이 결정으로 바뀌었다. 앱 아이콘은 그대로. */
-const KB_PAL={"O": "#0a3b40", "T": "#0B7A80", "S": "#08646a", "L": "#3ea6ab", "H": "#c8f2f2", "K": "#101418", "W": "#ffffff", "P": "#f59ab0", "M": "#7a1f30", "R": "#ff6b6b", "Y": "#ffc83d", "B": "#5cc4ff", "G": "#6fdc8c", "V": "#b28cff", "C": "#fff3c4", "N": "#e8505b"};
-const KB_FR={"front":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO9./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./7.O4TWK6TWK4TO7./7.O4T2K6T2K4TO7./4.2O.O4T2K6T2K4TO.2O4./3.O2T2O18T2O2TO3./3.O2T2O2T2P3TK2TK3T2P2S2O2TO3./4.OT2O8T2K5T3S2OTO4./5.O2.O13T3SO2.O5./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34."],"side":["34./34./34./34./15.2O17./13.2O2L2O15./12.O6LO14./12.O6LO14./11.O3T2O3TO13./11.O2TO2.O2TO13./11.O2TO2.O2TO13./10.O2T9O12./10.3O8T2O11./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./8.O7TWK5TWKO8./7.O8T2K5T2KTO7./5.3O8T2K5T2KTO.2O4./4.O2SO17TS2O2TO3./4.O2SO6T2P3TK2TKTSP2O2TO3./5.2O.O11T2KT2SO.OTO4./8.O13T3SO2.O5./8.O12T4SO8./9.O10T4SO9./10.O12SO10./11.12O11./12.O4S2O4SO10./13.4O2.4O11./34./34./34./34."],"back":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO9./10.O8T2LHLO10./9.O9TL3HLO9./8.O10TL3HLTO8./8.O11T3L2TO8./7.O18TO7./7.O18TO7./4.2O.O18TO.2O4./3.O2T2O18T2O2TO3./3.O2T2O2S16T2O2TO3./4.OT2O3S15T2OTO4./5.O2.O3S13TO2.O5./8.O4S12TO8./9.O4S10TO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34."],"hello":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO4.2O3./10.OLH2L8TO4.O2TO2./9.OL3HL9TO3.O2TO2./8.OTL3HL10TO2.O2TO2./8.O2T3L11TO.O2TO3./7.O4TWK6TWK4T2O2TO3./7.O4T2K6T2K4T2OTO4./4.2O.O4T2K6T2K4TO.O5./3.O2T2O18TO7./3.O2T2O2T2P2TK4MK2T2P2SO7./4.OT2O6TKM2NMK3T3SO7./5.O2.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO9./10.OLH2L8TO10./9.OL3HL9TO6.2O./8.OTL3HL10TO4.O2TO/8.O2T3L11TO4.O2TO/7.O4TWK6TWK4TO2.O2TO./7.O4T2K6T2K4TO.O3TO./4.2O.O4T2K6T2K4TO.O2TO2./3.O2T2O18TO2.2O3./3.O2T2O2T2P2TK4MK2T2P2SO7./4.OT2O6TKM2NMK3T3SO7./5.O2.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34."],"idle":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO9./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./7.O4TWK6TWK4TO7./7.O4T2K6T2K4TO7./4.2O.O4T2K6T2K4TO.2O4./3.O2T2O18T2O2TO3./3.O2T2O2T2P3TK2TK3T2P2S2O2TO3./4.OT2O8T2K5T3S2OTO4./5.O2.O13T3SO2.O5./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO9./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./7.O18TO7./7.O3TK2TK4TK2TK3TO7./4.2O.O4T2K6T2K4TO.2O4./3.O2T2O18T2O2TO3./3.O2T2O2T2P3TK2TK3T2P2S2O2TO3./4.OT2O8T2K5T3S2OTO4./5.O2.O13T3SO2.O5./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34."],"talk":["34./34./34./34./15.2O17./13.2O2L2O15./12.O6LO14./12.O6LO14./11.O3T2O3TO13./11.O2TO2.O2TO13./11.O2TO2.O2TO13./10.O2T9O12./10.3O8T2O11./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO3.2O3./8.O2T3L11TO2.O2TO2./8.O7TWK5TWKO2.O2TO2./7.O8T2K5T2KT2O2TO3./5.3O8T2K5T2KT2O2TO3./4.O2SO17TSO.2O4./4.O2SO6T2P3TK2TKTSPO7./5.2O.O11T2KT2SO8./8.O13T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./11.12O11./12.O4S2O4SO10./13.4O2.4O11./34./34./34./34.","34./34./34./34./15.2O17./13.2O2L2O15./12.O6LO14./12.O6LO14./11.O3T2O3TO13./11.O2TO2.O2TO13./11.O2TO2.O2TO13./10.O2T9O12./10.3O8T2O11./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./8.O7TWK5TWKO4.2O2./7.O8T2K5T2KTO.2O2TO./5.3O8T2K5T2KT2O4TO./4.O2SO17TS2O2T2O2./4.O2SO6T2P3TK2MKTSPO.2O4./5.2O.O10TK2MK2SO8./8.O11T2K3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./11.12O11./12.O4S2O4SO10./13.4O2.4O11./34./34./34./34."],"walk":["34./34./34./34./15.2O17./13.2O2L2O15./12.O6LO14./12.O6LO14./11.O3T2O3TO13./11.O2TO2.O2TO13./11.O2TO2.O2TO13./10.O2T9O12./10.3O8T2O11./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./8.O7TWK5TWKO8./7.O8T2K5T2KTO.2O4./5.3O8T2K5T2KT2O2TO3./4.O2SO17TS2O3TO2./4.O2SO6T2P3TK2TKTSPO.3O3./5.2O.O11T2KT2SO8./8.O13T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O4SO3.O4SO9./11.4O5.4O10./34./34./34./34.","34./34./34./15.2O17./13.2O2L2O15./12.O6LO14./12.O6LO14./11.O3L2O3LO13./11.O2TO2.O2TO13./11.O2TO2.O2TO13./10.O2T9O12./10.3O8T2O11./10.OLH2L8TO10./9.OL3HL9TO9./8.OTL3HL10TO8./8.O2T3L11TO8./8.O7TWK5TWKO8./7.O8T2K5T2KTO7./5.3O8T2K5T2KTO.2O4./4.O2SO17TS2O2TO3./4.O2SO6T2P3TK2TKTSP2O2TO3./5.2O.O11T2KT2SO.OTO4./8.O13T3SO2.O5./8.O12T4SO8./9.O10T4SO9./10.O12SO10./11.12O11./13.O2SO4SO12./14.7O13./34./34./34./34./34."],"look":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO4.2O3./9.OT2O8T2OTO3.O2TO2./10.O8T2LHLO4.O2TO2./9.O9TL3HLO2.O2TO3./8.O10TL3HLTO.O2TO3./8.O11T3L2T2O2TO4./7.O18TO2TO4./7.O18T3O5./4.2O.O18TO7./3.O2T2O18TO7./3.O2T2O2S16TO7./4.OT2O3S15TO7./5.O2.O3S13TO8./8.O4S12TO8./9.O4S10TO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO5.2O2./10.O8T2LHLO4.2O2TO./9.O9TL3HLO2.O4TO./8.O10TL3HLTO.O2T2O2./8.O11T3L2T2O2TO4./7.O18TO2TO4./7.O18T3O5./4.2O.O18TO7./3.O2T2O18TO7./3.O2T2O2S16TO7./4.OT2O3S15TO7./5.O2.O3S13TO8./8.O4S12TO8./9.O4S10TO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34."],"yay":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO10./10.O2TO6.O2TO10./9.O3T8O3TO9./9.OT2O8T2OTO9./4.2O4.OLH2L8TO4.2O4./3.O2TO2.OL3HL9TO2.O2TO3./3.O2TO.OTL3HL10TO.O2TO3./4.O2T2O2T3L11T2O2TO4./4.O2TO18TO2TO4./5.OTO4T2K6T2K4TOTO5./6.2O3TK2TK4TK2TK3T2O6./7.O18TO7./7.O2T2P2TK4MK2T2P2SO7./7.O6TKM2NMK3T3SO7./8.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4L4O4LO10./10.O3LO4.O3LO10./10.O2TO6.O2TO10./3.2O4.O3T8O3TO4.2O3./2.O2TO3.OT2O8T2OTO3.O2TO2./2.O2TO4.OLH2L8TO4.O2TO2./3.O2TO2.OL3HL9TO2.O2TO3./3.O2TO.OTL3HL10TO.O2TO3./4.O2T2O2T3L11T2O2TO4./4.O2TO18TO2TO4./5.3O4T2K6T2K4T3O5./7.O3TK2TK4TK2TK3TO7./7.O18TO7./7.O2T2P2TK4MK2T2P2SO7./7.O6TKM2NMK3T3SO7./8.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./9.2O12S2O9./9.OT12OTO9./8.O4SO6.O4SO8./9.4O8.4O9./34./34./34./34./34./34."],"party":["34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O4TO10./10.O3TO4.O3TO7.2O./10.O2TO6.O2TO6.OYRO/9.O3T8O3TO4.OYRYO/9.OT2O8T2OTO3.OYRYO./10.OLH2L8TO4.ORYO2./9.OL3HL9TO2.OT2O3./8.OTL3HL10TO.O2TO3./8.O2T3L11T2O2TO4./4.2O.O18TO2TO4./3.O2T2O4T2K6T2K4TOTO5./3.O2T2O3TK2TK4TK2TK3T2O6./4.O2TO18TO7./4.O2TO2T2P2TK4MK2T2P2SO7./5.3O6TKM2NMK3T3SO7./8.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO9.Y2./11.O10LO6.R.C.B/10.O4T4O4TO6.C.C./10.O3TO4.O3TO7.2O./10.O2TO6.O2TO6.OYRO/9.O3T8O3TO4.OYRYO/9.OT2O8T2OTO3.OYRYO./4.2O4.OLH2L8TO4.ORYO2./3.O2TO2.OL3HL9TO2.OT2O3./3.O2TO.OTL3HL10TO.O2TO3./4.O2T2O2T3L11T2O2TO4./4.O2TO18TO2TO4./5.OTO4T2K6T2K4TOTO5./6.2O3TK2TK4TK2TK3T2O6./7.O18TO7./7.O2T2P2TK4MK2T2P2SO7./7.O6TKM2NMK3T3SO7./8.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./34./24.2Y4.V.2R/16.2O8.2B2R4./13.3O2L3O9.2Y2./12.O8LO3.2RCG3.2B/11.O10LOG5.2B3./10.O4T4O4TO7.2Y./10.O3TO4.O3TO.V.2Y2.2OR/10.O2TO6.O2TO6.OYRO/9.O3T8O3TO4.OYRYO/9.OT2O8T2OTO3.OYRYO./4.2O4.OLH2L8TO4.ORYO2./3.O2TO2.OL3HL9TO2.OT2O3./3.O2TO.OTL3HL10TO.O2TO3./4.O2T2O2T3L11T2O2TO4./4.O2TO18TO2TO4./5.OTO4T2K6T2K4TOTO5./6.2O3TK2TK4TK2TK3T2O6./7.O18TO7./7.O2T2P2TK4MK2T2P2SO7./7.O6TKM2NMK3T3SO7./8.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34.","34./34./34./34./16.2O16./13.3O2L3O13./12.O8LO12./11.O10LO11./10.O4T4O2TYTO10./10.O3TO4.O3TO5.B.2O./10.O2TO6.O2TO.G4.OYRO/9.O3T8OTRTO2.V.OYRYO/9.OT2O8T2OTO3.OYRYO./4.2O4.OLH2L5TB2TO2.R.ORYO2./3.O2TO2.OL3HL9TY2.OT2OG2./3.O2TO.OTL3HL10TO.OYTO3./4.O2T2O2T3L9TVT2O2TO4./4.O2TO18TO2TO4./5.OTO4T2K6T2K4TOTO5./6.2O3TK2TK4TK2TK3T2O6./7.O18TO7./7.O2T2P2TK4MK2T2P2SO7./7.O6TKM2NMK3T3SO7./8.O6T4K3T3SO8./8.O12T4SO8./9.O10T4SO9./10.O12SO10./10.14O10./10.O3SO4.O3SO10./11.3O6.3O11./34./34./34./34."]};
-const KB_N=34;
+/* ---------- 안내 캐릭터 짐선생 + 케틀벨 펫 (D154, 2026-12-02~03 이현아 "진료기록부 느낌이니 아이콘을 케틀벨에서 의사로", "흰 창 … 왼쪽 밖에 서 있는 건", "짐선생 옆에 펫으로 케틀벨 … 뽀잉뽀잉") ----------
+   짐선생: 24x24 칸 픽셀 그림(흰 가운 · 진청록 옷 · 청진기). 앞(front)·뒤(back)와 동작 그림:
+   idle 눈 깜빡 2장 · talk 말하기 2장 · hello 손 흔들기 2장 · walk 걸어 들어옴 2장 · look 뒤돌아 화면 가리키기 2장 · yay 만세 2장 · party 작은 폭죽 4장.
+   펫: 앱 아이콘 케틀벨 모양 그대로 진청록으로 칠함, 14x20 칸 4장(땅에 닿아 납작 → 뛰어오름 → 맨 위 → 내려옴)이 계속 돈다.
+   한 동작의 그림들을 같은 자리에 겹쳐 두고 CSS(tut.css .kbs)가 차례로 보였다 숨겼다 한다.
+   그림 자료는 pt-app/brand/doctor-guide/docgen.py 로 만든다(한 줄 = 줄마다 '개수+글자' 압축). D143의 케틀벨 캐릭터를 바꾼다. 앱 아이콘은 그대로. */
+const KB_PAL={"K": "#1d2a30", "s": "#f9d3b0", "d": "#dba57f", "p": "#ee9a9a", "W": "#f6f9f9", "w": "#bfcfd1", "T": "#0b7a80", "g": "#55636b", "G": "#a9b6bc", "n": "#33424c", "b": "#4a3326", "h": "#2b2b33", "j": "#45454f", "m": "#b7505a", "M": "#7a1f30", "R": "#ff6b6b", "Y": "#ffc83d", "B": "#5cc4ff", "E": "#6fdc8c", "V": "#b28cff", "O": "#074f53", "A": "#0b7a80", "L": "#3ea6ab", "X": "#ffffff", "Z": "#14232a33"};
+const KB_N=24;
+const KB_FR={"front": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K3sK4sK3sK5./5.K3sK4sK3sK5./5.Ksp8spsK5./6.K4s2m4sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "back": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.K11hjK5./5.K11hjK5./5.Ks10hsK5./5.Ks10hsK5./5.K11hjK5./6.K9hjK6./7.2K6d2K7./6.K10WK6./5.K12WK5./5.K11WwK5./4.K6Ww5WwWK4./4.K6Ww5WwWK4./4.Ks5Ww6WsK4./4.KsK4Ww5WKsK4./5.2K4Ww5W2K5./6.K10wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "idle": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K3sK4sK3sK5./5.K3sK4sK3sK5./5.Ksp8spsK5./6.K4s2m4sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K12sK5./5.K2s2K3s2K3sK5./5.Ksp8spsK5./6.K4s2m4sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "talk": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K3sK4sK3sK5./5.K3sK4sK3sK5./5.Ksp8spsK5./6.K4s2m4sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K3sK4sK3sK5./5.K3sK4sK3sK5./5.Ksp8spsK5./6.K3sK2MK3sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "hello": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK2.2K./5.K3sK4sK3sK.K2sK/5.K3sK4sK3sK.K2sK/5.Ksp8spsK.K2WK/6.K3sK2MK3sK2.K2WK/7.2K6s2K.3K2WK/6.K2WK4dK2WK5WK/5.K3Wg4Tg8WK/5.K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T4WK4./4.KsK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK.2K2./5.K3sK4sK3s2K2sK./5.K3sK4sK3s2K2sK./5.Ksp8spsK.K2WK/6.K3sK2MK3sK2.K2WK/7.2K6s2K.3K2WK/6.K2WK4dK2WK5WK/5.K3Wg4Tg8WK/5.K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T4WK4./4.KsK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "walk": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K3sK4sK3sK5./5.K3sK4sK3sK5./5.Ksp8spsK5./6.K4s2m4sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./5.Kh10sjK5./5.K3sK4sK3sK5./5.K3sK4sK3sK5./5.Ksp8spsK5./6.K4s2m4sK6./7.2K6s2K7./6.K2WK4dK2WK6./5.K3Wg4Tg3WK5./5.K3Wg4Tg2WwK5./4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.Ks3W2T2G2T3WsK4./4.KsK3W4T3WKsK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2nK7./8.4K.K2bK7."], "look": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.K11hjK5./5.K11hjK2.2K./5.Ks10hsK.K2sK/5.Ks10hsK.K2sK/5.K11hjK.K2WK/6.K9hjK2.K2WK/7.2K6d2K.3K2WK/6.K10WK5WK/5.K17WK/5.K11Ww6K/4.K6Ww5WwWK4./4.K6Ww5WwWK4./4.Ks5Ww7WK4./4.KsK4Ww5WKWK4./5.2K4Ww5W2K5./6.K10wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.K11hjK5./5.K11hjK.2K2./5.Ks10hs2K2sK./5.Ks10hs2K2sK./5.K11hjK.K2WK/6.K9hjK2.K2WK/7.2K6d2K.3K2WK/6.K10WK5WK/5.K17WK/5.K11Ww6K/4.K6Ww5WwWK4./4.K6Ww5WwWK4./4.Ks5Ww7WK4./4.KsK4Ww5WKWK4./5.2K4Ww5W2K5./6.K10wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "yay": ["8.7K9./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./.2K2.Kh10sjK2.2K./K2sK.K3sK4sK3sK.K2sK/K2sK.K2sKsK2sKsK2sK.K2sK/K2WK.Ksp8spsK.K2WK/K2WK2.K3sK2MK3sK2.K2WK/K2W3K.2K6s2K.3K2WK/K5WK2WK4dK2WK5WK/K8Wg4Tg8WK/6K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.K4W2T2G2T4WK4./4.KWK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./.2K2.Kh10sjK2.2K./K2sK.K3sK4sK3sK.K2sK/K2sK.K2sKsK2sKsK2sK.K2sK/K2WK.Ksp8spsK.K2WK/K2WK2.K3sK2MK3sK2.K2WK/K2W3K.2K6s2K.3K2WK/K5WK2WK4dK2WK5WK/K8Wg4Tg8WK/6K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.K4W2T2G2T4WK4./4.KWK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."], "party": ["8.7K9./4.V2.K7h2K7./6.K10hK2.Y3./2.R2.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./.2K2.Kh10sjK2.2K./K2sK.K3sK4sK3sK.K2sK/K2sK.K2sKsK2sKsK2sK.K2sK/K2WK.Ksp8spsK.K2WK/K2WK2.K3sK2MK3sK2.K2WK/K2W3K.2K6s2K.3K2WK/K5WK2WK4dK2WK5WK/K8Wg4Tg8WK/6K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.K4W2T2G2T4WK4./4.KWK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "6.EK7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK2.R2./.2KY.Kh10sjK2.2K./K2sK.K3sK4sK3sK.K2sK/K2sK.K2sKsK2sKsK2sK.K2sK/K2WK.Ksp8spsK.K2WK/K2WK2.K3sK2MK3sK2.K2WK/K2W3K.2K6s2K.3K2WK/K5WK2WK4dK2WK5WK/K8Wg4Tg8WK/6K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.K4W2T2G2T4WK4./4.KWK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "8.7K2.B6./7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./.2K2.Kh10sjK2.2K./K2sK.K3sK4sK3sK.K2sK/K2sK.K2sKsK2sKsK2sK.K2sK/K2WK.Ksp8spsK.K2WK/K2WK2.K3sK2MK3sK2.K2WK/K2W3K.2K6s2K.3K2WK/K5WK2WK4dK2WK5WK/K8Wg4Tg8WK/6K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK4./4.K4W2T2G2T4WK4./4.KWK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7.", "7.K7h2K7./6.K10hK6./5.K12hK5./5.K11hjK5./5.Kh2s4h4shK5./.2K2.Kh10sjK2.2K./K2sK.K3sK4sK3sK.K2sK/K2sK.K2sKsK2sKsK2sK.K2sK/K2WK.Ksp8spsK.K2WK/K2WK2.K3sK2MK3sK2.K2WK/K2W3K.2K6s2K.3K2WK/K5WK2WK4dK2WK5WK/K8Wg4Tg8WK/6K3Wg4Tg2Ww6K/4.K4WTg2TgT2WwWK4./4.K4W2T2g2T2WwWK2.R./.Y2.K4W2T2G2T4WK4./4.KWK3W4T3WKWK4./5.2K3WK2nK3W2K5./6.K3wK2nK3wK6./6.K3wK2nK3wK6./8.K2nK.K2nK7./8.K2bK.K2bK7./8.4K.4K7."]};
+const PET_FR=["14./14./14./14./14./14./14./14./14./5.4O5./4.O4AO4./3.OAO2.OAO3./3.OAO2.OAO3./.O9AO2./O2AL8AO./O2AX5AX2AO./O4A3X4AO./.O9AO2./2.9O3./2.10Z2.", "14./14./14./14./14./5.4O5./4.O4AO4./3.OAO2.OAO3./3.OAO2.OAO3./2.O8AO2./.O2AL7AO./.O2AX4AX2AO./.O2AX4AX2AO./.O10AO./.O4A2X4AO./2.O8AO2./3.8O3./14./14./3.8Z3.", "14./5.4O5./4.O4AO4./3.OAO2.OAO3./3.OAO2.OAO3./2.O8AO2./.O2AL7AO./.O2AX4AX2AO./.O2AX4AX2AO./.O10AO./.O4A2X4AO./2.O8AO2./3.8O3./14./14./14./14./14./14./5.4Z5.", "14./14./14./14./14./5.4O5./4.O4AO4./3.OAO2.OAO3./3.OAO2.OAO3./2.O8AO2./.O2AL7AO./.O2AX4AX2AO./.O2AX4AX2AO./.O10AO./.O4A2X4AO./2.O8AO2./3.8O3./14./14./3.8Z3."];
 const KB_SPR={};
 function kbFrame(s){let r='';s.split('/').forEach((row,y)=>{const t=row.replace(/(\d+)(.)/g,(m,n,c)=>c.repeat(+n));let x=0;
   while(x<t.length){const c=t[x];let e=x+1;while(e<t.length&&t[e]===c)e++;if(c!=='.')r+=`<rect x="${x}" y="${y}" width="${e-x}" height="1.04" fill="${KB_PAL[c]}"/>`;x=e}});return r}
 /* 동작 하나 = 겹친 그림들. cls: 'still'(첫 장만) 등 */
 function kbSprite(pose,cls){const k=pose;if(!KB_SPR[k])KB_SPR[k]=KB_FR[pose].map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-${pose} n${KB_FR[pose].length}${cls?' '+cls:''}" viewBox="0 0 ${KB_N} ${KB_N}" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR[k]}</svg>`}
+function petSprite(){if(!KB_SPR._pet)KB_SPR._pet=PET_FR.map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
+  return `<svg class="kbs kb-pet n4" viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._pet}</svg>`}
 /* ---------- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (사용자 피드백 1차 F03 F07 F08 F11 F12 F16, 18절 A·C·E·F, D124) ----------
    - 먼저 둘러보기: 가입 없이 이 기기 안 '둘러보기 노트'로 바로 시작한다. 연습용이 아니라 넣은 회원·수업이 남고,
      계정을 만들면 그대로 그 계정으로 옮겨 간다(이현아 2026-11-30 "거기서 한거도 저장되어야지 게임 튜토리얼처럼").
-   - 첫 인사: 빈 노트를 처음 열 때 한 번, 케틀벨이 오른쪽에서 나와 인사한다. [같이 해 볼래요]를 누르면 따라 하기.
+   - 첫 인사: 빈 노트를 처음 열 때 한 번, 짐선생이 걸어 들어와 인사한다. [같이 해 볼래요]를 누르면 따라 하기.
    - 따라 하기 (2026-12-01 다시, D134): 실제 수업 한 번을 처음부터 끝까지 해 본다. 할 곳만 밝고 그곳만 눌린다.
      ① 회원 넣기(이름·특이사항만) → ② PT 잡기(오늘, 지금 시간. 루틴 없이) → ③ 수업 해 보기(수업 준비에서 종목 하나,
      시작, 수업 중 무게·횟수 적기 · 세트 넣기·빼기 · 종목 넣기·바꾸기·빼기, 마무리) → ④ 마무리 보기(트레이너 화면,
      회원에게 보여 주는 화면, 다음 PT 계획, 끝내기). 넣은 회원과 수업 기록은 그대로 남는다.
      (예전 D124: 회원 넣기 → 루틴 만들기 → 다음 PT 잡기 → 수업 준비 열기)
-   - ? 도움말: 맨 위 메뉴의 ?를 누르면 케틀벨이 그 화면에 무엇이 있는지 알려 준다.
+   - ? 도움말: 맨 위 메뉴의 ?를 누르면 그 화면에 무엇이 있는지 알려 준다.
    상태는 S.profile.hello(첫 인사 봄), S.profile.tut({step,mid,sid,sub,...} · 'done' · 'skip')에 남는다. */
 /* 케틀벨 동작 (D143): 그림 자료와 kbSprite 는 51-kb.js. 말풍선 하나에 층을 겹쳐 둔다.
    pre(먼저 잠깐: 걸어 들어옴 · 만세) → say(글씨가 나오는 동안: 옆으로 서서 말하기 · 뒤돌아 화면 가리키기) → idle(다 나오면: 앞을 보고 눈 깜빡).
    첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
-function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`;
-  if(o.kbPose==='hello') return (isNew?L('walk','pre flip'):'')+L('hello','main');
-  if(o.kbPose==='party') return L('party','main');
+/* 짐선생(D154): 같은 층 구조. 옆에는 늘 케틀벨 펫이 뽀잉뽀잉 뛴다(.kb-petw) */
+function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`, pet=`<div class="kb-petw">${petSprite()}</div>`;
+  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('hello','main')+pet;
+  if(o.kbPose==='party') return L('party','main')+pet;
   const say=o.kbSay||'talk';
-  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre flip'):'')+L(say,'say')+L('idle','idle')}
+  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')+pet}
 /* 옆·뒤 그림이 바라볼 쪽: 말하기는 말풍선 쪽, 가리키기는 밝힌 곳 쪽. 자리를 옮긴 뒤(첫 인사·도움말) 다시 부른다 */
-function kbFace(d){const k=d&&d.querySelector('.tt-kb'),b=d&&d.querySelector('.tt-bub');if(!k||!b)return;
-  const kx=parseFloat(k.style.left)+k.offsetWidth/2, h=d.querySelector('.tt-hole');
-  k.querySelectorAll('.kp').forEach(p=>{const pose=p.dataset.pose;if(pose==='walk')return;
-    const tx=pose==='look'&&h?parseFloat(h.style.left)+h.offsetWidth/2:parseFloat(b.style.left)+b.offsetWidth/2; p.classList.toggle('flip',tx<kx)})}
+// 짐선생은 늘 왼쪽 아래에서 앞이나 뒤를 보므로(D154) 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
+function kbFace(){}
 
 /* 말풍선 글씨 빠른 타이핑 (D143, "케틀벨 말풍선의 글씨는 좀 빠른 타이핑으로 … 글씨가 나오는 중 아무데나 누르면 글씨가 전부 채워지게").
    글자 수가 많아도 2.4초 안에 다 나온다. 버튼·기호·그림은 글씨가 그 자리까지 오면 보인다. '건너뛰기'는 처음부터 보이고 바로 눌린다.
@@ -6403,8 +6422,13 @@ function ttDraw(o){
   const fc=o.finger&&o.hole?[o.hole.x+o.hole.w/2,o.hole.y+o.hole.h/2]:null;
   const isNew=!!o.key&&UI.ttLast!==o.key, yay=isNew&&o.prog!=null&&UI.kbProg!=null&&o.prog>UI.kbProg; if(o.prog!=null)UI.kbProg=o.prog;
   if(!o.kbSay&&h&&!fc&&o.block===false&&o.cls!=='first')o.kbSay='look'; // 밝힌 곳을 설명할 땐 뒤돌아 그곳을 가리킨다
-  inner+=`<div class="tt-bub" style="width:${bw}px">${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
+  const dock=!o.noKb; // 짐선생 말풍선은 늘 화면 아래에 붙는다(D154). ? 도움말(noKb)만 예전 자리
+  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">짐선생</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
+  if(dock){d.classList.add('dock');ttDock(d,o,h,fc,W,H);
+    if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
+    if(o.key){UI.ttCurK=o.key;if(UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}}
+    ttType(d,o,isNew); return d}
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const bh=bub.offsetHeight; const kw=o.kb||102,kh=kw; if(kb)kb.style.width=kw+'px';
   const bottomRoom=stripH()+12, gapB=fc?44:16; // 손가락이 밝힌 곳 아래로 내려오므로 아래쪽 말풍선은 더 띄운다
   let bx,by,side=o.side||'auto';
@@ -6429,6 +6453,24 @@ function ttDraw(o){
   if(o.key){UI.ttCurK=o.key;if(UI.ttLast!==o.key){d.classList.add('anim');UI.ttLast=o.key}}
   kbFace(d); ttType(d,o,isNew);
   return d;
+}
+/* 아래에 붙는 말풍선 (D154, 2026-12-02 이현아 "오박사 캐릭터는 게임에서처럼 항상 아래쪽에서 설명 … 위치고정", 12-03 "흰 창 … 왼쪽 밖에 서 있는 건 어때?").
+   짐선생은 왼쪽 아래에 서고 옆에 펫, 말풍선은 그 오른쪽에 화면 폭을 거의 다 쓴다(꼬리는 짐선생 쪽).
+   밝힌 곳·손가락·창(avoid)과 겹치면 그때만 위쪽에 붙인다(누를 곳을 가리지 않게, D133). 위도 겹치면 덜 겹치는 쪽 */
+function ttDock(d,o,h,fc,W,H){
+  const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const sm=W<600;
+  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*.34), bx=12+kw+pw+(sm?8:14);
+  const bw=Math.min(W-bx-12,760); bub.style.width=bw+'px'; bub.classList.add('k-l');
+  const bh=bub.offsetHeight, bottom=stripH()+12;
+  const fr=fc?{x:fc[0]-FW/2,y:fc[1],w:FW+20,h:FH+8}:null;
+  const lay=y=>{const kt=Math.max(50,y+bh-kw);return {by:y,kt,r:{x:0,y:Math.min(y,kt),w:W,h:Math.max(y+bh,kt+kw)-Math.min(y,kt)}}};
+  const ov=(a,b)=>!a||!b?0:Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+  const cost=L=>ov(L.r,h)*4+ov(L.r,fr)*4+ov(L.r,o.avoid);
+  const lo=lay(Math.max(56,H-bottom-bh)), hi=lay(56);
+  const L=cost(lo)===0||cost(lo)<=cost(hi)?lo:hi; d.classList.toggle('dock-top',L===hi);
+  bub.style.left=bx+'px'; bub.style.top=L.by+'px';
+  bub.style.setProperty('--ay',Math.max(14,Math.min(bh-30,L.kt+kw*.3-L.by))+'px');
+  if(kb){kb.style.width=kw+'px';kb.style.left='12px';kb.style.top=L.kt+'px';kb.style.setProperty('--pw',pw+'px')}
 }
 /* 말풍선 밖(밝힌 버튼 포함)을 누르면 (D138 → D142, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 그 화면을 그대로 보여 준다.
    다음 화면으로 넘어가는 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
@@ -6465,6 +6507,10 @@ function ttBeside(o){
   // only: 창 안에서 지금 누를 것만 남기고 나머지 버튼은 흐리게 (닫기는 둔다)
   if(o.only){m.classList.add('tt-only');m.querySelectorAll(o.only).forEach(e=>e.classList.add('tt-pick'))}
   const W=app.offsetWidth; let r=ttBox(m); const bw=o.w||320;
+  if(!o.noKb){ // 짐선생 말풍선은 아래에 붙으므로(D154) 창을 위로 올리고, 그래도 겹치면 결과 그림을 뺀다(compact)
+    app.classList.add('tt-top');r=ttBox(m);const opt=Object.assign({},o,{hole:null,dim:false,avoid:r});let d=ttDraw(opt);
+    const b=ttRect(d.querySelector('.tt-bub'));if(b.y<r.y+r.h+8&&b.y+b.h>r.y){d.remove();d=ttDraw(Object.assign(opt,{cls:((o.cls||'')+' compact').trim()}))}
+    return d}
   if(W-(r.x+r.w)<bw+36){app.classList.add('tt-side');r=ttBox(m)}
   if(W-(r.x+r.w)>=bw+32) return ttDraw(Object.assign({},o,{hole:null,dim:false,avoid:r,at:[r.x+r.w+20,Math.max(60,r.y)]}));
   app.classList.remove('tt-side');app.classList.add('tt-top');r=ttBox(m);
@@ -6659,16 +6705,11 @@ function tutWrap(t,s,r,onS,modal){
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>짐선생</b>이에요. 옆에서 뛰는 건 제 짝꿍 케틀벨이고요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
-  // 정지 화면 3처럼: 말풍선은 가운데, 케틀벨은 그 오른쪽에서 말한다
-  const app=document.getElementById('app'),d=app.querySelector(':scope>.tt'),b=d.querySelector('.tt-bub'),k=d.querySelector('.tt-kb');
-  const W=app.offsetWidth,H=app.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight,kw=136,kh=kw;
-  const bx=Math.max(12,Math.round((W-bw-kw-24)/2)),by=Math.max(60,Math.round((H-bh)/2)+20);
-  b.style.left=bx+'px';b.style.top=by+'px';k.style.left=(bx+bw+24)+'px';k.style.top=(by+bh-kh)+'px';
-  b.classList.add('k-r');b.style.setProperty('--ay',Math.max(18,bh-kh/2-9)+'px'); kbFace(d);
+  // 짐선생은 다른 안내처럼 왼쪽 아래, 말풍선은 그 오른쪽 아래 (D154)
   document.querySelector('#app .nav-help')?.classList.add('glow');
 }
 function drawEnd(){
@@ -6713,7 +6754,7 @@ ACT.ttWrapNext=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;t[d.v
 ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub, #app .tt-tap .cm-card');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
 
 /* ---------- 화면별 첫 안내 한 장 (D127, 2026-11-30 이현아님 고름: '한 장만, 자세히는 ?') ----------
-   처음 여는 화면에서 정상 화면이 먼저 보이고(0.7초), 천천히 어두워지며 케틀벨이 들어와 '이 화면이 무엇에 좋은지' 한 장으로 말한다.
+   처음 여는 화면에서 정상 화면이 먼저 보이고(0.7초), 천천히 어두워지며 짐선생이 들어와 '이 화면이 무엇에 좋은지' 한 장으로 말한다.
    눈에 보이는 이름을 읽어 주지 않고, 입력하면 어디에 이어지는지(가치)를 말한다(피드백 12·22·23번). 자세한 사용법은 ? 도움말.
    본 화면은 S.profile.coach[key] 에 남긴다(예전 여러 장 안내와 같은 표시). q = 밝힐 곳, has = 그 안 글자, up = 넓혀 밝힐 상자 */
 const FIRST={
