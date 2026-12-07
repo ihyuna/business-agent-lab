@@ -49,7 +49,7 @@ function historyDoc(m,list,f){
 /* 수업 기록지 (상세) */
 function detailDoc(s,m,rows,nt,parts){
   const n=sessNo(s);
-  const info=gpInfo([['날짜',`${s.date} ${esc(s.time||'')}`],['회차',n?`${n} / ${pkgTotal(m)}`:''],['상태',`${statusLabel[s.status]}${s.seeded?' <span class="muted small">수첩에서 옮김</span>':''}`],['오늘 목표',s.goal?esc(s.goal):'']]);
+  const info=gpInfo([['날짜',`${s.date} ${esc(s.time||'')}`],['회차',n?`${n} / ${pkgTotal(m)}`:''],['상태',`${statusLabel[s.status]}${s.tutEx?' '+EXAMPLE('예시 · 따라 하기용, 수첩 기록 그대로'):s.seeded?' <span class="muted small">수첩에서 옮김</span>':''}`],['오늘 목표',s.goal?esc(s.goal):'']]);
   const subj=[s.cond?`<div><span class="muted small">컨디션</span> ${condLine(s.cond)}</div>`:'',s.memo?`<div><span class="muted small">수업 메모</span> ${esc(s.memo)}</div>`:'',
     (s.observations||[]).length?`<div><span class="muted small">관찰</span> ${s.observations.map(o=>lab(OBS,o.kind)+(o.dir==='up'?' 좋아짐':' 나빠짐')).join(', ')}</div>`:''].join('');
   return gp('수업 정보',info,{flush:1})+gp('컨디션 · 메모',subj)+

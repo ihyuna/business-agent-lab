@@ -32,7 +32,7 @@ function memberDoc(o){
   const prog=all.slice(0,14).map(s=>{const open=UI.cur['hx-'+m.id]===s.id;const ok=s.status==='completed';
     const items=ok?s.exercises.filter(x=>x.status==='done').map(x=>`${esc(EX(x.exId).name)}${topLine(x)?` <span class="num">${esc(topLine(x))}</span>`:''}`).join(', '):`<span class="muted">${statusLabel[s.status]}${s.example?' (예시)':''}</span>`;
     const memo=[s.memo,...s.exercises.filter(x=>x.note).slice(0,2).map(x=>EX(x.exId).name+': '+x.note)].filter(Boolean).map(esc).join(' / ');
-    return `<tr class="click${open?' on':''}" data-act="histOpen" data-mid="${m.id}" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}</td><td class="small">${items||''}</td><td class="small muted">${memo||''}</td><td class="c">${ok?'<span class="f-chk">✓</span>':s.status==='cancelled'||s.status==='no_show'?'<span class="bad">✕</span>':'○'}</td></tr>`+
+    return `<tr class="click${open?' on':''}" data-act="histOpen" data-mid="${m.id}" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}${s.tutEx?' '+EXAMPLE('예시'):''}</td><td class="small">${items||''}</td><td class="small muted">${memo||''}</td><td class="c">${ok?'<span class="f-chk">✓</span>':s.status==='cancelled'||s.status==='no_show'?'<span class="bad">✕</span>':'○'}</td></tr>`+
       (open?`<tr class="f-open"><td colspan="5">${visitCard(m,s,u)}</td></tr>`:'')}).join('')||'';
   const rg=UI.cur['mus-'+m.id]||'last';const ss=rg==='last'?(last?[last]:[]):done.filter(s=>daysBetween(s.date,t)>=0&&daysBetween(s.date,t)<30);
   return `<div class="scroll chartdoc" data-sk="main"><div class="f-paper">

@@ -283,7 +283,7 @@ V.member=r=>{
   const rows=[...all,...mv].sort((a,b)=>byDate(b,a));
   const histRow=s=>{if(s.moved)return `<div class="hi moved" title="옮긴 일정"><div class="row" style="gap:6px"><span class="d">${mdw(s.date)}</span>${pill(splitName(s.s),'gray')}<span class="pill gray">옮김</span></div><div class="x">${s.c.reason?esc(s.c.reason):'날짜를 옮겼어요'}</div></div>`;
   const isNext=u&&s.id===u.id;const n=s.exercises.filter(x=>x.status==='done').length;
-    const st=s.status==='completed'?'':s.status==='plan_only'?pill('계획만','gray'):pill(statusLabel[s.status],s.status==='planned'||s.status==='in_progress'?'blue':s.status==='cancelled'?'red':s.status==='no_show'?'orange':'gray')+(deducted(s)?' '+pill('차감','gray'):'')+(s.example?' '+EXAMPLE('예시'):'');
+    const st=s.status==='completed'?'':s.status==='plan_only'?pill('계획만','gray'):pill(statusLabel[s.status],s.status==='planned'||s.status==='in_progress'?'blue':s.status==='cancelled'?'red':s.status==='no_show'?'orange':'gray')+(deducted(s)?' '+pill('차감','gray'):'')+(s.example?' '+EXAMPLE('예시'):'')+(s.tutEx?' '+EXAMPLE('예시'):'');
     const head=`<button class="hi${isNext?' next':''}${s.status==='cancelled'||s.status==='no_show'?' cx':''}${open===s.id?' open':''}" data-act="histOpen" data-mid="${m.id}" data-sid="${s.id}" aria-expanded="${open===s.id}"><div class="row" style="gap:6px"><span class="d">${mdw(s.date)}</span>${pill(splitName(s))}${st}<span class="sp"></span><span class="chev">${open===s.id?'⌃':'⌄'}</span></div>
       ${open===s.id?'':`<div class="x">${s.exercises.filter(x=>x.status==='done'||s.status!=='completed').slice(0,4).map(x=>EX(x.exId).name).join(', ')}${n>4?' 외':''}</div>`}</button>`;
     return head+(open===s.id?visitCard(m,s,u):'')};
