@@ -6321,9 +6321,9 @@ function kbFrame(s){let r='';s.split('/').forEach((row,y)=>{const t=row.replace(
 /* 동작 하나 = 겹친 그림들. cls: 'still'(첫 장만) 등 */
 function kbSprite(pose,cls){const k=pose;if(!KB_SPR[k])KB_SPR[k]=KB_FR[pose].map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-${pose} n${KB_FR[pose].length}${cls?' '+cls:''}" viewBox="0 0 ${KB_N} ${KB_N}" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR[k]}</svg>`}
-/* 짝꿍 러버덕 (D166, 2026-12-08 22:00 이현아 '의사는 두고 케틀벨만 노랑 러버덕으로, 러버덕은 둥둥 떠다닐게'): 10x10 칸 한 장(22:30 '욕조 러버덕처럼 작고 동그랗게', 22:34 '반 크기로, 케틀벨 정도로', 22:42 '동그랗게, 가운데에서 둥둥', 22:47 '몸은 다 보여야지', 22:52 '입이 너무 길어'), 짐선생과 같은 칸 크기. 땅이 아니라 짐선생 키 가운데 높이에 떠 있다.
+/* 짝꿍 러버덕 (D166, 2026-12-08 22:00 이현아 '의사는 두고 케틀벨만 노랑 러버덕으로, 러버덕은 둥둥 떠다닐게'): 10x10 칸 한 장(22:30 '욕조 러버덕처럼 작고 동그랗게', 22:34 '반 크기로, 케틀벨 정도로', 22:42 '동그랗게, 가운데에서 둥둥', 22:47 '몸은 다 보여야지', 22:52 '입이 너무 길어', 22:55 '뒤통수 동그랗게'), 짐선생과 같은 칸 크기. 땅이 아니라 짐선생 키 가운데 높이에 떠 있다.
    움직임은 그림을 바꾸지 않고 CSS(tut.css .kb-duck)로 위아래·좌우로 둥둥 뜬다 */
-const DUCK_FR="3.3K4./2.K2quK3./2.KquKuK2./2.K2upuoK./K.K4u2K./3K5uK./K3u3v2uK/K8uK/.K6uK./2.6K2.";
+const DUCK_FR="3.3K4./2.K2quK3./.K2quKuK2./.K3upuoK./.2K4u2K./KuK5uK./K3u3v2uK/K8uK/.K6uK./2.6K2.";
 function duckSprite(){if(!KB_SPR._duck)KB_SPR._duck=kbFrame(DUCK_FR);
   return `<svg class="kbs kb-duck" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._duck}</svg>`}
 function petSprite(){if(!KB_SPR._pet)KB_SPR._pet=PET_FR.map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
