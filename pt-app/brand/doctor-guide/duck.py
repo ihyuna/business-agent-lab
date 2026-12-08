@@ -4,7 +4,7 @@ rows=[
 "...KKK....",
 "..KqquK...",
 "..KquKuK..",
-"..KuupuooK",
+"..KuupuoK.",
 "K.KuuuuKK.",
 "KKKuuuuuK.",
 "KuuuvvvuuK",
