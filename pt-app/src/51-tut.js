@@ -178,7 +178,7 @@ function ttDraw(o){
    밝힌 곳·손가락·창(avoid)과 겹치면 그때만 위쪽에 붙인다(누를 곳을 가리지 않게, D133). 위도 겹치면 덜 겹치는 쪽 */
 function ttDock(d,o,h,fc,W,H){
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const sm=W<600;
-  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*9/24), bx=12+kw+pw+(sm?8:14);
+  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*10/24), bx=12+kw+pw+(sm?8:14);
   const bw=Math.min(W-bx-12,760); bub.style.width=bw+'px'; bub.classList.add('k-l');
   const bh=bub.offsetHeight, bottom=stripH()+12;
   const fr=fc?{x:fc[0]-FW/2,y:fc[1],w:FW+20,h:FH+8}:null;
