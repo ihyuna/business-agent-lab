@@ -217,7 +217,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .lp-btns [data-act="tryGuest"]')),'소개 화면에 먼저 둘러보기');
    await p.click('[data-act="tryGuest"]');await p.waitForTimeout(300);
    let s=await st(p);ok(s.route==='today'&&!s.fresh&&await p.evaluate(()=>!!__pt.S.profile.guest),'가입 없이 둘러보기 노트로 바로 시작');
-   ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 같이 해 볼래요');
+   ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/러버덕/.test(await bub()),'첫 인사에 짝꿍 러버덕 · 같이 해 볼래요 (D166)');
    ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
    ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
    ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.idle[data-pose="idle"] svg.kbs.n2 .f1 rect')&&!document.querySelector('#app .tt.hello .tt-kb [data-pose="hello"]')),'첫 인사 짐선생: 걸어 들어와서 기본 모습, 손 흔들기 없음 (D156)');
@@ -264,7 +264,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.click('#app .actbar [data-act="go"][data-to="live"]');await p.waitForTimeout(600);ok(/컨디션 고르기/.test(await bub())&&/나쁨/.test(await bub()),'수업 시작: 수면 나쁨을 눌러 보게 함');
    await p.click('#app .chip[data-act="cond"][data-item="sleep"][data-v="poor"]');await p.waitForTimeout(300);
    ok(/주황/.test(await bub())&&/20kg × 8 → 17\.5kg × 8/.test(await bub())&&(await p.$$('#app .card .setchip.a-cond:not(.sy)')).length===3,'나쁨 → 주황으로 바뀐 숫자 설명 (20kg → 17.5kg)');
-   ok(!!(await p.$('#app .tt.dock .tt-kb .kp.say[data-pose="talk"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre'))&&!!(await p.$('#app .tt .tt-kb .kb-petw svg.kb-pet')),'밝힌 곳 설명도 짐선생이 앞을 보고 말하고 옆에 펫, 같은 단계라 만세 없음 (D155)');
+   ok(!!(await p.$('#app .tt.dock .tt-kb .kp.say[data-pose="talk"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre'))&&!!(await p.$('#app .tt .tt-kb .kb-petw svg.kb-duck')),'밝힌 곳 설명도 짐선생이 앞을 보고 말하고 옆에 러버덕, 같은 단계라 만세 없음 (D155)');
    await p.click('#app .tt-bub [data-act="ttWrapNext"]');await p.waitForTimeout(200);ok(/시작/.test(await p.textContent('#app .tt-bub h4')),'다음 → 시작 누르기');
    await p.click('#app [data-act="startSession"]');await p.waitForTimeout(700);
    const sub=()=>p.textContent('#app .tt-strip .st.on small').catch(()=>'');
