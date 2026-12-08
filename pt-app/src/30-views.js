@@ -144,7 +144,7 @@ V.today=()=>{
   return topBar(`일정 <span class="muted" style="font-weight:500;font-size:14px;margin-left:6px">${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일</span>`,'',nav,{noBack:true})+
    `<div class="planner" style="flex:1;min-height:0">
      <div class="pl-left"><div class="pl-colhd">캘린더</div>${miniCal(d)}
-       <div class="pl-sec">회원 ${S.members.length}</div><div class="legend2">${legend}</div><div class="tiny faint" style="margin-top:4px">숫자 = 오늘까지 취소·미출석 횟수</div><div class="pl-key"><span><i class="k-todo"></i>남은 수업</span><span><i class="k-fin"></i>완료</span><span><i class="k-cx"></i>취소·미출석</span></div>
+       <div class="pl-sec">회원 ${S.members.length}</div><div class="legend2">${legend}</div><div class="pl-key"><span><i class="k-todo"></i>남은 수업</span><span><i class="k-fin"></i>완료</span><span><i class="k-cx"></i>취소·미출석</span></div>
        ${up.length?`<div class="pl-sec">다가오는 수업</div>${up.map(s=>`<div class="li click srow small" data-act="openSession" data-sid="${s.id}" style="padding:6px 0"><div style="flex:1"><b>${md(s.date)}</b> ${esc(M(s.memberId).code)} <span class="muted">${esc(splitName(s))}</span></div><button class="btn ghost more" data-act="modal" data-type="sessMenu" data-sid="${s.id}" aria-label="수업 메뉴">…</button></div>`).join('')}`:''}
        ${WEBAPP?'':'<div class="tiny faint" style="margin-top:12px">시간은 예시예요. 다른 회원 기록은 수첩 날짜 그대로예요.</div>'}</div>
      <div class="pl-mid" data-sk="main"><div class="pl-colhd">PT 수업 <span class="n">${list.length}</span></div>
@@ -283,7 +283,7 @@ V.member=r=>{
   const rows=[...all,...mv].sort((a,b)=>byDate(b,a));
   const histRow=s=>{if(s.moved)return `<div class="hi moved" title="옮긴 일정"><div class="row" style="gap:6px"><span class="d">${mdw(s.date)}</span>${pill(splitName(s.s),'gray')}<span class="pill gray">옮김</span></div><div class="x">${s.c.reason?esc(s.c.reason):'날짜를 옮겼어요'}</div></div>`;
   const isNext=u&&s.id===u.id;const n=s.exercises.filter(x=>x.status==='done').length;
-    const st=s.status==='completed'?'':s.status==='plan_only'?pill('계획만','gray'):pill(statusLabel[s.status],s.status==='planned'||s.status==='in_progress'?'blue':s.status==='cancelled'?'red':s.status==='no_show'?'orange':'gray')+(deducted(s)?' '+pill('차감','gray'):'')+(s.example?' '+EXAMPLE('예시'):'');
+    const st=s.status==='completed'?'':s.status==='plan_only'?pill('계획만','gray'):pill(statusLabel[s.status],s.status==='planned'||s.status==='in_progress'?'blue':s.status==='cancelled'?'red':s.status==='no_show'?'orange':'gray')+(deducted(s)?' '+pill('차감','gray'):'')+(s.example?' '+EXAMPLE('예시'):'')+(s.tutEx?' '+EXAMPLE('예시'):'');
     const head=`<button class="hi${isNext?' next':''}${s.status==='cancelled'||s.status==='no_show'?' cx':''}${open===s.id?' open':''}" data-act="histOpen" data-mid="${m.id}" data-sid="${s.id}" aria-expanded="${open===s.id}"><div class="row" style="gap:6px"><span class="d">${mdw(s.date)}</span>${pill(splitName(s))}${st}<span class="sp"></span><span class="chev">${open===s.id?'⌃':'⌄'}</span></div>
       ${open===s.id?'':`<div class="x">${s.exercises.filter(x=>x.status==='done'||s.status!=='completed').slice(0,4).map(x=>EX(x.exId).name).join(', ')}${n>4?' 외':''}</div>`}</button>`;
     return head+(open===s.id?visitCard(m,s,u):'')};

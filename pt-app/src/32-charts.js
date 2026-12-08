@@ -45,8 +45,7 @@ function muscleBlock(sessions,W,label){const ml=muscleLoad(sessions);const top=O
   if(!top.length)return '';
   return `${muscleMapSVG(ml,W)}
    <div class="muslegend"><span>적게</span>${[1,2,3,4].map(l=>`<i style="background:var(--mus${l})"></i>`).join('')}<span>많이</span><span class="sp"></span><span>최대 ${Math.round(max*10)/10}세트</span></div>
-   <div class="mustop">${top.slice(0,5).map(([k,v])=>`<span>${esc(MUSCLES[k])} <b class="num">${Math.round(v*10)/10}</b></span>`).join('')}</div>
-   <div class="tiny faint">세트 수로 칠했어요(같이 쓰는 근육은 0.5세트). 기구와 근육의 짝은 일반 운동 지식으로 정한 예시라 트레이너 확인이 필요해요.${ml.none.length?` 근육을 정하지 않은 종목: ${esc(ml.none.join(', '))}`:''}</div>`}
+   <div class="mustop">${top.slice(0,5).map(([k,v])=>`<span>${esc(MUSCLES[k])} <b class="num">${Math.round(v*10)/10}</b></span>`).join('')}</div>`}
 
 /* 지난번과 비교: 종목마다 오늘(그 수업) 최고 세트 vs 그 종목을 한 바로 전 수업 최고 세트 */
 function prevTop(m,s,exId){for(const p of prevDone(m,s.date)){if(p.id===s.id)continue;const x=p.exercises.find(e=>e.exId===exId&&e.status==='done');const t=x&&topSet(x);if(t)return {p,t}}return null}
@@ -129,8 +128,7 @@ function roleTrend(m,W,H){
     
     const rl={};q.forEach(p=>rl[p.x.role]=(rl[p.x.role]||0)+1);
     return `<tr><td><span class="rt-key" style="background:${c}"></span>${b} <span class="tiny muted">${r}</span></td><td class="num">${q.length}회</td><td class="num">${q.length>1?`${esc(fw(f.t.w,ex))} → <b>${esc(fw(l.t.w,ex))}</b>`:`<b>${esc(fw(l.t.w,ex))}</b>`}</td><td class="num">${(Math.round(avg*10)/10)}세트</td><td class="small">${Object.entries(rl).map(([k,v])=>`${esc(k)} ${v}`).join(' · ')}</td></tr>`}).join('');
-  return head+svg+`<table class="rt-tb"><tr><th>반복 구간</th><th>기록</th><th>무게 (처음 → 최근)</th><th>평균 세트</th><th>역할</th></tr>${rows}</table>
-    <div class="tiny muted" style="margin-top:4px">선 색 = 그 세트 횟수 구간(1~5 · 6~12 · 13 이상, 기본값) · 점 글자 = 그날 그 종목의 역할(메인 채움 · 보조 빈 칸 · 워밍업 점선 네모) · 점 위 = 횟수 · 점 = 그날 가장 무거운 본세트(워밍업 세트 빼고) · 점을 누르면 그날 수업 상세</div>`;
+  return head+svg+`<table class="rt-tb"><tr><th>반복 구간</th><th>기록</th><th>무게 (처음 → 최근)</th><th>평균 세트</th><th>역할</th></tr>${rows}</table>`;
 }
 
 /* ---------- D91 기댓값과 비교 (마무리) · 기대보다 덜 나온 세트 (회원 화면, F20 2026-11-30 이름 바꿈) ----------
@@ -156,8 +154,7 @@ function devHistory(m,n){
   const out=[];
   for(const s of completed(m.id).slice().reverse()){for(const g of devGroups(m,s,false)){if(g.kind==='under')out.push({s,...g})}if(out.length>=n)break}
   if(!out.length) return '';
-  return `<table class="dev-tb"><tr><th>날짜</th><th>종목</th><th>기록</th><th>예상</th><th>까닭</th></tr>${out.slice(0,n).map(g=>{const e=g.pick;return `<tr class="click" data-act="go" data-to="detail" data-sid="${g.s.id}"><td class="num">${md(g.s.date)}</td><td>${esc(EX(g.x.exId).name)}</td><td class="num">${esc(fw(e.st.aw,g.x.exId))} × ${e.ar}</td><td class="num">${expTxt(e)} <span class="bad">▼${Math.abs(e.diff)}</span>${e.e1.hi?' <span class="tiny muted">덜 정확</span>':''}</td><td class="small">${esc((g.s.devCause||{})[g.key]||'—')}</td></tr>`}).join('')}</table>
-  <div class="tiny muted" style="margin-top:4px">이 회원 기록으로 계산한 예상보다 2회 이상 적게 나온 종목, 최근 ${Math.min(n,out.length)}개. 수첩 숫자 그대로이고, 까닭은 마무리에서 트레이너가 고른 것만 보여요. 줄을 누르면 그날 수업 상세.</div>`;
+  return `<table class="dev-tb"><tr><th>날짜</th><th>종목</th><th>기록</th><th>예상</th><th>까닭</th></tr>${out.slice(0,n).map(g=>{const e=g.pick;return `<tr class="click" data-act="go" data-to="detail" data-sid="${g.s.id}"><td class="num">${md(g.s.date)}</td><td>${esc(EX(g.x.exId).name)}</td><td class="num">${esc(fw(e.st.aw,g.x.exId))} × ${e.ar}</td><td class="num">${expTxt(e)} <span class="bad">▼${Math.abs(e.diff)}</span>${e.e1.hi?' <span class="tiny muted">덜 정확</span>':''}</td><td class="small">${esc((g.s.devCause||{})[g.key]||'—')}</td></tr>`}).join('')}</table>`;
 }
 
 /* ---------- 지난 PT 한눈에 (2026-11-17, '지난 PT 변화' 막대 대신) ----------
@@ -172,7 +169,12 @@ function cmpWords(a,b,exId){
   if(dr) return [dr>0?'up':'dn',`같은 무게, 횟수 ${dr>0?'+':''}${dr}`];
   return ['eq','그대로'];
 }
-function lastPtBrief(m,s,u){
+/* D163: 변동사항은 기호로만 (▲/▼ 무게·횟수, 같으면 −) */
+function symDelta(a,b,exId){const no='<span class="muted">−</span>';if(!a||!b)return no;
+  const u=EX(exId).unit||'';const dw=isNum(a.w)&&isNum(b.w)?Math.round((a.w-b.w)*10)/10:0;const dr=isNum(a.r)&&a.r>0&&isNum(b.r)&&b.r>0?a.r-b.r:0;
+  const p=(d,t)=>`<b class="${d>0?'up':'down'}" style="color:var(--${d>0?'good':'bad'})">${d>0?'▲':'▼'}${Math.abs(d)}${t}</b>`;
+  const out=[dw?p(dw,u):'',dr?p(dr,'회'):''].filter(Boolean).join(' ');return out||no}
+function lastPtBrief(m,s,u,o){o=o||{};
   const c=s.cond; const bad=c?COND_ITEMS.filter(([k])=>k!=='pain'&&c[k]==='poor').map(([,l])=>l):[];
   const pain=c&&c.pain&&c.pain!=='none'?`통증 ${lab(PAIN3,c.pain)}${c.painWhere?' ('+c.painWhere+')':''}`:'';
   const condTxt=!c?'':(bad.length?bad.join('·')+' 나쁨':'모두 평소')+(pain?' · '+pain:'');
@@ -185,7 +187,7 @@ function lastPtBrief(m,s,u){
     const w=f.sets.filter(st=>st.kind!=='warmup');if(!w.length||(!isNum(w[0].pw)&&w[0].pr==null))return '<span class="faint">—</span>';
     return `<span class="muted">앱 제안</span> ${esc(isNum(w[0].pw)?fw(w[0].pw,x.exId):'무게 찾기')} × ${esc(String(w[0].pr??'—'))}${w.length>1?` × ${w.length}세트`:''}${f.basis.tag&&f.basis.tag!=='무게 찾기'?`<div class="tiny faint">${esc(f.basis.tag)}</div>`:''}`}catch(e){return '<span class="faint">—</span>'}};
   const rows=s.exercises.map(x=>{const nm=esc(EX(x.exId).name);
-    if(x.status==='removed'||x.status==='swapped') return `<tr class="lp-off"><td>${nm}<div class="tiny muted">${x.role}</div></td><td colspan="3" class="small muted">${x.status==='removed'?'뺌':'바꿈'}${x.reason?' · '+esc(x.reason):''}</td></tr>`;
+    if(x.status==='removed'||x.status==='swapped') return `<tr class="lp-off"><td>${nm}<div class="tiny muted">${x.role}</div></td>${o.noNext?'<td class="small muted">—</td><td class="small muted">—</td>':`<td colspan="3" class="small muted">${x.status==='removed'?'뺌':'바꿈'}${x.reason?' · '+esc(x.reason):''}</td>`}</tr>`;
     if(x.status!=='done') return '';
     const a=topSet(x); let prev=null; for(const q of prevDone(m,s.date)){const y=q.exercises.find(e=>e.exId===x.exId&&e.status==='done'&&topSet(e));if(y){prev={s:q,x:y};break}}
     const b=prev&&topSet(prev.x); const seen=prevDone(m,s.date).some(q=>q.exercises.some(e=>e.exId===x.exId&&e.status==='done'));
@@ -197,13 +199,12 @@ function lastPtBrief(m,s,u){
       :nyTop?`<span class="muted">계획</span> ${esc(fw(nyTop.pw,x.exId))} × ${esc(String(nyTop.pr??'—'))}`:sugg(x);
     const pn=x.sets.some(st=>st.pain); const memo=[x.note,x.raw&&!x.sets.some(st=>isNum(st.aw))?'수첩: '+x.raw:''].filter(Boolean)[0];
     return `<tr><td>${nm}<div class="tiny muted">${x.role}${pn?' · <span class="bad">통증</span>':''}</div>${memo?`<div class="tiny lp-memo">${esc(memo)}</div>`:''}</td>
-      <td class="small">${esc(fsets(x.sets.filter(st=>st.kind!=='warmup'),x.exId,'a')||'—')}</td>
-      <td class="small lp-${cls}">${esc(txt)}${prev&&b?`<div class="tiny faint">${md(prev.s.date)} ${esc(ftop(b,x.exId))}</div>`:''}</td>
-      <td class="small">${next}</td></tr>`}).join('');
-  return `<div class="lp-chips">${chip('컨디션',esc(condTxt),bad.length||pain?'warn':'')}${chip('계획과 다른 것',ch+'곳')}${chip('최고 기록',prs+'개',prs?'good':'')}${chip('예상보다 덜 나온 세트',dn+'개',dn?'warn':'')}</div>
-    <table class="lp-tb"><tr><th>종목</th><th>지난번 (본세트)</th><th>그 전과 비교</th><th>다음 PT</th></tr>${rows||''}</table>
-    ${s.memo?`<div class="small lp-note"><b>회원 말·메모</b> ${esc(s.memo)}</div>`:''}
-    <div class="tiny faint" style="margin-top:4px">비교는 그 종목을 한 바로 전 수업의 최고 세트와 해요(%가 아니라 kg·회). 다음 PT = 마무리에서 정한 목표 → 잡혀 있는 다음 수업의 계획 → 둘 다 없으면 앱이 지금 채울 숫자(앱 제안, 저장 안 함) 순서예요.</div>`;
+      <td class="small">${o.noNext?(fsets(x.sets.filter(st=>st.kind!=='warmup'),x.exId,'a')||'−').split(', ').map(g=>`<div>${esc(g)}</div>`).join(''):esc(fsets(x.sets.filter(st=>st.kind!=='warmup'),x.exId,'a')||'—')}</td>
+      ${o.noNext?`<td class="small">${symDelta(a,b||null,x.exId)}</td>`:`<td class="small lp-${cls}">${esc(txt)}${prev&&b?`<div class="tiny faint">${md(prev.s.date)} ${esc(ftop(b,x.exId))}</div>`:''}</td>`}
+      ${o.noNext?'':`<td class="small">${next}</td>`}</tr>`}).join('');
+  return `${o.noChips?'':`<div class="lp-chips">${chip('컨디션',esc(condTxt),bad.length||pain?'warn':'')}${chip('계획과 다른 것',ch+'곳')}${chip('최고 기록',prs+'개',prs?'good':'')}${chip('예상보다 덜 나온 세트',dn+'개',dn?'warn':'')}</div>`}
+    <table class="lp-tb"><tr><th>종목</th><th>${o.noNext?'본세트':'지난번 (본세트)'}</th><th>변동사항</th>${o.noNext?'':'<th>다음 PT</th>'}</tr>${rows||''}</table>
+    ${s.memo?`<div class="small lp-note"><b>회원 말·메모</b> ${esc(s.memo)}</div>`:''}`;
 }
 
 /* 월별 수업 횟수 가로 막대 (2026-11-17 이현아님 요청: PT 일지 맨 아래) */
