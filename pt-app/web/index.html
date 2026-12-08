@@ -2175,7 +2175,7 @@ body #device.apple .cm .cm-n{color:var(--g-yt)!important}
    밝힌 곳이 아래에 있을 때만 위쪽에 붙는다(.dock-top). 노랑 아우라(D141)는 뺀다 */
 .tt.dock .tt-kb{filter:none;overflow:visible}
 .tt.dock .tt-kb .kp svg{image-rendering:pixelated}
-.tt-kb .kb-petw{position:absolute;left:100%;bottom:0;width:var(--pw,32px);aspect-ratio:11/10;margin-left:0}
+.tt-kb .kb-petw{position:absolute;left:100%;bottom:0;width:var(--pw,32px);aspect-ratio:9/8;margin-left:0}
 .tt-kb .kb-petw svg{width:100%;height:100%;display:block}
 .kb-pet{--kd:1.6s} /* 천천히 (12/03 10:50 '케틀벨 뛰는게 너무 빨라서 정신없어') */
 /* 펫 뛰기 14장 (D158 ← D157): 납작 → 1칸씩 올라 4칸 → 1칸씩 내려옴 → 납작 → 쉼 4장. 한 장 0.15초(짐선생 걷기와 같음), 한 바퀴 2.1초.
@@ -6321,11 +6321,11 @@ function kbFrame(s){let r='';s.split('/').forEach((row,y)=>{const t=row.replace(
 /* 동작 하나 = 겹친 그림들. cls: 'still'(첫 장만) 등 */
 function kbSprite(pose,cls){const k=pose;if(!KB_SPR[k])KB_SPR[k]=KB_FR[pose].map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-${pose} n${KB_FR[pose].length}${cls?' '+cls:''}" viewBox="0 0 ${KB_N} ${KB_N}" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR[k]}</svg>`}
-/* 짝꿍 러버덕 (D166, 2026-12-08 22:00 이현아 '의사는 두고 케틀벨만 노랑 러버덕으로, 러버덕은 둥둥 떠다닐게'): 11x10 칸 한 장(22:30 '너무 커, 욕조에 넣는 러버덕처럼 작고 동그랗게'), 짐선생과 같은 칸 크기.
+/* 짝꿍 러버덕 (D166, 2026-12-08 22:00 이현아 '의사는 두고 케틀벨만 노랑 러버덕으로, 러버덕은 둥둥 떠다닐게'): 9x8 칸 한 장(22:30 '욕조 러버덕처럼 작고 동그랗게', 22:34 '반 크기로, 케틀벨 정도로'), 짐선생과 같은 칸 크기.
    움직임은 그림을 바꾸지 않고 CSS(tut.css .kb-duck)로 위아래·좌우로 둥둥 뜬다 */
-const DUCK_FR="4.3K4./3.K2quK3./2.Kq2uKu2K./2.K3upK2oK/K.K4u3K./3K6uK./K3u3v3uK/K8uvK/.Kv5uvK./2.7K2.";
+const DUCK_FR="2.4K3./.K2q2uK2./.K2uKu3K/K.KupK2oK/3K3u2K./K2u2v3uK/.Kv4uvK/2.6K.";
 function duckSprite(){if(!KB_SPR._duck)KB_SPR._duck=kbFrame(DUCK_FR);
-  return `<svg class="kbs kb-duck" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._duck}</svg>`}
+  return `<svg class="kbs kb-duck" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._duck}</svg>`}
 function petSprite(){if(!KB_SPR._pet)KB_SPR._pet=PET_FR.map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-pet n14" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._pet}</svg>`}
 /* ---------- 먼저 둘러보기 · 케틀벨 첫 인사 · 따라 하기 · ? 도움말 (사용자 피드백 1차 F03 F07 F08 F11 F12 F16, 18절 A·C·E·F, D124) ----------
@@ -6508,7 +6508,7 @@ function ttDraw(o){
    밝힌 곳·손가락·창(avoid)과 겹치면 그때만 위쪽에 붙인다(누를 곳을 가리지 않게, D133). 위도 겹치면 덜 겹치는 쪽 */
 function ttDock(d,o,h,fc,W,H){
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const sm=W<600;
-  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*11/24), bx=12+kw+pw+(sm?8:14);
+  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*9/24), bx=12+kw+pw+(sm?8:14);
   const bw=Math.min(W-bx-12,760); bub.style.width=bw+'px'; bub.classList.add('k-l');
   const bh=bub.offsetHeight, bottom=stripH()+12;
   const fr=fc?{x:fc[0]-FW/2,y:fc[1],w:FW+20,h:FH+8}:null;
