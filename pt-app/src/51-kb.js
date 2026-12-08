@@ -14,10 +14,10 @@ function kbFrame(s){let r='';s.split('/').forEach((row,y)=>{const t=row.replace(
 /* 동작 하나 = 겹친 그림들. cls: 'still'(첫 장만) 등 */
 function kbSprite(pose,cls){const k=pose;if(!KB_SPR[k])KB_SPR[k]=KB_FR[pose].map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-${pose} n${KB_FR[pose].length}${cls?' '+cls:''}" viewBox="0 0 ${KB_N} ${KB_N}" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR[k]}</svg>`}
-/* 짝꿍 러버덕 (D166, 2026-12-08 22:00 이현아 '의사는 두고 케틀벨만 노랑 러버덕으로, 러버덕은 둥둥 떠다닐게'): 14x12 칸 한 장, 짐선생과 같은 칸 크기.
+/* 짝꿍 러버덕 (D166, 2026-12-08 22:00 이현아 '의사는 두고 케틀벨만 노랑 러버덕으로, 러버덕은 둥둥 떠다닐게'): 11x10 칸 한 장(22:30 '너무 커, 욕조에 넣는 러버덕처럼 작고 동그랗게'), 짐선생과 같은 칸 크기.
    움직임은 그림을 바꾸지 않고 CSS(tut.css .kb-duck)로 위아래·좌우로 둥둥 뜬다 */
-const DUCK_FR="6.4K4./5.Ku2quK3./4.Kuq4uK2./4.K3uK2u3K/4.K4upK2oK/.K2.K5uK2rK/KuK.K6u2K./K2u2K7uK./K4u4v3uK./.K9uvK./.K10vK./2.10K2.";
+const DUCK_FR="4.3K4./3.K2quK3./2.Kq2uKu2K./2.K3upK2oK/K.K4u3K./3K6uK./K3u3v3uK/K8uvK/.Kv5uvK./2.7K2.";
 function duckSprite(){if(!KB_SPR._duck)KB_SPR._duck=kbFrame(DUCK_FR);
-  return `<svg class="kbs kb-duck" viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._duck}</svg>`}
+  return `<svg class="kbs kb-duck" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._duck}</svg>`}
 function petSprite(){if(!KB_SPR._pet)KB_SPR._pet=PET_FR.map((f,i)=>`<g class="f f${i}">${kbFrame(f)}</g>`).join('');
   return `<svg class="kbs kb-pet n14" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true">${KB_SPR._pet}</svg>`}
