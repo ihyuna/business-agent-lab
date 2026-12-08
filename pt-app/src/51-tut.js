@@ -97,6 +97,8 @@ function ttScroll(el){const sc=el.closest('[data-sk],.scroll');if(!sc)return;con
 const ttQ=q=>{const els=[...document.querySelectorAll('#app '+q)].filter(e=>!e.closest('.tt,.cm,.rt-ghost')&&e.getClientRects().length);return els[0]||null};
 /* 받침에 따라 조사 (벤치프레스를 · 스쿼트를 · 레그 컬을) */
 const numJo=n=>n+'을을를을를를을을을를'[Math.abs(n)%10]; // 0 영을 1 일을 2 이를 …
+/* 으로/로: 끝이 숫자면 읽는 소리로(1·7·8 로, 0·3·6 으로), 한글이면 받침(ㄹ 받침은 로) */
+const roJo=w=>{const t=String(w),c=t.slice(-1);if(/\d/.test(c))return '0360'.includes(c)?'으로':'로';const k=c.charCodeAt(0);if(k>=0xAC00&&k<=0xD7A3){const j=(k-0xAC00)%28;return j&&j!==8?'으로':'로'}return '으로'};
 const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)};
 
 /* ---------- 따라 하기 진행 줄 (D142, 2026-12-01 15:43 '따라해보기 위치가 자꾸 바뀌어 한곳에 고정해줘') ----------
@@ -253,7 +255,7 @@ function tutAfter(){
   }
   const t=P.tut; if(!t||typeof t!=='object') return false;
   // 한 일에 따라 단계를 넘긴다
-  if(t.step===0&&S.members.length>(t.n0||0)){t.step=1;t.mid=S.members[S.members.length-1].id;save()}
+  if(t.step===0&&S.members.length>(t.n0||0)){t.step=1;t.mid=S.members[S.members.length-1].id;tutSeed(t,M(t.mid));save()}
   const m=t.mid?M(t.mid):null; if(t.step>=1&&!m){P.tut='skip';save();syncStrip();return false}
   if(t.step===1){const s=S.sessions.find(x=>x.memberId===t.mid&&x.status==='planned');
     if(s){t.step=2;t.sid=s.id;t.sub=0;save();if(!UI.modal){setTimeout(()=>{UI.toast=null;S.today=s.date;home('today')},0);return true}}}
@@ -276,10 +278,10 @@ function tutAfter(){
     UI.ttHold=0;
     ttDraw({hole:ttRect(el),prog:0,key:'0',cls:'first',blkAct:'ttTapOn',holeAct:'ttTapOn',html:`<h4>① 첫 회원 넣기</h4><p>오른쪽 위 {{p:+ 회원}}을 눌러요.</p>`});return true}
   if(t.step===1){
-    if(modal==='schedule'){ttBeside({w:300,prog:1,key:'1m',html:`<h4>지금 시간으로 PT 잡기</h4><p>날짜는 오늘, 시간은 지금으로 넣어 뒀어요. {{p:잡기}}를 눌러요.</p><p class="sm">※ 루틴이 없어도 잡을 수 있어요. 종목은 수업 준비나 수업 중에 넣어요.</p>`});return true}
+    if(modal==='schedule'){ttBeside({w:300,prog:1,key:'1m',html:`<h4>지금 시간으로 PT 잡기</h4><p>날짜는 오늘, 시간은 지금으로 넣어 뒀어요.${m.templates.length?` 루틴은 '${esc(m.templates[m.templates.length-1].name)}'예요.`:''} {{p:잡기}}를 눌러요.</p><p class="sm">${m.templates.length?'※ 잡으면 지난 같은 루틴 기록으로 오늘 종목과 무게·횟수가 미리 들어가요.':'※ 루틴이 없어도 잡을 수 있어요. 종목은 수업 준비나 수업 중에 넣어요.'}</p>`});return true}
     if(modal) return true;
     if(onM){const el=ttQ('[data-act="modal"][data-type="schedule"]');if(!el)return false;ttScroll(el);
-      return ttGo(t,el,{prog:1,key:'1',w:380,html:`<h4>② 다음 PT 잡기</h4><p>회원 기록부가 생겼어요. 이제 이 회원의 PT를 잡아요. {{p:다음 PT 잡기}}를 눌러요.</p><p>잡으면 <mark>일정 화면과 캘린더에 수업이 생겨요.</mark></p>${coachImg('today','일정 화면')}`,
+      return ttGo(t,el,{prog:1,key:'1',w:380,html:`<h4>② 다음 PT 잡기</h4><p>회원 기록부가 생겼어요. 이제 이 회원의 PT를 잡아요. {{p:다음 PT 잡기}}를 눌러요.</p><p>잡으면 <mark>일정 화면과 캘린더에 수업이 생겨요.</mark></p>${S.sessions.some(x=>x.memberId===m.id&&isTutEx(x))?`<p class="sm">따라 하기용으로 이 회원 기록부에 <b>지난 밀기 수업 ${S.sessions.filter(x=>x.memberId===m.id&&isTutEx(x)).length}번</b>을 넣어 뒀어요. 숫자는 실제 수첩 기록 그대로이고 '예시' 표시가 붙어요. 따라 하기가 끝나면 지울 수 있어요.</p>`:''}${coachImg('today','일정 화면')}`,
         tap:['{{p:다음 PT 잡기}} 누르기','PT 잡는 창이 열려요. 날짜와 시간은 지금으로 넣어 둬요.']})}
     ttDraw({dim:true,prog:1,key:'1x',html:`<h4>② PT 잡기</h4><p>${esc(m.code)} 회원 기록부에서 '다음 PT 잡기'를 눌러요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttGoMember">회원 기록부로</button></div>`});return true}
   if(t.step===2) return tutClass(t,s,m,r,onS,modal);
@@ -295,6 +297,32 @@ function tutFill(t,s){if(t.fill)return;const x=liveEx(s).find(e=>TUT_START_W[e.e
   const w=TUT_START_W[x.exId];let n=0;for(const st of x.sets)if(st.kind!=='warmup'&&(st.pw==null||st.pw===''))(st.pw=w,n++);
   if(n){x.basis=x.basis||{lines:[]};x.basis.tag='시작 무게';x.basis.lines=[`처음 하는 종목이라 따라 하기에서 시작 무게 ${fw(w,x.exId)}(빈 바벨)을 넣었어요`].concat((x.basis.lines||[]).filter(l=>!/무게를 비워 둠/.test(l)))}
   save();setTimeout(()=>render({noSave:true}),0)}
+/* 따라 하기 예시 기록 (D162, 2026-12-07 15:44 이현아님 '시나리오는 간단하게 하는건 맞는데 pt 내용은 간단하면 안돼. 기능 설명하고 넘어가는 부분은
+   알아서 누르지 않아도 너가 많이 채워야 하고, 그래야 회원에게 보여주기 화면이나 기록지가 나중에 어떻게 보일지가 보여서 쓰고 싶어질 것').
+   ① 회원을 넣으면 그 회원에게 '밀기' 루틴과 지난 밀기 수업 6번을 예시로 넣는다. 숫자·메모는 실제 수첩(이00_3, 7/30~9/1 밀기 칸) 그대로이고
+   날짜도 수첩 날짜 그대로다. 지어낸 숫자는 없다. 화면마다 '예시' 표시가 붙고, 따라 하기 끝에서 한 번에 지울 수 있다.
+   그래서 PT를 잡으면 지난 기록으로 오늘 무게·횟수가 채워지고, 마무리·회원에게 보여 주기·기록부에 지난번 비교와 무게 흐름이 보인다 */
+const TUT_EX={from:'m3',code:'이00_3',tpl:'밀기',items:[['incbench','메인'],['panadec','보조'],['sdbsp','보조'],['smithpu','마무리 털기']],
+  dates:['2026-07-30','2026-08-06','2026-08-13','2026-08-20','2026-08-25','2026-09-01']};
+const isTutEx=s=>!!(s&&s.tutEx);
+function tutSeed(t,m){if(t.seed||!m)return;const src=SEED_MEMBERS.find(x=>x.id===TUT_EX.from);if(!src)return;t.seed=1;
+  const tid=uid('t');m.templates.push({id:tid,name:TUT_EX.tpl,tutEx:true,items:TUT_EX.items.map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:'',note:'따라 하기 예시'}]});
+  for(const d of TUT_EX.dates){const ss=src.sessions.find(x=>x.d===d);if(!ss)continue;
+    for(const e of ss.ex)if(!S.exercises[e[0]]){const b=EXERCISES[e[0]]||NEW_EX[e[0]];if(b)S.exercises[e[0]]=clone(b)}
+    const s=seedSession(m,Object.assign({},ss,{t:tid,memo:''}));s.tutEx={code:TUT_EX.code,d};
+    s.memo=`예시 · 수첩 기록 그대로 (${TUT_EX.code} ${md(d)} 밀기)`+(ss.memo?' / '+ss.memo:'')}
+  save()}
+/* 예시 기록 지우기: 지난 수업 6번만 지운다. 따라 하며 한 오늘 수업과 '밀기' 루틴은 남는다 */
+function tutClearEx(){const n=S.sessions.filter(isTutEx).length;S.sessions=S.sessions.filter(s=>!isTutEx(s));return n}
+ACT.ttClearEx=()=>{const n=tutClearEx();save();toast(n?`예시 수업 ${n}개를 지웠어요. 따라 하며 한 오늘 수업은 남아 있어요.`:'지울 예시 수업이 없어요.');render()};
+/* 설명만 하고 넘어간 나머지 세트는 마무리 전에 채운다: 계획 숫자 그대로 한 것으로(트레이너가 '그대로'를 누른 것과 같음).
+   횟수가 '10-15'처럼 범위면 아래 끝. 그래야 마무리·회원에게 보여 주기에 종목 네 개가 다 찬다 */
+/* D163 (12/08 16:35 '헷갈리니까 하나는 바꾼 거, 하나는 삭제한 걸로'): 빼기는 방금 바꾼 종목이 아니라 다른 종목(아직 안 한 루틴 종목 가운데 맨 뒤) */
+function tutDropPick(s,t){const c=liveEx(s).filter(e=>e.status==='planned'&&e.uid!==t.xa&&e.uid!==t.xb&&e.uid!==t.xc&&e.origin!=='added'&&e.origin!=='swap');return (c[c.length-1]||{}).uid||null}
+function tutAuto(t,s){if(t.auto||s.status!=='in_progress')return false;t.auto=1;let n=0;
+  for(const x of liveEx(s))x.sets.forEach((st,i)=>{if(st.done)return;const f=st.adj&&st.adj.by==='cond'&&st.adj.from?st.adj.from:{w:st.pw,r:st.pr}; // 컨디션 때문에 낮춘 숫자는 원래 계획대로 (해 보니 괜찮았다고)
+    st.aw=f.w;st.ar=isNum(f.r)?f.r:(repRange(f.r)||[f.r??null])[0];st.done=true;st.src='confirmed';st.tutAuto=true;n++;updateExStatus(x);onSetDone(s,x,i)});
+  save();return n>0}
 /* ③ 수업 해 보기 (2026-12-01 이현아님: 게임 튜토리얼처럼 수업을 한 번 해 봐야 수업 때 어떻게 쓰는지 안다).
    수업 준비에서 벤치프레스 넣기 → 수업 시작에서 컨디션 '나쁨' 눌러 보기(주황) → 수업 중 일곱 가지(횟수 적기, 앞 세트 결과로 바뀐 숫자(보라),
    세트 넣기·빼기, 종목 넣기·바꾸기·빼기) → 마무리. 무게·횟수는 앱이 넣지 않고 트레이너가 적는다 */
@@ -316,6 +344,9 @@ function tutClass(t,s,m,r,onS,modal){
       const el=ttQ('.actbar [data-act="go"][data-to="live"]');if(!el)return false;
       const x0=liveEx(s)[0], st0=x0&&x0.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw)), nm=x0?EX(x0.exId).name:'';
       const eg=st0?[fw(r1(st0.pw+(+EX(x0.exId).inc||2.5)),x0.exId),isNum(st0.pr)?st0.pr:8]:null;
+      const pv=S.sessions.filter(x=>x.memberId===s.memberId&&x.status==='completed'&&x.templateId===s.templateId&&x.date<s.date).sort(byDate).pop();
+      if(pv&&s.templateId)return ttGo(t,el,{prog:2,key:'2q',w:440,html:`<h4>③ 수업 준비</h4><p>종목 ${liveEx(s).length}개와 무게·횟수가 벌써 들어가 있어요. <mark>지난 ${esc(splitName(s))} 수업(${md(pv.date)})에서 실제로 한 숫자</mark>로 채운 거예요. 수첩을 넘겨 지난번 무게를 찾지 않아도 돼요.</p><p class="sm">숫자 아래 회색 줄은 왜 이 숫자인지 알려 주는 근거예요.</p><p>아래 {{p:수업 시작 ›}}을 눌러요.</p>`,
+        tap:['{{p:수업 시작 ›}} 누르기','수업 전에 컨디션을 고르는 화면으로 가요.']});
       return ttGo(t,el,{prog:2,key:'2q',w:430,html:`<h4>종목 넣기 완료</h4><p>오늘 할 무게·횟수가 들어갔어요.</p><p><mark>수업에서 적은 숫자는 다음 수업 준비로 이어져요.</mark> ${eg?`예를 들어 오늘 ${esc(jo(nm,'을','를'))} <b>${esc(eg[0])}으로 ${eg[1]}회</b> 했다고 적으면, 다음 수업 준비에서 ${esc(jo(nm,'을','를'))} 넣을 때 <b>${esc(eg[0])} × ${eg[1]}회</b>가 미리 채워져 있어요.`:'오늘 실제로 한 무게와 횟수를 적으면, 다음 수업 준비에서 같은 종목을 넣을 때 그 숫자가 미리 채워져 있어요.'} 지난번 무게를 수첩에서 찾지 않아도 돼요.</p><p>아래 {{p:수업 시작 ›}}을 눌러요.</p>`,
         tap:['{{p:수업 시작 ›}} 누르기','수업 전에 컨디션을 고르는 화면으로 가요.']})}
     if(r==='live'&&onS){if(modal)return true;
@@ -344,8 +375,8 @@ function tutClass(t,s,m,r,onS,modal){
   if(t.sub===2&&ex(t.xa).sets.length>t.ns){t.sub=3;t.ns2=ex(t.xa).sets.length;save()}
   if(t.sub===3&&ex(t.xa).sets.length<t.ns2){t.sub=4;t.ne=s.exercises.length;UI.edit=null;save()}
   if(t.sub===4&&s.exercises.length>t.ne){t.sub=5;t.xb=s.exercises[s.exercises.length-1].uid;UI.exDrop=null;save()}
-  if(t.sub===5){const b=ex(t.xb);if(b&&b.status==='swapped'){t.sub=6;t.xc=b.replacedBy;save()}else if(!b||b.status==='removed'){t.sub=4;t.ne=s.exercises.length;save()}}
-  if(t.sub===6){const c=ex(t.xc);if(!c)t.sub=7;else if(c.status==='swapped')t.xc=c.replacedBy;else if(c.status==='removed')t.sub=7;if(t.sub===7){UI.exDrop=null;UI.ddOpen=null;save()}}
+  if(t.sub===5){const b=ex(t.xb);if(b&&b.status==='swapped'){t.sub=6;t.xc=b.replacedBy;t.xd=tutDropPick(s,t);save()}else if(!b||b.status==='removed'){t.sub=4;t.ne=s.exercises.length;save()}}
+  if(t.sub===6){if(!t.xd||!ex(t.xd))t.xd=tutDropPick(s,t);const d=ex(t.xd);if(!d||d.status==='removed')t.sub=7;else if(d.status==='swapped')t.xd=tutDropPick(s,t);if(t.sub===7){UI.exDrop=null;UI.ddOpen=null;save()}}
   syncStrip();
   const x=curEx(s), sub=t.sub||0;
   // 종목 ▾ 로 펼쳐서 + 종목 넣기 (종목 넣기 단계, 종목이 하나도 없을 때)
@@ -369,7 +400,7 @@ function tutClass(t,s,m,r,onS,modal){
     const st1=a.sets[t.ri], stL=ch.length?a.sets[ch[0]]:null;
     const cEg=st1&&st1.adj&&st1.adj.by==='cond'?esc(fw(st1.pw,a.exId)):'주황', lEg=stL?esc(isNum(stL.pw)?fw(stL.pw,a.exId):fwr(stL.pw,stL.pr,a.exId)):'보라';
     const leg=`<div class="tt-leg"><div>{{cond:${cEg}}}<b>컨디션 때문에 바뀐 숫자</b><span>수업 시작에서 수면·피로·근육통을 '나쁨'으로 고르면</span></div><div>{{live:${lEg}}}<b>앞 세트 결과로 바뀐 숫자</b><span>앞 세트를 계획보다 무겁게 했거나, 횟수가 목표보다 3개 이상 많거나 2개 이상 적으면</span></div></div>`;
-    ttDraw({hole:h,dim:!h,block:false,prog:2,key:'2l1',w:440,html:`<h4>앞 세트 결과로 바뀐 숫자</h4><p>${stL?`${setNo(a,t.ri)}세트 결과에 맞춰 남은 세트가 {{live:${esc(fwr(stL.pw,stL.pr,a.exId))}}}로 바뀌었어요.`:'이번엔 목표와 비슷하게 해서 남은 세트는 그대로예요.'}</p>${leg}<div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttSub2">다음</button></div>`});return true}
+    ttDraw({hole:h,dim:!h,block:false,prog:2,key:'2l1',w:440,html:`<h4>앞 세트 결과로 바뀐 숫자</h4><p>${stL?`${setNo(a,t.ri)}세트 결과에 맞춰 남은 세트가 {{live:${esc(fwr(stL.pw,stL.pr,a.exId))}}}${roJo(fwr(stL.pw,stL.pr,a.exId))} 바뀌었어요.`:'이번엔 목표와 비슷하게 해서 남은 세트는 그대로예요.'}</p>${leg}<div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttSub2">다음</button></div>`});return true}
   if(sub===2){if(modal)return true;if(focus(t.xa))return true;const el=ttQ('.excard [data-act="addSet"]');if(!el)return false;
     ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l2',w:360,html:`<h4>세트 넣기</h4><p>계획보다 한 세트 더 하면 {{s:+ 세트}}를 눌러요. 맨 아래 세트와 같은 숫자로 한 줄이 생겨요.</p>`});return true}
   if(sub===3){
@@ -391,13 +422,14 @@ function tutClass(t,s,m,r,onS,modal){
     if(modal) return true;
     if(UI.exDrop!==s.id){const el=ttQ('.dd-wrap>[data-act="exDrop"]');if(!el)return false;
       ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l6',w:360,html:`<h4>종목 빼기</h4><p>오늘 못 하는 종목은 목록에서 빼요. 위의 {{b:${esc(el.textContent.trim())}}}를 눌러요.</p>`});return true}
-    const row=ttQ(`.exdrop .dd-row[data-uid="${t.xc}"]`);if(!row)return false;
+    const row=ttQ(`.exdrop .dd-row[data-uid="${t.xd}"]`);if(!row)return false;const dn=esc(EX(ex(t.xd).exId).name);
     const del=row.classList.contains('open-r')?row.querySelector('.dd-del.r'):row.classList.contains('open-l')?row.querySelector('.dd-del.l'):null;
     if(del){ttDraw({hole:ttRect(del),el:del,finger:'tap',prog:2,key:'2l6d',w:300,html:`<h4>종목 빼기</h4><p>{{d:−}}를 눌러요.</p>`});return true}
-    ttDraw({hole:ttRect(row),finger:'swipe',prog:2,key:'2l6s',w:340,html:`<h4>종목 빼기</h4><p>방금 바꾼 종목 줄을 왼쪽으로 밀어요. 빼기 {{d:−}}가 나와요.</p><p class="sm">줄 왼쪽 ⠿를 잡고 끌면 순서가 바뀌어요.</p>`});return true}
+    ttDraw({hole:ttRect(row),finger:'swipe',prog:2,key:'2l6s',w:340,html:`<h4>종목 빼기</h4><p>${dn} 줄을 왼쪽으로 밀어요. 빼기 {{d:−}}가 나와요.</p><p class="sm">줄 왼쪽 ⠿를 잡고 끌면 순서가 바뀌어요.</p>`});return true}
   if(modal) return true;
+  if(tutAuto(t,s)){setTimeout(()=>render({noSave:true}),0);return true}
   const el=ttQ('.top [data-act="go"][data-to="summary"]');if(!el)return false;
-  return ttGo(t,el,{prog:2,key:'2l7',w:400,html:`<h4>③ 수업 마무리</h4><p>무게·횟수 적기, 세트 넣기·빼기, 종목 넣기·바꾸기·빼기를 다 해 봤어요. 뺀 종목은 위의 '종목 ▾'에서 다시 살릴 수 있어요.</p><p>이제 위의 {{p:마무리}}를 눌러요.</p>`,tap:['{{p:마무리}} 누르기','오늘 수업을 돌아보는 화면으로 가요.']});
+  return ttGo(t,el,{prog:2,key:'2l7',w:400,html:`<h4>③ 수업 마무리</h4><p>무게·횟수 적기, 세트 넣기·빼기, 종목 넣기·바꾸기·빼기를 다 해 봤어요. 뺀 종목은 위의 '종목 ▾'에서 다시 살릴 수 있어요.</p><p class="sm">남은 세트는 제가 채워 뒀어요. 컨디션 때문에 낮춘 세트는 해 보니 괜찮아서 원래 계획대로 했다고 넣었어요. 실제 수업에서는 세트마다 {{p:그대로}}를 누르거나 숫자를 고쳐요.</p><p>이제 위의 {{p:마무리}}를 눌러요.</p>`,tap:['{{p:마무리}} 누르기','오늘 수업을 돌아보는 화면으로 가요.']});
 }
 /* ④ 마무리 보기: 트레이너가 보는 마무리와 회원에게 보여 주는 화면을 따로 보여 주고, 회원 화면은 무엇이 있어 같이 보기 좋은지 말한다 */
 function ttArea(spec){const app=document.getElementById('app');const el=coachFind(app,spec);if(!el)return null;ttScroll(el);let h=ttRect(el);
@@ -414,7 +446,7 @@ function tutWrap(t,s,r,onS,modal){
   if(r==='show'){
     // 회원 화면은 두 번에 나눠 그 자리를 밝히며 무엇이 있는지 말한다 (2026-12-01 이현아님: 회원과 같이 보면서 이야기할 수 있어서 좋아)
     if(!t.sv){const h=ttArea({q:'.f-cap',has:'Ⅰ.',pair:1});
-      ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3v',w:440,html:`<h4>회원에게 보여 주는 화면</h4><p>화면을 회원 쪽으로 돌려 같이 봐요. 맨 위 <mark>오늘의 결과</mark>에는 종목마다 오늘 가장 무거운 세트가 큰 글씨로 있고, 지난번과 견준 변화와 최고 기록 표시가 붙어요.</p><p class="sm">첫 수업이라 지난번 칸은 '처음'이에요. 수업이 쌓일수록 채워져요.</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
+      ttDraw({hole:h,dim:!h,block:false,prog:3,key:'3v',w:440,html:`<h4>회원에게 보여 주는 화면</h4><p>화면을 회원 쪽으로 돌려 같이 봐요. 맨 위 <mark>오늘의 결과</mark>에는 종목마다 오늘 가장 무거운 세트가 큰 글씨로 있고, 지난번과 견준 변화와 최고 기록 표시가 붙어요.</p><p class="sm">${(()=>{const pv=S.sessions.filter(x=>x.memberId===s.memberId&&x.status==='completed'&&x.id!==s.id&&x.date<s.date).sort(byDate).pop();return pv?`지난번 칸은 예시로 넣은 ${md(pv.date)} 수업과 견준 거예요. 실제로는 수업이 쌓일수록 채워져요.`:"첫 수업이라 지난번 칸은 '처음'이에요. 수업이 쌓일수록 채워져요."})()}</p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
     if(t.sv===1){const h=ttArea({q:'.f-row2'});
       ttDraw({hole:h,dim:!h,block:false,prefer:'above',prog:3,key:'3v1',w:540,html:`<h4>오늘 쓴 근육 · 무게 흐름</h4><p><mark>오늘 쓴 근육</mark>은 한 세트 수만큼 진하게 칠한 몸 그림이고, <mark>무게 흐름</mark>은 종목을 누르면 그동안 무게가 어떻게 바뀌었는지 보여 주는 그래프예요.</p><p>메모·특이사항·트레이너 판단은 이 화면에 안 나와서 그대로 보여 줘도 돼요. "오늘은 다리를 이만큼 썼어요, 스쿼트는 처음보다 이만큼 늘었어요" 하고 <mark>회원과 같이 보면서 이야기하기 좋아요.</mark></p><div class="btns"><span class="sp"></span><button class="tt-b" data-act="ttWrapNext" data-v="sv">다음</button></div>`});return true}
     const el=ttQ('.actbar [data-act="go"][data-to="nextplan"]');if(!el)return false;
@@ -436,6 +468,7 @@ function drawEnd(){
   ttDraw({dim:true,key:'end',w:440,kb:136,kbPose:'party',html:`<h4>첫 수업 완료 🎉</h4><p>회원 넣기 → PT 잡기 → 수업 → 마무리까지 해 봤어요. <mark>넣은 회원과 오늘 수업 기록은 그대로 남아 있어요.</mark> 일정 화면의 최근 수업 기록에서 다시 볼 수 있어요.</p>
    <p>다음 수업부터는 오늘 적은 무게·횟수가 수업 준비에 미리 채워져요. 자주 하는 종목은 회원 기록부 위 '루틴 틀'에 묶어 두면 PT를 잡을 때 저절로 들어가요.</p>
    ${g?'<p>계정을 만들면 지금 기록을 그대로 옮기고, 다른 기기에서도 이어서 써요.</p>':''}
+   ${S.sessions.some(isTutEx)?`<p class="sm">회원 기록부에 예시로 넣은 지난 수업 ${S.sessions.filter(isTutEx).length}번('예시' 표시)은 그대로 둬도 되고, <button class="tt-b g" data-act="ttClearEx">예시 수업 지우기</button>로 지워도 돼요.</p>`:''}
    <p>방금 저장한 수업은 <b>검색</b>에서도 찾을 수 있어요. 아래 {{p:방금 수업 찾아보기}}를 누르면 회원 이름과 '오늘'로 찾은 결과를 바로 보여 줘요.</p>
    <div class="btns"><button class="tt-b g" data-act="ttEnd" data-v="search">방금 수업 찾아보기</button>${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
    <p class="sm">다음에 막히면 오른쪽 위 {{?}}를 눌러 주세요.</p>`});
@@ -467,7 +500,8 @@ ACT.ttRedoGo=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;const n
   if(n===1){if(t.sid)S.sessions=S.sessions.filter(x=>x.id!==t.sid);S.profile.tut={step:1,mid:t.mid,n0:t.n0};save();go('member',{mid:t.mid});return}
   const s=SES(t.sid);if(!s)return;
   for(const k of Object.keys(s))if(!['id','memberId','date','time','templateId'].includes(k))delete s[k];
-  Object.assign(s,{status:'planned',cond:null,cautionChecks:{},goal:'',memo:'',observations:[],nextTargets:{},exercises:[]});delete UI.cur[s.id];
+  Object.assign(s,{status:'planned',cond:null,cautionChecks:{},goal:'',memo:'',observations:[],nextTargets:{},exercises:[]});
+  {const m=M(s.memberId),tp=m&&tplOf(m,s.templateId);if(tp){const prev=[];for(const it of tp.items){const y=planExercise(m,it,s.date,s.templateId,prevCtx(prev));s.exercises.push(y);prev.push(y)}}} // 루틴이 있으면 다시 채운다 (D162)delete UI.cur[s.id];
   S.profile.tut={step:2,mid:t.mid,sid:t.sid,n0:t.n0,sub:0};S.today=s.date;save();home('today')};
 ACT.ttWrapNext=d=>{const t=S.profile.tut;if(!t||typeof t!=='object')return;t[d.v]=(t[d.v]||0)+1;save();render()};
 ACT.ttNudge=()=>{const b=document.querySelector('#app .tt-bub, #app .tt-tap .cm-card');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
@@ -530,9 +564,9 @@ const HELP={
  live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요','세트와 종목은 둘 다 줄을 옆으로 밀어 빨간 {{d:−}}로 빼요. 세트는 그 세트 줄, 종목은 위 종목 목록의 줄이에요. 빼고 나면 아래에서 이유를 고르거나 되돌려요']],
  summary:['마무리','오늘 수업을 돌아보고 다음 계획에 남겨요.',['오늘 한 것과 지난번 같은 루틴을 나란히 봐요. 최고 세트는 종목마다 가장 무거운 세트를 바로 전 수업과 견준 거예요(무게가 같으면 횟수로)','기록 안 한 종목은 다음 무게·횟수 채우기에 쓰지 않아요','<b>예상과 비교</b>의 예상은 바로 전에 이 종목을 한 날 최고 본세트로 구한 추정 1RM에서, 오늘 무게로 역할 기준 여유를 남기고 나올 횟수예요. 2회 이상 적으면 ▼, 3회 이상 많으면 ▲','▼ 세트는 까닭을 트레이너가 골라요. 다음 PT 계획을 세울 때 참고가 돼요. 앱은 까닭을 판단하지 않아요']],
  nextplan:['다음 PT 계획','다음 수업을 미리 정해요.',['목표를 넘은 종목에 표시가 있어요. 올릴 종목만 눌러요','다음 PT 날짜와 다음에 확인할 것을 여기서 남기면 다음 수업 준비에 저절로 들어가요','루틴은 차례대로 다음 것이 골라져 있어요. 끝내면 그 루틴의 무게·횟수가 미리 채워져요. 루틴이 없으면 종목은 그날 수업 준비에서 넣어요']],
- show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 결과와 지난번에서 바뀐 것이 있어요']],
+ show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 한 세트마다 지난번 같은 세트와 견줘, 바뀐 것만 ▲ 초록(오름) · ▼ 빨강(내림)이 붙어요. 지난번이 없으면 −예요','<b>무게 변화</b> 그래프의 선 색은 횟수 구간(1~5 · 6~12 · 13 이상), 점 글자는 그날의 역할이에요','<b>오늘 쓴 근육</b>은 세트 수로 칠했어요(같이 쓰는 근육은 0.5세트). 기구와 근육의 짝은 일반 운동 지식으로 정한 예시라 트레이너 확인이 필요해요','메모·특이사항·트레이너 판단은 이 화면에 나오지 않아요']],
  history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 종목별 세트 기록이 열려요','루틴별로 골라 볼 수 있어요','볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요']],
- detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['계획과 실제가 나란히 있어요. 고칠 곳이 있으면 눌러서 고쳐요','<b>지난번과 비교</b>는 종목마다 최고 세트를 그 종목을 한 바로 전 수업과 견줘요. 무게가 같으면 횟수로 견줘요','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
+ detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['<b>오늘 운동</b>은 세트마다 한 줄로 계획과 실제가 나란히 있어요. 세팅·메모·수첩 원문이 있으면 오른쪽에 메모 칸이 생겨요','<b>지난 PT 비교</b>는 같은 루틴 바로 전 수업에서 같은 종류·같은 순서 세트와 견줘요(1세트는 1세트, 백오프는 백오프). 바뀐 세트만 오늘 칸 오른쪽에 ▲/▼와 kg·회가 붙어요','뺀 종목은 − 대신 한 줄에 \'삭제 (사유)\', 바꾼 종목은 \'OO로 변경\'으로 남아요. 컨디션은 오늘 목표 아래 동그라미로, 평소와 다른 것만 색이 있어요','<b>무게 변화</b> 그래프: 선 색 = 그 세트 횟수 구간(1~5 · 6~12 · 13 이상), 점 글자 = 그날 그 종목의 역할(메인 채움 · 보조 빈 칸 · 워밍업 점선 네모), 점 위 = 횟수, 점 = 그날 가장 무거운 본세트. 점을 누르면 그날 수업 기록지','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
  search:['검색','지난 기록을 말하듯 적어서 찾아요. 문장을 회원·기간·종목 같은 찾기 조건으로 바꾸고, 저장된 기록 가운데 그 조건에 맞는 것만 보여 줘요.',SEARCH_STEPS,[['search0','찾기 전'],['search','찾은 뒤']]],
  memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요']],
  settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요']]};
