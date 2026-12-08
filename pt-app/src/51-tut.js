@@ -13,11 +13,9 @@
    pre(먼저 잠깐: 걸어 들어옴 · 만세) → say(글씨가 나오는 동안: 옆으로 서서 말하기 · 뒤돌아 화면 가리키기) → idle(다 나오면: 앞을 보고 눈 깜빡).
    첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
 /* 짐선생(D154): 같은 층 구조. 옆에는 늘 짝꿍이 있다(.kb-petw). D166부터 케틀벨 대신 노란 러버덕이 둥둥 뜬다 */
-function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`, pet=`<div class="kb-petw">${duckSprite()}</div>`;
-  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('talk','say')+L('idle','idle')+pet; // 손 흔들기 뺌, 기본 모습으로 (12/03 10:50 이현아)
-  if(o.kbPose==='party') return L('yay','main')+pet; // 폭죽 동작은 뺐다(12/03), 만세로
-  const say=o.kbSay==='look'?'talk':(o.kbSay||'talk'); // 뒤돌아 가리키기는 뺐다(12/03)
-  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')+pet}
+/* D167 (2026-12-08 23:17 이현아 '의사 그냥 빼고 케틀벨만 크게', 카드에서 '예전 케틀벨만 크게'): 안내 캐릭터는 앱 아이콘 모양 흰 케틀벨 하나(14장 뛰기, petSprite).
+   짐선생(kbSprite)·러버덕(duckSprite) 그림은 남겨 두고 쓰지 않는다 */
+function kbHTML(o,isNew,yay){return `<div class="kp solo" data-pose="pet">${petSprite()}</div>`}
 /* 옆·뒤 그림이 바라볼 쪽: 말하기는 말풍선 쪽, 가리키기는 밝힌 곳 쪽. 자리를 옮긴 뒤(첫 인사·도움말) 다시 부른다 */
 // 짐선생은 늘 왼쪽 아래에서 앞이나 뒤를 보므로(D154) 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
 function kbFace(){}
@@ -142,7 +140,7 @@ function ttDraw(o){
   const isNew=!!o.key&&UI.ttLast!==o.key, yay=isNew&&o.prog!=null&&UI.kbProg!=null&&o.prog>UI.kbProg; if(o.prog!=null)UI.kbProg=o.prog;
   if(!o.kbSay&&h&&!fc&&o.block===false&&o.cls!=='first')o.kbSay='look'; // 밝힌 곳을 설명할 땐 뒤돌아 그곳을 가리킨다
   const dock=!o.noKb; // 짐선생 말풍선은 늘 화면 아래에 붙는다(D154). ? 도움말(noKb)만 예전 자리
-  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">짐선생</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
+  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">케틀벨</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
   if(dock){d.classList.add('dock');ttDock(d,o,h,fc,W,H);
     if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
@@ -178,7 +176,7 @@ function ttDraw(o){
    밝힌 곳·손가락·창(avoid)과 겹치면 그때만 위쪽에 붙인다(누를 곳을 가리지 않게, D133). 위도 겹치면 덜 겹치는 쪽 */
 function ttDock(d,o,h,fc,W,H){
   const bub=d.querySelector('.tt-bub'),kb=d.querySelector('.tt-kb'); const sm=W<600;
-  const kw=sm?60:(o.kbPose==='hello'||o.kbPose==='party'?112:96), pw=Math.round(kw*10/24), bx=12+kw+pw+(sm?8:14);
+  const kw=sm?56:(o.kbPose==='hello'||o.kbPose==='party'?120:100), pw=0, bx=12+kw+(sm?8:14); // 케틀벨 혼자 크게 (D167)
   const bw=Math.min(W-bx-12,760); bub.style.width=bw+'px'; bub.classList.add('k-l');
   const bh=bub.offsetHeight, bottom=stripH()+12;
   const fr=fc?{x:fc[0]-FW/2,y:fc[1],w:FW+20,h:FH+8}:null;
@@ -424,7 +422,7 @@ function tutWrap(t,s,r,onS,modal){
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>짐선생</b>이에요. 옆에 둥둥 떠 있는 건 제 짝꿍 러버덕이고요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
