@@ -3,12 +3,12 @@ from PIL import Image
 rows=[
 "..KKKK...",
 ".KqquuK..",
-".KuuKuKKK",
-"K.KupKooK",
-"KKKuuuKK.",
-"KuuvvuuuK",
-".KvuuuuvK",
-"..KKKKKK.",
+"KquuKuuK.",
+"KuuupuooK",
+"KuuuuuorK",
+"KuvvuuuK.",
+".KuuuuK..",
+"..KKKK...",
 ]
 assert all(len(r)==9 for r in rows)
 PAL={'K':'#1d2a30','u':'#ffd43b','v':'#f0a92a','q':'#fff3a3','o':'#ff8a3d','r':'#e0661f','p':'#ee9a9a'}
