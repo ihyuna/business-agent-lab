@@ -96,3 +96,8 @@
 /* 설정: 목록·묶음도 같은 모서리 단위 */
 #device.chart:not(.apple) .st-list,#device.chart:not(.apple) .st-group{border-radius:var(--r2)}
 #device.chart:not(.apple) .st-seg,#device.chart:not(.apple) .st-seg button,#device.chart:not(.apple) .lp-pv,#device.chart:not(.apple) .th-pv{border-radius:var(--r1)}
+/* D163: 오늘 세트 칸 오른쪽 끝에 변동 기호 */
+.sd-cell{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sd-cell>span{text-align:right;white-space:nowrap}
+.cd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cd-tags{margin-bottom:0}.cd-tags .lp-chip{border-radius:999px!important;padding:3px 11px}.cd-tags .lp-chip b{font-weight:500}.cd-tags .lp-chip.warn b,.cd-tags .lp-chip.good b{font-weight:700}

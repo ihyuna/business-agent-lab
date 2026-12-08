@@ -172,7 +172,7 @@ V.summary=r=>{
       <span class="small">오늘 ${top?esc(ftop(top,x.exId)):'—'}${hit?'<br><span class="tag good" title="모든 본세트가 계획 횟수 위 끝 이상">목표 넘음</span>':''}</span>
       <span class="row" style="justify-content:flex-end;flex-wrap:nowrap">${raised?`<span class="small">다음</span>${bIn('nt',t.w,{...d,f:'w'},{w:64,im:'decimal',ph:'무게'})}<span class="small">×</span>${bIn('nt',t.r,{...d,f:'r'},{w:52,ph:'횟수'})}${btn('그대로','keepNext',d,'small ghost')}`
         :`<span class="tiny muted">다음엔 오늘 무게·횟수로</span>${top&&isNum(top.w)?btn(`올리기 +${EX(x.exId).inc||2.5}`,'raiseNext',d,'small'+(hit?' primary':'')):''}`}</span></div>`}).join('');
-  const back=s.exercises.filter(x=>x.status==='removed'&&SOFT_REASONS.includes(x.reason)).map(x=>`<div class="tiny muted">${esc(EX(x.exId).name)}: 오늘 뺌(${esc(x.reason)}) → 루틴 틀에 그대로 있어 다음에 다시 들어가요</div>`).join('');
+  const back=s.exercises.filter(x=>x.status==='removed'&&SOFT_REASONS.includes(x.reason)).map(x=>`<div class="tiny muted">${esc(EX(x.exId).name)}: 오늘만 뺌 (${esc(x.reason)})</div>`).join('');
   const free=done.map(x=>{const t=nx.targets[x.exId]||{};return `<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><span style="width:140px" class="small">${esc(EX(x.exId).name)}</span>${bIn('nt',t.text,{sid:s.id,ex:x.exId,f:'text'},{grow:1,ph:'예: 3세트 모두 12회'})}</div>`}).join('');
   const cands=[];
   for(const x of s.exercises) x.sets.forEach((st,i)=>{if(st.pain) cands.push(`${EX(x.exId).name} ${setNo(x,i)}세트에서 통증`)});
@@ -275,7 +275,7 @@ V.detail=r=>{
      <td class="small">${x.setting?'세팅 '+esc(x.setting)+'<br>':''}${x.note?esc(x.note)+'<br>':''}${x.raw?`<span class="dimline">수첩: ${esc(x.raw)}</span>`:''}</td></tr>`).join('');
   const nt=Object.entries(s.nextTargets||{}).map(([k,t])=>`${EX(k).name} ${t.w!=null?fw(t.w,k):''}${t.r!=null?' × '+t.r:''}${t.text?' '+t.text:''}`);
   if(chartLayout()) return topBar(esc(m.code)+` ${mdw(s.date)} ${esc(splitName(s))}`,`${statusLabel[s.status]} · 수업 기록지`,s.status==='planned'||s.status==='in_progress'?btn('수업으로','openSession',{sid:s.id},'primary'):'')+
-   `<div class="scroll" data-sk="main">${detailDoc(s,m,rows,nt,parts)}</div>`;
+   detailDoc(s,m,rows,nt,parts);
   return topBar(esc(m.code)+` ${mdw(s.date)} ${esc(splitName(s))}`,`${statusLabel[s.status]}${s.tutEx?' · 예시(따라 하기용, 수첩 기록 그대로)':s.seeded?' · 수첩에서 옮긴 기록':''} · 수업 상세`,s.status==='planned'||s.status==='in_progress'?btn('수업으로','openSession',{sid:s.id},'primary'):'')+
    `<div class="scroll" data-sk="main">
     ${s.cond||s.goal||s.memo||nt.length?`<div class="card" style="margin-bottom:10px"><dl class="kv">${s.goal?`<dt>오늘 목표</dt><dd>${esc(s.goal)}</dd>`:''}${s.cond?`<dt>컨디션</dt><dd>${condLine(s.cond)}</dd>`:''}${s.memo?`<dt>수업 메모</dt><dd>${esc(s.memo)}</dd>`:''}${(s.observations||[]).length?`<dt>관찰</dt><dd>${s.observations.map(o=>lab(OBS,o.kind)+(o.dir==='up'?' 좋아짐':' 나빠짐')).join(', ')}</dd>`:''}${nt.length?`<dt>다음 목표</dt><dd>${esc(nt.join(' / '))}</dd>`:''}</dl></div>`:''}
@@ -379,7 +379,7 @@ V.search=r=>{
     const blocks=Object.values(by).map(({m,ss})=>{const order=[];for(const dd of days){const s0=ss[dd];if(s0)for(const x of s0.exercises)if(!order.includes(x.exId)&&(!c.exact.length||c.exact.includes(x.exId)||c.similar.includes(x.exId)))order.push(x.exId)}
       const cell=(dd,id)=>{const s0=ss[dd];if(!s0)return '';const x=s0.exercises.find(e=>e.exId===id);if(!x)return '';const t=hasAct(x)?fsets(x.sets,x.exId,'a'):fsets(x.sets,x.exId,'p');return t?`<span class="num">${esc(t)}</span>`:x.raw?`<span class="tiny muted">${esc(x.raw)}</span>`:''};
       return `<div class="card" style="margin-bottom:10px"><div class="small" style="font-weight:700;margin-bottom:6px">${esc(m.code)}</div><table><tr><th>종목</th>${days.map(dd=>`<th>${ss[dd]?`<button class="sx-w" data-act="go" data-to="detail" data-sid="${ss[dd].id}">${mdw(dd)}</button>`:mdw(dd)}</th>`).join('')}</tr>${order.filter(id=>days.some(dd=>cell(dd,id))).map(id=>`<tr><td>${esc(EX(id).name)}</td>${days.map(dd=>`<td>${cell(dd,id)}</td>`).join('')}</tr>`).join('')}</table></div>`}).join('');
-    return blocks?`<div class="small" style="margin:4px 2px 6px"><b>나란히 보기</b> <span class="tiny muted">날짜를 누르면 그날 기록지가 열려요</span></div>${blocks}`:''})();
+    return blocks?`<div class="small" style="margin:4px 2px 6px"><b>나란히 보기</b></div>${blocks}`:''})();
   const m=r.mid?M(r.mid):null;
   const how=!c?'':sr&&sr.busy?'<span class="tiny muted">AI가 문장을 읽는 중이에요…</span>':c.how==='ai'?`<span class="tiny muted">AI가 문장을 찾기 조건으로 바꿨어요${c.said?': '+esc(c.said):''}. 회원 이름과 기록은 AI에 보내지 않았어요.</span>`:`<span class="tiny muted">${sr&&sr.aiFail?'AI에 닿지 않아 ':''}기기 안에서 문장을 읽었어요.</span>`;
   /* D152 (디자인 규칙 1): 제목과 검색창을 가운데 세로로 묶고(최대 540, 높이 52), 바로 아래 추천어는 밑줄 글자 버튼(누르면 바로 찾기).

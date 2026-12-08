@@ -291,7 +291,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.click('#app .modal [data-type="swap"]');await p.waitForTimeout(200);await p.click('#app .modal .expick-list .chip >> nth=0');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doSwap"][data-v="today"]').click());await p.waitForTimeout(300);
    ok(/7\/7/.test(await sub()),'… → 다른 종목으로 바꾸기 → 7/7 종목 빼기');
    await p.click('#app .dd-wrap>[data-act="exDrop"]');await p.waitForTimeout(250);ok(/왼쪽으로 밀어요/.test(await bub())&&!!(await p.$('#app .tt-finger.swipe')),'종목 ▾ → 줄을 밀라고 손가락이 밀어 보임');
-   {const uid=await p.evaluate(()=>__pt.S.profile.tut.xc);const r=await p.evaluate(u=>{const e=document.querySelector(`#app .exdrop .dd-row[data-uid="${u}"] .dd-slide`).getBoundingClientRect();return [e.x+e.width*0.7,e.y+e.height/2]},uid);
+   {const uid=await p.evaluate(()=>__pt.S.profile.tut.xd);const r=await p.evaluate(u=>{const e=document.querySelector(`#app .exdrop .dd-row[data-uid="${u}"] .dd-slide`).getBoundingClientRect();return [e.x+e.width*0.7,e.y+e.height/2]},uid);
     await p.mouse.move(r[0],r[1]);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(r[0]-i*14,r[1]);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(300)}
    ok(!!(await p.$('#app .exdrop .dd-row.open-r'))&&/−/.test(await p.textContent('#app .tt-bub h4 ~ p')),'밀면 − 가 나오고 그것을 짚음');
    await p.click('#app .exdrop .dd-row.open-r .dd-del.r');await p.waitForTimeout(300);

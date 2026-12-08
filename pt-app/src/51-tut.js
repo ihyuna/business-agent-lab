@@ -317,6 +317,8 @@ function tutClearEx(){const n=S.sessions.filter(isTutEx).length;S.sessions=S.ses
 ACT.ttClearEx=()=>{const n=tutClearEx();save();toast(n?`예시 수업 ${n}개를 지웠어요. 따라 하며 한 오늘 수업은 남아 있어요.`:'지울 예시 수업이 없어요.');render()};
 /* 설명만 하고 넘어간 나머지 세트는 마무리 전에 채운다: 계획 숫자 그대로 한 것으로(트레이너가 '그대로'를 누른 것과 같음).
    횟수가 '10-15'처럼 범위면 아래 끝. 그래야 마무리·회원에게 보여 주기에 종목 네 개가 다 찬다 */
+/* D163 (12/08 16:35 '헷갈리니까 하나는 바꾼 거, 하나는 삭제한 걸로'): 빼기는 방금 바꾼 종목이 아니라 다른 종목(아직 안 한 루틴 종목 가운데 맨 뒤) */
+function tutDropPick(s,t){const c=liveEx(s).filter(e=>e.status==='planned'&&e.uid!==t.xa&&e.uid!==t.xb&&e.uid!==t.xc&&e.origin!=='added'&&e.origin!=='swap');return (c[c.length-1]||{}).uid||null}
 function tutAuto(t,s){if(t.auto||s.status!=='in_progress')return false;t.auto=1;let n=0;
   for(const x of liveEx(s))x.sets.forEach((st,i)=>{if(st.done)return;const f=st.adj&&st.adj.by==='cond'&&st.adj.from?st.adj.from:{w:st.pw,r:st.pr}; // 컨디션 때문에 낮춘 숫자는 원래 계획대로 (해 보니 괜찮았다고)
     st.aw=f.w;st.ar=isNum(f.r)?f.r:(repRange(f.r)||[f.r??null])[0];st.done=true;st.src='confirmed';st.tutAuto=true;n++;updateExStatus(x);onSetDone(s,x,i)});
@@ -373,8 +375,8 @@ function tutClass(t,s,m,r,onS,modal){
   if(t.sub===2&&ex(t.xa).sets.length>t.ns){t.sub=3;t.ns2=ex(t.xa).sets.length;save()}
   if(t.sub===3&&ex(t.xa).sets.length<t.ns2){t.sub=4;t.ne=s.exercises.length;UI.edit=null;save()}
   if(t.sub===4&&s.exercises.length>t.ne){t.sub=5;t.xb=s.exercises[s.exercises.length-1].uid;UI.exDrop=null;save()}
-  if(t.sub===5){const b=ex(t.xb);if(b&&b.status==='swapped'){t.sub=6;t.xc=b.replacedBy;save()}else if(!b||b.status==='removed'){t.sub=4;t.ne=s.exercises.length;save()}}
-  if(t.sub===6){const c=ex(t.xc);if(!c)t.sub=7;else if(c.status==='swapped')t.xc=c.replacedBy;else if(c.status==='removed')t.sub=7;if(t.sub===7){UI.exDrop=null;UI.ddOpen=null;save()}}
+  if(t.sub===5){const b=ex(t.xb);if(b&&b.status==='swapped'){t.sub=6;t.xc=b.replacedBy;t.xd=tutDropPick(s,t);save()}else if(!b||b.status==='removed'){t.sub=4;t.ne=s.exercises.length;save()}}
+  if(t.sub===6){if(!t.xd||!ex(t.xd))t.xd=tutDropPick(s,t);const d=ex(t.xd);if(!d||d.status==='removed')t.sub=7;else if(d.status==='swapped')t.xd=tutDropPick(s,t);if(t.sub===7){UI.exDrop=null;UI.ddOpen=null;save()}}
   syncStrip();
   const x=curEx(s), sub=t.sub||0;
   // 종목 ▾ 로 펼쳐서 + 종목 넣기 (종목 넣기 단계, 종목이 하나도 없을 때)
@@ -420,10 +422,10 @@ function tutClass(t,s,m,r,onS,modal){
     if(modal) return true;
     if(UI.exDrop!==s.id){const el=ttQ('.dd-wrap>[data-act="exDrop"]');if(!el)return false;
       ttDraw({hole:ttRect(el),el,finger:'tap',prog:2,key:'2l6',w:360,html:`<h4>종목 빼기</h4><p>오늘 못 하는 종목은 목록에서 빼요. 위의 {{b:${esc(el.textContent.trim())}}}를 눌러요.</p>`});return true}
-    const row=ttQ(`.exdrop .dd-row[data-uid="${t.xc}"]`);if(!row)return false;
+    const row=ttQ(`.exdrop .dd-row[data-uid="${t.xd}"]`);if(!row)return false;const dn=esc(EX(ex(t.xd).exId).name);
     const del=row.classList.contains('open-r')?row.querySelector('.dd-del.r'):row.classList.contains('open-l')?row.querySelector('.dd-del.l'):null;
     if(del){ttDraw({hole:ttRect(del),el:del,finger:'tap',prog:2,key:'2l6d',w:300,html:`<h4>종목 빼기</h4><p>{{d:−}}를 눌러요.</p>`});return true}
-    ttDraw({hole:ttRect(row),finger:'swipe',prog:2,key:'2l6s',w:340,html:`<h4>종목 빼기</h4><p>방금 바꾼 종목 줄을 왼쪽으로 밀어요. 빼기 {{d:−}}가 나와요.</p><p class="sm">줄 왼쪽 ⠿를 잡고 끌면 순서가 바뀌어요.</p>`});return true}
+    ttDraw({hole:ttRect(row),finger:'swipe',prog:2,key:'2l6s',w:340,html:`<h4>종목 빼기</h4><p>${dn} 줄을 왼쪽으로 밀어요. 빼기 {{d:−}}가 나와요.</p><p class="sm">줄 왼쪽 ⠿를 잡고 끌면 순서가 바뀌어요.</p>`});return true}
   if(modal) return true;
   if(tutAuto(t,s)){setTimeout(()=>render({noSave:true}),0);return true}
   const el=ttQ('.top [data-act="go"][data-to="summary"]');if(!el)return false;
@@ -562,9 +564,9 @@ const HELP={
  live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요','세트와 종목은 둘 다 줄을 옆으로 밀어 빨간 {{d:−}}로 빼요. 세트는 그 세트 줄, 종목은 위 종목 목록의 줄이에요. 빼고 나면 아래에서 이유를 고르거나 되돌려요']],
  summary:['마무리','오늘 수업을 돌아보고 다음 계획에 남겨요.',['오늘 한 것과 지난번 같은 루틴을 나란히 봐요. 최고 세트는 종목마다 가장 무거운 세트를 바로 전 수업과 견준 거예요(무게가 같으면 횟수로)','기록 안 한 종목은 다음 무게·횟수 채우기에 쓰지 않아요','<b>예상과 비교</b>의 예상은 바로 전에 이 종목을 한 날 최고 본세트로 구한 추정 1RM에서, 오늘 무게로 역할 기준 여유를 남기고 나올 횟수예요. 2회 이상 적으면 ▼, 3회 이상 많으면 ▲','▼ 세트는 까닭을 트레이너가 골라요. 다음 PT 계획을 세울 때 참고가 돼요. 앱은 까닭을 판단하지 않아요']],
  nextplan:['다음 PT 계획','다음 수업을 미리 정해요.',['목표를 넘은 종목에 표시가 있어요. 올릴 종목만 눌러요','다음 PT 날짜와 다음에 확인할 것을 여기서 남기면 다음 수업 준비에 저절로 들어가요','루틴은 차례대로 다음 것이 골라져 있어요. 끝내면 그 루틴의 무게·횟수가 미리 채워져요. 루틴이 없으면 종목은 그날 수업 준비에서 넣어요']],
- show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 결과와 지난번에서 바뀐 것이 있어요']],
+ show:['회원 안내서','회원에게 그대로 보여 주는 안내서예요.',['오늘 한 세트마다 지난번 같은 세트와 견줘, 바뀐 것만 ▲ 초록(오름) · ▼ 빨강(내림)이 붙어요. 지난번이 없으면 −예요','<b>무게 변화</b> 그래프의 선 색은 횟수 구간(1~5 · 6~12 · 13 이상), 점 글자는 그날의 역할이에요','<b>오늘 쓴 근육</b>은 세트 수로 칠했어요(같이 쓰는 근육은 0.5세트). 기구와 근육의 짝은 일반 운동 지식으로 정한 예시라 트레이너 확인이 필요해요','메모·특이사항·트레이너 판단은 이 화면에 나오지 않아요']],
  history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 종목별 세트 기록이 열려요','루틴별로 골라 볼 수 있어요','볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요']],
- detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['계획과 실제가 나란히 있어요. 고칠 곳이 있으면 눌러서 고쳐요','<b>지난번과 비교</b>는 종목마다 최고 세트를 그 종목을 한 바로 전 수업과 견줘요. 무게가 같으면 횟수로 견줘요','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
+ detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['<b>오늘 운동</b>은 세트마다 한 줄로 계획과 실제가 나란히 있어요. 세팅·메모·수첩 원문이 있으면 오른쪽에 메모 칸이 생겨요','<b>지난 PT 비교</b>는 같은 루틴 바로 전 수업에서 같은 종류·같은 순서 세트와 견줘요(1세트는 1세트, 백오프는 백오프). 바뀐 세트만 오늘 칸 오른쪽에 ▲/▼와 kg·회가 붙어요','뺀 종목은 − 대신 한 줄에 \'삭제 (사유)\', 바꾼 종목은 \'OO로 변경\'으로 남아요. 컨디션은 오늘 목표 아래 동그라미로, 평소와 다른 것만 색이 있어요','<b>무게 변화</b> 그래프: 선 색 = 그 세트 횟수 구간(1~5 · 6~12 · 13 이상), 점 글자 = 그날 그 종목의 역할(메인 채움 · 보조 빈 칸 · 워밍업 점선 네모), 점 위 = 횟수, 점 = 그날 가장 무거운 본세트. 점을 누르면 그날 수업 기록지','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
  search:['검색','지난 기록을 말하듯 적어서 찾아요. 문장을 회원·기간·종목 같은 찾기 조건으로 바꾸고, 저장된 기록 가운데 그 조건에 맞는 것만 보여 줘요.',SEARCH_STEPS,[['search0','찾기 전'],['search','찾은 뒤']]],
  memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요']],
  settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요']]};

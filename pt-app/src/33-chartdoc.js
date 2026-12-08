@@ -19,6 +19,7 @@ const trainerName=()=>(S.profile&&S.profile.name)||'';
 const signLine=(what,date)=>`<div class="f-sign"><span>${what}</span><span class="f-date">작성일 ${date}</span><span>담당 트레이너</span><i>${esc(trainerName())}</i><span class="faint">(서명)</span></div>`;
 function topLine(x){const t=topSet({...x,sets:x.sets.filter(st=>st.done||st.aw!=null)});return t?ftop(t,x.exId):''}
 function cmpTop(a,b){if(!a||!b)return null;if(isNum(a.w)&&isNum(b.w)&&a.w!==b.w)return a.w>b.w?1:-1;const ar=+a.r||0,br=+b.r||0;return ar===br?0:ar>br?1:-1}
+const arrowS=c=>c==null?'<span class="muted">−</span>':c>0?'<b class="up" aria-label="오름">▲</b>':c<0?'<b class="down" aria-label="내림">▼</b>':'<span class="muted" aria-label="같음">−</span>';
 const arrow=c=>c==null?'<span class="faint">—</span>':c>0?'<b class="up">▲ 오름</b>':c<0?'<b class="down">▼ 내림</b>':'<span class="muted">= 같음</span>';
 
 /* 1. 회원 진료기록부 */
@@ -43,7 +44,6 @@ function memberDoc(o){
     <div class="f-cap">Ⅲ. 운동 기록</div>
     ${fsec('지난 PT<br><small>한눈에</small>',last?`<div class="small muted" style="margin-bottom:6px">${mdw(last.date)} · ${esc(splitName(last))} ${btn('수업 상세','go',{to:'detail',sid:last.id},'ghost small')}</div>${lastPtBrief(m,last,u)}`:'','lpsec')}
     ${fsec('무게 변화<br><small>추이 · 반복 구간별</small>',roleTrend(m,860,250),'rtsec')}
-    ${fsec('인체도',`<div class="row" style="margin-bottom:4px">${chips([['last','지난 PT'],['d30','최근 30일']],rg,'musRange',{mid:m.id})}</div>${muscleBlock(ss,380,rg==='last'?'지난 PT':'최근 30일')}`)}
     ${fsec('기대보다<br><small>덜 나온 세트</small>',devHistory(m,6))}
     <div class="f-cap">Ⅳ. 다음 PT 계획</div>${fsec('다음 PT',next)}
     <div class="f-cap">Ⅴ. PT 일지 <span class="muted" style="font-weight:500">최근 ${Math.min(all.length,14)}회</span><span class="sp"></span>${btn('전체 수업 기록','go',{to:'history',mid:m.id},'small ghost')}</div>
@@ -72,20 +72,27 @@ function summaryDoc(o){
 
 /* 3. PT 결과 안내서 (회원에게 보여 주기): 메모·주의사항·트레이너 판단은 넣지 않는다 */
 function showDoc(o){
-  const {s,m,done,chart,pick}=o;const n=sessNo(s);
-  const id=idTable([['회원님',`<b class="f-name">${esc(m.code)}</b>`],['날짜',s.date],['운동',esc(splitName(s))],['회차',n?`${n}회째`:'']],4);
+  /* D163 (2026-12-08 이현아님 '회원에게 보여주는 화면도 회원기록부처럼 … 양식 최대한 비슷하게, 공들인 그래프도 저걸로'):
+     회원 기록부와 같은 종이 양식(큰 제목 · Ⅰ.Ⅱ. 칸 · 왼쪽 이름칸 · 서명 줄). 회원이 볼 것만: 메모·특이사항·트레이너 판단·예상 계산은 없다.
+     변화는 세모와 색만(▲ 초록 · ▼ 빨강 · = 회색). 그래프는 회원 기록부의 '무게 변화(반복 구간별)'를 그대로, 점을 눌러도 기록지로 가지 않는다 */
+  const {s,m,done}=o;const n=sessNo(s);const all=completed(m.id).filter(x=>x.date<=s.date);
+  const id=idTable([['회원님',`<b class="f-name">${esc(m.code)}</b>`],['날짜',mdw(s.date)],['운동',esc(splitName(s))],['회차',n?`${n}회째`:''],
+    ['함께한 수업',`${all.length}회`],['처음 만난 날',all[0]?all[0].date:''],['오늘 한 종목',`${done.length}개`],['오늘 본세트',`${done.reduce((a,x)=>a+x.sets.filter(st=>st.done&&st.kind!=='warmup').length,0)}세트`]],4);
+  const lds=[...new Set(done.map(x=>{const l=lastSame(m,s,x.exId);return l&&topSet(l.y)?l.p.date:null}).filter(Boolean))];const oneD=lds.length===1;
   const rows=done.map(x=>{const a=topSet({...x,sets:x.sets.filter(st=>st.done)});const ls=lastSame(m,s,x.exId);const b=ls&&topSet(ls.y);const p=prFor(m,s,{...x,sets:x.sets.filter(st=>st.done)});
     const sets=x.sets.filter(st=>st.done&&st.kind!=='warmup').length;
-    return `<tr><td><b>${esc(EX(x.exId).name)}</b></td><td class="num big">${a?esc(ftop(a,x.exId)):'—'}</td><td class="c">${sets}세트</td><td class="small">${b?`${esc(ftop(b,x.exId))} <span class="faint">${md(ls.p.date)}</span>`:'<span class="faint">처음</span>'}</td><td class="c">${arrow(cmpTop(a,b))}</td><td class="c">${p&&!p.first?'<span class="f-stamp">최고 기록</span>':''}</td></tr>`}).join('')||'';
+    return `<tr><td><b>${esc(EX(x.exId).name)}</b><div class="tiny muted">${x.role}</div></td><td class="num big">${a?esc(ftop(a,x.exId)):(()=>{const r=Math.max(0,...x.sets.filter(st=>st.done&&isNum(st.ar)).map(st=>st.ar));return r?r+'회':'−'})()}</td><td class="c">${sets}세트</td><td class="small">${b?`${esc(ftop(b,x.exId))}${oneD?'':` <span class="faint">${md(ls.p.date)}</span>`}`:'<span class="muted">−</span>'}</td><td class="c">${arrowS(cmpTop(a,b))}</td></tr>`}).join('');
+  const main=done.find(x=>x.role==='메인')||done[0];if(main&&UI.cur['rt-'+m.id]===undefined)UI.cur['rt-'+m.id]=main.exId;
+  const st0=s.status;s.status='completed';let rt0;try{rt0=roleTrend(m,860,250)}finally{s.status=st0} // 오늘 수업(아직 끝내기 전)도 그래프에 넣는다
+  const rt=rt0.replace(/ data-act="go" data-to="detail" data-sid="[^"]*"/g,'').replace(/ · 점을 누르면 그날 수업 상세/,'').replace(/ \(누르면 수업 상세\)/g,'');
   return `<div class="scroll chartdoc show" data-sk="main"><div class="f-paper">
     ${docHead('PT 운동 결과 안내서',m)}
-    ${id}
-    <div class="f-cap">Ⅰ. 오늘의 결과 <span class="muted" style="font-weight:500">종목마다 가장 무거운 세트</span></div>
-    <table class="f-res big"><tr><th>운동</th><th>오늘 결과</th><th style="width:70px">세트</th><th>지난번</th><th style="width:86px">변화</th><th style="width:90px">비고</th></tr>${rows}</table>
-    <div class="f-row2">
-      ${fsec('오늘 쓴<br>근육',muscleBlock([s],220,'오늘'))}
-      ${fsec('무게<br>흐름',`<div class="row" style="margin-bottom:6px">${pick}</div>${chart}`)}
-    </div>
+    <div class="f-cap">Ⅰ. 회원 정보</div>${id}
+    <div class="f-cap">Ⅱ. 오늘의 결과</div>
+    ${setCmpTable(m,s,{off:0})}
+    <div class="f-cap">Ⅲ. 운동 기록</div>
+    ${fsec('무게 변화<br><small>추이 · 반복 구간별</small>',rt,'rtsec')}
+    ${fsec('오늘 쓴<br>근육',muscleBlock([s],300,'오늘'))}
     <div class="f-issue"><span>${esc(m.code)} 회원님, 오늘 수고했어요.</span><span class="sp"></span><span>날짜 ${s.date}</span><span>담당 트레이너</span><i>${esc(trainerName())}</i><span class="faint">(서명)</span></div>
   </div></div>`;
 }
