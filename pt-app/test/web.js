@@ -280,10 +280,10 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .excard .sr-row.open-r'))&&/−/.test(await p.textContent('#app .tt-bub h4 ~ p')),'세트 줄을 밀면 − 가 나오고 그것을 짚음');
    await p.screenshot({path:out+'/t5b-set-swipe.png'});
    await p.click('#app .excard .sr-row.open-r .dd-del.r');await p.waitForTimeout(300);
-   ok(/5\/7/.test(await sub())&&/뺐어요/.test(await p.textContent('#app > .askbar'))&&!!(await p.$('#app > .askbar [data-act="askUndo"]'))&&(await p.$$('#app > .askbar .chip')).length===5&&await p.evaluate(()=>{const x=__pt.S.sessions.find(x=>!x.tutEx).exercises[0];return x.dropSets&&x.dropSets.length===1&&x.dropSets[0].reason===''}),"− → 바로 빠지고 5/7, 종목 빼기와 같은 아래 막대(이유 칩 · 되돌리기)");
+   ok(/5\/7/.test(await sub())&&/뺐어요/.test(await p.textContent('#app > .askbar'))&&!!(await p.$('#app > .askbar [data-act="askUndo"]'))&&(await p.$$('#app > .askbar .chip')).length===4&&await p.evaluate(()=>{const x=__pt.S.sessions.find(x=>!x.tutEx).exercises[0];return x.dropSets&&x.dropSets.length===1&&x.dropSets[0].reason===''}),"− → 바로 빠지고 5/7, 종목 빼기와 같은 아래 막대(이유 칩 · 되돌리기)");
    await p.screenshot({path:out+'/t5c-set-askbar.png'});
    await p.evaluate(()=>document.querySelector('#app > .askbar .chip').click());await p.waitForTimeout(150);
-   ok(await p.evaluate(()=>__pt.S.sessions.find(x=>!x.tutEx).exercises[0].dropSets[0].reason==='잘못 넣음')&&!!(await p.$('#app > .askbar .chip.on')),"막대에서 이유 '잘못 넣음'을 고르면 뺀 세트에 남음");
+   ok(await p.evaluate(()=>__pt.S.sessions.find(x=>!x.tutEx).exercises[0].dropSets[0].reason==='시간')&&!!(await p.$('#app > .askbar .chip.on')),"막대에서 이유 '시간'을 고르면 뺀 세트에 남음");
    await p.click('#app .dd-wrap>[data-act="exDrop"]');await p.waitForTimeout(250);await p.click('#app .exdrop .dd-add');await p.waitForTimeout(250);await p.click('#app .modal .expick-list .chip >> nth=1');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doAddEx"]').click());await p.waitForTimeout(300);
    ok(/6\/7/.test(await sub())&&!(await p.$('#app .exdrop')),'종목 ▾ → + 종목 넣기 → 6/7 종목 바꾸기');
    await p.click('#app .excard [data-type="exMenu"]');await p.waitForTimeout(200);
@@ -330,6 +330,9 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(await p.evaluate(()=>(__pt.S.members[0].packages||[]).length===0),'새 회원에 예시 횟수권이 붙지 않음');
    await logout(p);await p.click('[data-act="tryGuest"]');await p.waitForTimeout(300);s=await st(p);
    ok(s.members===0&&!!(await p.$('#app .tt.hello')),'다시 둘러보기는 빈 노트에서 인사부터');
+   {ok(await p.evaluate(()=>{__pt.ACT.help();const b=document.querySelector('#app .tt.help');const r=!!b&&!b.querySelector('[data-act="helpHello"]')&&!!b.querySelector('[data-act="helpTut"]');__pt.ACT.helpClose();return r}),"? 도움말 아래: '첫 인사 다시' 없고 '따라 하기 처음부터'만");
+    await p.evaluate(()=>{__pt.ACT.help()});await p.waitForTimeout(150);await p.click('#app .tt.help [data-act="helpTut"]');await p.waitForTimeout(6500);
+    ok((await st(p)).route==='today'&&!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&!(await p.$('#app > .tt-strip')),'따라 하기 처음부터 → 일정 화면에서 첫 인사부터 (같이 해 볼래요 / 혼자 둘러볼게요)')}
    await p.click('[data-act="ttSolo"]');await p.waitForTimeout(150);{const early=!(await p.$('#app .tt'));await p.waitForTimeout(1300);ok(early&&!!(await p.$('#app .tt.first')),'혼자 둘러볼게요 → 정상 화면 먼저, 그 뒤 첫 안내 한 장')}
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
 
