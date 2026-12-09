@@ -435,14 +435,18 @@ function lookPreview(k){return k==='chart'
   :`<span class="lp-pv pv-apple"><i class="pv-c"></i><i class="pv-c"></i><i class="pv-c w"></i></span>`}
 function themePreview(k){return `<span class="th-pv th-${k}"><i></i><i></i><i class="s"></i></span>`}
 const THEMES=[['light','라이트'],['dark','다크'],['auto','자동']];
+/* 키 색상 (D165 시안, 2026-12-08): 기본은 회색 6(#868e96). 나머지는 회색 6과 같은 밝기(OKLCH L .643)·같은 연한 채도(C .07)로 맞춘 색. [키, 이름, 색, 연한 바탕, 진한 글자색, 다크 모드 색] */
+const ACCENTS=[["gray", "회색", "#868e96", "#eef0f2", "#4a5158", "#a4acb4"], ["teal", "청록", "#559a9e", "#e3f4f5", "#0a5b5f", "#73b9bc"], ["blue", "파랑", "#708fb7", "#e8f1fc", "#355176", "#8dadd7"], ["violet", "보라", "#9384b2", "#f2eefb", "#564771", "#b1a1d1"], ["pink", "분홍", "#b07b8f", "#fbecf1", "#6e3f52", "#cf99ad"], ["orange", "주황", "#af8264", "#faede5", "#6d4528", "#cea081"], ["green", "초록", "#6e9977", "#e8f4ea", "#325b3b", "#8cb894"]];
+const accentKey=()=>ACCENTS.some(a=>a[0]===UI.accent)?UI.accent:'gray';
 function settingsSections(){
   const R=S.settings.roles;
   const roleRows=ROLES.map(k=>{const v=R[k];const f=(n,w)=>bIn('roleVal',v[n],{role:k,f:n},{w:w||52,im:'numeric',cls:'num'});return `<tr><td>${k}</td><td>${f('rmin')}~${f('rmax')}</td><td>${f('target')}</td><td>${f('rir')}</td><td>${f('sets')}</td><td>${f('rest',60)}</td></tr>`}).join('');
   const exRows=Object.entries(S.exercises).map(([id,e])=>`<tr><td>${bIn('exName',e.name,{id},{w:190})}</td><td>${bSel('exPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),e.part,{id},{w:80})}</td><td>${bSel('exUnit',[['','—'],['kg','kg'],['lb','lb']],e.unit,{id},{w:80})}</td><td>${bIn('exInc',e.inc,{id},{w:56,im:'decimal',cls:'num'})}</td><td><input type="checkbox" data-act="exSide" data-id="${id}"${e.side?' checked':''} aria-label="한쪽 무게"></td><td>${bIn('exAlias',(e.alias||[]).join(', '),{id},{w:180,ph:'예: 플랫 벤치 프레스'})}</td></tr>`).join('');
   const sec={};
-  sec.display={ic:['display'],t:'화면',sub:'디자인 · 다크 모드',body:()=>
-    stGroup('디자인',`<div class="st-cards">${LOOKS.map(([k,l])=>`<button class="st-pick${UI.look===k?' on':''}" data-act="setLook" data-v="${k}">${lookPreview(k)}<b>${l}</b><span>${k==='chart'?'종이 기록부 느낌':'아이패드 기본 앱 느낌'}</span></button>`).join('')}</div>`,'기록은 같고 모양만 바뀌어요. 화면 구성과 위치는 둘 다 같아요.')+
-    stGroup('화면 모드',`<div class="st-cards">${THEMES.map(([k,l])=>`<button class="st-pick${(UI.theme||'light')===k?' on':''}" data-act="setTheme" data-v="${k}">${themePreview(k)}<b>${l}</b></button>`).join('')}</div>`,'두 디자인 모두 다크 모드가 있어요. 자동은 아이패드 설정(라이트·다크)을 따라가요.')};
+  sec.display={ic:['display'],t:'화면',sub:'키 색상 · 디자인 · 다크 모드',body:()=>
+    stGroup('디자인',`<div class="st-item st-full">${stSeg(LOOKS,UI.look,'setLook')}</div>`)+
+    stGroup('모양',stItem('','키 색상','',`<div class="ac-dots" role="radiogroup">${ACCENTS.map(([k,n,c,soft])=>`<button class="ac-dot${accentKey()===k?' on':''}" role="radio" aria-checked="${accentKey()===k}" aria-label="${n}" title="${n}" data-act="setAccent" data-v="${k}" style="--c:${c};--cs:${soft}"><i></i></button>`).join('')}</div>`)+
+      stItem('','화면 모드','',stSeg(THEMES,UI.theme||'light','setTheme')))};
   sec.class={ic:['timer'],t:'수업',sub:'휴식 시간 · 무게·횟수 채우기',body:()=>
     stGroup('',stItem(stIcon('timer'),'휴식 시간 타이머','켜면 세트를 끝낼 때 계획한 휴식 시간으로 돌아요. 트레이너 답이 오기 전이라 기본은 꺼 둬요.',stSwitch(!!S.settings.restTimer,'setTimer')))+
     stGroup('지난 실제값 기준',stItem('','다음 목표가 없을 때 채울 숫자','같은 루틴에 없는 종목은 가장 최근으로 채워요. 바꾸면 앞으로 만드는 수업 준비부터 적용돼요.',stSeg([['same','같은 루틴'],['recent','가장 최근']],S.settings.basis,'setBasis'),'col'))};
