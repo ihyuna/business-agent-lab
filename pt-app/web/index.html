@@ -2254,7 +2254,7 @@ const COND3=[['good','좋음'],['normal','평소'],['poor','나쁨']];
 const PAIN3=[['none','없음'],['mild','약간'],['notable','뚜렷']];
 const CHECK4=[['ok','괜찮음'],['same','같음'],['worse','나빠짐'],['better','좋아짐']];
 const OBS=[['focus','집중'],['immersion','몰입'],['reaction','반응'],['stability','안정'],['recovery','회복'],['other','기타']];
-const REMOVE_REASONS=['시간','컨디션','통증','기구 없음','기타'];
+const REMOVE_REASONS=['시간','컨디션','통증','기타']; /* 빼는 이유는 종목·세트 모두 같은 4개 (2026-12-09 이현아님 '둘 다 기타로, 너무 많으면 힘들어') */
 const DIRS=['발전','유지','조절','집중'];
 const NOTE_KINDS={check:'다음에 확인할 것',lifestyle:'생활',diet:'식단',self_train:'개인 운동',personality:'성향',general:'메모'};
 const MOVE_ITEMS=[['stability','자세 안정성'],['learning','동작 습득 속도'],['feedback','피드백 반영'],['holding','반복 시 자세 유지']];
@@ -4826,8 +4826,8 @@ V.settings=()=>{
 
 /* ---------- 창 ---------- */
 const MOD={};
-/* 세트 빼는 이유 (D142 → D159): 종목 빼기와 같은 아래 막대에서 고른다(안 골라도 됨). 세트에는 '기구 없음' 대신 '잘못 넣음' */
-const SET_DEL_REASONS=['잘못 넣음','시간','컨디션','통증','기타'];
+/* 세트 빼는 이유 (D142 → D159 → 12/09): 종목 빼기와 같은 아래 막대, 같은 이유 4개(시간·컨디션·통증·기타). 안 골라도 됨 */
+const SET_DEL_REASONS=REMOVE_REASONS;
 /* 종목 고르기 (사용자 피드백 1차 F42): 맨 위 검색칸(이름과 다른 이름으로 찾음) → '이 회원이 최근 한 종목' 한 줄 → 부위 탭.
    처음엔 바꾸는 종목과 같은 부위만 펼친다. 종목 바꾸기 · + 종목 · 루틴 틀 종목 고르기에 같이 쓴다 */
 const exNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
@@ -6893,7 +6893,7 @@ function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
   ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>짐선생</b>이에요. 옆에서 뛰는 건 제 짝꿍 케틀벨이고요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
-   <div class="btns">${empty?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
+   <div class="btns">${empty||UI.tutAgain?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
   // 짐선생은 다른 안내처럼 왼쪽 아래, 말풍선은 그 오른쪽 아래 (D154)
   document.querySelector('#app .nav-help')?.classList.add('glow');
@@ -6908,8 +6908,8 @@ function drawEnd(){
    <div class="btns"><button class="tt-b g" data-act="ttEnd" data-v="search">방금 수업 찾아보기</button>${g?'<button class="tt-b g" data-act="ttEnd">계속 둘러보기</button><span class="sp"></span><button class="tt-b" data-act="ttEnd" data-v="signup">계정 만들기</button>':'<span class="sp"></span><button class="tt-b" data-act="ttEnd">시작하기</button>'}</div>
    <p class="sm">다음에 막히면 오른쪽 위 {{?}}를 눌러 주세요.</p>`});
 }
-ACT.ttSolo=()=>{S.profile.hello=true;UI.helloAgain=false;save();render()};
-ACT.ttStart=()=>{UI.kbProg=null;S.profile.hello=true;UI.helloAgain=false;S.profile.tut={step:0};UI.ttHold=Date.now()+900;save();home('members')};
+ACT.ttSolo=()=>{S.profile.hello=true;UI.helloAgain=false;UI.tutAgain=false;save();render()};
+ACT.ttStart=()=>{UI.kbProg=null;S.profile.hello=true;UI.helloAgain=false;UI.tutAgain=false;S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members')};
 ACT.ttSkip=()=>{S.profile.tut='skip';save();render()};
 /* 따라 하며 본 화면은 화면 첫 안내를 건너뛴다 */
 ACT.ttEnd=d=>{S.profile.tut='done';S.profile.coach=S.profile.coach||{};for(const k of ['today','members','member','prep','start','live','summary','show','nextplan'])S.profile.coach[k]=true;save();
@@ -7025,7 +7025,7 @@ function drawHelp(){
   const body=tp?`<button class="tt-b l" data-act="helpTopic" data-v="" style="padding:0 0 6px">‹ ${esc(h[0])} 도움말로</button>${helpBody(tp[1],'',tp[2],tp[4])}${tp[3]&&tp[3]!==UI.route.name?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpGo" data-v="${tp[3]}">그 화면으로 가기</button></div>`:''}`
     :helpBody(h[0],h[1],h[2],h[3])+(COACH[key]?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpCoach">이 화면 하나씩 짚어 보기</button></div>`:'');
   const d=ttDraw({dim:true,cls:'help',noKb:true,dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
-    <div class="btns"><button class="tt-b l" data-act="helpTut">따라 하기 처음부터</button><button class="tt-b l" data-act="helpHello">첫 인사 다시</button><span class="sp"></span><button class="tt-b" data-act="helpClose">닫기</button></div>`});
+    <div class="btns"><button class="tt-b l" data-act="helpTut">따라 하기 처음부터</button><span class="sp"></span><button class="tt-b" data-act="helpClose">닫기</button></div>`});
   const b=d.querySelector('.tt-bub'); b.classList.add('k-tr'); b.style.setProperty('--ax',Math.max(22,Math.min(420,r.x+r.w/2-parseFloat(b.style.left)-9))+'px');
   // ? 도움말 말풍선에는 케틀벨을 두지 않는다 (2026-12-02 이현아님)
   q&&q.classList.add('on');
@@ -7034,9 +7034,9 @@ ACT.help=()=>{UI.help=UI.help?false:{};UI.first=null;UI.modal=null;render()};
 ACT.helpClose=()=>{UI.help=false;render()};
 ACT.helpTopic=d=>{UI.help={topic:d.v||''};render()};
 ACT.helpGo=d=>{UI.help=false;if(d.v==='settings')go('settings');else if(d.v==='search')go('search');else home(d.v)};
-ACT.helpHello=()=>{UI.help=false;S.profile.hello=false;UI.helloAgain=true;save();render()};
 /* 따라 하기 처음부터 (피드백 13번): 건너뛰었어도 언제든 다시. 따라 하며 넣은 회원·수업은 실제 기록으로 남는다(지우려면 회원 기록부에서) */
-ACT.helpTut=()=>{UI.kbProg=null;UI.help=false;UI.first=null;UI.cm=null;S.profile.hello=true;S.profile.tut={step:0,n0:S.members.length};UI.ttHold=Date.now()+900;save();home('members')};
+/* 따라 하기 처음부터 = 첫 인사부터 다시 (2026-12-09 이현아님: '첫 인사 다시'는 없애고 처음부터 따라 하기가 첫 인사부터) */
+ACT.helpTut=()=>{UI.kbProg=null;UI.help=false;UI.first=null;UI.cm=null;S.profile.tut=null;S.profile.hello=false;UI.helloAgain=true;UI.tutAgain=true;save();home('today')};
 ACT.helpA2hs=()=>{UI.help=false;go('settings');ACT.setSec&&ACT.setSec({v:'guide'})};
 ACT.helpCoach=()=>{const k=coachKey();UI.help=false;UI.first=null;UI.cm={key:k,i:0,on:true};render()};
 

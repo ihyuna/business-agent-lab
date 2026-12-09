@@ -1692,7 +1692,7 @@ const COND3=[['good','좋음'],['normal','평소'],['poor','나쁨']];
 const PAIN3=[['none','없음'],['mild','약간'],['notable','뚜렷']];
 const CHECK4=[['ok','괜찮음'],['same','같음'],['worse','나빠짐'],['better','좋아짐']];
 const OBS=[['focus','집중'],['immersion','몰입'],['reaction','반응'],['stability','안정'],['recovery','회복'],['other','기타']];
-const REMOVE_REASONS=['시간','컨디션','통증','기구 없음','기타'];
+const REMOVE_REASONS=['시간','컨디션','통증','기타']; /* 빼는 이유는 종목·세트 모두 같은 4개 (2026-12-09 이현아님 '둘 다 기타로, 너무 많으면 힘들어') */
 const DIRS=['발전','유지','조절','집중'];
 const NOTE_KINDS={check:'다음에 확인할 것',lifestyle:'생활',diet:'식단',self_train:'개인 운동',personality:'성향',general:'메모'};
 const MOVE_ITEMS=[['stability','자세 안정성'],['learning','동작 습득 속도'],['feedback','피드백 반영'],['holding','반복 시 자세 유지']];
@@ -4264,8 +4264,8 @@ V.settings=()=>{
 
 /* ---------- 창 ---------- */
 const MOD={};
-/* 세트 빼는 이유 (D142 → D159): 종목 빼기와 같은 아래 막대에서 고른다(안 골라도 됨). 세트에는 '기구 없음' 대신 '잘못 넣음' */
-const SET_DEL_REASONS=['잘못 넣음','시간','컨디션','통증','기타'];
+/* 세트 빼는 이유 (D142 → D159 → 12/09): 종목 빼기와 같은 아래 막대, 같은 이유 4개(시간·컨디션·통증·기타). 안 골라도 됨 */
+const SET_DEL_REASONS=REMOVE_REASONS;
 /* 종목 고르기 (사용자 피드백 1차 F42): 맨 위 검색칸(이름과 다른 이름으로 찾음) → '이 회원이 최근 한 종목' 한 줄 → 부위 탭.
    처음엔 바꾸는 종목과 같은 부위만 펼친다. 종목 바꾸기 · + 종목 · 루틴 틀 종목 고르기에 같이 쓴다 */
 const exNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
