@@ -284,108 +284,6 @@ body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!importan
   .lw-card h2,.lw-fl h2{font-size:27px}
   .lw-txt p,.lw-hero p,.lw-cta p{font-size:16px;line-height:25.6px}
 }
-/* 소개 페이지 v3 (2026-12-09, 키컬러 회색, 이현아가 보낸 Woday 다섯 부분 실측대로): Woday 빨간 캐릭터 자리 = 회색 픽셀 케틀벨, 버튼은 검정.
-   케틀벨은 구역마다 한 번씩(시작하기·권유 카드·자주 묻는 질문·아래 줄), 기능 카드에는 넣지 않음. 간격은 Woday 그대로(카드 사이 60, 카드 안 40, 큰 카드 안쪽 60) */
-.lwg{--lw-key:#111;--lw-gray:#868e96;--lw-gsoft:#f1f3f5;--lw-gtxt:#495057}
-.lwg .lw-pill:hover{background:#343a40}.lwg .lw-pill.w:hover{background:rgba(255,255,255,.8)}.lwg .lw-pill.g:hover{background:#e9ecef}.lwg .lw-pill.d:hover{background:rgba(255,255,255,.2)}
-.lwg .lw-char{display:block;image-rendering:pixelated;flex:none}
-.lwg .lw-card .lw-txt>.lw-eye,.lwg .lw-sm>.lw-eye,.lwg .lw-hero>.lw-eye{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:var(--lw-gsoft);color:var(--lw-gtxt);font-size:15px;line-height:20px;letter-spacing:-.01em}
-/* 기능 카드 (Woday 할 일 카드 실측: 폭 1200, 모서리 60, 안쪽 60, 요소 사이 40, 작은 제목 20/600 #666, 제목 60, 설명 20/32, 칩 38, 화면 1000 폭이 카드 아래에서 잘림) */
-.lw-f{position:relative;max-width:var(--lw-w);width:calc(100% - var(--lw-out)*2);margin:0 auto var(--lw-g);box-sizing:border-box;background:#fff;border-radius:var(--lw-r);padding:60px 60px 0;overflow:hidden;display:flex;flex-direction:column;gap:40px}
-.lw-ftxt{display:flex;flex-direction:column;gap:16px;max-width:820px}
-.lw-feye{font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.02em;color:var(--lw-grey)}
-.lw-f h2{font-size:60px;font-weight:700;line-height:1.08;letter-spacing:-.04em;color:#000}
-.lw-f p{font-size:20px;line-height:32px;color:var(--lw-mute);max-width:720px}
-.lw-f .lw-chips{margin-top:8px}
-.lw-f .lw-shot{width:100%;max-width:1000px;align-self:center;margin-top:auto}
-/* 시작하기 (Woday 가격 실측: 카드 없이 검은 바탕 안쪽 100, 흰 60px 제목 → 설명 → 카드 윗변에 걸친 캐릭터(카드 위로 50) → 흰 카드 400, 모서리 30, 안쪽 40 → 카드 밖 작은 회색 안내). 가격은 없으니 넣지 않음 */
-.lw-start{max-width:var(--lw-w);margin:0 auto;padding:100px var(--lw-out);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:40px;text-align:center}
-.lw-shead{display:flex;flex-direction:column;align-items:center;gap:20px}
-.lw-shead h2{font-size:60px;font-weight:700;line-height:1.08;letter-spacing:-.04em;color:#fff}
-.lw-shead p{font-size:20px;line-height:32px;color:rgba(255,255,255,.6);max-width:560px}
-.lw-sw{display:flex;flex-direction:column;align-items:center;width:100%}
-.lw-peek{position:relative;z-index:0;margin-bottom:-28px}
-.lw-sc{position:relative;z-index:1;width:400px;max-width:100%;box-sizing:border-box;background:#fff;border-radius:30px;padding:40px;display:flex;flex-direction:column;gap:20px;text-align:left}
-.lw-sch .lw-brand{color:#000}.lw-sch .lw-brand b{font-size:20px}.lw-sch .kbicon{border-radius:8px}
-.lw-sbig{font-size:48px;font-weight:700;line-height:1.1;letter-spacing:-.04em;color:#000;word-break:keep-all}
-.lw-sbox{background:#f5f5f5;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:3px}
-.lw-sbox b{font-size:15px;color:#000}.lw-sbox span{font-size:13px;color:var(--lw-mute)}
-.lw-sc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.lw-sc li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:21px;color:#212529;word-break:keep-all}
-.lw-sc li svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:var(--lw-gray);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.lw-sc .lw-pill{width:100%}
-.lw-start>small{font-size:13px;line-height:20px;color:rgba(255,255,255,.45);margin-top:-16px}
-/* 마지막 권유 카드 (Woday 실측: 가운데 제목 → 설명 → 버튼 하나 → 큰 캐릭터 위로 앱 화면이 겹쳐 눈만 보임, 카드 아래에서 잘림) */
-.lwg .lw-cta{padding-top:80px}
-.lwg .lw-hstage{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;margin-top:20px}
-.lwg .lw-hch{margin-bottom:-70px;position:relative;z-index:0}
-.lwg .lw-hstage .lw-shot{position:relative;z-index:1}
-/* 아래 줄 (Woday 실측: 아주 큰 캐릭터가 페이지 끝에서 잘려 눈까지만) */
-.lwg .lw-foot{position:relative;overflow:hidden;flex-wrap:wrap;padding-bottom:460px}
-.lw-rise{position:absolute;left:50%;bottom:-150px;transform:translateX(-50%);pointer-events:none}
-@container (max-width:1199px){
-  .lw-f{padding:40px 40px 0}
-  .lw-f h2,.lw-shead h2{font-size:44px}
-  .lw-feye{font-size:18px}
-  .lw-f p,.lw-shead p{font-size:18px;line-height:28.8px}
-  .lw-start{padding:60px var(--lw-out)}
-  .lwg .lw-hch{width:240px;height:240px;margin-bottom:-56px}
-  .lw-rise .lw-char{width:440px;height:440px}.lwg .lw-foot{padding-bottom:360px}.lw-rise{bottom:-120px}
-}
-@container (max-width:809px){
-  .lw-f{padding:30px 24px 0;gap:30px}
-  .lw-f h2,.lw-shead h2{font-size:32px}
-  .lw-feye{font-size:16px}
-  .lw-f p,.lw-shead p{font-size:17px;line-height:27.2px}
-  .lw-sc{padding:28px 24px}.lw-sbig{font-size:36px}
-  .lw-peek{width:120px;height:120px;margin-bottom:-22px}
-  .lwg .lw-hch{width:170px;height:170px;margin-bottom:-40px}
-  .lw-rise .lw-char{width:300px;height:300px}.lwg .lw-foot{padding-bottom:250px}.lw-rise{bottom:-80px}
-}
-/* 소개 페이지 v4 (2026-12-09 16:31 이현아 '맞추자 맞춰서 적용해줘'): 레퍼런스 디자인 분석 표의 차이를 Woday 실측대로 맞춤.
-   작은 제목 = 알약 없이 회색 글자 20/600, 기능 카드 절반에만 케틀벨 277(오른쪽 위), 앱 화면 = 어두운 창 틀 + 왼쪽 맞춤 + 좁은 화면에서 카드 밖으로 넘쳐 잘림,
-   시작하기 위 케틀벨 237(카드 위로 56 겹침), 권유 카드 493(버튼 아래 14, 앱 화면이 아래 28%를 가려 눈은 보이게), 아래 줄 4칸 + 케틀벨 887(위 72%, 눈까지 보임) */
-.lwg .lw-card .lw-txt>.lw-eye,.lwg .lw-sm>.lw-eye,.lwg .lw-hero>.lw-eye{display:block;height:auto;padding:0;border-radius:0;background:none;color:#666;font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.02em;width:auto}
-.lwg .lw-sm>.lw-eye{font-size:16px;line-height:22px}
-.lw-ftop{display:flex;align-items:flex-start;gap:20px}
-.lw-ftop .lw-ftxt{flex:1;min-width:0;max-width:783px}
-.lw-fch{margin-left:auto}
-/* 앱 화면 틀: Woday 그림처럼 어두운 창(위에 회색 점 셋), 테두리·그림자 없음 */
-.lwg .lw-shot{position:relative;background:#1c1d1f;padding:34px 8px 8px;border-radius:16px}
-.lwg .lw-shot::before{content:'';position:absolute;left:16px;top:13px;width:9px;height:9px;border-radius:50%;background:#5c6066;box-shadow:15px 0 0 #5c6066,30px 0 0 #5c6066}
-.lwg .lw-shot img{border-radius:6px}
-.lwg .lw-crop{padding-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-.lwg .lw-crop img{border-bottom-left-radius:0;border-bottom-right-radius:0}
-.lwg .lw-f .lw-shot{width:1000px;max-width:none;align-self:flex-start;margin-top:auto}
-/* 시작하기 */
-.lwg .lw-peek{margin-bottom:-56px}
-/* 권유 카드 */
-.lwg .lw-cta .lw-btns{margin-bottom:-26px}
-.lwg .lw-hch{margin-bottom:-138px}
-/* 아래 줄: 소개 400 + 메뉴 200 × 3 */
-.lwg .lw-foot{padding-bottom:660px}
-.lwg .lw-fbrand{flex:0 0 400px}
-.lwg .lw-fcol{width:200px;flex:none;gap:15px}
-.lw-rise{bottom:-248px}
-@container (max-width:1199px){
-  .lwg .lw-eye{font-size:16px;line-height:22px}
-  .lw-fch{width:213px;height:213px}
-  .lwg .lw-peek{width:180px;height:180px;margin-bottom:-44px}
-  .lwg .lw-hch{width:309px;height:309px;margin-bottom:-86px}
-  .lwg .lw-cta .lw-shot{width:900px;max-width:100%}
-  .lwg .lw-fbrand{flex:1 1 100%}.lwg .lw-fcol{flex:1;width:auto}
-  .lw-rise .lw-char{width:660px;height:660px}.lwg .lw-foot{padding-bottom:500px}.lw-rise{bottom:-185px}
-}
-@container (max-width:809px){
-  .lw-ftop{flex-direction:column-reverse;align-items:center}
-  .lw-fch{width:140px;height:140px;margin:0 auto}
-  .lwg .lw-f .lw-shot{width:367px;padding:26px 6px 0;border-radius:12px}
-  .lwg .lw-shot::before{left:12px;top:10px;width:7px;height:7px;box-shadow:11px 0 0 #5c6066,22px 0 0 #5c6066}
-  .lwg .lw-peek{width:150px;height:150px;margin-bottom:-36px}
-  .lwg .lw-hch{width:220px;height:220px;margin-bottom:-62px}
-  .lwg .lw-fcol{flex:1 1 40%}
-  .lw-rise .lw-char{width:390px;height:390px}.lwg .lw-foot{padding-bottom:300px}.lw-rise{bottom:-109px}
-}
 </style>
 </head>
 <body>
@@ -6202,30 +6100,18 @@ const LW_FAQ=[
   ['기록을 따로 보관할 수 있나요?','설정 → 백업에서 \'내려받기\'를 누르면 회원과 수업 기록 전체가 .json 파일 하나로 저장됩니다. \'불러오기\'로 그 파일을 다시 넣을 수 있습니다.'],
   ['AI 검색은 어떻게 찾나요? 회원 기록이 AI로 가나요?','검색 칸에 \'김서연 지난달 벤치프레스\'처럼 말하듯 적으면 AI가 문장을 회원·기간·종목·부위 같은 찾기 조건으로만 바꿉니다. 회원 이름은 검색할 때마다 \'회원1\' 같은 표시로 바꿔 보내고, 수업 기록과 메모는 보내지 않습니다. 기록을 찾아 보여 주는 일은 기기 안에서 하므로, 저장된 기록만 나오고 없는 기록을 만들지 않습니다.'],
   ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적은 무게·횟수·메모를 수업 기록으로 옮기면, 그 기록이 다음 PT 초안의 근거가 됩니다. 기록에 없는 숫자를 지어내 채우지 않습니다.']];
-/* 소개 페이지 v2 (2026-12-09 이현아: Woday에서 좋았던 다섯 부분을 보며 다시, 키컬러 회색).
-   Woday의 빨간 캐릭터 자리 = 회색 짐노트 케틀벨(앱 아이콘과 같은 픽셀 모양), 검은 버튼은 그대로 검정.
-   첫 카드 = Woday 마지막 권유 카드 모양(가운데 제목·버튼, 큰 캐릭터 위로 실제 화면), 기능 카드 = Woday 기능 카드 모양(왼쪽 위 작은 제목, 칩, 아래로 잘린 화면; 12/09 15:49 이현아: 카드마다 케틀벨은 필요 없음),
-   시작 카드 = Woday 가격 카드 모양(캐릭터가 카드 위로 고개를 내밂, 체크 목록. 가격은 없으니 넣지 않음), 자주 묻는 질문·아래 줄 = Woday 모양(아래 줄에서 큰 캐릭터가 올라옴). */
-const LW_GRAY='#868e96';
-const lwChar=(px,cls='')=>{const m=KB_SVG.match(/<rect x="\d+"[^>]*>/g)||[];
-  const body=m.map(r=>r.replace(/fill="#fff"/,`fill="${LW_GRAY}"`).replace(/fill="#111"/,'fill="#212529"').replace(/fill="#0b7a80"/,'fill="#343a40"')).join('');
-  return `<svg class="lw-char${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="3 3 10 10" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`};
-const lwIcon=px=>kbIcon(px).replace(/#0b7a80/g,LW_GRAY);
 V.landing=()=>{
   const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
   const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
-  /* 기능 카드 = Woday 기능 카드: 한 줄에 한 장, 작은 분류 이름 → 좋아지는 점 한 문장 → 할 수 있는 동작 → 기능 이름 칩 → 그 기능이 보이는 실제 화면(카드 끝에서 잘림). 케틀벨은 넣지 않음(12/09 15:49 이현아) */
-  /* v4 (12/09 16:31 이현아 '맞추자'): Woday처럼 케틀벨은 기능 카드 절반에만(오른쪽 위 277), 앱 화면은 왼쪽 맞춤 + 좁은 화면에서는 카드 오른쪽 밖으로 넘쳐 잘림 */
-  const feat=(id,eye,title,desc,ch,img,alt,kb)=>`<section class="lw-f lw-in${kb?' kb':''}"${id?` id="lw-${id}"`:''}><div class="lw-ftop"><div class="lw-ftxt"><div class="lw-feye">${eye}</div><h2>${title}</h2><p>${desc}</p>${chips(ch)}</div>${kb?lwChar(277,'lw-fch'):''}</div>${shot(img,alt,' lw-crop')}</section>`;
-  const nav=`<nav class="lw-nav"><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="start">시작하기</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></nav>`;
-  const ok=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>`;
-  return `<div class="lw lwg scroll" data-sk="lp">
-  <header class="lw-top"><div class="lw-bar"><div class="lw-brand">${lwIcon(40)}<b>짐노트</b></div>${nav}<span class="sp"></span>
+  const card=(id,eye,title,desc,ch,img,alt,row)=>`<section class="lw-card lw-in${row?' row':''}"${id?` id="lw-${id}"`:''}><div class="lw-txt"><div class="lw-eye">${eye}</div><h2>${title}</h2><p>${desc}</p>${chips(ch)}</div>${shot(img,alt)}</section>`;
+  const nav=`<nav class="lw-nav"><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></nav>`;
+  return `<div class="lw scroll" data-sk="lp">
+  <header class="lw-top"><div class="lw-bar"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div>${nav}<span class="sp"></span>
     <button class="lw-link" data-act="lwAuth" data-v="login">로그인</button><button class="lw-pill w sm" data-act="lwAuth" data-v="signup">시작하기</button>
     <button class="lw-burger" data-act="lwMenu" aria-label="메뉴"><i></i><i></i></button></div>
     <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">시작하기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
   <section class="lw-card lw-hero">
-    <div class="lw-h lw-h0">${lwIcon(80)}</div>
+    <div class="lw-h lw-h0">${kbIcon(80)}</div>
     <div class="lw-eye lw-h lw-h1">PT 트레이너를 위한 AI&nbsp;비서</div>
     <h1 class="lw-h lw-h2">지난 PT를 읽고<br>오늘 운동을 짜 둡니다</h1>
     <p class="lw-h lw-h3">회원 PT를 시작하면 AI 에이전트가 지난 PT 기록으로 오늘 PT 초안을 만듭니다. 무게·횟수·휴식은 ${LW_SRC} 등 국제 학술지에 실린 연구를 근거로 정하고, 트레이너는 그 근거를 확인해 최종 확정합니다.</p>
@@ -6233,37 +6119,28 @@ V.landing=()=>{
     <div class="lw-notes lw-h lw-h5"><span>가입 없이 바로 체험</span><span>기록은 내 계정에만 저장</span><span>아이패드 홈 화면에 추가</span></div>
     ${shot('today','짐노트 일정 화면',' lw-h lw-h6 lw-crop')}
   </section>
-  <section class="lw-band lw-in" id="lw-flow"><div class="lw-bkb">${lwIcon(80)}</div>
+  <section class="lw-band lw-in" id="lw-flow"><div class="lw-bkb">${kbIcon(80)}</div>
     <h3>일정 → 회원 기록부 → 수업 → 마무리,<br>PT 한 번의 모든 단계를 AI 비서가 돕습니다.</h3>
-    <div class="lw-tiles">${[['today','일정'],['members','회원 기록부'],['class','수업'],['done','마무리']].map(([k,t])=>`<div><i>${NAV_IC[k]||LW_IC[k]}</i><span>${t}</span></div>`).join('')}</div></section>
-  ${feat('feat','오늘 PT 초안','숫자마다 근거가 붙습니다','AI 에이전트가 종목마다 지난 기록을 읽고 오늘 할 세트의 무게·횟수를 채웁니다. 칸마다 어떤 기록과 어떤 연구를 근거로 했는지 함께 보여 주므로, 트레이너는 근거만 확인하고 바로 확정합니다. 오랜만에 오는 회원은 따로 알리고, 예상 수업 시간도 계산합니다.',['오늘 PT 초안','근거 보기','논문 기준','오랜만에 온 회원','예상 시간'],'prep','짐노트 수업 준비 화면',1)}
-  ${feat('live','컨디션 반영','오늘 몸 상태에 맞춰<br>남은 세트를 다시 맞춥니다','수업 전에 수면·피로·근육통·통증을 고르면 그날 숫자를 조정합니다. 수업 중에는 앞 세트 결과로 남은 세트를 다시 맞추고, 바뀐 숫자는 색으로 구분해 보여 줍니다.',['컨디션 4가지','남은 세트 다시 맞추기','바뀐 숫자 색 표시',"'그대로' 한 번"],'live','짐노트 수업 시작 화면')}
+    <div class="lw-tiles">${[['today','일정'],['members','회원 기록부'],['class','수업'],['done','마무리']].map(([k,t])=>`<div><i>${NAV_IC[k]||LW_IC[k]}</i><span>${t}</span></div>`).join('')}</div>
+    <small>일정에서 오늘 PT 확인 → 회원 기록부에서 지난 수업과 주의사항 확인 → AI 초안으로 수업 진행 → 마무리 기록이 다음 PT 초안으로</small></section>
+  ${card('feat','오늘 PT 초안','숫자마다<br>근거가 붙습니다','AI 에이전트가 종목마다 지난 기록을 읽고 오늘 할 세트의 무게·횟수를 채웁니다. 칸마다 어떤 기록과 어떤 연구를 근거로 했는지 함께 보여 주므로, 트레이너는 근거만 확인하고 바로 확정합니다. 오랜만에 오는 회원은 따로 알리고, 예상 수업 시간도 계산합니다.',['오늘 PT 초안','근거 보기','논문 기준','예상 시간'],'prep','짐노트 수업 준비 화면',true)}
   <div class="lw-trio">${[['done','기록 앱과 다른 점','기록에서 끝나지 않고<br>다음 수업을 준비합니다','트레이너용 앱 대부분은 일지·일정·횟수 관리에서 끝납니다. 짐노트는 쌓인 기록으로 다음 수업의 무게·횟수까지 준비합니다.',['기록 → 오늘 초안']],
     ['class','개인 운동 앱과 다른 점','회원 혼자가 아니라<br>트레이너가 씁니다','무게·횟수 추천은 지금까지 회원 혼자 쓰는 운동 앱에 있었습니다. 짐노트는 1:1 대면 수업에서 트레이너가 추천과 근거를 함께 봅니다.',['1:1 대면 수업','트레이너 확정']],
     ['lock','근거를 보여 줍니다','계산식과 연구를<br>숨기지 않습니다','추천 숫자마다 계산식과 근거 연구를 보여 줍니다. 회복 %나 준비도 점수 하나로 회원의 몸 상태를 판단하지 않습니다.',['계산식 공개','연구 출처']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
-  ${feat('member','회원 기록부','회원 한 명의 PT를<br>한 장에 정리합니다','첫 수업일, 총 수업 횟수, 회차, 마지막 수업이 며칠 전인지가 맨 위에 정리됩니다. 지난 수업은 종목마다 지난번 세트, 그 전과 비교, 다음 PT 계획을 표로 보여 줍니다.',['회차·마지막 수업','특이사항·확인할 것','그 전과 비교','다음 PT 계획'],'member','짐노트 회원 기록부 화면')}
-  ${feat('search','AI 기록 검색','말하듯 물으면<br>지난 기록을 찾아 줍니다','\'9/15랑 9/22 비교\', \'지난번 하체\'처럼 적으면 AI가 회원·기간·종목·부위를 알아듣고, 저장된 기록 가운데 맞는 것만 보여 줍니다. 같은 종목을 다른 이름으로 적은 기록도 함께 찾고, 두 날짜는 나란히 놓아 봅니다. 회원 이름과 기록은 AI에 보내지 않습니다.',['문장으로 찾기','알아들은 조건','다른 이름도 함께','두 날짜 나란히'],'search','짐노트 검색 화면',1)}
-  ${feat('summary','마무리','끝난 수업이<br>다음 PT 초안이 됩니다','수업이 끝나면 종목마다 계획·실제·메모가 한 표로 남고, 지난번과 비교한 오름·내림·같음이 정리됩니다. 이 기록이 그대로 다음 PT 초안의 근거가 됩니다.',['계획과 실제','지난번과 비교','회원에게 보여 주기','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
-  <section class="lw-start" id="lw-start"><div class="lw-shead lw-in"><h2>가입 없이<br>바로 써 봅니다.</h2><p>'먼저 둘러보기'로 시작하고, 계정을 만들면 그동안 넣은 회원과 수업이 그대로 옮겨집니다.</p></div>
-    <div class="lw-sw lw-in">${lwChar(237,'lw-peek')}<div class="lw-sc">
-    <div class="lw-sch"><span class="lw-brand d">${lwIcon(28)}<b>짐노트 웹앱</b></span></div>
-    <div class="lw-sbig">먼저 둘러보기</div>
-    <div class="lw-sbox"><b>지금 버전 ${APP_VER}</b><span>아이패드 9세대 화면(1080 × 810) 기준</span></div>
-    <ul>${['가입 없이 바로 시작','계정을 만들면 기록이 그대로 옮겨짐','기록은 로그인한 트레이너 본인만 봄','같은 이메일로 다른 기기에서 이어서','아이패드 홈 화면에 추가하면 앱처럼 열림','백업 파일(.json) 내려받기·불러오기'].map(t=>`<li>${ok}${t}</li>`).join('')}</ul>
-    <button class="lw-pill" data-act="tryGuest">먼저 둘러보기</button></div></div>
-    <small>회원 기록은 로그인한 트레이너 본인만 볼 수 있습니다. 짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></section>
-  <section class="lw-card lw-cta lw-in"><h2>다음 PT 준비는<br>AI 비서에게 맡기세요.</h2><p>지난 PT 기록을 읽고 오늘 운동을 짜 두는 PT 트레이너 전용 AI 비서입니다.</p>
-    <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button></div>
-    <div class="lw-hstage">${lwChar(493,'lw-hch')}${shot('member','짐노트 회원 기록부 화면',' lw-crop')}</div></section>
+  ${card('','컨디션 반영','오늘 컨디션과 앞 세트로<br>남은 세트를 다시 맞춥니다','수업 전에 수면·피로·근육통·통증을 고르면 AI 비서가 그날 숫자를 조정합니다. 수업 중에는 앞 세트 결과를 보고 남은 세트를 다시 맞추고, 바뀐 숫자는 색으로 구분해 보여 줍니다.',['컨디션 4가지','남은 세트 다시 맞추기','바뀐 숫자 색 표시',"'그대로' 한 번"],'live','짐노트 수업 시작 화면')}
+  ${card('','회원 기록부','회원 한 명의 PT를<br>한 장에 정리합니다','첫 수업일, 총 수업 횟수, 회차, 마지막 수업이 며칠 전인지가 맨 위에 정리됩니다. 지난 수업은 종목마다 지난번 세트, 그 전과 비교, 다음 PT 계획을 표로 보여 줍니다.',['회차·마지막 수업','특이사항·확인할 것','그 전과 비교','다음 PT 계획'],'member','짐노트 회원 기록부 화면',true)}
+  ${card('search','AI 기록 검색','말하듯 물으면<br>지난 기록을 찾아 줍니다','\'김서연 지난달 벤치프레스\', \'9/15랑 9/22 비교\', \'지난번 하체\'처럼 적으면 AI가 회원·기간·종목·부위를 알아듣고, 저장된 기록 가운데 맞는 것만 보여 줍니다. 플랫 벤치 프레스처럼 같은 종목을 다른 이름으로 적은 기록도 함께 찾고, 두 날짜는 나란히 놓아 봅니다. 회원 이름과 기록은 AI에 보내지 않습니다.',['문장으로 찾기','알아들은 조건','다른 이름도 함께','두 날짜 나란히'],'search','짐노트 검색 화면')}
+  ${card('','마무리','끝난 수업이<br>다음 PT 초안이 됩니다','수업이 끝나면 종목마다 계획·실제·메모가 한 표로 남고, 지난번과 비교한 오름·내림·같음이 정리됩니다. 이 기록이 그대로 다음 PT 초안의 근거가 됩니다.',['계획과 실제','수첩 원문','지난번과 비교','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
+  <section class="lw-card lw-cta lw-in"><h2>다음 PT 준비는<br>AI 비서에게 맡기세요.</h2><p>가입 없이 '먼저 둘러보기'로 바로 써 볼 수 있습니다. 그동안 넣은 기록은 계정을 만들면 그대로 옮겨집니다.</p>
+    <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g" data-act="tryGuest">먼저 둘러보기</button></div>
+    <div class="lw-ctakb">${kbIcon(180)}</div>${shot('today','짐노트 일정 화면',' lw-crop')}</section>
   <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 질문 ${LW_FAQ.length}가지를 모았습니다.</p>
-    <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${lwChar(110)}</div></div>
+    <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${kbIcon(120)}</div></div>
     <div class="lw-fr">${LW_FAQ.map(([q,a])=>`<div class="lw-q lw-in"><button class="lw-qb" data-act="lwFaq" aria-expanded="false"><i></i>${q}</button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
-  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${lwIcon(40)}<b>짐노트</b></div><b>지난 PT를 읽고 오늘 운동을 짜 두는 AI 비서.</b><span>PT 트레이너를 위한 회원 기록 웹앱</span>
+  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${kbIcon(40)}<b>짐노트</b></div><b>지난 PT를 읽고 오늘 운동을 짜 두는 AI 비서.</b><span>PT 트레이너를 위한 AI 비서</span>
     <button class="lw-pill w sm" data-act="goAuth" data-v="signup">시작하기</button><small>짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></div>
-    <div class="lw-fcol"><b>기능</b><button data-act="lwGo" data-v="feat">오늘 PT 초안</button><button data-act="lwGo" data-v="live">컨디션 반영</button><button data-act="lwGo" data-v="member">회원 기록부</button><button data-act="lwGo" data-v="search">AI 기록 검색</button><button data-act="lwGo" data-v="summary">마무리</button></div>
-    <div class="lw-fcol"><b>메뉴</b><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="start">시작하기</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div>
-    <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">시작하기</button><button data-act="tryGuest">먼저 둘러보기</button></div>
-    <div class="lw-rise">${lwChar(887)}</div></footer>
+    <div class="lw-fcol"><b>메뉴</b><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="flow">수업 흐름</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div>
+    <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">시작하기</button><button data-act="tryGuest">먼저 둘러보기</button></div></footer>
   </div>`;
 };
 ACT.lwGo=d=>{const t=document.getElementById('lw-'+d.v);if(t){t.scrollIntoView({block:'start'});const tp=document.querySelector('.lw-top');if(tp)tp.classList.remove('open')}};
