@@ -18,7 +18,7 @@
 .st-ic.bad{color:var(--bad)}
 .st-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .st-row.on .st-ic{color:var(--accent)}
-.st-av{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#85eff4,#0b7a80);color:#fff;font-weight:700;font-size:18px}
+.st-av{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:18px}
 .st-av.big{width:72px;height:72px;font-size:30px}
 .st-prof{padding:12px}
 .st-pane{min-width:0}
@@ -87,3 +87,38 @@
 /* 프로필 동그라미: 기록부도 회색 (파랑은 누르는 것에만) */
 #device.chart:not(.apple) .st-av{background:linear-gradient(180deg,#a5abb6,#858a94);font-weight:600}
 #device.chart.dark:not(.apple) .st-av{background:linear-gradient(180deg,#7a8496,#535d70)}
+/* ---- 설정 새 모양 (D165 시안, 2026-12-08 이현아 '위젯 설정' 화면 그대로): 큰 둥근 흰 카드, 테두리 없음,
+   카드 밖 회색 소제목, 줄 사이 가는 선, 알약 나눔 버튼, 동그란 색 고르기. 두 디자인 모두 같게 ---- */
+#device#device .r-settings,#device#device .st-split{--stR:24px}
+#device#device .st-split{gap:24px}
+#device#device .st-list,#device#device .st-group{border:0;border-radius:var(--stR);box-shadow:none;background:var(--panel)}
+#device#device .st-list{padding:6px 0}
+#device#device .st-row{padding:13px 20px}
+#device#device .st-row+.st-row{box-shadow:inset 20px 1px 0 var(--panel),inset 0 1px 0 var(--line)}
+#device#device .st-row.on{background:var(--accent-soft)}
+#device#device .st-title{font-size:24px;font-weight:700;color:var(--ink);margin:4px 4px 8px}
+#device#device .st-gh{font-size:15px;font-weight:500;color:#868e96;letter-spacing:0;margin:26px 8px 12px}
+#device#device .st-group{padding:0 24px}
+#device#device .st-group+.st-group{margin-top:0}
+#device#device .st-item{padding:20px 0;gap:16px}
+#device#device .st-item+.st-item{box-shadow:inset 0 1px 0 var(--line)}
+#device#device .st-item .st-tx b{font-size:16px;font-weight:600}
+#device#device .st-item .st-tx>span{font-size:13px;color:#868e96;margin-top:4px}
+#device#device .st-gf{display:none}
+#device#device .st-pad{padding:16px 0}
+/* 알약 나눔 버튼 */
+#device#device .st-seg{background:#eceef1;border-radius:999px;padding:4px;gap:0;box-shadow:inset 0 0 0 1px #e4e6ea}
+#device#device .st-seg button{border-radius:999px;padding:10px 22px;font-size:15px;font-weight:500;color:var(--ink);min-width:88px}
+#device#device .st-seg button.on{background:var(--panel);box-shadow:0 0 0 1px #e1e3e7,0 1px 3px rgba(0,0,0,.06);font-weight:600}
+#device#device .st-full{padding:18px 0}
+#device#device .st-full .st-seg{display:flex;width:100%}
+#device#device .st-full .st-seg button{flex:1;padding:14px 0;font-size:16px}
+/* 색 고르기: 연한 바탕 동그라미 안에 색 점, 고른 것은 색 테두리 */
+.ac-dots{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.ac-dot{position:relative;width:46px;height:46px;border-radius:50%;border:0;padding:0;background:var(--cs);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);display:grid;place-items:center;cursor:pointer;transition:transform 120ms ease-out}
+.ac-dot:active{transform:scale(.94)}
+.ac-dot i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.ac-dot.on{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--c)}
+#device#device.dark .st-seg{background:#2a2f37;box-shadow:none}
+#device#device.dark .st-seg button.on{background:#3a404a;box-shadow:none}
+#device#device.dark .ac-dot{background:color-mix(in srgb,var(--c) 22%,#000)}
