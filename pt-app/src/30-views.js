@@ -56,7 +56,7 @@ const fwr=(w,r,exId)=>`${w!=null&&w!==''?fw(w,exId):'?'+(EX(exId).unit||'')} × 
 /* 무게가 아직 없는 세트: 물음표는 흐리게, 칸은 점선으로 '아직 안 정함' (F40) */
 const noW=st=>st.pw==null||st.pw==='';
 function chipTxt(st,exId){if(!noW(st))return esc(fwr(st.pw,st.pr,exId));return `<i class="qw">?</i>${esc(EX(exId).unit||'')} × ${esc(st.pr??'—')}`}
-function setNo(x,i){const st=x.sets[i];if(st.kind==='warmup')return '워밍업';let n=0;for(let j=0;j<=i;j++)if(x.sets[j].kind!=='warmup')n++;return String(n)}
+function setNo(x,i){const st=x.sets[i];if(st.kind==='warmup')return '워밍업';if(st.kind==='test')return '시험';let n=0;for(let j=0;j<=i;j++)if(x.sets[j].kind!=='warmup'&&x.sets[j].kind!=='test')n++;return String(n)}
 const lastSession=m=>completed(m.id).slice(-1)[0];
 /* 접는 카드: 제목 줄을 누르면 펼친다. n은 제목 옆 개수 */
 function foldCard(key,title,n,body){const o=UI.open[key];return `<div class="card fold"><button class="foldhead" data-act="toggle" data-t="${key}"><h2>${title}${n!=null?` <span class="cnt">${n}</span>`:''}</h2><span class="faint">${o?'접기 ▴':'펼치기 ▾'}</span></button>${o?body:''}</div>`}
@@ -319,6 +319,11 @@ V.member=r=>{
 };
 
 /* ---------- 회원 정보 ---------- */
+/* D175 운동 시작 상태: 어떤 기준(기관 지침 참고 범위)을 보여 줄지만 정한다. 나이·키·체중이나 이 항목으로 kg을 계산하지 않는다 */
+function startCard(m){const st=m.start||{};
+  return `<div class="card"><h2>운동 시작 상태</h2><div class="row" style="margin-bottom:8px"><span style="width:80px">운동 경험</span>${chips(START_EXP,st.exp,'mStartExp',{mid:m.id})}</div>
+   <div class="row" style="margin-bottom:8px"><span style="width:80px">쉰 이유</span>${bIn('mStartWhy',st.why,{mid:m.id},{grow:1})}</div>
+   <div class="row"><span style="width:80px">기능 확인</span>${FUNC_CHECKS.map(([k,l])=>`<button class="chip${st[k]?' on':''}" data-act="mStartChk" data-mid="${m.id}" data-item="${k}">${l}</button>`).join('')}</div></div>`}
 V.memberEdit=r=>{
   const m=M(r.mid); const mv=m.move||{};
   const goals=m.goals.map(g=>`<div class="li"><div style="flex:1">${esc(g.text)} <span class="tiny muted">${g.start?md(g.start)+'부터':''}${g.end?' · '+md(g.end)+' 끝냄':''}</span></div>${g.end?'':btn('끝냄','endGoal',{mid:m.id,id:g.id},'small ghost')}</div>`).join('')||'';
@@ -334,6 +339,7 @@ V.memberEdit=r=>{
      <div class="card"><h2>몸 쓰는 감각 5항목</h2><div class="tiny muted" style="margin-bottom:6px">1 못 함·통증 · 3 보상 동작 있음 · 5 깔끔. 2·4는 그 사이.</div>
        ${MOVE_ITEMS.map(([k,l])=>`<div class="row" style="margin-bottom:6px"><span style="width:120px">${l}</span>${chips([[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],mv[k],'move',{mid:m.id,item:k})}</div>`).join('')}
        <div class="row"><span style="width:120px">힘 쓰는 부위</span>${bIn('mForce',mv.force,{mid:m.id},{grow:1,ph:'예: 하체는 앞쪽 허벅지로 먼저 씀'})}</div></div>
+     ${startCard(m)}
      ${notesCard(m,['lifestyle','diet','self_train','personality','general'],'생활·식단·개인 운동 메모')}</div></div></div>`+
    actBar('',btn('루틴 틀 ›','go',{to:'templates',mid:m.id},'primary'));
 };
@@ -381,6 +387,9 @@ function setChip(s,x,i){
   return `<button class="setchip${isEdit(x,i)?' sel':''}${a?' '+a:''}${noW(st)?' nowt':''}" data-act="${a&&s.status!=='planned'?'adj':'edit'}" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}"${noW(st)?' title="무게는 아직 안 정함"':''}>${k}${chipTxt(st,x.exId)}</button>`;
 }
 function roChip(s,x,i){const st=x.sets[i];const a=adjCls(st);return `<button class="setchip ro${a?' '+a:''}${noW(st)?' nowt':''}"${a?` data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" style="cursor:pointer"`:''}>${st.kind==='working'?'':`<span class="k">${KINDS[st.kind]}</span>`}${chipTxt(st,x.exId)}</button>`}
+/* D175 시작 상태 한 줄 (회원 정보에서 고른 것). kg 계산에는 쓰지 않는다 */
+function startLine(m){const st=m.start||{};const bits=[st.exp?lab(START_EXP,st.exp):'',...FUNC_CHECKS.filter(([k])=>st[k]).map(([,l])=>l)].filter(Boolean);
+  return bits.length||st.why?`<div class="small" style="margin-top:4px"><span class="tag">시작 상태</span> ${esc(bits.join(' · '))}${st.why?` <span class="tiny muted">쉰 이유: ${esc(st.why)}</span>`:''}</div>`:''}
 function prepStrip(s,m){
   const prev=prevDone(m,s.date); const last=prev[0]; const lastCond=prev.find(p=>p.cond); const lastSameS=prev.find(p=>p.templateId===s.templateId);
   const gap=last?daysBetween(last.date,s.date):null; const gapSame=lastSameS?daysBetween(lastSameS.date,s.date):null;
@@ -395,13 +404,14 @@ function prepStrip(s,m){
   const c=`<div class="card"><h2>지난 수업</h2>${last?`<div class="small"><b>${gap}일 전</b> ${mdw(last.date)} ${esc(splitName(last))}${lastSameS&&lastSameS.id!==last.id?` · 지난 ${esc(splitName(s))} <b>${gapSame}일 전</b>`:''}</div>
     ${skipped.map(p=>`<div class="tiny muted">${md(p.date)} ${esc(splitName(p))} 칸은 계획만 있어 건너뜀</div>`).join('')}
     <div class="tiny muted">${lastCond?`${md(lastCond.date)} 컨디션: ${condLine(lastCond.cond)}`:''}</div>
+    ${startLine(m)}
     ${[...new Set([...prev.slice(0,2),lastSameS].filter(Boolean))].filter(p=>p.memo).map(p=>`<div class="tiny">${md(p.date)} ${esc(splitName(p))} 메모: ${esc(p.memo)}</div>`).join('')}
-    ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:'<div class="small">첫 수업이에요.</div>'}</div>`;
+    ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:`<div class="small">첫 수업이에요.</div>${startLine(m)}`}</div>`;
   return `<div class="strip">${a}${b}${c}</div>`; /* 오래 쉰 날 띠는 접어도 보이도록 briefHTML 쪽에 한 번만 둔다 */
 }
 /* v4 (2026-11-05, D78), 2026-11-30 이름 '수업 준비'로 맞춤(F48). 종목마다 지난번 → 판단(올림·유지·내림) → 오늘 무게·횟수 → 근거 한 줄. 맨 위 '수업 전에 볼 것'은 펼쳐 두고 접을 수 있다(F26) */
-function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}
-function actTop(x){const t=topSet(x);const n=x.sets.filter(st=>st.kind!=='warmup'&&(st.aw!=null||st.ar!=null)).length;return t?{...t,n}:null}
+function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup'||st.kind==='test')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}
+function actTop(x){const t=topSet(x);const n=x.sets.filter(st=>st.kind!=='warmup'&&st.kind!=='test'&&(st.aw!=null||st.ar!=null)).length;return t?{...t,n}:null}
 function judge(x,sm){
   const p=planTop(x); if(p.w==null) return ['무게 찾기','j-find'];
   const l=sm&&actTop(sm.x); if(!l) return ['처음','j-new'];
@@ -428,7 +438,7 @@ function briefLine(s,m){
   const nC=openCautions(m).length, nK=checks(m).filter(n=>n.due!==s.id).length, nM=todayMemos(m,s).length;
   const open=!UI.open['briefc-'+s.id]; /* F26 (2026-11-30): 처음부터 펼쳐 두고, 접을 수 있게 */
   const bits=[gap!=null?`지난 수업 <b>${gap}일 전</b>`:'첫 수업',`주의사항 <b>${nC}</b>`,`확인할 것 <b>${nK}</b>`,nM?`오늘 메모 <b>${nM}</b>`:'',s.goal?`오늘 목표 <b>${esc(s.goal)}</b>`:''].filter(Boolean).join(' · ');
-  return `<div class="brief"><span class="small">${bits}</span><span class="sp"></span><button class="btn ghost small" data-act="toggle" data-t="briefc-${s.id}">${open?'접기 ▴':'펼치기 ▾'}</button></div>${gap!=null&&gap>=14?`<div class="banner" style="margin-bottom:8px">${gap}일 만이에요. 무게를 낮출지는 트레이너가 정해요.</div>`:''}${open?prepStrip(s,m):''}`;
+  return `<div class="brief"><span class="small">${bits}</span><span class="sp"></span><button class="btn ghost small" data-act="toggle" data-t="briefc-${s.id}">${open?'접기 ▴':'펼치기 ▾'}</button></div>${gap!=null&&gap>=14?`<div class="banner row" style="margin-bottom:8px"><span>${gap}일 만의 수업 · 쉰 이유와 지금 증상 확인</span><span class="sp"></span>${WEBAPP&&s.status==='planned'&&liveEx(s).some(x=>x.status==='planned'&&!x.sets.some(st=>st.kind==='test'))?btn('시험 세트 넣기','addTests',{sid:s.id},'small'):''}</div>`:''}${open?prepStrip(s,m):''}`;
 }
 V.prep=r=>{
   const s=SES(r.sid), m=M(s.memberId); const ro=s.status!=='planned'; let n=0;

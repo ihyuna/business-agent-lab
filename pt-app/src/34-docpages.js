@@ -72,7 +72,7 @@ function detailDoc(s,m,rows,nt,parts){
 /* 수업 기록지 운동 표 (D163, 2026-12-08 11:01 '글씨가 애매하게 잘리거나 세트 등이 ","로 이루어져서 잘 안 보여 … 메모가 있으면 따로 메모 칸, 없으면 메모 칸은 없는 걸로'):
    세트마다 한 줄(세트 · 계획 · 실제). 종목 이름 칸은 그 종목 세트 줄을 묶는다. 세팅·메모·수첩 원문이 있는 종목이 하나라도 있을 때만 메모 칸 */
 function exSetTable(s){
-  const memoOf=x=>[x.setting?'세팅 '+esc(x.setting):'',x.note?esc(x.note):'',x.raw?`<span class="dimline">수첩: ${esc(x.raw)}</span>`:''].filter(Boolean).join('<br>');
+  const memoOf=x=>[x.setting?'세팅 '+esc(x.setting):'',x.note?esc(x.note):'',sugDiff(x),x.raw?`<span class="dimline">수첩: ${esc(x.raw)}</span>`:''].filter(Boolean).join('<br>');
   const hasMemo=s.exercises.some(x=>memoOf(x));
   const cell=(w,r,exId)=>w==null&&r==null?'<span class="muted">−</span>':esc([w!=null?fw(w,exId):'',r!=null?r+(w==null&&isNum(r)?'회':''):''].filter(Boolean).join(' × ').replace(/^(\d+)$/,'$1회'));
   const shown=s.exercises.filter(x=>!foldedIn(s,x));
@@ -100,7 +100,7 @@ const offRow=(s,x,i,span)=>`<tr class="es-r es-first es-off"><td class="num">${i
    수업 기록지 운동 표와 같은 양식(# · 종목 · 세트 한 줄씩). 오늘 세트를 지난번 같은 루틴의 같은 종류 · 같은 순서 세트와 견준다.
    변동 = 기호만(▲/▼ 숫자, 같거나 지난번이 없으면 −). 뺀 · 바꾼 종목은 —. o.off=false면 뺀 · 바꾼 종목 줄을 넣지 않는다(회원 화면) */
 const setCell=(w,r,exId)=>w==null&&(r==null||r==='')?'<span class="muted">−</span>':esc([w!=null?fw(w,exId):'',r!=null&&r!==''?r+(w==null&&isNum(r)?'회':''):''].filter(Boolean).join(' × ').replace(/^(\d+)$/,'$1회'));
-const setLab=(x,sets,j)=>{const st=sets[j];if(st.kind!=='working')return esc(KINDS[st.kind]||'');let k=0;for(let i=0;i<=j;i++)if(sets[i].kind==='working')k++;return k+'세트'};
+const setLab=(x,sets,j)=>{const st=sets[j];if(st.kind!=='working')return esc(st.kind==='test'?'시험 세트':KINDS[st.kind]||'');let k=0;for(let i=0;i<=j;i++)if(sets[i].kind==='working')k++;return k+'세트'};
 function setCmpTable(m,s,o){o=o||{};
   const did=st=>st.done||st.aw!=null||(st.ar!=null&&st.ar!=='');
   const ex=s.exercises.filter(x=>x.status==='done'?x.sets.some(did):o.off&&(x.status==='removed'||x.status==='swapped')&&!foldedIn(s,x));
@@ -114,4 +114,9 @@ function setCmpTable(m,s,o){o=o||{};
       const A={w:st.aw,r:isNum(st.ar)?st.ar:firstNum(st.ar)},B=b&&{w:b.aw,r:isNum(b.ar)?b.ar:firstNum(b.ar)};
       return `<tr class="es-r${j?'':' es-first'}">${j?'':nm}<td class="c small muted">${setLab(x,sets,j)}</td><td class="num"><div class="sd-cell"><b>${setCell(st.aw,st.ar,x.exId)}</b>${(d=>/[▲▼]/.test(d)?`<span>${d}</span>`:'')(B?symDelta(A,B,x.exId):'')}</div></td><td class="num">${b?setCell(b.aw,b.ar,x.exId):'<span class="muted">−</span>'}</td></tr>`}).join('')}).join('');
   return `<table class="f-prog es-tb"><tr><th style="width:30px">#</th><th style="width:190px">종목</th><th style="width:64px">세트</th><th>오늘</th><th>지난번${one?` (${md(ds[0])})`:''}</th></tr>${rows}</table>`}
-const setNoOf=(x,j)=>{let k=0;for(let i=0;i<=j;i++)if(x.sets[i].kind!=='warmup')k++;return k+'세트'};
+const setNoOf=(x,j)=>{let k=0;for(let i=0;i<=j;i++)if(x.sets[i].kind!=='warmup'&&x.sets[i].kind!=='test')k++;return k+'세트'};
+
+/* D175: 앱이 처음 낸 제안과 트레이너가 확정한 계획이 다르면 기록지 메모에 한 줄 (최초 추천값 · 고친 계획 · 실제가 모두 남는다) */
+function sugDiff(x){if(!x.sug||!x.edited)return '';const top=a=>{let b=null;for(const [k,w,r] of a){if(k==='warmup'||k==='test'||!isNum(w))continue;if(!b||w>b[0])b=[w,r]}return b};
+  const a=top(x.sug), b=top(x.sets.map(st=>[st.kind,st.pw,st.pr]));if(!a||!b||(a[0]===b[0]&&String(a[1])===String(b[1])))return '';
+  return `<span class="dimline">앱 제안 ${esc(fwr(a[0],a[1],x.exId))} → 트레이너 계획 ${esc(fwr(b[0],b[1],x.exId))}</span>`}

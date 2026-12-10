@@ -1,4 +1,9 @@
 /* ---------- 수업: 맨 위 '시작' 한 장 (v3) ---------- */
+/* D175: 지난 수업 뒤 (다음 날 일상 불편, 위험 신호). 앱은 숫자를 바꾸지 않는다(유지·감량·증량은 트레이너). 위험 신호는 CDC 안내대로 운동 중단 + 바로 진료 */
+function afterCard(s){const f=s.cond.flags||[];
+  return `<div class="card"><h2>지난 수업 뒤</h2><div class="row" style="margin-bottom:8px"><span style="width:110px">다음 날 일상 불편</span>${chips(AFTER3,s.cond.after,'condAfter',{sid:s.id})}</div>
+   <div class="row"><span style="width:110px">위험 신호</span>${RED_FLAGS.map(([k,l])=>`<button class="chip${f.includes(k)?' on bad':''}" data-act="redFlag" data-sid="${s.id}" data-v="${k}">${l}</button>`).join('')}</div>
+   ${f.length?`<div class="banner bad-banner" style="margin-top:8px">운동 중단 · 바로 진료 안내</div>`:''}</div>`}
 function startSheet(s,m){
   if(!s.cond) s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};
   const last=prevDone(m,s.date).find(p=>p.cond);
@@ -11,6 +16,7 @@ function startSheet(s,m){
   return topBar(esc(m.code)+' 수업 시작',`${mdw(s.date)} ${esc(s.time||'')} · ${esc(splitName(s))}`)+
    `<div class="scroll" data-sk="main"><div class="grid2"><div class="col">
      <div class="card"><h2>컨디션</h2>${cond}${pain}</div>
+     ${prevDone(m,s.date).length?afterCard(s):''}
      <div class="card"><h2>주의사항 확인</h2>${cs||''}${cs?btn('모두 지난번과 같음','checkSame',{sid:s.id},'small'):''}</div>
      ${memo.length?`<div class="card"><h2>오늘 메모</h2>${memo.map(n=>`<div class="small">${esc(n.text)}</div>`).join('')}</div>`:''}</div>
     <div class="col"><div class="card"><h2>오늘 목표</h2>${bIn('sGoal',s.goal,{sid:s.id},{full:1,ph:'예: 핵스쿼트 60kg 도전'})}</div>
@@ -64,7 +70,7 @@ V.live=r=>{
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
         <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
         <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div></div></div>
-        ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
+        ${i===ri||st.kind==='test'?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수${st.kind==='test'?'':' (선택)'}</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
     main=`<div class="card excard"><div class="row"><b style="font-size:21px">${esc(e.name)}</b><span class="tag">${x.role}</span>${x.structure!=='스트레이트'?`<span class="tag">${x.structure}</span>`:''}${basisTag(s,x)}${drop?`<span class="tag bad">뺄 수 있음</span>`:''}
@@ -72,6 +78,7 @@ V.live=r=>{
       <div class="row small" style="margin:6px 0 2px">${ls?`<span class="muted">지난번</span><span>${md(ls.s.date)} <b>${esc(fsets(ls.x.sets,x.exId,'a'))}</b></span>`:''}${x.setting?`<span class="muted" style="margin-left:8px">세팅</span><span>${esc(x.setting)}</span>`:''}</div>
       ${memo&&memo.memo?`<div class="note-box" style="margin:4px 0">종목 메모 (${memo.date?md(memo.date):''}): ${esc(memo.memo)}</div>`:''}
       <div class="sets"><div class="dd-list sr-list" data-sid="${s.id}">${rows||''}</div></div>
+      ${x.testInfo?`<div class="note-box test-info" style="margin-top:6px">${x.testInfo.map(l=>esc(l)).join('<br>')}</div>`:''}
       <div class="splitbar">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid})}${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid})}</div>
       ${UI.open['exx-'+x.uid]?`<div class="row small" style="margin-top:6px"><span class="muted">세팅</span>${bIn('exSetting',x.setting,{sid:s.id,uid:x.uid},{w:190,ph:'예: 발판:1, 밴드o'})}${bIn('exNote',x.note,{sid:s.id,uid:x.uid},{grow:1,ph:'종목 메모 (다음 수업 준비에 다시 떠요)'})}</div>`:''}
       ${x.sets.some(st=>adjCls(st))?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`;
@@ -133,7 +140,7 @@ function setMenuHTML(s,x,i){const st=x.sets[i];const d=attrs({sid:s.id,uid:x.uid
     <div class="sm-grp">${later?`<button role="menuitem" data-act="below"${d}>${smIc('below')}<span>아래 세트도 같은 숫자로</span></button>`:''}
     <button role="menuitem" data-act="modal" data-type="kind"${d}>${smIc('kind')}<span>세트 종류</span><span class="sm-v">${KINDS[st.kind]}<i>›</i></span></button>
     <button role="menuitemcheckbox" aria-checked="${st.pain?'true':'false'}" class="${st.pain?'on':''}" data-act="pain"${d}>${smIc('pain')}<span>통증</span><span class="sm-sw" aria-hidden="true"></span></button></div></div>`}
-const setLabel=(x,i)=>setNo(x,i)==='워밍업'?'워밍업 세트':setNo(x,i)+'세트';
+const setLabel=(x,i)=>/^\d/.test(setNo(x,i))?setNo(x,i)+'세트':setNo(x,i)+' 세트';
 
 const SW={on:false,t0:0,acc:0,lapAcc:0,laps:[],fold:false};
 const swNow=()=>SW.acc+(SW.on?Date.now()-SW.t0:0);
@@ -527,8 +534,9 @@ MOD.swap=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);const to=UI
    
    <div class="row" style="justify-content:flex-end;margin-top:8px">${btn('닫기','closeModal')}${btn('루틴 틀에도 바꾸기','doSwap',{v:'template'},'',!to||to===x.exId)}${btn('오늘만 바꾸기','doSwap',{v:'today'},'primary',!to||to===x.exId)}</div>`};
 MOD.adj=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid),st=x.sets[+o.i];const A=st.adj||{lines:[]};const by=A.by;
-  const title=by==='cond'?'컨디션 때문에 바뀐 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
-  return `<h3>${esc(EX(x.exId).name)} ${setNo(x,+o.i)}${setNo(x,+o.i)==='워밍업'?'':'세트'} · ${title}</h3>
+  const fromTest=by==='live'&&x.sets[A.src]&&x.sets[A.src].kind==='test';
+  const title=by==='cond'?'컨디션 때문에 바뀐 숫자':fromTest?'시험 세트 결과로 채운 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
+  return `<h3>${esc(EX(x.exId).name)} ${esc(setLabel(x,+o.i))} · ${title}</h3>
    ${A.from?`<div class="row" style="margin-bottom:8px"><span class="setchip ro">원래 ${esc(fwr(A.from.w,A.from.r,x.exId))}</span><span>→</span><span class="setchip ro ${by==='cond'||by==='live'?'a-'+by:''}">지금 ${esc(fwr(st.pw,st.pr,x.exId))}</span></div>`:''}
    <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
    ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>`:''}
