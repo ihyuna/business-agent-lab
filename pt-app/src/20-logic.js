@@ -50,7 +50,7 @@ function parseSets(spec){
 
 function buildSeed(){
   const st={v:3,today:'2026-10-07',exercises:clone(EXERCISES),members:[],sessions:[],settings:{restTimer:false,basis:'same',roles:clone(ROLE_DEFAULTS)}};
-  fillAlias(st.exercises); S=st;
+  fillAlias(st.exercises); fillDict(st.exercises); S=st;
   for(const sm of SEED_MEMBERS){
     const m={id:sm.id,code:sm.code,goals:clone(sm.goals).map(g=>({id:uid('g'),...g})),cautions:[],
       notes:sm.notes.map(n=>({id:uid('n'),kind:n.kind,text:n.text,created:'',done:false})),
@@ -119,7 +119,7 @@ const counted=s=>s.status==='completed'||s.status==='in_progress'||s.status==='p
 /* 종목 '다른 이름'(F37) 기본값: 수첩 사전과 예전 계정에도 채운다 (2026-12-02 AI 검색 점검). 트레이너가 한 번이라도 고친 종목(alias 칸이 있는 것)은 건드리지 않는다. 기록은 바꾸지 않는다 */
 function fillAlias(ex){for(const [id,a] of Object.entries(BASIC_ALIAS)){const e=ex&&ex[id];if(e&&e.alias===undefined)e.alias=a.slice()}}
 function ensurePackages(){
-  fillAlias(S.exercises);
+  fillAlias(S.exercises); fillDict(S.exercises);
   for(const s of S.sessions) if(s.example&&s.deduct===undefined) s.deduct=s.status==='no_show';
   for(const m of S.members){if(m.packages)continue;const n=msessions(m.id).filter(counted).length;const f=msessions(m.id)[0];
     m.packages=[{id:uid('k'),n:Math.max(30,Math.ceil(n/30)*30),date:f?f.date:todayIso(),example:true}]}

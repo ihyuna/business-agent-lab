@@ -319,7 +319,7 @@ function searchParse(q,fixedMid){
   if(!from&&!days.length)for(const [re,f] of R){const t=rest.match(re);if(t){[from,to]=f(t);rest=rest.replace(t[0],' ');break}}
   /* '지난번', '저번', '마지막' = 가장 최근 한 번 */
   let last=false; rest=rest.replace(/지난\s*번|저번|마지막(으로)?|가장\s*최근/g,()=>{last=true;return ' '});
-  const names=[];for(const [id,e] of Object.entries(S.exercises))for(const nm of [e.name,...(e.alias||[])])if(exNorm(nm).length>=2)names.push([exNorm(nm),id]);
+  const names=[];for(const [id,e] of Object.entries(S.exercises))for(const nm of [e.name,...(e.alias||[]),e.en])if(exNorm(nm).length>=2)names.push([exNorm(nm),id]);
   names.sort((a,b)=>b[0].length-a[0].length);
   const exact=[]; let nr=exNorm(rest); const hitN=[];
   for(const [n,id] of names){if(nr.includes(n)){if(!exact.includes(id))exact.push(id);hitN.push(n);nr=nr.split(n).join('|')}}
@@ -334,7 +334,7 @@ function searchRun(c){
   const byEx=c.exact.length||c.similar.length, byPart=!byEx&&parts.length;
   for(const m of S.members){ if(c.mids.length&&!c.mids.includes(m.id)) continue;
     for(const s of msessions(m.id)){ if(s.status==='planned'||s.status==='in_progress'||!inR(s)) continue;
-      if(byEx||byPart){for(const x of s.exercises){const k=byPart?(parts.includes(EX(x.exId).part)&&x.status!=='skipped'?'exact':''):c.exact.includes(x.exId)?'exact':c.similar.includes(x.exId)?'similar':'';
+      if(byEx||byPart){for(const x of s.exercises){const k=byPart?((parts.includes(EX(x.exId).part)||parts.includes(EX(x.exId).part2))&&x.status!=='skipped'?'exact':''):c.exact.includes(x.exId)?'exact':c.similar.includes(x.exId)?'similar':'';
         if(k&&(!c.words.length||hit([EX(x.exId).name,x.raw,x.note,x.setting].filter(Boolean).join(' · '))))res.push({m,s,x,k})}}
       else if(c.words.length){ if(hit(s.memo)) res.push({m,s,k:'word',what:'수업 메모',t:s.memo});
         for(const x of s.exercises){const line=[EX(x.exId).name,x.raw,x.note,x.setting].filter(Boolean).join(' · ');if(hit(line))res.push({m,s,x,k:'word'})}}
@@ -448,7 +448,7 @@ const accentKey=()=>ACCENTS.some(a=>a[0]===UI.accent)?UI.accent:'gray';
 function settingsSections(){
   const R=S.settings.roles;
   const roleRows=ROLES.map(k=>{const v=R[k];const f=(n,w)=>bIn('roleVal',v[n],{role:k,f:n},{w:w||52,im:'numeric',cls:'num'});return `<tr><td>${k}</td><td>${f('rmin')}~${f('rmax')}</td><td>${f('target')}</td><td>${f('rir')}</td><td>${f('sets')}</td><td>${f('rest',60)}</td></tr>`}).join('');
-  const exRows=Object.entries(S.exercises).map(([id,e])=>`<tr><td>${bIn('exName',e.name,{id},{w:190})}</td><td>${bSel('exPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),e.part,{id},{w:80})}</td><td>${bSel('exUnit',[['','—'],['kg','kg'],['lb','lb']],e.unit,{id},{w:80})}</td><td>${bIn('exInc',e.inc,{id},{w:56,im:'decimal',cls:'num'})}</td><td><input type="checkbox" data-act="exSide" data-id="${id}"${e.side?' checked':''} aria-label="한쪽 무게"></td><td>${bIn('exAlias',(e.alias||[]).join(', '),{id},{w:180,ph:'예: 플랫 벤치 프레스'})}</td></tr>`).join('');
+  const exRows=Object.entries(S.exercises).map(([id,e])=>`<tr><td>${bIn('exName',e.name,{id},{w:190})}</td><td>${bIn('exEn',e.en||'',{id},{w:170})}</td><td>${bSel('exPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),e.part,{id},{w:80})}</td><td>${bSel('exPart2',[['','—'],...pairs(['하체','가슴','등','어깨','팔','복근','전신'])],e.part2||'',{id},{w:80})}</td><td>${bSel('exUnit',[['','—'],['kg','kg'],['lb','lb']],e.unit,{id},{w:80})}</td><td>${bIn('exInc',e.inc,{id},{w:56,im:'decimal',cls:'num'})}</td><td><input type="checkbox" data-act="exSide" data-id="${id}"${e.side?' checked':''} aria-label="한쪽 무게"></td><td>${bIn('exAlias',(e.alias||[]).join(', '),{id},{w:180,ph:'예: 플랫 벤치 프레스'})}</td></tr>`).join('');
   const sec={};
   sec.display={ic:['display'],t:'화면',sub:'키 색상 · 디자인 · 다크 모드',body:()=>
     stGroup('디자인',`<div class="st-item st-full">${stSeg(LOOKS,UI.look,'setLook')}</div>`)+
@@ -460,7 +460,7 @@ function settingsSections(){
   sec.roles={ic:['sliders'],t:'세트 기준',sub:'횟수 · 여유 횟수 · 세트 · 휴식(초)',body:()=>
     stGroup(`세트 기준 <span class="tag warn">기본값</span>`,`<div class="st-pad"><table><tr><th>역할</th><th>횟수 범위</th><th>목표 횟수</th><th>여유 횟수</th><th>세트</th><th>휴식(초)</th></tr>${roleRows}</table></div>`,'트레이너 기준이 있으면 바꿔요. 유산소성 순환은 횟수 칸을 라운드로 써요.')};
   sec.exercises={ic:['dumbbell'],t:'운동 종목',sub:`${Object.keys(S.exercises).length}개 · 부위 · 단위 · 눈금`,body:()=>
-    stGroup(`운동 종목`,`<div class="st-pad"><table><tr><th>이름</th><th>부위</th><th>단위</th><th>눈금</th><th>한쪽</th><th>다른 이름</th></tr>${exRows}</table></div>`,'눈금은 +/− 한 칸과 계산한 무게를 내릴 때 써요. \'한쪽\'은 40/40kg처럼 한쪽 무게로 적는 기구예요. \'다른 이름\'은 쉼표로 나눠 적고, 검색과 종목 고르기에서 같이 찾아요.')+
+    stGroup(`운동 종목`,`<div class="st-pad"><table><tr><th>이름</th><th>영어 이름</th><th>부위</th><th>함께 부위</th><th>단위</th><th>눈금</th><th>한쪽</th><th>다른 이름</th></tr>${exRows}</table></div>`,'눈금은 +/− 한 칸과 계산한 무게를 내릴 때 써요. \'한쪽\'은 40/40kg처럼 한쪽 무게로 적는 기구예요. \'다른 이름\'은 쉼표로 나눠 적고, 검색과 종목 고르기에서 같이 찾아요.')+
     stGroup('새 종목',`<div class="st-pad"><div class="row" style="flex-wrap:nowrap">${dIn('newExName','새 종목 이름',{grow:1})}${dSel('newExPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),'하체',{w:80})}${dSel('newExUnit',[['kg','kg'],['lb','lb'],['','—']],'kg',{w:80})}${dIn('newExInc','눈금',{w:56,im:'decimal',v:'2.5'})}${btn('+ 종목','newEx',null,'small primary')}</div></div>`)};
   if(!WEBAPP) sec.demo={ic:['play'],t:'시연',sub:'예시 · 처음 상태로',body:()=>
     stGroup('',stItem(stIcon('eye'),'예시 취소·미출석 보이기',`수첩에는 취소·미출석 기록이 없어요. 화면을 보여 주려고 넣은 예시 ${EXAMPLE_CX.length}건이고, 운동 기록은 없어요.`,stSwitch(S.settings.exampleCx!==false,'setExampleCx')))+
@@ -487,7 +487,7 @@ const SET_DEL_REASONS=REMOVE_REASONS;
 /* 종목 고르기 (사용자 피드백 1차 F42): 맨 위 검색칸(이름과 다른 이름으로 찾음) → '이 회원이 최근 한 종목' 한 줄 → 부위 탭.
    처음엔 바꾸는 종목과 같은 부위만 펼친다. 종목 바꾸기 · + 종목 · 루틴 틀 종목 고르기에 같이 쓴다 */
 const exNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
-function exMatch(e,q){const n=exNorm(q);return !n||[e.name,...(e.alias||[])].some(x=>exNorm(x).includes(n))}
+function exMatch(e,q){const n=exNorm(q);return !n||[e.name,...(e.alias||[]),e.en].some(x=>exNorm(x).includes(n))}
 function recentEx(m,n){const out=[];if(!m)return out;for(const s of completed(m.id).slice().reverse()){for(const x of s.exercises)if(x.status==='done'&&!out.includes(x.exId))out.push(x.exId);if(out.length>=n)break}return out.slice(0,n)}
 function exPicker(part,selected,act,skip=[],m){
   const q=(UI.draft.exq||'').trim(); const all=Object.entries(S.exercises).filter(([id])=>!skip.includes(id));
@@ -500,7 +500,7 @@ function exPicker(part,selected,act,skip=[],m){
   const rec=recentEx(m,8).filter(id=>S.exercises[id]&&!skip.includes(id));
   return search+(rec.length?`<div class="tiny muted" style="margin:8px 0 4px">이 회원이 최근 한 종목</div><div class="row">${rec.map(chip).join(' ')}</div>`:'')+
     `<div class="extabs">${parts.map(p=>`<button class="chip${p===tab?' on':''}" data-act="exPart" data-v="${esc(p)}">${esc(p)}${p===part?' · 같은 부위':''}</button>`).join('')}</div>
-     <div class="row expick-list">${all.filter(([,e])=>(e.part||'기타')===tab).map(([id])=>chip(id)).join(' ')||''}</div>`;
+     <div class="row expick-list">${all.filter(([,e])=>(e.part||'기타')===tab||e.part2===tab).map(([id])=>chip(id)).join(' ')||''}</div>`;
 }
 /* 수업 길이만큼 끝나는 시각 (F53) */
 function endTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return '';const [h,mm]=t.split(':').map(Number);const x=h*60+mm+classMin();return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}

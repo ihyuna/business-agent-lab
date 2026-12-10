@@ -1747,7 +1747,7 @@ const EXERCISES={
   bbinc:{name:'바벨 인클라인',part:'가슴',unit:'kg',inc:2.5},
   panadec:{name:'파나타 디클라인',part:'가슴',unit:'kg',inc:2.5,side:true},
   smithpu:{name:'스미스 푸쉬업',part:'가슴',unit:'',inc:1},
-  atlinc:{name:'아틀 인클라인',part:'가슴',unit:'',inc:2.5},
+  atlinc:{name:'아틀란티스 인클라인 머신',part:'가슴',unit:'',inc:2.5},
   sdbsp:{name:'시티드 덤벨 숄더프레스',part:'어깨',unit:'lb',inc:5,side:true},
   dbsp:{name:'덤벨 숄더프레스',part:'어깨',unit:'lb',inc:5,side:true},
   ohp:{name:'OHP',part:'어깨',unit:'kg',inc:2.5},
@@ -1766,7 +1766,7 @@ const EXERCISES={
   latpd:{name:'랫풀다운',part:'등',unit:'',inc:2.5},
   deadlift:{name:'데드리프트',part:'하체',unit:'kg',inc:2.5},
   pushup:{name:'푸쉬업',part:'가슴',unit:'',inc:1},
-  strive:{name:'스트라이브',part:'기타',unit:'kg',inc:2.5},
+  strive:{name:'스트라이브 숄더프레스',part:'어깨',unit:'kg',inc:2.5},
   frontraise:{name:'프론트 레이즈 (듀얼케이블)',part:'어깨',unit:'lb',inc:5},
   dbstsp:{name:'덤벨 스탠딩 숄더프레스',part:'어깨',unit:'lb',inc:5,side:true},
   bulls:{name:'불스',part:'하체',unit:'',inc:1},
@@ -1778,7 +1778,7 @@ const EXERCISES={
   incunk:{name:'인클라인 (앞 글자 판독 불확실)',part:'가슴',unit:'',inc:2.5},
   cablechest:{name:'케이블 체스트',part:'가슴',unit:'',inc:2.5},
   onearmcable:{name:'원암 케이블',part:'등',unit:'',inc:2.5},
-  rearfly:{name:'케이블 리어델트 플라이',part:'어깨',unit:'',inc:2.5},
+  rearfly:{name:'리어델트 플라이',part:'어깨',unit:'',inc:2.5},
   panapress:{name:'파나타 프레스',part:'어깨',unit:'kg',inc:2.5,side:true},
   crunch:{name:'크런치 (앞 글자 판독 불확실)',part:'기타',unit:'',inc:1},
   smithinc:{name:'스미스 인클라인',part:'가슴',unit:'kg',inc:2.5},
@@ -1795,13 +1795,13 @@ const EXERCISES={
   smithsplit:{name:'스미스 스플릿 스쿼트',part:'하체',unit:'kg',inc:2.5,side:true},
   incbench:{name:'인클라인 벤치프레스',part:'가슴',unit:'kg',inc:2.5},
   superinc:{name:'슈퍼인클라인 머신',part:'가슴',unit:'',inc:2.5},
-  yraise:{name:'Y레이즈',part:'어깨',unit:'',inc:1},
-  traise:{name:'T레이즈',part:'어깨',unit:'',inc:1},
+  yraise:{name:'Y레이즈',part:'등',unit:'',inc:1},
+  traise:{name:'T레이즈',part:'등',unit:'',inc:1},
   serratus:{name:'전거근 운동',part:'기타',unit:'',inc:1},
   kneepu:{name:'무릎 푸쉬업',part:'가슴',unit:'',inc:1},
   highrow:{name:'메가메스 하이로우',part:'등',unit:'',inc:2.5},
-  panacirc:{name:'파나타 서큘 랫풀다운 (뉴트럴)',part:'등',unit:'kg',inc:2.5,side:true},
-  smithplank:{name:'스미스 플랭크',part:'기타',unit:'',inc:1},
+  panacirc:{name:'파나타 랫풀다운 서큘러 (뉴트럴)',part:'등',unit:'kg',inc:2.5,side:true},
+  smithplank:{name:'스미스 플랭크',part:'복근',unit:'',inc:1},
   pullover:{name:'덤벨 풀오버',part:'등',unit:'lb',inc:5},
   cstbar:{name:'체스트 서포트 티바로우',part:'등',unit:'kg',inc:2.5},
   dyrow:{name:'DY row',part:'등',unit:'',inc:2.5},
@@ -1845,9 +1845,19 @@ const NEW_EX={squat:{name:'바벨 스쿼트',part:'하체',unit:'kg',inc:2.5},hi
   pullup:{name:'풀업',part:'등',unit:'',inc:1},seatrow:{name:'시티드 로우',part:'등',unit:'kg',inc:2.5},tbar:{name:'티바로우',part:'등',unit:'kg',inc:2.5},dbrow:{name:'원암 덤벨 로우',part:'등',unit:'kg',inc:1},
   machsp:{name:'머신 숄더프레스',part:'어깨',unit:'kg',inc:2.5},frontr:{name:'프론트 레이즈',part:'어깨',unit:'kg',inc:1},facepull:{name:'페이스 풀',part:'어깨',unit:'kg',inc:2.5},
   crunchb:{name:'크런치',part:'복근',unit:'',inc:1},plank:{name:'플랭크',part:'복근',unit:'',inc:1},hanglr:{name:'행잉 레그레이즈',part:'복근',unit:'',inc:1}};
+/* 종목 사전 점검 (사용자 피드백 36·43, 2026-12-10 D176): 영어 이름, 함께 쓰는 부위, 이름·부위 고침.
+   영어 이름은 확실한 것만 넣는다(수첩 판독이 불확실하거나 트레이너 확인이 필요한 19개는 비움). 기록(raw·무게·횟수)은 바꾸지 않는다 */
+const EX_EN={yraise:"Y raise (prone/cable)",traise:"T raise (prone horizontal abduction)",strive:"Strive shoulder press (machine)",serratus:"Serratus anterior exercise",deadlift:"Deadlift",pullover:"Dumbbell pullover",atlinc:"Atlantis incline press (machine)",panacirc:"Panatta Lat Pulldown Circular",extrot:"Cable external rotation",rearfly:"Rear delt fly",smithplank:"Smith machine plank",superinc:"Super incline press (machine)",lowrow:"Low row",highrow:"High row (machine)",monster:"Monster Glute (machine)",inner:"Hip adduction (machine)",outer:"Hip abduction (machine)",inout:"Hip adduction / abduction (machine)",calf:"Calf raise",scurl:"Seated leg curl",hacksq:"Hack squat",legpress:"Leg press",legext:"Leg extension",olhack:"Single-leg hack press",lunge:"Walking lunge",hackpress:"Hack press (machine)",goblet:"Goblet squat",dbsdl:"Dumbbell stiff-leg deadlift",lycurl:"Lying leg curl",incdb:"Incline dumbbell press",nitro:"Nautilus Nitro chest press",bbinc:"Barbell incline bench press",panadec:"Panatta decline chest press",smithpu:"Smith machine push-up",sdbsp:"Seated dumbbell shoulder press",dbsp:"Dumbbell shoulder press",ohp:"Overhead press",machlat:"Machine lateral raise",dblat:"Dumbbell lateral raise",panasp:"Panatta shoulder press",pushdown:"Cable triceps pushdown",cybrow:"Cybex seated row",bbrow:"Barbell bent-over row",shrug:"Shrug",panalat:"Panatta single lat pulldown",latpd:"Lat pulldown",pushup:"Push-up",frontraise:"Cable front raise (dual cable)",dbstsp:"Standing dumbbell shoulder press",backext:"Back extension",pecdeck:"Pec deck fly",panapress:"Panatta press",smithinc:"Smith machine incline press",dbchest:"Dumbbell chest press",hipabd:"Hip abduction",asspull:"Assisted pull-up",arnold:"Arnold press",dbupright:"Dumbbell upright row",smithsplit:"Smith machine split squat",incbench:"Incline bench press",kneepu:"Knee push-up",cstbar:"Chest-supported T-bar row",nautchest:"Nautilus chest press",dips:"Dip machine",upright:"Upright row (behind the back)",gym80sp:"gym80 shoulder press",armpd:"Straight-arm cable pulldown",primerow:"PRIME seated row",bench:"Bench press",incmach:"Incline press machine",revpec:"Reverse pec deck fly",seatohp:"Seated overhead press",rdl:"Romanian deadlift",lyingtri:"Lying triceps extension",bicurl:"Biceps curl",hammer:"Hammer curl",cabrev:"Cable reverse fly",onearmlat:"One-arm lateral raise (machine/cable)",seatbbsp:"Seated barbell shoulder press",legcurl:"Leg curl",stiffdl:"Stiff-leg deadlift",squat:"Barbell back squat",hipthrust:"Hip thrust",chestpress:"Chest press machine",cablecross:"Cable crossover",pullup:"Pull-up",seatrow:"Seated cable row",tbar:"T-bar row",dbrow:"One-arm dumbbell row",machsp:"Machine shoulder press",frontr:"Front raise",facepull:"Face pull",crunchb:"Crunch",plank:"Plank",hanglr:"Hanging leg raise"};
+const EX_PART2={pullover:'가슴',traise:'어깨',yraise:'어깨',deadlift:'등'};
+/* 예전 계정·데모에 저장된 사전: 트레이너가 손대지 않은 값(예전 값 그대로)만 새 값으로 바꾼다 */
+const DICT_FIX=[['atlinc','name','아틀 인클라인','아틀란티스 인클라인 머신'],['strive','name','스트라이브','스트라이브 숄더프레스'],['strive','part','기타','어깨'],
+  ['rearfly','name','케이블 리어델트 플라이','리어델트 플라이'],['panacirc','name','파나타 서큘 랫풀다운 (뉴트럴)','파나타 랫풀다운 서큘러 (뉴트럴)'],
+  ['smithplank','part','기타','복근'],['traise','part','어깨','등'],['yraise','part','어깨','등']];
+function fillDict(ex){if(!ex)return;for(const [id,f,o,n] of DICT_FIX){const e=ex[id];if(e&&e[f]===o)e[f]=n}
+  for(const [id,e] of Object.entries(ex)){if(e.en===undefined&&EX_EN[id])e.en=EX_EN[id];if(e.part2===undefined&&EX_PART2[id]&&e.part!==EX_PART2[id])e.part2=EX_PART2[id]}}
 const BASIC_ALIAS={bench:['플랫 벤치 프레스','바벨 체스트 프레스','미들 체스트 프레스','미들 바벨 체스트 프레스'],squat:['백 스쿼트'],ohp:['오버헤드 프레스','밀리터리 프레스'],
   dblat:['덤벨 사이드 레터럴 레이즈'],machlat:['머신 사이드 레터럴 레이즈'],latpd:['랫 풀다운'],pushdown:['트라이셉 푸쉬다운'],bicurl:['바이셉 컬'],rdl:['RDL']};
-function basicExercises(){const o={};for(const ids of Object.values(BASIC_EX_IDS))for(const id of ids.split(' ')){const e=EXERCISES[id]||NEW_EX[id];o[id]={...e};if(BASIC_ALIAS[id])o[id].alias=BASIC_ALIAS[id].slice()}return o}
+function basicExercises(){const o={};for(const ids of Object.values(BASIC_EX_IDS))for(const id of ids.split(' ')){const e=EXERCISES[id]||NEW_EX[id];o[id]={...e};if(BASIC_ALIAS[id])o[id].alias=BASIC_ALIAS[id].slice()}fillDict(o);return o}
 const EX_PARTS=['하체','가슴','등','어깨','팔','복근','전신','기타'];
 const CAUTION_PARTS=['어깨','무릎','허리','목','손목','발목','고관절','기타'];
 
@@ -2839,7 +2849,7 @@ function parseSets(spec){
 
 function buildSeed(){
   const st={v:3,today:'2026-10-07',exercises:clone(EXERCISES),members:[],sessions:[],settings:{restTimer:false,basis:'same',roles:clone(ROLE_DEFAULTS)}};
-  fillAlias(st.exercises); S=st;
+  fillAlias(st.exercises); fillDict(st.exercises); S=st;
   for(const sm of SEED_MEMBERS){
     const m={id:sm.id,code:sm.code,goals:clone(sm.goals).map(g=>({id:uid('g'),...g})),cautions:[],
       notes:sm.notes.map(n=>({id:uid('n'),kind:n.kind,text:n.text,created:'',done:false})),
@@ -2908,7 +2918,7 @@ const counted=s=>s.status==='completed'||s.status==='in_progress'||s.status==='p
 /* 종목 '다른 이름'(F37) 기본값: 수첩 사전과 예전 계정에도 채운다 (2026-12-02 AI 검색 점검). 트레이너가 한 번이라도 고친 종목(alias 칸이 있는 것)은 건드리지 않는다. 기록은 바꾸지 않는다 */
 function fillAlias(ex){for(const [id,a] of Object.entries(BASIC_ALIAS)){const e=ex&&ex[id];if(e&&e.alias===undefined)e.alias=a.slice()}}
 function ensurePackages(){
-  fillAlias(S.exercises);
+  fillAlias(S.exercises); fillDict(S.exercises);
   for(const s of S.sessions) if(s.example&&s.deduct===undefined) s.deduct=s.status==='no_show';
   for(const m of S.members){if(m.packages)continue;const n=msessions(m.id).filter(counted).length;const f=msessions(m.id)[0];
     m.packages=[{id:uid('k'),n:Math.max(30,Math.ceil(n/30)*30),date:f?f.date:todayIso(),example:true}]}
@@ -4185,7 +4195,7 @@ function searchParse(q,fixedMid){
   if(!from&&!days.length)for(const [re,f] of R){const t=rest.match(re);if(t){[from,to]=f(t);rest=rest.replace(t[0],' ');break}}
   /* '지난번', '저번', '마지막' = 가장 최근 한 번 */
   let last=false; rest=rest.replace(/지난\s*번|저번|마지막(으로)?|가장\s*최근/g,()=>{last=true;return ' '});
-  const names=[];for(const [id,e] of Object.entries(S.exercises))for(const nm of [e.name,...(e.alias||[])])if(exNorm(nm).length>=2)names.push([exNorm(nm),id]);
+  const names=[];for(const [id,e] of Object.entries(S.exercises))for(const nm of [e.name,...(e.alias||[]),e.en])if(exNorm(nm).length>=2)names.push([exNorm(nm),id]);
   names.sort((a,b)=>b[0].length-a[0].length);
   const exact=[]; let nr=exNorm(rest); const hitN=[];
   for(const [n,id] of names){if(nr.includes(n)){if(!exact.includes(id))exact.push(id);hitN.push(n);nr=nr.split(n).join('|')}}
@@ -4200,7 +4210,7 @@ function searchRun(c){
   const byEx=c.exact.length||c.similar.length, byPart=!byEx&&parts.length;
   for(const m of S.members){ if(c.mids.length&&!c.mids.includes(m.id)) continue;
     for(const s of msessions(m.id)){ if(s.status==='planned'||s.status==='in_progress'||!inR(s)) continue;
-      if(byEx||byPart){for(const x of s.exercises){const k=byPart?(parts.includes(EX(x.exId).part)&&x.status!=='skipped'?'exact':''):c.exact.includes(x.exId)?'exact':c.similar.includes(x.exId)?'similar':'';
+      if(byEx||byPart){for(const x of s.exercises){const k=byPart?((parts.includes(EX(x.exId).part)||parts.includes(EX(x.exId).part2))&&x.status!=='skipped'?'exact':''):c.exact.includes(x.exId)?'exact':c.similar.includes(x.exId)?'similar':'';
         if(k&&(!c.words.length||hit([EX(x.exId).name,x.raw,x.note,x.setting].filter(Boolean).join(' · '))))res.push({m,s,x,k})}}
       else if(c.words.length){ if(hit(s.memo)) res.push({m,s,k:'word',what:'수업 메모',t:s.memo});
         for(const x of s.exercises){const line=[EX(x.exId).name,x.raw,x.note,x.setting].filter(Boolean).join(' · ');if(hit(line))res.push({m,s,x,k:'word'})}}
@@ -4314,7 +4324,7 @@ const accentKey=()=>ACCENTS.some(a=>a[0]===UI.accent)?UI.accent:'gray';
 function settingsSections(){
   const R=S.settings.roles;
   const roleRows=ROLES.map(k=>{const v=R[k];const f=(n,w)=>bIn('roleVal',v[n],{role:k,f:n},{w:w||52,im:'numeric',cls:'num'});return `<tr><td>${k}</td><td>${f('rmin')}~${f('rmax')}</td><td>${f('target')}</td><td>${f('rir')}</td><td>${f('sets')}</td><td>${f('rest',60)}</td></tr>`}).join('');
-  const exRows=Object.entries(S.exercises).map(([id,e])=>`<tr><td>${bIn('exName',e.name,{id},{w:190})}</td><td>${bSel('exPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),e.part,{id},{w:80})}</td><td>${bSel('exUnit',[['','—'],['kg','kg'],['lb','lb']],e.unit,{id},{w:80})}</td><td>${bIn('exInc',e.inc,{id},{w:56,im:'decimal',cls:'num'})}</td><td><input type="checkbox" data-act="exSide" data-id="${id}"${e.side?' checked':''} aria-label="한쪽 무게"></td><td>${bIn('exAlias',(e.alias||[]).join(', '),{id},{w:180,ph:'예: 플랫 벤치 프레스'})}</td></tr>`).join('');
+  const exRows=Object.entries(S.exercises).map(([id,e])=>`<tr><td>${bIn('exName',e.name,{id},{w:190})}</td><td>${bIn('exEn',e.en||'',{id},{w:170})}</td><td>${bSel('exPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),e.part,{id},{w:80})}</td><td>${bSel('exPart2',[['','—'],...pairs(['하체','가슴','등','어깨','팔','복근','전신'])],e.part2||'',{id},{w:80})}</td><td>${bSel('exUnit',[['','—'],['kg','kg'],['lb','lb']],e.unit,{id},{w:80})}</td><td>${bIn('exInc',e.inc,{id},{w:56,im:'decimal',cls:'num'})}</td><td><input type="checkbox" data-act="exSide" data-id="${id}"${e.side?' checked':''} aria-label="한쪽 무게"></td><td>${bIn('exAlias',(e.alias||[]).join(', '),{id},{w:180,ph:'예: 플랫 벤치 프레스'})}</td></tr>`).join('');
   const sec={};
   sec.display={ic:['display'],t:'화면',sub:'키 색상 · 디자인 · 다크 모드',body:()=>
     stGroup('디자인',`<div class="st-item st-full">${stSeg(LOOKS,UI.look,'setLook')}</div>`)+
@@ -4326,7 +4336,7 @@ function settingsSections(){
   sec.roles={ic:['sliders'],t:'세트 기준',sub:'횟수 · 여유 횟수 · 세트 · 휴식(초)',body:()=>
     stGroup(`세트 기준 <span class="tag warn">기본값</span>`,`<div class="st-pad"><table><tr><th>역할</th><th>횟수 범위</th><th>목표 횟수</th><th>여유 횟수</th><th>세트</th><th>휴식(초)</th></tr>${roleRows}</table></div>`,'트레이너 기준이 있으면 바꿔요. 유산소성 순환은 횟수 칸을 라운드로 써요.')};
   sec.exercises={ic:['dumbbell'],t:'운동 종목',sub:`${Object.keys(S.exercises).length}개 · 부위 · 단위 · 눈금`,body:()=>
-    stGroup(`운동 종목`,`<div class="st-pad"><table><tr><th>이름</th><th>부위</th><th>단위</th><th>눈금</th><th>한쪽</th><th>다른 이름</th></tr>${exRows}</table></div>`,'눈금은 +/− 한 칸과 계산한 무게를 내릴 때 써요. \'한쪽\'은 40/40kg처럼 한쪽 무게로 적는 기구예요. \'다른 이름\'은 쉼표로 나눠 적고, 검색과 종목 고르기에서 같이 찾아요.')+
+    stGroup(`운동 종목`,`<div class="st-pad"><table><tr><th>이름</th><th>영어 이름</th><th>부위</th><th>함께 부위</th><th>단위</th><th>눈금</th><th>한쪽</th><th>다른 이름</th></tr>${exRows}</table></div>`,'눈금은 +/− 한 칸과 계산한 무게를 내릴 때 써요. \'한쪽\'은 40/40kg처럼 한쪽 무게로 적는 기구예요. \'다른 이름\'은 쉼표로 나눠 적고, 검색과 종목 고르기에서 같이 찾아요.')+
     stGroup('새 종목',`<div class="st-pad"><div class="row" style="flex-wrap:nowrap">${dIn('newExName','새 종목 이름',{grow:1})}${dSel('newExPart',pairs(['하체','가슴','등','어깨','팔','복근','전신','기타']),'하체',{w:80})}${dSel('newExUnit',[['kg','kg'],['lb','lb'],['','—']],'kg',{w:80})}${dIn('newExInc','눈금',{w:56,im:'decimal',v:'2.5'})}${btn('+ 종목','newEx',null,'small primary')}</div></div>`)};
   if(!WEBAPP) sec.demo={ic:['play'],t:'시연',sub:'예시 · 처음 상태로',body:()=>
     stGroup('',stItem(stIcon('eye'),'예시 취소·미출석 보이기',`수첩에는 취소·미출석 기록이 없어요. 화면을 보여 주려고 넣은 예시 ${EXAMPLE_CX.length}건이고, 운동 기록은 없어요.`,stSwitch(S.settings.exampleCx!==false,'setExampleCx')))+
@@ -4353,7 +4363,7 @@ const SET_DEL_REASONS=REMOVE_REASONS;
 /* 종목 고르기 (사용자 피드백 1차 F42): 맨 위 검색칸(이름과 다른 이름으로 찾음) → '이 회원이 최근 한 종목' 한 줄 → 부위 탭.
    처음엔 바꾸는 종목과 같은 부위만 펼친다. 종목 바꾸기 · + 종목 · 루틴 틀 종목 고르기에 같이 쓴다 */
 const exNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
-function exMatch(e,q){const n=exNorm(q);return !n||[e.name,...(e.alias||[])].some(x=>exNorm(x).includes(n))}
+function exMatch(e,q){const n=exNorm(q);return !n||[e.name,...(e.alias||[]),e.en].some(x=>exNorm(x).includes(n))}
 function recentEx(m,n){const out=[];if(!m)return out;for(const s of completed(m.id).slice().reverse()){for(const x of s.exercises)if(x.status==='done'&&!out.includes(x.exId))out.push(x.exId);if(out.length>=n)break}return out.slice(0,n)}
 function exPicker(part,selected,act,skip=[],m){
   const q=(UI.draft.exq||'').trim(); const all=Object.entries(S.exercises).filter(([id])=>!skip.includes(id));
@@ -4366,7 +4376,7 @@ function exPicker(part,selected,act,skip=[],m){
   const rec=recentEx(m,8).filter(id=>S.exercises[id]&&!skip.includes(id));
   return search+(rec.length?`<div class="tiny muted" style="margin:8px 0 4px">이 회원이 최근 한 종목</div><div class="row">${rec.map(chip).join(' ')}</div>`:'')+
     `<div class="extabs">${parts.map(p=>`<button class="chip${p===tab?' on':''}" data-act="exPart" data-v="${esc(p)}">${esc(p)}${p===part?' · 같은 부위':''}</button>`).join('')}</div>
-     <div class="row expick-list">${all.filter(([,e])=>(e.part||'기타')===tab).map(([id])=>chip(id)).join(' ')||''}</div>`;
+     <div class="row expick-list">${all.filter(([,e])=>(e.part||'기타')===tab||e.part2===tab).map(([id])=>chip(id)).join(' ')||''}</div>`;
 }
 /* 수업 길이만큼 끝나는 시각 (F53) */
 function endTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return '';const [h,mm]=t.split(':').map(Number);const x=h*60+mm+classMin();return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
@@ -4525,7 +4535,7 @@ V.landing=()=>`<div class="lg">
 </div>`;
 /* ---------- 변화 그래프와 근육 지도 (2026-11-04 이현아님 요청, D76) ---------- */
 /* 종목 → 근육 짝은 일반적인 운동 지식으로 정한 예시값이다. 수첩 기록이 아니다. 1 = 주로 쓰는 근육, 0.5 = 같이 쓰는 근육. 트레이너 확인 필요 */
-const MUSCLES={quads:'대퇴사두',hams:'햄스트링',glutes:'둔근',adductor:'내전근',calves:'종아리',chest:'가슴',lats:'광배',traps:'등 위·승모',lowback:'허리',frontdelt:'어깨 앞',sidedelt:'어깨 옆',reardelt:'어깨 뒤',biceps:'이두',triceps:'삼두',abs:'복근'};
+const MUSCLES={quads:'대퇴사두',hams:'햄스트링',glutes:'둔근',adductor:'내전근',calves:'종아리',chest:'가슴',lats:'광배',traps:'승모근',lowback:'허리',frontdelt:'어깨 앞',sidedelt:'어깨 옆',reardelt:'어깨 뒤',biceps:'이두',triceps:'삼두',abs:'복근'};
 const MG=(spec)=>Object.fromEntries(spec.split(' ').map(t=>{const [k,v]=t.split(':');return [k,v?+v:1]}));
 const MUSCLE_MAP=(()=>{const o={};const put=(ids,spec)=>{for(const id of ids.split(' '))o[id]=MG(spec)};
   put('inner','adductor');put('outer hipabd trabd monster','glutes');put('inout','adductor glutes');put('calf','calves');
@@ -4534,13 +4544,13 @@ const MUSCLE_MAP=(()=>{const o={};const put=(ids,spec)=>{for(const id of ids.spl
   put('dbsdl rdl stiffdl','hams glutes:0.5 lowback:0.5');put('deadlift','glutes hams:0.5 lowback quads:0.5 traps:0.5');put('backext','lowback glutes:0.5');
   put('incdb nitro bbinc panadec smithpu atlinc pushup incunk cablechest smithinc dbchest incbench superinc kneepu nautchest bench incmach dbinckg atominc','chest frontdelt:0.5 triceps:0.5');
   put('pecdeck','chest');put('dips','chest triceps');
-  put('sdbsp dbsp ohp panasp dbstsp panapress pendersp arnold gym80sp seatohp seatbbsp','frontdelt sidedelt:0.5 triceps:0.5');
+  put('sdbsp dbsp ohp panasp dbstsp panapress pendersp arnold gym80sp seatohp seatbbsp strive','frontdelt sidedelt:0.5 triceps:0.5');
   put('machlat dblat onearmlat','sidedelt');put('frontraise','frontdelt');put('yraise','sidedelt:0.5 traps');put('traise','reardelt traps:0.5');
   put('rearfly revpec cabrev','reardelt traps:0.5');put('extrot','reardelt');put('dbupright upright','sidedelt traps');
   put('pushdown lyingtri','triceps');put('bicurl hammer','biceps');
   put('cybrow bbrow truet multirow megat lowrow trowunk trrow highrow cstbar dyrow primerow karrow','lats traps biceps:0.5 reardelt:0.5');
-  put('shrug','traps');put('panalat latpd seoullat panasibl asspull panacirc onearmcable','lats biceps:0.5');put('pullover armpd','lats');
-  put('crunch smithplank serratus crunchb plank hanglr','abs');
+  put('shrug','traps');put('panalat latpd seoullat panasibl asspull panacirc onearmcable','lats biceps:0.5');put('pullover','lats chest:0.5');put('armpd','lats');
+  put('crunch smithplank crunchb plank hanglr','abs');
   put('squat','quads glutes hams:0.5 lowback:0.5');put('hipthrust','glutes hams:0.5');put('chestpress cablecross','chest frontdelt:0.5 triceps:0.5');
   put('pullup','lats biceps:0.5');put('seatrow tbar dbrow','lats traps biceps:0.5 reardelt:0.5');put('machsp','frontdelt sidedelt:0.5 triceps:0.5');put('frontr','frontdelt');put('facepull','reardelt traps:0.5');
   return o})();
@@ -5699,6 +5709,8 @@ const ON={
   roleVal:(v,d)=>{const n=numOr(v);if(isNum(n)){S.settings.roles[d.role][d.f]=n;save()}},
   exName:(v,d)=>{if(v.trim()){S.exercises[d.id].name=v.trim();save()}},
   exPart:(v,d)=>{S.exercises[d.id].part=v;save()},
+  exPart2:(v,d)=>{const e=S.exercises[d.id];if(!e)return;if(v&&v!==e.part)e.part2=v;else e.part2='';save()},
+  exEn:(v,d)=>{const e=S.exercises[d.id];if(!e)return;e.en=v.trim();save()},
   exUnit:(v,d)=>{S.exercises[d.id].unit=v;save()},
   exInc:(v,d)=>{const n=numOr(v);if(isNum(n)&&n>0){S.exercises[d.id].inc=n;save()}},
   search:v=>{UI.search=v;render()},

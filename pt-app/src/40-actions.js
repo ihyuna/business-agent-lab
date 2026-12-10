@@ -290,6 +290,8 @@ const ON={
   roleVal:(v,d)=>{const n=numOr(v);if(isNum(n)){S.settings.roles[d.role][d.f]=n;save()}},
   exName:(v,d)=>{if(v.trim()){S.exercises[d.id].name=v.trim();save()}},
   exPart:(v,d)=>{S.exercises[d.id].part=v;save()},
+  exPart2:(v,d)=>{const e=S.exercises[d.id];if(!e)return;if(v&&v!==e.part)e.part2=v;else e.part2='';save()},
+  exEn:(v,d)=>{const e=S.exercises[d.id];if(!e)return;e.en=v.trim();save()},
   exUnit:(v,d)=>{S.exercises[d.id].unit=v;save()},
   exInc:(v,d)=>{const n=numOr(v);if(isNum(n)&&n>0){S.exercises[d.id].inc=n;save()}},
   search:v=>{UI.search=v;render()},

@@ -415,5 +415,12 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
     ok(db3.rows['uuid-2']&&db3.rows['uuid-2'].data.members.length===6&&await p3.evaluate(()=>localStorage.getItem('jimnote-moved:u_dev1')==='uuid-2'&&!!localStorage.getItem('jimnote-data:u_dev1')),'옮긴 기록이 클라우드에 저장, 기기 사본은 남고 두 번 옮기지 않음');
     await logout(p3);await p3.click('[data-act="goAuth"][data-v="login"]').catch(()=>{});await p3.waitForTimeout(150);ok(!/같은 이메일로 만들어 주세요/.test(await appText(p3)),'옮긴 뒤에는 안내가 안 나옴');await c3.close()}
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await c1.close();await c2.close()}
+  // 종목 사전 점검 (피드백 36·43, D176): 고친 이름·부위, 함께 부위, 영어 이름. 트레이너가 바꾼 값은 그대로
+  {const c9=await b.newContext({viewport:{width:1080,height:810}});const p9=await page(c9,[]);await p9.goto(U);await p9.waitForTimeout(400);
+   const r=await p9.evaluate(()=>{const n=__pt.notebookState().exercises;const old={atlinc:{name:'아틀 인클라인',part:'가슴'},rearfly:{name:'내가 바꾼 이름',part:'어깨'},traise:{name:'T레이즈',part:'어깨'}};__pt.fillDict(old);
+     return {n:[n.atlinc.name,n.strive.name,n.strive.part,n.traise.part,n.traise.part2,n.deadlift.part2,n.deadlift.en,n.bulls.en===undefined],old:[old.atlinc.name,old.rearfly.name,old.traise.part,old.traise.part2]}});
+   ok(JSON.stringify(r.n)===JSON.stringify(['아틀란티스 인클라인 머신','스트라이브 숄더프레스','어깨','등','어깨','등','Deadlift',true]),'종목 사전: 고친 이름·부위, 함께 부위, 영어 이름(불확실한 건 비움) '+JSON.stringify(r.n));
+   ok(JSON.stringify(r.old)===JSON.stringify(['아틀란티스 인클라인 머신','내가 바꾼 이름','등','어깨']),'예전 계정 사전: 손대지 않은 값만 고치고 트레이너가 바꾼 이름은 그대로 '+JSON.stringify(r.old));
+   await c9.close()}
   await b.close();srv.close();console.log(fails?`FAILED ${fails}`:'ALL OK');process.exit(fails?1:0);
 })().catch(e=>{console.error('FAIL',e);process.exit(1)});

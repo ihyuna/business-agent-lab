@@ -59,7 +59,7 @@ const EXERCISES={
   bbinc:{name:'바벨 인클라인',part:'가슴',unit:'kg',inc:2.5},
   panadec:{name:'파나타 디클라인',part:'가슴',unit:'kg',inc:2.5,side:true},
   smithpu:{name:'스미스 푸쉬업',part:'가슴',unit:'',inc:1},
-  atlinc:{name:'아틀 인클라인',part:'가슴',unit:'',inc:2.5},
+  atlinc:{name:'아틀란티스 인클라인 머신',part:'가슴',unit:'',inc:2.5},
   sdbsp:{name:'시티드 덤벨 숄더프레스',part:'어깨',unit:'lb',inc:5,side:true},
   dbsp:{name:'덤벨 숄더프레스',part:'어깨',unit:'lb',inc:5,side:true},
   ohp:{name:'OHP',part:'어깨',unit:'kg',inc:2.5},
@@ -78,7 +78,7 @@ const EXERCISES={
   latpd:{name:'랫풀다운',part:'등',unit:'',inc:2.5},
   deadlift:{name:'데드리프트',part:'하체',unit:'kg',inc:2.5},
   pushup:{name:'푸쉬업',part:'가슴',unit:'',inc:1},
-  strive:{name:'스트라이브',part:'기타',unit:'kg',inc:2.5},
+  strive:{name:'스트라이브 숄더프레스',part:'어깨',unit:'kg',inc:2.5},
   frontraise:{name:'프론트 레이즈 (듀얼케이블)',part:'어깨',unit:'lb',inc:5},
   dbstsp:{name:'덤벨 스탠딩 숄더프레스',part:'어깨',unit:'lb',inc:5,side:true},
   bulls:{name:'불스',part:'하체',unit:'',inc:1},
@@ -90,7 +90,7 @@ const EXERCISES={
   incunk:{name:'인클라인 (앞 글자 판독 불확실)',part:'가슴',unit:'',inc:2.5},
   cablechest:{name:'케이블 체스트',part:'가슴',unit:'',inc:2.5},
   onearmcable:{name:'원암 케이블',part:'등',unit:'',inc:2.5},
-  rearfly:{name:'케이블 리어델트 플라이',part:'어깨',unit:'',inc:2.5},
+  rearfly:{name:'리어델트 플라이',part:'어깨',unit:'',inc:2.5},
   panapress:{name:'파나타 프레스',part:'어깨',unit:'kg',inc:2.5,side:true},
   crunch:{name:'크런치 (앞 글자 판독 불확실)',part:'기타',unit:'',inc:1},
   smithinc:{name:'스미스 인클라인',part:'가슴',unit:'kg',inc:2.5},
@@ -107,13 +107,13 @@ const EXERCISES={
   smithsplit:{name:'스미스 스플릿 스쿼트',part:'하체',unit:'kg',inc:2.5,side:true},
   incbench:{name:'인클라인 벤치프레스',part:'가슴',unit:'kg',inc:2.5},
   superinc:{name:'슈퍼인클라인 머신',part:'가슴',unit:'',inc:2.5},
-  yraise:{name:'Y레이즈',part:'어깨',unit:'',inc:1},
-  traise:{name:'T레이즈',part:'어깨',unit:'',inc:1},
+  yraise:{name:'Y레이즈',part:'등',unit:'',inc:1},
+  traise:{name:'T레이즈',part:'등',unit:'',inc:1},
   serratus:{name:'전거근 운동',part:'기타',unit:'',inc:1},
   kneepu:{name:'무릎 푸쉬업',part:'가슴',unit:'',inc:1},
   highrow:{name:'메가메스 하이로우',part:'등',unit:'',inc:2.5},
-  panacirc:{name:'파나타 서큘 랫풀다운 (뉴트럴)',part:'등',unit:'kg',inc:2.5,side:true},
-  smithplank:{name:'스미스 플랭크',part:'기타',unit:'',inc:1},
+  panacirc:{name:'파나타 랫풀다운 서큘러 (뉴트럴)',part:'등',unit:'kg',inc:2.5,side:true},
+  smithplank:{name:'스미스 플랭크',part:'복근',unit:'',inc:1},
   pullover:{name:'덤벨 풀오버',part:'등',unit:'lb',inc:5},
   cstbar:{name:'체스트 서포트 티바로우',part:'등',unit:'kg',inc:2.5},
   dyrow:{name:'DY row',part:'등',unit:'',inc:2.5},
@@ -157,9 +157,19 @@ const NEW_EX={squat:{name:'바벨 스쿼트',part:'하체',unit:'kg',inc:2.5},hi
   pullup:{name:'풀업',part:'등',unit:'',inc:1},seatrow:{name:'시티드 로우',part:'등',unit:'kg',inc:2.5},tbar:{name:'티바로우',part:'등',unit:'kg',inc:2.5},dbrow:{name:'원암 덤벨 로우',part:'등',unit:'kg',inc:1},
   machsp:{name:'머신 숄더프레스',part:'어깨',unit:'kg',inc:2.5},frontr:{name:'프론트 레이즈',part:'어깨',unit:'kg',inc:1},facepull:{name:'페이스 풀',part:'어깨',unit:'kg',inc:2.5},
   crunchb:{name:'크런치',part:'복근',unit:'',inc:1},plank:{name:'플랭크',part:'복근',unit:'',inc:1},hanglr:{name:'행잉 레그레이즈',part:'복근',unit:'',inc:1}};
+/* 종목 사전 점검 (사용자 피드백 36·43, 2026-12-10 D176): 영어 이름, 함께 쓰는 부위, 이름·부위 고침.
+   영어 이름은 확실한 것만 넣는다(수첩 판독이 불확실하거나 트레이너 확인이 필요한 19개는 비움). 기록(raw·무게·횟수)은 바꾸지 않는다 */
+const EX_EN={yraise:"Y raise (prone/cable)",traise:"T raise (prone horizontal abduction)",strive:"Strive shoulder press (machine)",serratus:"Serratus anterior exercise",deadlift:"Deadlift",pullover:"Dumbbell pullover",atlinc:"Atlantis incline press (machine)",panacirc:"Panatta Lat Pulldown Circular",extrot:"Cable external rotation",rearfly:"Rear delt fly",smithplank:"Smith machine plank",superinc:"Super incline press (machine)",lowrow:"Low row",highrow:"High row (machine)",monster:"Monster Glute (machine)",inner:"Hip adduction (machine)",outer:"Hip abduction (machine)",inout:"Hip adduction / abduction (machine)",calf:"Calf raise",scurl:"Seated leg curl",hacksq:"Hack squat",legpress:"Leg press",legext:"Leg extension",olhack:"Single-leg hack press",lunge:"Walking lunge",hackpress:"Hack press (machine)",goblet:"Goblet squat",dbsdl:"Dumbbell stiff-leg deadlift",lycurl:"Lying leg curl",incdb:"Incline dumbbell press",nitro:"Nautilus Nitro chest press",bbinc:"Barbell incline bench press",panadec:"Panatta decline chest press",smithpu:"Smith machine push-up",sdbsp:"Seated dumbbell shoulder press",dbsp:"Dumbbell shoulder press",ohp:"Overhead press",machlat:"Machine lateral raise",dblat:"Dumbbell lateral raise",panasp:"Panatta shoulder press",pushdown:"Cable triceps pushdown",cybrow:"Cybex seated row",bbrow:"Barbell bent-over row",shrug:"Shrug",panalat:"Panatta single lat pulldown",latpd:"Lat pulldown",pushup:"Push-up",frontraise:"Cable front raise (dual cable)",dbstsp:"Standing dumbbell shoulder press",backext:"Back extension",pecdeck:"Pec deck fly",panapress:"Panatta press",smithinc:"Smith machine incline press",dbchest:"Dumbbell chest press",hipabd:"Hip abduction",asspull:"Assisted pull-up",arnold:"Arnold press",dbupright:"Dumbbell upright row",smithsplit:"Smith machine split squat",incbench:"Incline bench press",kneepu:"Knee push-up",cstbar:"Chest-supported T-bar row",nautchest:"Nautilus chest press",dips:"Dip machine",upright:"Upright row (behind the back)",gym80sp:"gym80 shoulder press",armpd:"Straight-arm cable pulldown",primerow:"PRIME seated row",bench:"Bench press",incmach:"Incline press machine",revpec:"Reverse pec deck fly",seatohp:"Seated overhead press",rdl:"Romanian deadlift",lyingtri:"Lying triceps extension",bicurl:"Biceps curl",hammer:"Hammer curl",cabrev:"Cable reverse fly",onearmlat:"One-arm lateral raise (machine/cable)",seatbbsp:"Seated barbell shoulder press",legcurl:"Leg curl",stiffdl:"Stiff-leg deadlift",squat:"Barbell back squat",hipthrust:"Hip thrust",chestpress:"Chest press machine",cablecross:"Cable crossover",pullup:"Pull-up",seatrow:"Seated cable row",tbar:"T-bar row",dbrow:"One-arm dumbbell row",machsp:"Machine shoulder press",frontr:"Front raise",facepull:"Face pull",crunchb:"Crunch",plank:"Plank",hanglr:"Hanging leg raise"};
+const EX_PART2={pullover:'가슴',traise:'어깨',yraise:'어깨',deadlift:'등'};
+/* 예전 계정·데모에 저장된 사전: 트레이너가 손대지 않은 값(예전 값 그대로)만 새 값으로 바꾼다 */
+const DICT_FIX=[['atlinc','name','아틀 인클라인','아틀란티스 인클라인 머신'],['strive','name','스트라이브','스트라이브 숄더프레스'],['strive','part','기타','어깨'],
+  ['rearfly','name','케이블 리어델트 플라이','리어델트 플라이'],['panacirc','name','파나타 서큘 랫풀다운 (뉴트럴)','파나타 랫풀다운 서큘러 (뉴트럴)'],
+  ['smithplank','part','기타','복근'],['traise','part','어깨','등'],['yraise','part','어깨','등']];
+function fillDict(ex){if(!ex)return;for(const [id,f,o,n] of DICT_FIX){const e=ex[id];if(e&&e[f]===o)e[f]=n}
+  for(const [id,e] of Object.entries(ex)){if(e.en===undefined&&EX_EN[id])e.en=EX_EN[id];if(e.part2===undefined&&EX_PART2[id]&&e.part!==EX_PART2[id])e.part2=EX_PART2[id]}}
 const BASIC_ALIAS={bench:['플랫 벤치 프레스','바벨 체스트 프레스','미들 체스트 프레스','미들 바벨 체스트 프레스'],squat:['백 스쿼트'],ohp:['오버헤드 프레스','밀리터리 프레스'],
   dblat:['덤벨 사이드 레터럴 레이즈'],machlat:['머신 사이드 레터럴 레이즈'],latpd:['랫 풀다운'],pushdown:['트라이셉 푸쉬다운'],bicurl:['바이셉 컬'],rdl:['RDL']};
-function basicExercises(){const o={};for(const ids of Object.values(BASIC_EX_IDS))for(const id of ids.split(' ')){const e=EXERCISES[id]||NEW_EX[id];o[id]={...e};if(BASIC_ALIAS[id])o[id].alias=BASIC_ALIAS[id].slice()}return o}
+function basicExercises(){const o={};for(const ids of Object.values(BASIC_EX_IDS))for(const id of ids.split(' ')){const e=EXERCISES[id]||NEW_EX[id];o[id]={...e};if(BASIC_ALIAS[id])o[id].alias=BASIC_ALIAS[id].slice()}fillDict(o);return o}
 const EX_PARTS=['하체','가슴','등','어깨','팔','복근','전신','기타'];
 const CAUTION_PARTS=['어깨','무릎','허리','목','손목','발목','고관절','기타'];
 

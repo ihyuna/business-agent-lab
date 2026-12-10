@@ -10,7 +10,7 @@ wc -c index.html
   cat src/00-head.html; printf '<style>\n'; cat src/settings.css src/apple.css src/chart.css src/dark.css src/refine.css src/tut.css; printf '</style>\n<script>\n(()=>{\nconst WEBAPP=true;\n'
   cat src/10-data.js src/15-body.js src/20-logic.js src/30-views.js src/31-views2.js src/32-charts.js src/33-chartdoc.js src/34-docpages.js src/40-actions.js src/50-web.js
   printf 'const COACH_IMG_SIZE='; cat web/img/coach/sizes.json; printf ';\n'; cat src/51-kb.js src/51-tut.js
-  printf '\nboot();\nwindow.__pt={get S(){return S},set S(v){S=v},UI,ACT,ON,notebookState,COACH,save,searchParse,searchRun,searchAI,AUTH,testCandidate,addTestSets,fillFromTest,guideLines};\n})();\n</script>\n</body>\n</html>\n'; } > web/index.html
+  printf '\nboot();\nwindow.__pt={get S(){return S},set S(v){S=v},UI,ACT,ON,notebookState,COACH,save,searchParse,searchRun,searchAI,AUTH,testCandidate,addTestSets,fillFromTest,guideLines,fillDict};\n})();\n</script>\n</body>\n</html>\n'; } > web/index.html
 wc -c web/index.html
 # app.html = 웹앱으로 바로 넘어가는 입구 (2026-11-25 이현아 "웹앱으로 바꿔줘"). 시연판은 demo.html
 printf '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<title>짐노트</title>\n<meta http-equiv="refresh" content="0; url=web/index.html">\n<script>location.replace("web/index.html"+location.hash)</script>\n</head>\n<body><a href="web/index.html">짐노트 웹앱 열기</a> · <a href="demo.html">시연판</a></body>\n</html>\n' > app.html
