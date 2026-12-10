@@ -1689,7 +1689,7 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 .f-prog .sc{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
 .f-prog .sc i{font-style:normal;color:var(--muted);font-size:11px;margin-right:3px}
 .es-tb .es-cp{display:block;margin-top:4px;font-size:12px}
-.es-cpa{margin:0 0 6px}
+.es-cpa{margin:14px 0 12px}
 .es-tb .lnk,.es-cpa .lnk{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:2px 0;cursor:pointer}
 </style>
 <script>
@@ -4932,7 +4932,7 @@ function exSetTable(s,o){const cp=o&&o.copy;
     const sets=x.sets.length?x.sets:[mkSet('working')];const n=sets.length;
     const nm=`<td class="num" rowspan="${n}">${i+1}</td><td rowspan="${n}"><b class="${x.status==='removed'?'st-removed':x.status==='swapped'?'st-swapped':''}">${esc(EX(x.exId).name)}</b><div class="tiny muted">${exSub(s,x)}</div>${cp?`<button class="lnk es-cp" data-act="copyEx" data-sid="${s.id}" data-uid="${x.uid}">다음 PT에 넣기</button>`:''}</td>`;
     return sets.map((st,j)=>`<tr class="es-r${j?'':' es-first'}${off?' es-off':''}">${j?'':nm}<td class="c small muted">${st.kind==='working'?setNoOf({sets},j):esc(KINDS[st.kind]||'')}</td><td class="num">${cell(st.pw,st.pr,x.exId)}</td><td class="num">${off?'<span class="muted">—</span>':s.status==='plan_only'?'<span class="muted">−</span>':st.done||st.aw!=null||st.ar!=null?`<b>${cell(st.aw,st.ar,x.exId)}</b>`:'<span class="muted">−</span>'}</td>${hasMemo&&!j?`<td class="small" rowspan="${n}">${memoOf(x)}</td>`:''}</tr>`).join('')}).join('');
-  return `${cp?`<div class="row es-cpa"><span class="sp"></span><button class="lnk" data-act="copyAll" data-sid="${s.id}">전체 다음 PT(${md(cp.date)})에 넣기</button></div>`:''}<table class="f-prog es-tb"><tr><th style="width:30px">#</th><th style="width:190px">종목</th><th style="width:64px">세트</th><th>계획</th><th>실제</th>${hasMemo?'<th style="width:32%">메모</th>':''}</tr>${rows}</table>`}
+  return `${cp?`<div class="row es-cpa"><span class="sp"></span><button class="lnk" data-act="copyAll" data-sid="${s.id}">전체 다음 PT(${md(cp.date)})에 넣기 ›</button></div>`:''}<table class="f-prog es-tb"><tr><th style="width:30px">#</th><th style="width:190px">종목</th><th style="width:64px">세트</th><th>계획</th><th>실제</th>${hasMemo?'<th style="width:32%">메모</th>':''}</tr>${rows}</table>`}
 /* 컨디션은 평소와 다른 것만 동그란 표로 (D163 12/08 16:19 '컨디션 부분 보기 불편 … 목표 아래 동그라미 안에, 변동 있으면') */
 const condTags=c=>{if(!c)return '';const t=COND_ITEMS.map(([k,l])=>{const v=c[k];if(!v)return '';const ch=v!=='normal'&&v!=='none';const bad=v==='poor'||v==='notable'||v==='mild';
   return `<span class="lp-chip${ch?(bad?' warn':' good'):''}"><span>${l}</span><b>${lab(k==='pain'?PAIN3:COND3,v)}</b></span>`}).filter(Boolean).join('');return t?`<div class="lp-chips cd-tags">${t}</div>`:''};

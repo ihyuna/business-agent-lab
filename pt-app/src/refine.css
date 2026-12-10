@@ -113,5 +113,5 @@
 .f-prog .sc{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
 .f-prog .sc i{font-style:normal;color:var(--muted);font-size:11px;margin-right:3px}
 .es-tb .es-cp{display:block;margin-top:4px;font-size:12px}
-.es-cpa{margin:0 0 6px}
+.es-cpa{margin:14px 0 12px}
 .es-tb .lnk,.es-cpa .lnk{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:2px 0;cursor:pointer}
