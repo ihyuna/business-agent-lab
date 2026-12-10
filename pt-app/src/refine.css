@@ -105,3 +105,13 @@
 .pt-grid{padding:10px 14px}
 .pt-ex .gp-bd{padding:0 12px 4px}
 #device .pt-ex .prep-head{background:transparent!important;border-bottom:1px solid var(--line)!important;margin:0 -12px;padding:8px 12px;border-radius:0}
+/* PT 일지 표: 종목마다 한 줄, 세트마다 한 칸 (피드백 29 시안 v2) */
+.f-prog .pg-ex{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;padding:2px 0}
+.f-prog .pg-ex+.pg-ex{border-top:1px dashed var(--line);margin-top:2px;padding-top:4px}
+.f-prog .pg-n{flex:0 0 150px;padding-top:2px}
+.f-prog .pg-ss{flex:1 1 300px;display:flex;flex-wrap:wrap;gap:3px}
+.f-prog .sc{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
+.f-prog .sc i{font-style:normal;color:var(--muted);font-size:11px;margin-right:3px}
+.es-tb .es-cp{display:block;margin-top:4px;font-size:12px}
+.es-cpa{margin:0 0 6px}
+.es-tb .lnk,.es-cpa .lnk{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:2px 0;cursor:pointer}
