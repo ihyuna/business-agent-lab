@@ -10,7 +10,13 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/landing');fs.
   await p.goto('file://'+path.join(web,'index.html'));await p.waitForTimeout(400);
   await p.click('[data-act="goAuth"][data-v="signup"]');await p.fill('[data-d="au-name"]','트레이너');await p.fill('[data-d="au-email"]','img@landing.kr');await p.fill('[data-d="au-pw"]','password1');await p.fill('[data-d="au-pw2"]','password1');await p.click('[data-act="doAuth"]');await p.waitForTimeout(400);
   await p.click('[data-act="obFinish"]');await p.waitForTimeout(200);
-  await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;pr.hello=true;pr.tut='done';for(const k in __pt.COACH)pr.coach[k]=true;__pt.save();__pt.ACT.home()});
+  await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;
+    /* 그림용 예시 회원 (2026-12-10 이현아 결정): 홈페이지 그림에는 손글씨 판독 표시(판독 불가, [?], 취소선)를 지우고, 뜻이 안 남는 메모는 예시 메모로 바꾼다. 이 그림을 찍는 브라우저에만 있고 앱의 수첩 기록은 그대로 */
+    {const bad=t=>/판독|~~|\[\?|\?\]/.test(t||'');const cl=t=>String(t||'').replace(/~~[^~]*~~/g,'').replace(/\s*[\(\[][^\)\]]*(판독|\?)[^\)\]]*[\)\]]/g,'').replace(/(\s*\/\s*)+$/,'').replace(/^(\s*\/\s*)+/,'').replace(/\s{2,}/g,' ').trim();
+     const EX_MEMO=['스쿼트 내려갈 때 무릎 모임 줄어듦','다음엔 레그프레스 5kg 올려 보기','허리 뻐근함 없음, 호흡 좋아짐','마지막 세트 자세 무너짐 → 다음엔 횟수 줄이기'];let k=0;
+     const fix=t=>{if(!bad(t))return t;const c=cl(t);return (c.replace(/\([^)]*\)/g,'').replace(/[^가-힣]/g,'').length>=6)?c:EX_MEMO[k++%EX_MEMO.length]};
+     for(const m of __pt.S.members){for(const g of m.goals||[])g.text=fix(g.text);for(const n of m.notes||[])n.text=fix(n.text);for(const c of m.cautions||[])c.text=fix(c.text)}
+     for(const s of __pt.S.sessions){s.memo=s.memo?fix(s.memo):s.memo;for(const x of s.exercises||[]){if(x.raw)x.raw=fix(x.raw);if(x.note)x.note=fix(x.note);if(x.setting)x.setting=fix(x.setting)}}}pr.hello=true;pr.tut='done';for(const k in __pt.COACH)pr.coach[k]=true;__pt.save();__pt.ACT.home()});
   const m2=await p.evaluate(()=>__pt.S.members.find(m=>m.code==='이00_2').id);
   await p.evaluate(mid=>__pt.ACT.modal({type:'schedule',mid}),m2);await p.fill('.modal input[type=date]',await p.evaluate(()=>__pt.S.today));await p.fill('.modal input[type=time]','19:00');
   await p.evaluate(()=>document.querySelector('[data-act="saveSchedule"]').click());await p.waitForTimeout(200);
