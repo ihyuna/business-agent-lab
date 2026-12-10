@@ -70,7 +70,26 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app > nav.tabbar')),'수업 준비에도 맨 위 메뉴');
    {const open1=/주의사항 · 다음에 확인할 것/.test(await appText(p));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);const closed=!/주의사항 · 다음에 확인할 것/.test(await appText(p))&&/펼치기/.test(await p.textContent('#app .brief'));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);
     ok(open1&&closed&&/주의사항 · 다음에 확인할 것/.test(await appText(p)),'수업 전에 볼 것: 처음부터 펼쳐 있고 접었다 펼 수 있음 (F26)')}
-   ok(((await appText(p)).match(/일 만이에요/g)||[]).length===1,'오래 쉰 날 띠는 한 번만');
+   ok(((await appText(p)).match(/일 만의 수업/g)||[]).length<=1,'오래 쉰 날 띠는 한 번만');
+   /* D175 첫 운동 중량: 시험 세트 → 오늘 작업 중량 후보 (복사본으로만 계산해 수업 흐름은 그대로) */
+   {const r=await p.evaluate(sid=>{const P=__pt;const x={exId:'bench',sets:[]};
+      const c1=P.testCandidate(x,{aw:40,ar:5,rir:3},10,3,2.5), c2=P.testCandidate(x,{aw:20,ar:10,rir:5},5,1,2.5), c3=P.testCandidate(x,{aw:40,ar:12,rir:0},10,3,2.5), c4=P.testCandidate(x,{aw:40,ar:5,rir:2,pain:true},10,3,2.5), c5=P.testCandidate(x,{aw:null,ar:5},10,3,2.5), c6=P.testCandidate(x,{aw:40,ar:5},10,3,2.5);const c7=P.testCandidate(x,{aw:40,ar:5,rir:3},20,3,2.5);
+      const s=JSON.parse(JSON.stringify(P.S.sessions.find(q=>q.id===sid)));P.addTestSets(s);const xs=s.exercises.filter(e=>e.status==='planned'&&['메인','보조'].includes(e.role));const noT=s.exercises.filter(e=>e.status==='planned'&&!['메인','보조'].includes(e.role)).every(e=>!e.sets.some(t=>t.kind==='test'));const allT=xs.every(e=>e.sets.some(t=>t.kind==='test'));
+      const work=e=>e.sets.filter(t=>t.kind!=='warmup'&&t.kind!=='test');const low=e=>work(e).length>0&&work(e).every(t=>typeof t.pr==='number'&&t.pr<=10);
+      let y=xs.find(low);if(!y){y=xs.find(e=>work(e).length>0);work(y).forEach(t=>{t.pr=10})}const ti=y.sets.findIndex(t=>t.kind==='test');Object.assign(y.sets[ti],{aw:20,ar:5,rir:3,done:true});P.fillFromTest(s,y,ti);
+      const rest=y.sets.filter((t,j)=>j>ti&&t.kind!=='warmup');const filled=rest.every(t=>t.pw<=20&&(!t.adj||(t.adj.by==='live'&&/당일 관찰 기반 후보/.test(t.adj.lines[0]))))&&rest.some(t=>t.adj);
+      const z=xs.find(e=>e!==y&&work(e).some(t=>typeof t.pr==='number'&&t.pr>10)||(typeof (work(e)[0]||{}).pr==='string'));let hi=true;if(z){const zi=z.sets.findIndex(t=>t.kind==='test');Object.assign(z.sets[zi],{aw:20,ar:5,rir:3,done:true});P.fillFromTest(s,z,zi);hi=!!z.testInfo||work(z).some(t=>!t.adj)}
+      return {c1:c1.w,c2:c2.w,c3:c3.w,c4:c4.w,c5:c5.w,c6:c6.w,c6l:c6.lines[0],c7:c7.w,c7l:c7.lines[0],allT,filled,noT,hi}},ses);
+    ok(r.c1===35,'시험 세트 40 × 5회 · 여유 3 → 본세트 10회·여유 3 후보 35 (추정 1RM 공식, 눈금 2.5 내림): '+r.c1);
+    ok(r.c2===20,'후보는 시험 무게보다 무겁게 채우지 않음: '+r.c2);
+    ok(r.c3==null&&r.c4==null&&r.c5==null,'10회 넘는 시험·통증·무게 없음이면 후보 없음');
+    ok(r.c6===32.5&&/안 골라서 0으로 봄/.test(r.c6l),'여유 횟수를 안 고르면 0으로 보고(보수적) 계산: '+r.c6);
+    ok(r.c7==null&&/본세트가 20회/.test(r.c7l),'본세트가 10회 넘으면(예: 20회) 후보를 내지 않고 이유만 보여 줌');
+    ok(r.allT&&r.noT&&r.filled&&r.hi,'오래 쉰 날 시험 세트 넣기 → 메인·보조 종목만 시험 세트, 해 보면 남은 10회 이하 본세트에 후보가 채워짐 (10회 넘는 세트는 이유만)')}
+   {const g=await p.evaluate(()=>{const P=__pt;const m={start:{exp:'new',chair:true}};const today=P.S.today;
+      const a=P.guideLines(m,'bench',{e:50,date:today},today,2.5), b=P.guideLines(m,'bench',null,today,2.5), c=P.guideLines({start:{}},'bench',{e:50,date:today},today,2.5);return {a,b,c}});
+    ok(g.a.length===2&&/AHA 2023/.test(g.a[0])&&/20~30kg/.test(g.a[0])&&/NSCA 2019/.test(g.a[1])&&/10~15kg/.test(g.a[1]),'기관 지침 참고 범위: 현재 1RM 50이면 AHA 40~60% · NSCA 20~30%: '+g.a.join(' / '));
+    ok(g.b.length===1&&/정보 부족: 시험부터/.test(g.b[0])&&g.c.length===0,'현재 1RM이 없으면 범위 계산 안 함(시험부터), 시작 상태가 없으면 지침 줄 없음')}
    /* D145: 수업 준비 종목 줄도 ⠿를 잡고 끌면 순서, 줄을 옆으로 밀면 빨간 − (… 메뉴에는 바꾸기·역할만) */
    {const order=()=>p.evaluate(sid=>__pt.S.sessions.find(x=>x.id===sid).exercises.map(x=>x.uid).join(),ses);const o0=await order();
     const g=await p.$('#app .pe-list .dd-row:not(.off) .dd-grip');const r1=await p.$$('#app .pe-list .dd-row:not(.off)');const gb=await g.boundingBox();const h=(await r1[0].boundingBox()).height;

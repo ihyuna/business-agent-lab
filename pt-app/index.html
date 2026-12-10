@@ -1685,11 +1685,18 @@ const kbIcon=px=>KB_SVG.replace('<svg ',`<svg width="${px}" height="${px}" class
 const DOW=['일','월','화','수','목','금','토'];
 const ROLES=['워밍업','메인','보조','마무리 털기','혈류 모으기','유산소성 순환'];
 const STRUCTS=['스트레이트','탑세트+백오프','피라미드','드롭세트','레스트포즈','슈퍼세트'];
-const KINDS={warmup:'워밍업',working:'본세트',top:'탑',backoff:'백오프',drop:'드롭',rest_pause:'레스트포즈',amrap:'최대 반복',test:'테스트'};
+const KINDS={warmup:'워밍업',working:'본세트',top:'탑',backoff:'백오프',drop:'드롭',rest_pause:'레스트포즈',amrap:'최대 반복',test:'시험'};
 const KSHORT={warmup:'W',working:'',top:'T',backoff:'B',drop:'D',rest_pause:'RP',amrap:'MAX',test:'TEST'};
 const COND_ITEMS=[['sleep','수면'],['fatigue','피로'],['soreness','근육통'],['pain','통증']];
 const COND3=[['good','좋음'],['normal','평소'],['poor','나쁨']];
 const PAIN3=[['none','없음'],['mild','약간'],['notable','뚜렷']];
+/* 첫 운동 중량 (D175, 2026-12-10 현직 트레이너 의견 '초보·고령·복귀 회원의 첫 운동 중량'): 회원 정보는 '어떤 기준을 적용할지'에만 쓰고
+   kg은 계산하지 않는다. kg은 같은 종목의 최근 기록이나 당일 시험 세트로만 낸다 */
+const START_EXP=[['new','처음·1년 이상 쉼'],['break','몇 주~몇 달 쉼'],['steady','꾸준히 함']];
+const FUNC_CHECKS=[['chair','의자에서 일어설 때 손 짚음'],['balance','균형이 불안함'],['fall','최근 1년 안에 넘어짐']];
+const AFTER3=[['none','없음'],['some','조금'],['hard','일상이 힘듦']];
+const RED_FLAGS=[['sore','예상보다 심한 근육통'],['weak','뚜렷한 힘 빠짐'],['urine','콜라색 소변']];
+const TEST_REPS=5, CUR_E1_DAYS=14, TEST_ROLES=['메인','보조'];
 const CHECK4=[['ok','괜찮음'],['same','같음'],['worse','나빠짐'],['better','좋아짐']];
 const OBS=[['focus','집중'],['immersion','몰입'],['reaction','반응'],['stability','안정'],['recovery','회복'],['other','기타']];
 const REMOVE_REASONS=['시간','컨디션','통증','기타']; /* 빼는 이유는 종목·세트 모두 같은 4개 (2026-12-09 이현아님 '둘 다 기타로, 너무 많으면 힘들어') */
@@ -2988,6 +2995,40 @@ function lastWeight(m,exId,beforeDate){
 }
 const wFor=(e1,reps,rir,inc)=>floorTo(e1/(1+(reps+rir)/30),inc);
 
+/* 기관 지침 참고 범위 (D175): 같은 종목의 '현재' 추정 1RM(14일 안 기록)이 있을 때만 % 범위를 계산해 근거 보기에 보여 준다. 숫자 칸은 채우지 않는다.
+   AHA 2023 과학성명(Paluch 외, Circulation 149(3):e217-e231): 새 근력운동 시작 강도 1RM의 40~60%, 8~12회, 1~3세트, 주 2회 이상.
+   NSCA 2019 고령자 입장문(Fragala 외, JSCR 33(8):2019-2052): 노쇠한 고령자는 1RM의 20~30%에서 시작해 80%까지. 의자·균형·낙상 확인은 노쇠 판정이 아니다 */
+function guideLines(m,exId,e1,date,inc){
+  const st=m.start||{}; const frailQ=FUNC_CHECKS.some(([k])=>st[k]); if(st.exp!=='new'&&!frailQ) return [];
+  const cur=e1&&daysBetween(e1.date,date)<=CUR_E1_DAYS; const out=[];
+  const rng=(a,b)=>`${floorTo(e1.e*a,inc)}~${floorTo(e1.e*b,inc)}${EX(exId).unit||''}${EX(exId).side?'(한쪽)':''}`;
+  if(!cur){out.push(`[정보 부족: 시험부터] 최근 ${CUR_E1_DAYS}일 안에 이 종목 기록이 없어 기관 지침 % 범위는 계산하지 않아요`);return out}
+  if(st.exp==='new') out.push(`[기관 지침 참고 범위] AHA 2023: 새 근력운동은 1RM의 40~60%로 시작 → 추정 1RM ${r1(e1.e)}(${md(e1.date)})이면 ${rng(.4,.6)}. 8~12회, 1~3세트, 주 2회 이상. 첫날 꼭 해야 하는 양은 아니에요`);
+  if(frailQ) out.push(`[기관 지침 참고 범위] NSCA 2019: 노쇠한 고령자는 1RM의 20~30%로 시작 → ${rng(.2,.3)}. 의자·균형·낙상 확인만으로 노쇠를 판정하지 않아요`);
+  return out;
+}
+/* 시험 세트 → 오늘 작업 중량 후보 (D175): 오늘 이 기구에서 한 시험 세트 무게·횟수·여유 횟수로만 계산한다(다른 기구·예전 기록은 환산하지 않음).
+   10회 넘는 세트, 무게 없음, 통증이면 후보를 내지 않는다. 시험 무게보다 무겁게는 채우지 않는다 */
+function testCandidate(x,st,reps,rir,inc){
+  const aw=st.aw, ar=isNum(st.ar)?st.ar:firstNum(st.ar);
+  if(st.pain) return {w:null,lines:['[정보 부족] 시험 세트에서 통증이 있어 후보를 내지 않았어요']};
+  if(!isNum(aw)||aw<=0) return {w:null,lines:['[정보 부족] 시험 세트에 무게가 없어(맨몸) 후보를 내지 않았어요. 가벼운 무게로 한 번 더 시험해요']};
+  if(!isNum(ar)||ar<1) return {w:null,lines:['[정보 부족] 시험 세트 횟수가 없어 후보를 내지 않았어요']};
+  if(ar>10) return {w:null,lines:[`[정보 부족] 시험 세트를 ${ar}회 해서 계산하지 않았어요(공식은 10회 이하만). 무게를 올려 한 번 더 시험해요`]};
+  if(reps>10) return {w:null,lines:[`[정보 부족] 본세트가 ${reps}회라 후보를 내지 않았어요(공식은 10회 이하만). 시험 세트를 보고 트레이너가 정해요`]};
+  const rr=isNum(st.rir)?st.rir:0; const e=aw*(1+(ar+rr)/30); let w=wFor(e,reps,rir,inc); const capped=w>aw; if(capped) w=aw;
+  return {w,lines:[`[당일 관찰 기반 후보] 시험 세트 ${fw(aw,x.exId)} × ${ar}회 · 여유 ${rr}회${isNum(st.rir)?'':'(안 골라서 0으로 봄)'} → 추정 1RM ${aw} × (1 + (${ar} + ${rr}) ÷ 30) = ${r1(e)}`,
+    `본세트 ${reps}회 · 여유 ${rir}회 → ${r1(e)} ÷ (1 + ${reps+rir}/30) = ${r1(e/(1+(reps+rir)/30))} → 눈금 ${inc}에 맞춰 ${capped?`${fw(w,x.exId)}(시험 무게보다 무겁게는 채우지 않음)`:fw(w,x.exId)}`,
+    '오늘 이 기구에서 한 시험 결과로만 낸 후보예요. 예전 기록이나 다른 기구 기록은 환산하지 않아요. 확정은 트레이너가 해요']};
+}
+function fillFromTest(s,x,i){
+  const st=x.sets[i]; const R=S.settings.roles[x.role]||S.settings.roles['보조']; const inc=+EX(x.exId).inc||2.5; const rir=isNum(x.prir)?x.prir:R.rir;
+  const rest=x.sets.filter((t,j)=>j>i&&!t.done&&t.kind!=='warmup'&&t.kind!=='test'); x.testInfo=null; if(!rest.length) return;
+  const reps0=t=>isNum(t.pr)?t.pr:(repRange(t.pr)||[R.target,R.target])[1];
+  const c0=testCandidate(x,st,reps0(rest[0]),rir,inc); if(c0.w==null){x.testInfo=c0.lines;return}
+  for(const t of rest){const c=testCandidate(x,st,reps0(t),rir,inc);if(c.w==null||c.w===t.pw)continue;
+    t.adj={by:'live',src:i,from:{w:t.pw,r:t.pr},lines:c.lines,cond:t.adj&&t.adj.by==='cond'?t.adj.lines:null};t.pw=c.w}
+}
 function fillExercise(m,item,date,splitId,force,prevItems){
   const R=S.settings.roles[item.role]||S.settings.roles['보조']; const e=EX(item.exId); const inc=+e.inc||2.5;
   const out={sets:[],basis:{tag:'',date:'',lines:[],options:[]},rest:R.rest,prir:R.rir};
@@ -3005,7 +3046,7 @@ function fillExercise(m,item,date,splitId,force,prevItems){
     if(tgt.t.r==null) B.lines.push(`횟수·세트는 역할(${item.role}) 기준: ${R.rmin}~${R.rmax}회 가운데 ${R.target}회 × ${R.sets}세트 (기본값)`);
   } else if(mode==='same'||mode==='recent'){
     const src=mode==='same'?same:recent;
-    out.sets=src.x.sets.filter(st=>st.aw!=null||st.ar!=null).map(st=>mkSet(st.kind,st.aw,st.ar));
+    out.sets=src.x.sets.filter(st=>st.kind!=='test'&&(st.aw!=null||st.ar!=null)).map(st=>mkSet(st.kind,st.aw,st.ar)); // D175: 시험 세트는 다음 계획으로 옮기지 않는다
     B.tag=mode==='same'?'같은 루틴':'최근'; B.date=src.s.date;
     B.lines.push(`${mdw(src.s.date)} ${splitName(src.s)} 실제값: ${fsets(src.x.sets,item.exId,'a')||'—'}`);
     // 그날 무게나 횟수가 비어 있으면: 무게는 그 전 실제 무게, 횟수는 역할 기준으로 채운다
@@ -3039,6 +3080,8 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
       B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);
+      if(WEBAPP&&!R.rounds&&TEST_ROLES.includes(item.role)){out.sets.unshift(mkSet('test',null,TEST_REPS));
+        B.lines.push(`[정보 부족: 시험부터] 맨 앞 시험 세트 ${TEST_REPS}회(기본값): 맨몸이나 가벼운 무게로 동작을 먼저 봐요. 해 보고 여유 횟수를 고르면 본세트 무게 후보가 채워져요 (D175)`);}
     }
   }
   if((mode==='target'||mode==='rule')&&out.sets.length){
@@ -3073,14 +3116,17 @@ function fillExercise(m,item,date,splitId,force,prevItems){
   const lastTop=(same||recent)&&topSet(((same||recent).x));
   if(mode!=='rule'&&lastTop&&isNum(lastTop.r)&&lastTop.r>10&&isNum(lastTop.w)) B.lines.push(`${md((same||recent).s.date)} ${fw(lastTop.w,item.exId)} × ${lastTop.r}회로 추정 1RM 공식을 쓰면 ${Math.round(lastTop.w*(1+lastTop.r/30)*10)/10}이 나오지만, 10회가 넘는 세트라 공식을 쓰지 않았어요 (공식은 10회 이하만)`);
   {const fst=out.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw)&&st.pw>0);const ex1=e1For(m,item.exId,date);if(ex1&&fst){const er=30*(ex1.e/fst.pw-1)-R.rir;if(er>=0&&er<=25)B.lines.push(`기댓값: 이 회원 ${md(ex1.date)} ${ex1.w} × ${ex1.r}회로 본 추정 1RM ${r1(ex1.e)}이면 ${fw(fst.pw,item.exId)}에서 여유 ${R.rir}회 남기고 약 ${Math.round(er)}회${ex1.hi?' · 10회 넘는 세트로 추정해 덜 정확해서 무게·횟수 채우기에는 안 쓰고, 마무리에서 예상과 비교하는 데만 써요':''}`)}}
+  for(const l of guideLines(m,item.exId,e1,date,inc)) B.lines.push(l);
   B.lines.push("기본 추천은 컨디션 '보통' 기준이에요. 수업 시작에서 컨디션이 다르면 바뀐 숫자를 주황색으로 보여 줘요");
   return out;
 }
 
+/* 앱이 처음 낸 제안 (D175: 최초 추천값 · 트레이너가 고친 계획 · 실제를 남긴다) */
+const sugOf=sets=>sets.map(st=>[st.kind,st.pw,st.pr]);
 function planExercise(m,item,date,splitId,prevItems,force){
   const f=fillExercise(m,item,date,splitId,force,prevItems||[]);
   const memo=m.exMemos[item.exId];
-  return {uid:uid('e'),exId:item.exId,role:item.role,structure:item.structure||'스트레이트',origin:'template',status:'planned',reason:'',scope:'',raw:'',note:'',setting:memo?.setting||'',sets:f.sets,basis:f.basis,rest:f.rest,prir:f.prir,force:force||null,edited:false};
+  return {uid:uid('e'),exId:item.exId,role:item.role,structure:item.structure||'스트레이트',origin:'template',status:'planned',reason:'',scope:'',raw:'',note:'',setting:memo?.setting||'',sets:f.sets,basis:f.basis,rest:f.rest,prir:f.prir,force:force||null,edited:false,sug:sugOf(f.sets)};
 }
 function createPlanned(m,date,time,tid){
   const t=tplOf(m,tid); const s={id:uid('s'),memberId:m.id,date,time:time||'',templateId:tid,status:'planned',cond:null,cautionChecks:{},goal:'',memo:'',observations:[],nextTargets:{},exercises:[]};
@@ -3094,8 +3140,12 @@ function refillOrder(s){if(s.status!=='planned')return;for(const x of s.exercise
 function refill(s,x,force){
   const m=M(s.memberId); const idx=s.exercises.indexOf(x); const prev=prevCtx(s.exercises.slice(0,idx));
   const f=fillExercise(m,{exId:x.exId,role:x.role,structure:x.structure},s.date,s.templateId,force,prev);
-  x.sets=f.sets;x.basis=f.basis;x.rest=f.rest;x.prir=f.prir;x.force=force||null;x.edited=false;
+  if(x.addTest&&!f.sets.some(st=>st.kind==='test')){const k=f.sets.findIndex(st=>st.kind!=='warmup');f.sets.splice(k<0?f.sets.length:k,0,mkSet('test',null,TEST_REPS))}
+  x.sets=f.sets;x.basis=f.basis;x.rest=f.rest;x.prir=f.prir;x.force=force||null;x.edited=false;x.sug=sugOf(f.sets);
 }
+/* 오래 쉰 회원 (D175): 공백은 재평가 알림에만 쓰고, 트레이너가 누르면 종목마다 맨 앞에 시험 세트를 넣는다 */
+function addTestSets(s){for(const x of liveEx(s)){if(x.status!=='planned'||x.sets.some(st=>st.done||st.kind==='test'))continue;const R=S.settings.roles[x.role]||{};if(R.rounds||!TEST_ROLES.includes(x.role))continue;
+  const k=x.sets.findIndex(st=>st.kind!=='warmup');x.sets.splice(k<0?x.sets.length:k,0,mkSet('test',null,TEST_REPS));x.addTest=true}}
 
 /* ---------- 표기 ---------- */
 function fw(w,exId){if(w==null||w==='')return '—';const e=EX(exId);const u=e.unit||'';return e.side?`${w}/${w}${u}`:`${w}${u}`}
@@ -3117,7 +3167,7 @@ const roleShort=r=>r;
 
 /* ---------- 요약 계산 (9단계) ---------- */
 const ftop=(t,ex)=>fw(t.w,ex)+(t.r?' × '+t.r:'');
-function topSet(x){let b=null;for(const st of x.sets){if(st.kind==='warmup'||!isNum(st.aw))continue;const r=isNum(st.ar)?st.ar:firstNum(st.ar)||0;if(!b||st.aw>b.w||(st.aw===b.w&&r>b.r))b={w:st.aw,r}}return b}
+function topSet(x){let b=null;for(const st of x.sets){if(st.kind==='warmup'||st.kind==='test'||!isNum(st.aw))continue;const r=isNum(st.ar)?st.ar:firstNum(st.ar)||0;if(!b||st.aw>b.w||(st.aw===b.w&&r>b.r))b={w:st.aw,r}}return b}
 function prFor(m,s,x){
   const today=topSet(x); if(!today) return null;
   let best=null,bestDate='';
@@ -3204,6 +3254,7 @@ function answerTemplate(s,v){
 function finishSession(s){
   const m=M(s.memberId); const nx=ensureNext(s);
   for(const x of s.exercises){
+    x.sets=x.sets.filter(st=>st.kind!=='test'||st.done); // D175: 안 한 시험 세트는 기록에 남기지 않는다
     if(x.status==='planned'||x.status==='done'){if(x.sets.some(st=>st.done))x.status='done';else{x.status='removed';x.reason='기록 안 함'}}
     if(x.status!=='done') continue;
     if(x.setting||x.note){const p=m.exMemos[x.exId]||{};m.exMemos[x.exId]={setting:x.setting||p.setting||'',memo:x.note||p.memo||'',date:s.date}}
@@ -3254,9 +3305,11 @@ function applyCondition(s){
 function revertLive(x,i){for(const t of x.sets){if(t.done||!t.adj||t.adj.by!=='live'||t.adj.src!==i)continue;t.pw=t.adj.from.w;t.pr=t.adj.from.r;delete t.adj}}
 function replanAfter(s,x,i){
   const st=x.sets[i]; if(!st) return;
-  for(let j=i+1;j<x.sets.length;j++){const t=x.sets[j];if(!t.done&&t.adj&&t.adj.by==='live'){t.pw=t.adj.from.w;t.pr=t.adj.from.r;delete t.adj}}
+  const fromTest=t=>st.kind!=='test'&&x.sets[t.adj.src]&&x.sets[t.adj.src].kind==='test'; // 시험 세트로 채운 숫자는 뒤 세트 결과로 되돌리지 않는다
+  for(let j=i+1;j<x.sets.length;j++){const t=x.sets[j];if(!t.done&&t.adj&&t.adj.by==='live'&&!fromTest(t)){t.pw=t.adj.from.w;t.pr=t.adj.from.r;delete t.adj}}
+  if(st.kind==='test'){x.testInfo=null;if(st.done)fillFromTest(s,x,i);return}
   if(!st.done||st.kind==='warmup') return;
-  const rest=x.sets.filter((t,j)=>j>i&&!t.done&&sameGroup(t,st)); if(!rest.length) return;
+  const rest=x.sets.filter((t,j)=>j>i&&!t.done&&sameGroup(t,st)&&t.kind!=='test'); if(!rest.length) return;
   const e=EX(x.exId), inc=+e.inc||2.5; const pw=st.pw, aw=st.aw; const ar=isNum(st.ar)?st.ar:firstNum(st.ar);
   if(isNum(aw)&&isNum(pw)&&aw<pw) return; // 가볍게 시작한 세트로 보고 남은 세트는 그대로 둔다
   const heavier=isNum(aw)&&(pw==null||(isNum(pw)&&aw>pw)); const g=repRange(st.pr); const no=setNo(x,i);
@@ -3389,7 +3442,7 @@ const fwr=(w,r,exId)=>`${w!=null&&w!==''?fw(w,exId):'?'+(EX(exId).unit||'')} × 
 /* 무게가 아직 없는 세트: 물음표는 흐리게, 칸은 점선으로 '아직 안 정함' (F40) */
 const noW=st=>st.pw==null||st.pw==='';
 function chipTxt(st,exId){if(!noW(st))return esc(fwr(st.pw,st.pr,exId));return `<i class="qw">?</i>${esc(EX(exId).unit||'')} × ${esc(st.pr??'—')}`}
-function setNo(x,i){const st=x.sets[i];if(st.kind==='warmup')return '워밍업';let n=0;for(let j=0;j<=i;j++)if(x.sets[j].kind!=='warmup')n++;return String(n)}
+function setNo(x,i){const st=x.sets[i];if(st.kind==='warmup')return '워밍업';if(st.kind==='test')return '시험';let n=0;for(let j=0;j<=i;j++)if(x.sets[j].kind!=='warmup'&&x.sets[j].kind!=='test')n++;return String(n)}
 const lastSession=m=>completed(m.id).slice(-1)[0];
 /* 접는 카드: 제목 줄을 누르면 펼친다. n은 제목 옆 개수 */
 function foldCard(key,title,n,body){const o=UI.open[key];return `<div class="card fold"><button class="foldhead" data-act="toggle" data-t="${key}"><h2>${title}${n!=null?` <span class="cnt">${n}</span>`:''}</h2><span class="faint">${o?'접기 ▴':'펼치기 ▾'}</span></button>${o?body:''}</div>`}
@@ -3652,6 +3705,11 @@ V.member=r=>{
 };
 
 /* ---------- 회원 정보 ---------- */
+/* D175 운동 시작 상태: 어떤 기준(기관 지침 참고 범위)을 보여 줄지만 정한다. 나이·키·체중이나 이 항목으로 kg을 계산하지 않는다 */
+function startCard(m){const st=m.start||{};
+  return `<div class="card"><h2>운동 시작 상태</h2><div class="row" style="margin-bottom:8px"><span style="width:80px">운동 경험</span>${chips(START_EXP,st.exp,'mStartExp',{mid:m.id})}</div>
+   <div class="row" style="margin-bottom:8px"><span style="width:80px">쉰 이유</span>${bIn('mStartWhy',st.why,{mid:m.id},{grow:1})}</div>
+   <div class="row"><span style="width:80px">기능 확인</span>${FUNC_CHECKS.map(([k,l])=>`<button class="chip${st[k]?' on':''}" data-act="mStartChk" data-mid="${m.id}" data-item="${k}">${l}</button>`).join('')}</div></div>`}
 V.memberEdit=r=>{
   const m=M(r.mid); const mv=m.move||{};
   const goals=m.goals.map(g=>`<div class="li"><div style="flex:1">${esc(g.text)} <span class="tiny muted">${g.start?md(g.start)+'부터':''}${g.end?' · '+md(g.end)+' 끝냄':''}</span></div>${g.end?'':btn('끝냄','endGoal',{mid:m.id,id:g.id},'small ghost')}</div>`).join('')||'';
@@ -3667,6 +3725,7 @@ V.memberEdit=r=>{
      <div class="card"><h2>몸 쓰는 감각 5항목</h2><div class="tiny muted" style="margin-bottom:6px">1 못 함·통증 · 3 보상 동작 있음 · 5 깔끔. 2·4는 그 사이.</div>
        ${MOVE_ITEMS.map(([k,l])=>`<div class="row" style="margin-bottom:6px"><span style="width:120px">${l}</span>${chips([[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],mv[k],'move',{mid:m.id,item:k})}</div>`).join('')}
        <div class="row"><span style="width:120px">힘 쓰는 부위</span>${bIn('mForce',mv.force,{mid:m.id},{grow:1,ph:'예: 하체는 앞쪽 허벅지로 먼저 씀'})}</div></div>
+     ${startCard(m)}
      ${notesCard(m,['lifestyle','diet','self_train','personality','general'],'생활·식단·개인 운동 메모')}</div></div></div>`+
    actBar('',btn('루틴 틀 ›','go',{to:'templates',mid:m.id},'primary'));
 };
@@ -3714,6 +3773,9 @@ function setChip(s,x,i){
   return `<button class="setchip${isEdit(x,i)?' sel':''}${a?' '+a:''}${noW(st)?' nowt':''}" data-act="${a&&s.status!=='planned'?'adj':'edit'}" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}"${noW(st)?' title="무게는 아직 안 정함"':''}>${k}${chipTxt(st,x.exId)}</button>`;
 }
 function roChip(s,x,i){const st=x.sets[i];const a=adjCls(st);return `<button class="setchip ro${a?' '+a:''}${noW(st)?' nowt':''}"${a?` data-act="adj" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" style="cursor:pointer"`:''}>${st.kind==='working'?'':`<span class="k">${KINDS[st.kind]}</span>`}${chipTxt(st,x.exId)}</button>`}
+/* D175 시작 상태 한 줄 (회원 정보에서 고른 것). kg 계산에는 쓰지 않는다 */
+function startLine(m){const st=m.start||{};const bits=[st.exp?lab(START_EXP,st.exp):'',...FUNC_CHECKS.filter(([k])=>st[k]).map(([,l])=>l)].filter(Boolean);
+  return bits.length||st.why?`<div class="small" style="margin-top:4px"><span class="tag">시작 상태</span> ${esc(bits.join(' · '))}${st.why?` <span class="tiny muted">쉰 이유: ${esc(st.why)}</span>`:''}</div>`:''}
 function prepStrip(s,m){
   const prev=prevDone(m,s.date); const last=prev[0]; const lastCond=prev.find(p=>p.cond); const lastSameS=prev.find(p=>p.templateId===s.templateId);
   const gap=last?daysBetween(last.date,s.date):null; const gapSame=lastSameS?daysBetween(lastSameS.date,s.date):null;
@@ -3728,13 +3790,14 @@ function prepStrip(s,m){
   const c=`<div class="card"><h2>지난 수업</h2>${last?`<div class="small"><b>${gap}일 전</b> ${mdw(last.date)} ${esc(splitName(last))}${lastSameS&&lastSameS.id!==last.id?` · 지난 ${esc(splitName(s))} <b>${gapSame}일 전</b>`:''}</div>
     ${skipped.map(p=>`<div class="tiny muted">${md(p.date)} ${esc(splitName(p))} 칸은 계획만 있어 건너뜀</div>`).join('')}
     <div class="tiny muted">${lastCond?`${md(lastCond.date)} 컨디션: ${condLine(lastCond.cond)}`:''}</div>
+    ${startLine(m)}
     ${[...new Set([...prev.slice(0,2),lastSameS].filter(Boolean))].filter(p=>p.memo).map(p=>`<div class="tiny">${md(p.date)} ${esc(splitName(p))} 메모: ${esc(p.memo)}</div>`).join('')}
-    ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:'<div class="small">첫 수업이에요.</div>'}</div>`;
+    ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:`<div class="small">첫 수업이에요.</div>${startLine(m)}`}</div>`;
   return `<div class="strip">${a}${b}${c}</div>`; /* 오래 쉰 날 띠는 접어도 보이도록 briefHTML 쪽에 한 번만 둔다 */
 }
 /* v4 (2026-11-05, D78), 2026-11-30 이름 '수업 준비'로 맞춤(F48). 종목마다 지난번 → 판단(올림·유지·내림) → 오늘 무게·횟수 → 근거 한 줄. 맨 위 '수업 전에 볼 것'은 펼쳐 두고 접을 수 있다(F26) */
-function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}
-function actTop(x){const t=topSet(x);const n=x.sets.filter(st=>st.kind!=='warmup'&&(st.aw!=null||st.ar!=null)).length;return t?{...t,n}:null}
+function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup'||st.kind==='test')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}
+function actTop(x){const t=topSet(x);const n=x.sets.filter(st=>st.kind!=='warmup'&&st.kind!=='test'&&(st.aw!=null||st.ar!=null)).length;return t?{...t,n}:null}
 function judge(x,sm){
   const p=planTop(x); if(p.w==null) return ['무게 찾기','j-find'];
   const l=sm&&actTop(sm.x); if(!l) return ['처음','j-new'];
@@ -3761,7 +3824,7 @@ function briefLine(s,m){
   const nC=openCautions(m).length, nK=checks(m).filter(n=>n.due!==s.id).length, nM=todayMemos(m,s).length;
   const open=!UI.open['briefc-'+s.id]; /* F26 (2026-11-30): 처음부터 펼쳐 두고, 접을 수 있게 */
   const bits=[gap!=null?`지난 수업 <b>${gap}일 전</b>`:'첫 수업',`주의사항 <b>${nC}</b>`,`확인할 것 <b>${nK}</b>`,nM?`오늘 메모 <b>${nM}</b>`:'',s.goal?`오늘 목표 <b>${esc(s.goal)}</b>`:''].filter(Boolean).join(' · ');
-  return `<div class="brief"><span class="small">${bits}</span><span class="sp"></span><button class="btn ghost small" data-act="toggle" data-t="briefc-${s.id}">${open?'접기 ▴':'펼치기 ▾'}</button></div>${gap!=null&&gap>=14?`<div class="banner" style="margin-bottom:8px">${gap}일 만이에요. 무게를 낮출지는 트레이너가 정해요.</div>`:''}${open?prepStrip(s,m):''}`;
+  return `<div class="brief"><span class="small">${bits}</span><span class="sp"></span><button class="btn ghost small" data-act="toggle" data-t="briefc-${s.id}">${open?'접기 ▴':'펼치기 ▾'}</button></div>${gap!=null&&gap>=14?`<div class="banner row" style="margin-bottom:8px"><span>${gap}일 만의 수업 · 쉰 이유와 지금 증상 확인</span><span class="sp"></span>${WEBAPP&&s.status==='planned'&&liveEx(s).some(x=>x.status==='planned'&&!x.sets.some(st=>st.kind==='test'))?btn('시험 세트 넣기','addTests',{sid:s.id},'small'):''}</div>`:''}${open?prepStrip(s,m):''}`;
 }
 V.prep=r=>{
   const s=SES(r.sid), m=M(s.memberId); const ro=s.status!=='planned'; let n=0;
@@ -3790,6 +3853,11 @@ V.prep=r=>{
 };
 V.briefing=V.prep; V.plan=V.prep;
 /* ---------- 수업: 맨 위 '시작' 한 장 (v3) ---------- */
+/* D175: 지난 수업 뒤 (다음 날 일상 불편, 위험 신호). 앱은 숫자를 바꾸지 않는다(유지·감량·증량은 트레이너). 위험 신호는 CDC 안내대로 운동 중단 + 바로 진료 */
+function afterCard(s){const f=s.cond.flags||[];
+  return `<div class="card"><h2>지난 수업 뒤</h2><div class="row" style="margin-bottom:8px"><span style="width:110px">다음 날 일상 불편</span>${chips(AFTER3,s.cond.after,'condAfter',{sid:s.id})}</div>
+   <div class="row"><span style="width:110px">위험 신호</span>${RED_FLAGS.map(([k,l])=>`<button class="chip${f.includes(k)?' on bad':''}" data-act="redFlag" data-sid="${s.id}" data-v="${k}">${l}</button>`).join('')}</div>
+   ${f.length?`<div class="banner bad-banner" style="margin-top:8px">운동 중단 · 바로 진료 안내</div>`:''}</div>`}
 function startSheet(s,m){
   if(!s.cond) s.cond={sleep:'normal',fatigue:'normal',soreness:'normal',pain:'none',painWhere:''};
   const last=prevDone(m,s.date).find(p=>p.cond);
@@ -3802,6 +3870,7 @@ function startSheet(s,m){
   return topBar(esc(m.code)+' 수업 시작',`${mdw(s.date)} ${esc(s.time||'')} · ${esc(splitName(s))}`)+
    `<div class="scroll" data-sk="main"><div class="grid2"><div class="col">
      <div class="card"><h2>컨디션</h2>${cond}${pain}</div>
+     ${prevDone(m,s.date).length?afterCard(s):''}
      <div class="card"><h2>주의사항 확인</h2>${cs||''}${cs?btn('모두 지난번과 같음','checkSame',{sid:s.id},'small'):''}</div>
      ${memo.length?`<div class="card"><h2>오늘 메모</h2>${memo.map(n=>`<div class="small">${esc(n.text)}</div>`).join('')}</div>`:''}</div>
     <div class="col"><div class="card"><h2>오늘 목표</h2>${bIn('sGoal',s.goal,{sid:s.id},{full:1,ph:'예: 핵스쿼트 60kg 도전'})}</div>
@@ -3855,7 +3924,7 @@ V.live=r=>{
         <div><span class="tiny muted">×</span> ${numIn(s,x,i,'r',rp,S.settings.roles[x.role]?.rounds?'라운드':'회',(st.done?'':'plan ')+ar)}</div>
         <div class="tiny muted">${info}${st.pain?' · <span style="color:var(--bad)">통증</span>':''} ${adjTag(s,x,i)}${!st.done&&(x.basis||adjCls(st))?`<button class="sbasis" data-act="setBasis" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}">근거 보기 ›</button>`:''}</div>
         <div class="setcell" style="text-align:right;white-space:nowrap">${st.done?btn(st.src==='confirmed'?'✓ 그대로':'✓ 고침','undoSet',{sid:s.id,uid:x.uid,i},'small'):btn('그대로','same',{sid:s.id,uid:x.uid,i},i===nx?'primary':'quiet',st.pw==null&&st.pr==null)}<button class="btn ghost small setmore" data-act="edit" data-sid="${s.id}" data-uid="${x.uid}" data-i="${i}" aria-label="세트 더보기" aria-expanded="${isEdit(x,i)}">⋯</button>${isEdit(x,i)?setMenuHTML(s,x,i):''}</div></div></div></div>
-        ${i===ri?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수 (선택)</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
+        ${i===ri||st.kind==='test'?`<div class="row small" style="padding:6px 0 4px 8px"><span class="muted">여유 횟수${st.kind==='test'?'':' (선택)'}</span>${chips([[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],st.rir,'rir',{sid:s.id,uid:x.uid,i})}</div>`:''}`}).join('');
     const nxt=lives[lives.indexOf(x)+1]; const allDone=x.sets.length&&x.sets.every(st=>st.done);
     const drop=canDrop(s,x);
     main=`<div class="card excard"><div class="row"><b style="font-size:21px">${esc(e.name)}</b><span class="tag">${x.role}</span>${x.structure!=='스트레이트'?`<span class="tag">${x.structure}</span>`:''}${basisTag(s,x)}${drop?`<span class="tag bad">뺄 수 있음</span>`:''}
@@ -3863,6 +3932,7 @@ V.live=r=>{
       <div class="row small" style="margin:6px 0 2px">${ls?`<span class="muted">지난번</span><span>${md(ls.s.date)} <b>${esc(fsets(ls.x.sets,x.exId,'a'))}</b></span>`:''}${x.setting?`<span class="muted" style="margin-left:8px">세팅</span><span>${esc(x.setting)}</span>`:''}</div>
       ${memo&&memo.memo?`<div class="note-box" style="margin:4px 0">종목 메모 (${memo.date?md(memo.date):''}): ${esc(memo.memo)}</div>`:''}
       <div class="sets"><div class="dd-list sr-list" data-sid="${s.id}">${rows||''}</div></div>
+      ${x.testInfo?`<div class="note-box test-info" style="margin-top:6px">${x.testInfo.map(l=>esc(l)).join('<br>')}</div>`:''}
       <div class="splitbar">${btn('+ 세트','addSet',{sid:s.id,uid:x.uid})}${btn(UI.open['exx-'+x.uid]?'종목 메모 접기 ▴':'종목 메모 ▾','toggle',{t:'exx-'+x.uid})}</div>
       ${UI.open['exx-'+x.uid]?`<div class="row small" style="margin-top:6px"><span class="muted">세팅</span>${bIn('exSetting',x.setting,{sid:s.id,uid:x.uid},{w:190,ph:'예: 발판:1, 밴드o'})}${bIn('exNote',x.note,{sid:s.id,uid:x.uid},{grow:1,ph:'종목 메모 (다음 수업 준비에 다시 떠요)'})}</div>`:''}
       ${x.sets.some(st=>adjCls(st))?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`;
@@ -3924,7 +3994,7 @@ function setMenuHTML(s,x,i){const st=x.sets[i];const d=attrs({sid:s.id,uid:x.uid
     <div class="sm-grp">${later?`<button role="menuitem" data-act="below"${d}>${smIc('below')}<span>아래 세트도 같은 숫자로</span></button>`:''}
     <button role="menuitem" data-act="modal" data-type="kind"${d}>${smIc('kind')}<span>세트 종류</span><span class="sm-v">${KINDS[st.kind]}<i>›</i></span></button>
     <button role="menuitemcheckbox" aria-checked="${st.pain?'true':'false'}" class="${st.pain?'on':''}" data-act="pain"${d}>${smIc('pain')}<span>통증</span><span class="sm-sw" aria-hidden="true"></span></button></div></div>`}
-const setLabel=(x,i)=>setNo(x,i)==='워밍업'?'워밍업 세트':setNo(x,i)+'세트';
+const setLabel=(x,i)=>/^\d/.test(setNo(x,i))?setNo(x,i)+'세트':setNo(x,i)+' 세트';
 
 const SW={on:false,t0:0,acc:0,lapAcc:0,laps:[],fold:false};
 const swNow=()=>SW.acc+(SW.on?Date.now()-SW.t0:0);
@@ -4318,8 +4388,9 @@ MOD.swap=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);const to=UI
    
    <div class="row" style="justify-content:flex-end;margin-top:8px">${btn('닫기','closeModal')}${btn('루틴 틀에도 바꾸기','doSwap',{v:'template'},'',!to||to===x.exId)}${btn('오늘만 바꾸기','doSwap',{v:'today'},'primary',!to||to===x.exId)}</div>`};
 MOD.adj=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid),st=x.sets[+o.i];const A=st.adj||{lines:[]};const by=A.by;
-  const title=by==='cond'?'컨디션 때문에 바뀐 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
-  return `<h3>${esc(EX(x.exId).name)} ${setNo(x,+o.i)}${setNo(x,+o.i)==='워밍업'?'':'세트'} · ${title}</h3>
+  const fromTest=by==='live'&&x.sets[A.src]&&x.sets[A.src].kind==='test';
+  const title=by==='cond'?'컨디션 때문에 바뀐 숫자':fromTest?'시험 세트 결과로 채운 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
+  return `<h3>${esc(EX(x.exId).name)} ${esc(setLabel(x,+o.i))} · ${title}</h3>
    ${A.from?`<div class="row" style="margin-bottom:8px"><span class="setchip ro">원래 ${esc(fwr(A.from.w,A.from.r,x.exId))}</span><span>→</span><span class="setchip ro ${by==='cond'||by==='live'?'a-'+by:''}">지금 ${esc(fwr(st.pw,st.pr,x.exId))}</span></div>`:''}
    <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
    ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>`:''}
@@ -4829,7 +4900,7 @@ function detailDoc(s,m,rows,nt,parts){
 /* 수업 기록지 운동 표 (D163, 2026-12-08 11:01 '글씨가 애매하게 잘리거나 세트 등이 ","로 이루어져서 잘 안 보여 … 메모가 있으면 따로 메모 칸, 없으면 메모 칸은 없는 걸로'):
    세트마다 한 줄(세트 · 계획 · 실제). 종목 이름 칸은 그 종목 세트 줄을 묶는다. 세팅·메모·수첩 원문이 있는 종목이 하나라도 있을 때만 메모 칸 */
 function exSetTable(s){
-  const memoOf=x=>[x.setting?'세팅 '+esc(x.setting):'',x.note?esc(x.note):'',x.raw?`<span class="dimline">수첩: ${esc(x.raw)}</span>`:''].filter(Boolean).join('<br>');
+  const memoOf=x=>[x.setting?'세팅 '+esc(x.setting):'',x.note?esc(x.note):'',sugDiff(x),x.raw?`<span class="dimline">수첩: ${esc(x.raw)}</span>`:''].filter(Boolean).join('<br>');
   const hasMemo=s.exercises.some(x=>memoOf(x));
   const cell=(w,r,exId)=>w==null&&r==null?'<span class="muted">−</span>':esc([w!=null?fw(w,exId):'',r!=null?r+(w==null&&isNum(r)?'회':''):''].filter(Boolean).join(' × ').replace(/^(\d+)$/,'$1회'));
   const shown=s.exercises.filter(x=>!foldedIn(s,x));
@@ -4857,7 +4928,7 @@ const offRow=(s,x,i,span)=>`<tr class="es-r es-first es-off"><td class="num">${i
    수업 기록지 운동 표와 같은 양식(# · 종목 · 세트 한 줄씩). 오늘 세트를 지난번 같은 루틴의 같은 종류 · 같은 순서 세트와 견준다.
    변동 = 기호만(▲/▼ 숫자, 같거나 지난번이 없으면 −). 뺀 · 바꾼 종목은 —. o.off=false면 뺀 · 바꾼 종목 줄을 넣지 않는다(회원 화면) */
 const setCell=(w,r,exId)=>w==null&&(r==null||r==='')?'<span class="muted">−</span>':esc([w!=null?fw(w,exId):'',r!=null&&r!==''?r+(w==null&&isNum(r)?'회':''):''].filter(Boolean).join(' × ').replace(/^(\d+)$/,'$1회'));
-const setLab=(x,sets,j)=>{const st=sets[j];if(st.kind!=='working')return esc(KINDS[st.kind]||'');let k=0;for(let i=0;i<=j;i++)if(sets[i].kind==='working')k++;return k+'세트'};
+const setLab=(x,sets,j)=>{const st=sets[j];if(st.kind!=='working')return esc(st.kind==='test'?'시험 세트':KINDS[st.kind]||'');let k=0;for(let i=0;i<=j;i++)if(sets[i].kind==='working')k++;return k+'세트'};
 function setCmpTable(m,s,o){o=o||{};
   const did=st=>st.done||st.aw!=null||(st.ar!=null&&st.ar!=='');
   const ex=s.exercises.filter(x=>x.status==='done'?x.sets.some(did):o.off&&(x.status==='removed'||x.status==='swapped')&&!foldedIn(s,x));
@@ -4871,7 +4942,12 @@ function setCmpTable(m,s,o){o=o||{};
       const A={w:st.aw,r:isNum(st.ar)?st.ar:firstNum(st.ar)},B=b&&{w:b.aw,r:isNum(b.ar)?b.ar:firstNum(b.ar)};
       return `<tr class="es-r${j?'':' es-first'}">${j?'':nm}<td class="c small muted">${setLab(x,sets,j)}</td><td class="num"><div class="sd-cell"><b>${setCell(st.aw,st.ar,x.exId)}</b>${(d=>/[▲▼]/.test(d)?`<span>${d}</span>`:'')(B?symDelta(A,B,x.exId):'')}</div></td><td class="num">${b?setCell(b.aw,b.ar,x.exId):'<span class="muted">−</span>'}</td></tr>`}).join('')}).join('');
   return `<table class="f-prog es-tb"><tr><th style="width:30px">#</th><th style="width:190px">종목</th><th style="width:64px">세트</th><th>오늘</th><th>지난번${one?` (${md(ds[0])})`:''}</th></tr>${rows}</table>`}
-const setNoOf=(x,j)=>{let k=0;for(let i=0;i<=j;i++)if(x.sets[i].kind!=='warmup')k++;return k+'세트'};
+const setNoOf=(x,j)=>{let k=0;for(let i=0;i<=j;i++)if(x.sets[i].kind!=='warmup'&&x.sets[i].kind!=='test')k++;return k+'세트'};
+
+/* D175: 앱이 처음 낸 제안과 트레이너가 확정한 계획이 다르면 기록지 메모에 한 줄 (최초 추천값 · 고친 계획 · 실제가 모두 남는다) */
+function sugDiff(x){if(!x.sug||!x.edited)return '';const top=a=>{let b=null;for(const [k,w,r] of a){if(k==='warmup'||k==='test'||!isNum(w))continue;if(!b||w>b[0])b=[w,r]}return b};
+  const a=top(x.sug), b=top(x.sets.map(st=>[st.kind,st.pw,st.pr]));if(!a||!b||(a[0]===b[0]&&String(a[1])===String(b[1])))return '';
+  return `<span class="dimline">앱 제안 ${esc(fwr(a[0],a[1],x.exId))} → 트레이너 계획 ${esc(fwr(b[0],b[1],x.exId))}</span>`}
 /* ---------- 시나리오 따라 하기 (시나리오.md 2부, v3 화면 넷 순서의 장면 1~8) ----------
    장면마다 단계가 있고, 단계마다 할 말(say), 짚을 곳(at), 끝났는지(done), 대신 하기(auto)가 있다.
    화면을 그릴 때마다 지금 단계가 끝났는지 보고 다음 단계로 넘어간다. */
@@ -5533,6 +5609,12 @@ const ACT={
     y.origin='added';s.exercises.push(y);UI.cur[s.id]=y.uid;clearDraft('addRole');UI.modal=null;UI.exDrop=null;save();render()},
   // 수업 시작
   cond:d=>{const s=SES(d.sid);s.cond[d.item]=d.v;applyCondition(s);save();render()},
+  /* D175 첫 운동 중량: 시험 세트, 시작 상태, 지난 수업 뒤 불편·위험 신호 */
+  addTests:d=>{const s=SES(d.sid);addTestSets(s);save();render()},
+  mStartExp:d=>{const m=M(d.mid);m.start=m.start||{};m.start.exp=m.start.exp===d.v?null:d.v;m.start.date=todayIso();save();render()},
+  mStartChk:d=>{const m=M(d.mid);m.start=m.start||{};m.start[d.item]=!m.start[d.item];m.start.date=todayIso();save();render()},
+  condAfter:d=>{const s=SES(d.sid);s.cond.after=s.cond.after===d.v?null:d.v;save();render()},
+  redFlag:d=>{const s=SES(d.sid);const f=s.cond.flags=s.cond.flags||[];const k=f.indexOf(d.v);if(k<0)f.push(d.v);else f.splice(k,1);save();render()},
   ccheck:d=>{const s=SES(d.sid);s.cautionChecks[d.id]=d.v;save();render()},
   checkSame:d=>{const s=SES(d.sid),m=M(s.memberId);const p=prevDone(m,s.date)[0]?.cautionChecks||{};for(const c of openCautions(m))s.cautionChecks[c.id]=p[c.id]||'same';save();render()},
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
@@ -5548,8 +5630,8 @@ const ACT={
   backToEx:d=>{UI.cur[d.sid]=d.uid;go('live',{sid:d.sid})},
   same:d=>{const {s,x,st}=gx(d);if(st.pr!=null&&!isNum(st.pr)){UI.edit={sid:d.sid,uid:d.uid,i:+d.i,f:'r'};render();return}confirmSet(x,st,s);UI.edit=null;startTimer(x);save();render()},
   undoSet:d=>{const {x,st}=gx(d);Object.assign(st,{aw:null,ar:null,done:false,src:null,rir:null,doneMin:null,restMin:null});updateExStatus(x);revertLive(x,+d.i);save();render()},
-  pain:d=>{const {st}=gx(d);st.pain=!st.pain;save();render()},
-  rir:d=>{const {st}=gx(d);st.rir=st.rir===+d.v?null:+d.v;save();render()},
+  pain:d=>{const {s,x,st}=gx(d);st.pain=!st.pain;if(st.kind==='test'&&st.done)replanAfter(s,x,+d.i);save();render()},
+  rir:d=>{const {s,x,st}=gx(d);st.rir=st.rir===+d.v?null:+d.v;if(st.kind==='test'&&st.done)replanAfter(s,x,+d.i);save();render()},
   obs:d=>{const s=SES(d.sid);s.observations=s.observations||[];const o=s.observations.find(v=>v.kind===d.item);if(o&&o.dir===d.v)s.observations=s.observations.filter(v=>v!==o);else if(o)o.dir=d.v;else s.observations.push({kind:d.item,dir:d.v});save();render()},
   timerOff:()=>{UI.timer=null;render()},
   swStart:()=>{SW.on=true;SW.t0=Date.now();render()},
@@ -5590,6 +5672,7 @@ const ON={
   np:(v,d)=>{ensureNext(SES(d.sid)).np[d.f]=v;save()},
   sGoal:(v,d)=>{SES(d.sid).goal=v;save()},
   painWhere:(v,d)=>{SES(d.sid).cond.painWhere=v;save()},
+  mStartWhy:(v,d)=>{const m=M(d.mid);m.start=m.start||{};m.start.why=v;save()},
   exSetting:(v,d)=>{gx(d).x.setting=v;save()},
   exNote:(v,d)=>{gx(d).x.note=v;save()},
   sMemo:(v,d)=>{SES(d.sid).memo=v;save()},

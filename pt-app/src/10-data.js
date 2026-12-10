@@ -9,11 +9,18 @@ const kbIcon=px=>KB_SVG.replace('<svg ',`<svg width="${px}" height="${px}" class
 const DOW=['일','월','화','수','목','금','토'];
 const ROLES=['워밍업','메인','보조','마무리 털기','혈류 모으기','유산소성 순환'];
 const STRUCTS=['스트레이트','탑세트+백오프','피라미드','드롭세트','레스트포즈','슈퍼세트'];
-const KINDS={warmup:'워밍업',working:'본세트',top:'탑',backoff:'백오프',drop:'드롭',rest_pause:'레스트포즈',amrap:'최대 반복',test:'테스트'};
+const KINDS={warmup:'워밍업',working:'본세트',top:'탑',backoff:'백오프',drop:'드롭',rest_pause:'레스트포즈',amrap:'최대 반복',test:'시험'};
 const KSHORT={warmup:'W',working:'',top:'T',backoff:'B',drop:'D',rest_pause:'RP',amrap:'MAX',test:'TEST'};
 const COND_ITEMS=[['sleep','수면'],['fatigue','피로'],['soreness','근육통'],['pain','통증']];
 const COND3=[['good','좋음'],['normal','평소'],['poor','나쁨']];
 const PAIN3=[['none','없음'],['mild','약간'],['notable','뚜렷']];
+/* 첫 운동 중량 (D175, 2026-12-10 현직 트레이너 의견 '초보·고령·복귀 회원의 첫 운동 중량'): 회원 정보는 '어떤 기준을 적용할지'에만 쓰고
+   kg은 계산하지 않는다. kg은 같은 종목의 최근 기록이나 당일 시험 세트로만 낸다 */
+const START_EXP=[['new','처음·1년 이상 쉼'],['break','몇 주~몇 달 쉼'],['steady','꾸준히 함']];
+const FUNC_CHECKS=[['chair','의자에서 일어설 때 손 짚음'],['balance','균형이 불안함'],['fall','최근 1년 안에 넘어짐']];
+const AFTER3=[['none','없음'],['some','조금'],['hard','일상이 힘듦']];
+const RED_FLAGS=[['sore','예상보다 심한 근육통'],['weak','뚜렷한 힘 빠짐'],['urine','콜라색 소변']];
+const TEST_REPS=5, CUR_E1_DAYS=14, TEST_ROLES=['메인','보조'];
 const CHECK4=[['ok','괜찮음'],['same','같음'],['worse','나빠짐'],['better','좋아짐']];
 const OBS=[['focus','집중'],['immersion','몰입'],['reaction','반응'],['stability','안정'],['recovery','회복'],['other','기타']];
 const REMOVE_REASONS=['시간','컨디션','통증','기타']; /* 빼는 이유는 종목·세트 모두 같은 4개 (2026-12-09 이현아님 '둘 다 기타로, 너무 많으면 힘들어') */
