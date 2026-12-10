@@ -17,6 +17,9 @@ function gpInfo(cells){return `<div class="gp-info">${cells.map(([l,v])=>`<div><
 function fsec(label,body,cls){return `<div class="f-sec ${cls||''}"><div class="f-lb"><span>${label}</span></div><div class="f-bd">${body}</div></div>`}
 const trainerName=()=>(S.profile&&S.profile.name)||'';
 const signLine=(what,date)=>`<div class="f-sign"><span>${what}</span><span class="f-date">작성일 ${date}</span><span>담당 트레이너</span><i>${esc(trainerName())}</i><span class="faint">(서명)</span></div>`;
+/* 세트 칸: 한 세트 = 한 칸 (무게 × 횟수, 워밍업·탑·백오프 등은 칸 안 회색 글자) */
+function setCells(x){const a=x.sets.some(st=>st.aw!=null||st.ar!=null);const g=st=>a?[st.aw,st.ar]:[st.pw,st.pr];
+  return x.sets.filter(st=>{const [w,r]=g(st);return w!=null||r!=null}).map(st=>{const [w,r]=g(st);const t=(w!=null?fw(w,x.exId):'')+(r!=null?(w!=null?' × ':'')+r:'');return `<span class="sc">${st.kind!=='working'?`<i>${KINDS[st.kind]}</i>`:''}${esc(t)}</span>`}).join('')}
 function topLine(x){const t=topSet({...x,sets:x.sets.filter(st=>st.done||st.aw!=null)});return t?ftop(t,x.exId):''}
 function cmpTop(a,b){if(!a||!b)return null;if(isNum(a.w)&&isNum(b.w)&&a.w!==b.w)return a.w>b.w?1:-1;const ar=+a.r||0,br=+b.r||0;return ar===br?0:ar>br?1:-1}
 const arrowS=c=>c==null?'<span class="muted">−</span>':c>0?'<b class="up" aria-label="오름">▲</b>':c<0?'<b class="down" aria-label="내림">▼</b>':'<span class="muted" aria-label="같음">−</span>';
@@ -30,11 +33,11 @@ function memberDoc(o){
   const id=idTable([['회원',`<b class="f-name">${esc(m.code)}</b>`],['첫 수업',done[0]?done[0].date:''],['마지막 수업',last?`${last.date} <span class="muted">(${daysBetween(last.date,t)}일 전)</span>`:''],['다음 PT',u?`${mdw(u.date)} ${esc(splitName(u))}`:''],
     ['총 수업',`${done.length}회`],['최근 30일',`${d30}회`],['회차',`${usedCount(m)} / ${pkgTotal(m)}${(m.packages||[]).some(p=>p.example)?' '+EXAMPLE('예시'):''}`],['취소 · 미출석',`<span${cx?' class="bad"':''}>${cx}</span> · ${ns}`],
     ['목표',goals,3],['훈련 방향',blockText(curBlock(m))]],4);
-  const prog=all.slice(0,14).map(s=>{const open=UI.cur['hx-'+m.id]===s.id;const ok=s.status==='completed';
-    const items=ok?s.exercises.filter(x=>x.status==='done').map(x=>`${esc(EX(x.exId).name)}${topLine(x)?` <span class="num">${esc(topLine(x))}</span>`:''}`).join(', '):`<span class="muted">${statusLabel[s.status]}${s.example?' (예시)':''}</span>`;
+  const prog=all.slice(0,14).map(s=>{const ok=s.status==='completed';
+    /* PT 일지 줄 = 종목마다 한 줄, 세트마다 한 칸 (사용자 피드백 29번 시안 v2, 2026-12-10): 펼치지 않아도 세트가 다 보임 */
+    const items=ok?s.exercises.filter(x=>x.status==='done').map(x=>`<div class="pg-ex"><span class="pg-n">${esc(EX(x.exId).name)}</span><span class="pg-ss">${setCells(x)}</span></div>`).join(''):`<span class="muted">${statusLabel[s.status]}${s.example?' (예시)':''}</span>`;
     const memo=[s.memo,...s.exercises.filter(x=>x.note).slice(0,2).map(x=>EX(x.exId).name+': '+x.note)].filter(Boolean).map(esc).join(' / ');
-    return `<tr class="click${open?' on':''}" data-act="histOpen" data-mid="${m.id}" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}${s.tutEx?' '+EXAMPLE('예시'):''}</td><td class="small">${items||''}</td><td class="small muted">${memo||''}</td><td class="c">${ok?'<span class="f-chk">✓</span>':s.status==='cancelled'||s.status==='no_show'?'<span class="bad">✕</span>':'○'}</td></tr>`+
-      (open?`<tr class="f-open"><td colspan="5">${visitCard(m,s,u)}</td></tr>`:'')}).join('')||'';
+    return `<tr class="click" data-act="go" data-to="detail" data-sid="${s.id}"><td class="num nowrap">${s.date}</td><td>${pill(splitName(s))}${s.tutEx?' '+EXAMPLE('예시'):''}</td><td class="small">${items||''}</td><td class="small muted">${memo||''}</td><td class="c">${ok?'<span class="f-chk">✓</span>':s.status==='cancelled'||s.status==='no_show'?'<span class="bad">✕</span>':'○'}</td></tr>`}).join('')||'';
   const rg=UI.cur['mus-'+m.id]||'last';const ss=rg==='last'?(last?[last]:[]):done.filter(s=>daysBetween(s.date,t)>=0&&daysBetween(s.date,t)<30);
   return `<div class="scroll chartdoc" data-sk="main"><div class="f-paper">
     ${docHead('PT 회원 기록부',m,btn('PT 연장','modal',{type:'addPkg',mid:m.id},'small'))}
@@ -47,7 +50,7 @@ function memberDoc(o){
     ${fsec('기대보다<br><small>덜 나온 세트</small>',devHistory(m,6))}
     <div class="f-cap">Ⅳ. 다음 PT 계획</div>${fsec('다음 PT',next)}
     <div class="f-cap">Ⅴ. PT 일지 <span class="muted" style="font-weight:500">최근 ${Math.min(all.length,14)}회</span><span class="sp"></span>${btn('전체 수업 기록','go',{to:'history',mid:m.id},'small ghost')}</div>
-    <table class="f-prog"><tr><th style="width:92px">날짜</th><th style="width:76px">루틴</th><th>운동 (종목 · 최고 세트)</th><th style="width:200px">메모</th><th style="width:40px">확인</th></tr>${prog}</table>
+    <table class="f-prog"><tr><th style="width:92px">날짜</th><th style="width:76px">루틴</th><th>운동 (종목 · 세트)</th><th style="width:200px">메모</th><th style="width:40px">확인</th></tr>${prog}</table>
     <div class="f-cap">Ⅵ. 메모</div>
     ${fsec('메모',`${notes.map(n=>`<div class="li small">${pill(NOTE_KINDS[n.kind],'gray')}<div style="flex:1">${esc(n.text)}</div>${btn('지우기','delNote',{mid:m.id,id:n.id},'small ghost')}</div>`).join('')||''}<div class="row" style="margin-top:6px;flex-wrap:nowrap">${dSel('nKind-'+m.id,['general','lifestyle','diet','self_train','personality'].map(k=>[k,NOTE_KINDS[k]]),'general',{w:84})}${dIn('nText-'+m.id,'메모',{grow:1})}${btn('넣기','addNote',{mid:m.id},'small')}</div>`)}
     ${signLine('위 기록은 트레이너 수첩과 수업 기록을 옮긴 것이에요.',todayIso())}

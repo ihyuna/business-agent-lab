@@ -62,7 +62,7 @@ function detailDoc(s,m,rows,nt,parts){
     <div class="f-cap">Ⅰ. 수업 정보</div>${id}
     ${s.memo||obs?`<div class="f-cap">Ⅱ. 메모</div>${s.memo?fsec('수업 메모',`<div class="small">${esc(s.memo)}</div>`):''}${obs?fsec('관찰',`<div class="small">${esc(obs)}</div>`):''}`:''}
     <div class="f-cap">${s.memo||obs?'Ⅲ':'Ⅱ'}. 운동 기록</div>
-    ${fsec('오늘 운동<br><small>계획 · 실제</small>',exSetTable(s))}
+    ${fsec('오늘 운동<br><small>계획 · 실제</small>',exSetTable(s,{copy:ok&&u&&u.id!==s.id?u:null}))}
     ${ok?fsec('지난 PT<br><small>비교</small>',setCmpTable(m,s,{off:1}),'lpsec'):''}
     ${ok?fsec('무게 변화<br><small>추이 · 반복 구간별</small>',roleTrend(m,860,250),'rtsec'):''}
     ${nt.length?`<div class="f-cap">${s.memo||obs?'Ⅳ':'Ⅲ'}. 다음 목표</div>${fsec('다음 목표',esc(nt.join(' / ')))}`:''}
@@ -71,7 +71,8 @@ function detailDoc(s,m,rows,nt,parts){
 
 /* 수업 기록지 운동 표 (D163, 2026-12-08 11:01 '글씨가 애매하게 잘리거나 세트 등이 ","로 이루어져서 잘 안 보여 … 메모가 있으면 따로 메모 칸, 없으면 메모 칸은 없는 걸로'):
    세트마다 한 줄(세트 · 계획 · 실제). 종목 이름 칸은 그 종목 세트 줄을 묶는다. 세팅·메모·수첩 원문이 있는 종목이 하나라도 있을 때만 메모 칸 */
-function exSetTable(s){
+/* 다음 PT에 넣기 (사용자 피드백 29번 시안, 2026-12-10): PT 일지에 펼친 카드가 없어져서, 지난 종목 복사는 수업 기록지에서. o.copy = 다음 PT 수업 */
+function exSetTable(s,o){const cp=o&&o.copy;
   const memoOf=x=>[x.setting?'세팅 '+esc(x.setting):'',x.note?esc(x.note):'',sugDiff(x),x.raw?`<span class="dimline">수첩: ${esc(x.raw)}</span>`:''].filter(Boolean).join('<br>');
   const hasMemo=s.exercises.some(x=>memoOf(x));
   const cell=(w,r,exId)=>w==null&&r==null?'<span class="muted">−</span>':esc([w!=null?fw(w,exId):'',r!=null?r+(w==null&&isNum(r)?'회':''):''].filter(Boolean).join(' × ').replace(/^(\d+)$/,'$1회'));
@@ -79,9 +80,9 @@ function exSetTable(s){
   const rows=shown.map((x,i)=>{const off=x.status==='removed'||x.status==='swapped';
     if(off) return offRow(s,x,i,hasMemo?4:3);
     const sets=x.sets.length?x.sets:[mkSet('working')];const n=sets.length;
-    const nm=`<td class="num" rowspan="${n}">${i+1}</td><td rowspan="${n}"><b class="${x.status==='removed'?'st-removed':x.status==='swapped'?'st-swapped':''}">${esc(EX(x.exId).name)}</b><div class="tiny muted">${exSub(s,x)}</div></td>`;
+    const nm=`<td class="num" rowspan="${n}">${i+1}</td><td rowspan="${n}"><b class="${x.status==='removed'?'st-removed':x.status==='swapped'?'st-swapped':''}">${esc(EX(x.exId).name)}</b><div class="tiny muted">${exSub(s,x)}</div>${cp?`<button class="lnk es-cp" data-act="copyEx" data-sid="${s.id}" data-uid="${x.uid}">다음 PT에 넣기</button>`:''}</td>`;
     return sets.map((st,j)=>`<tr class="es-r${j?'':' es-first'}${off?' es-off':''}">${j?'':nm}<td class="c small muted">${st.kind==='working'?setNoOf({sets},j):esc(KINDS[st.kind]||'')}</td><td class="num">${cell(st.pw,st.pr,x.exId)}</td><td class="num">${off?'<span class="muted">—</span>':s.status==='plan_only'?'<span class="muted">−</span>':st.done||st.aw!=null||st.ar!=null?`<b>${cell(st.aw,st.ar,x.exId)}</b>`:'<span class="muted">−</span>'}</td>${hasMemo&&!j?`<td class="small" rowspan="${n}">${memoOf(x)}</td>`:''}</tr>`).join('')}).join('');
-  return `<table class="f-prog es-tb"><tr><th style="width:30px">#</th><th style="width:190px">종목</th><th style="width:64px">세트</th><th>계획</th><th>실제</th>${hasMemo?'<th style="width:32%">메모</th>':''}</tr>${rows}</table>`}
+  return `${cp?`<div class="row es-cpa"><span class="sp"></span><button class="lnk" data-act="copyAll" data-sid="${s.id}">전체 다음 PT(${md(cp.date)})에 넣기 ›</button></div>`:''}<table class="f-prog es-tb"><tr><th style="width:30px">#</th><th style="width:190px">종목</th><th style="width:64px">세트</th><th>계획</th><th>실제</th>${hasMemo?'<th style="width:32%">메모</th>':''}</tr>${rows}</table>`}
 /* 컨디션은 평소와 다른 것만 동그란 표로 (D163 12/08 16:19 '컨디션 부분 보기 불편 … 목표 아래 동그라미 안에, 변동 있으면') */
 const condTags=c=>{if(!c)return '';const t=COND_ITEMS.map(([k,l])=>{const v=c[k];if(!v)return '';const ch=v!=='normal'&&v!=='none';const bad=v==='poor'||v==='notable'||v==='mild';
   return `<span class="lp-chip${ch?(bad?' warn':' good'):''}"><span>${l}</span><b>${lab(k==='pain'?PAIN3:COND3,v)}</b></span>`}).filter(Boolean).join('');return t?`<div class="lp-chips cd-tags">${t}</div>`:''};

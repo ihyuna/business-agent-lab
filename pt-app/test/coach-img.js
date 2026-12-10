@@ -32,18 +32,15 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/coach');fs.mk
   await shot('search0','.sx-head',{l:20,r:20,t:14,b:14});
   await p.fill('#app input[data-on="search"]','이00_3 9/15랑 9/22 비교');await p.press('#app input[data-on="search"]','Enter');await p.waitForTimeout(300);
   await shot('search','.sq-row',{l:4,t:8,w:1000,h:400});
-  // PT 일지 도움말 그림 (2026-12-09, 사용자 피드백 29번): 지난 수업 한 줄(누르기 전) → 펼친 그날 종목(누른 뒤) → 자세히의 세트 표. 이00_3 9/16 수첩 기록 그대로
+  // PT 일지 도움말 그림 (2026-12-09, 사용자 피드백 29번; 2026-12-10 D180 세트 칸): 회원 기록부 PT 일지 한 줄(종목마다 한 줄, 세트마다 한 칸)
+  // → 누르면 열리는 수업 기록지의 세트 표. 이00_3 9/16 수첩 기록 그대로
   // 'n일 전'이 9/16 다음 수업 무렵으로 보이게 찍을 때만 오늘을 9/25로 둔다(기록은 안 바꿈). 그림이 도움말 말풍선에서 작아지지 않게 창 너비 760으로 찍는다
   const m3=await p.evaluate(()=>__pt.S.members.find(m=>m.code==='이00_3').id);
   await p.setViewportSize({width:760,height:810});
-  await p.evaluate(mid=>{__pt.S.today='2026-09-25';__pt.UI.cur['hx-'+mid]=null;__pt.ACT.go({to:'member',mid})},m3);await p.waitForTimeout(300);
-  const logSid=await p.evaluate(()=>{const r=[...document.querySelectorAll('#app tr[data-act="histOpen"]')].find(r=>/2026-09-16/.test(r.textContent));r.scrollIntoView({block:'center'});return r.dataset.sid});await p.waitForTimeout(150);
+  await p.evaluate(mid=>{__pt.S.today='2026-09-25';__pt.UI.cur['hx-'+mid]=null;__pt.ACT.go({to:'member',mid})},m3);await p.waitForTimeout(900);
+  const logSid=await p.evaluate(()=>{const r=[...document.querySelectorAll('#app .f-prog tr.click')].find(r=>/2026-09-16/.test(r.textContent));r.scrollIntoView({block:'center'});return r.dataset.sid});await p.waitForTimeout(150);
   const clip=async(name,R,W)=>{const c={x:Math.max(0,R.x),y:Math.max(0,R.y),width:Math.min(W-Math.max(0,R.x),R.w),height:Math.min(810-Math.max(0,R.y),R.h)};await p.screenshot({path:path.join(dir,name+'.jpg'),clip:c,type:'jpeg',quality:86});sizes[name]=[Math.round(c.width*2),Math.round(c.height*2)]};
-  const rowR=()=>p.evaluate(sid=>{const a=document.querySelector(`#app tr[data-act="histOpen"][data-sid="${sid}"]`).getBoundingClientRect();return {x:a.left-2,y:a.top-2,w:a.width+4,h:a.height+4}},logSid);
-  await clip('log0',await rowR(),760);
-  await p.evaluate(sid=>document.querySelector(`#app tr[data-act="histOpen"][data-sid="${sid}"]`).click(),logSid);await p.waitForTimeout(300);
-  await p.evaluate(sid=>document.querySelector(`#app tr[data-act="histOpen"][data-sid="${sid}"]`).scrollIntoView({block:'start'}),logSid);await p.waitForTimeout(150);
-  {const R=await p.evaluate(sid=>{const a=document.querySelector(`#app tr[data-act="histOpen"][data-sid="${sid}"]`).getBoundingClientRect(),b=document.querySelector('#app tr.f-open').getBoundingClientRect();return {x:a.left-2,y:a.top-2,w:a.width+4,h:b.bottom-a.top+4}},logSid);await clip('log1',R,760)}
+  {const R=await p.evaluate(sid=>{const a=document.querySelector(`#app .f-prog tr.click[data-sid="${sid}"]`).getBoundingClientRect();return {x:a.left-2,y:a.top-2,w:a.width+4,h:a.height+4}},logSid);await clip('log0',R,760)}
   // 자세히 → 수업 기록지의 세트 표(세트 한 줄씩: 세트 · 계획 · 실제). 메모 칸 앞까지
   await p.setViewportSize({width:1080,height:810});
   await p.evaluate(sid=>__pt.ACT.go({to:'detail',sid}),logSid);await p.waitForTimeout(300);
