@@ -465,7 +465,7 @@ const COACH={
   {q:'[data-act="startSession"]',t:'시작',d:'시작을 누른 시각부터 수업 시계가 가요.'}],
  live:[
   {q:'.sets',t:'세트 기록',d:'계획대로 했으면 그대로만 눌러요. 다르면 그 자리에서 숫자를 고쳐요. 앞 세트 결과로 남은 세트가 바뀌면 {{live:보라색}}이 되고, 누르면 원래 숫자로 돌릴 수 있어요.'},
-  {q:'.timebar',t:'수업 시간',d:'왼쪽은 시작부터 흐른 시간(분:초), 오른쪽은 남은 세트를 다 하는 데 걸릴 예상 시간과 마무리 5분이에요. 60분 수업에 여유가 5분보다 적으면 빨개지고, 뺄 수 있는 종목에 표시가 붙어요. 오른쪽 끝 X로 닫을 수 있어요.'},
+  {q:'.timebar',t:'수업 시간',d:'왼쪽은 시작부터 흐른 시간(분:초), 오른쪽은 남은 세트를 다 하는 데 걸릴 예상 시간과 마무리 5분이에요. 수업 길이(설정 › 수업, 기본 60분)에서 여유가 5분보다 적으면 빨개지고, 뺄 수 있는 종목에 표시가 붙어요. 오른쪽 끝 X로 닫을 수 있어요.'},
   {q:'.next',t:'다음 종목',d:'이 종목이 끝나면 눌러서 다음 종목으로 가요. 위쪽 종목 버튼으로 아무 종목이나 골라도 돼요.'},
   {q:'.sw',t:'스톱워치',d:'휴식 시간이나 버티기 시간을 잴 때 써요. 랩을 누르면 아래에 쌓여요.'}],
  summary:[
@@ -583,7 +583,7 @@ function ntSoon(){if(!ntOn())return [];const now=Date.now();
   return S.sessions.filter(s=>s.status==='planned'&&/^\d{1,2}:\d{2}$/.test(s.time||'')&&M(s.memberId)).map(s=>({s,min:Math.ceil((startAt(s)-now)/60000)})).filter(x=>x.min>=0&&x.min<=NT_SOON).sort((a,b)=>a.min-b.min)
     .map(({s,min})=>({id:`soon:${s.id}:${s.date}T${s.time}`,sid:s.id,k:'bell',text:`${M(s.memberId).code} PT가 ${min?min+'분 뒤에':'곧'} 시작해요`,sub:`${mdw(s.date)} ${s.time} · ${splitName(s)}`}))}
 function ntUnsaved(){if(!ntOn())return [];const now=Date.now(),open=UI.route&&UI.route.sid;
-  return S.sessions.filter(s=>M(s.memberId)&&s.id!==open&&(s.status==='in_progress'||(s.status==='planned'&&startAt(s)&&now-startAt(s)>CLASS_MIN*60000))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)
+  return S.sessions.filter(s=>M(s.memberId)&&s.id!==open&&(s.status==='in_progress'||(s.status==='planned'&&startAt(s)&&now-startAt(s)>classMin()*60000))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)
     .map(s=>({id:'uns:'+s.id,sid:s.id,k:'msg',text:`${M(s.memberId).code} PT ${s.status==='in_progress'?'기록을 끝내지 않았어요':'기록이 없어요'}`,sub:`${mdw(s.date)}${s.time?' '+s.time:''} · ${splitName(s)}`}))}
 function ntBadges(){const st=ntState();return {bell:ntSoon().filter(x=>!st.seen[x.id]).length,msg:ntUnsaved().length}}
 const tutBusy=()=>!!(S&&S.profile&&S.profile.tut&&typeof S.profile.tut==='object');

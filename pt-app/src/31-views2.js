@@ -447,8 +447,8 @@ function settingsSections(){
     stGroup('디자인',`<div class="st-item st-full">${stSeg(LOOKS,UI.look,'setLook')}</div>`)+
     stGroup('모양',stItem('','키 색상','',`<div class="ac-dots" role="radiogroup">${ACCENTS.map(([k,n,c,soft])=>`<button class="ac-dot${accentKey()===k?' on':''}" role="radio" aria-checked="${accentKey()===k}" aria-label="${n}" title="${n}" data-act="setAccent" data-v="${k}" style="--c:${c};--cs:${soft}"><i></i></button>`).join('')}</div>`)+
       stItem('','화면 모드','',stSeg(THEMES,UI.theme||'light','setTheme')))};
-  sec.class={ic:['timer'],t:'수업',sub:'휴식 시간 · 무게·횟수 채우기',body:()=>
-    stGroup('',stItem(stIcon('timer'),'휴식 시간 타이머','켜면 세트를 끝낼 때 계획한 휴식 시간으로 돌아요. 트레이너 답이 오기 전이라 기본은 꺼 둬요.',stSwitch(!!S.settings.restTimer,'setTimer')))+
+  sec.class={ic:['timer'],t:'수업',sub:'수업 길이 · 휴식 시간 · 무게·횟수 채우기',body:()=>
+    stGroup('',stItem(stIcon('timer'),'수업 길이','PT 잡기의 끝나는 시각과 수업 중 남은 시간을 이 길이로 계산해요.',stSeg([['30','30분'],['50','50분'],['60','60분'],['90','90분']],String(classMin()),'setClassMin'),'col')+stItem(stIcon('timer'),'휴식 시간 타이머','켜면 세트를 끝낼 때 계획한 휴식 시간으로 돌아요. 트레이너 답이 오기 전이라 기본은 꺼 둬요.',stSwitch(!!S.settings.restTimer,'setTimer')))+
     stGroup('지난 실제값 기준',stItem('','다음 목표가 없을 때 채울 숫자','같은 루틴에 없는 종목은 가장 최근으로 채워요. 바꾸면 앞으로 만드는 수업 준비부터 적용돼요.',stSeg([['same','같은 루틴'],['recent','가장 최근']],S.settings.basis,'setBasis'),'col'))};
   sec.roles={ic:['sliders'],t:'세트 기준',sub:'횟수 · 여유 횟수 · 세트 · 휴식(초)',body:()=>
     stGroup(`세트 기준 <span class="tag warn">기본값</span>`,`<div class="st-pad"><table><tr><th>역할</th><th>횟수 범위</th><th>목표 횟수</th><th>여유 횟수</th><th>세트</th><th>휴식(초)</th></tr>${roleRows}</table></div>`,'트레이너 기준이 있으면 바꿔요. 유산소성 순환은 횟수 칸을 라운드로 써요.')};
@@ -496,10 +496,10 @@ function exPicker(part,selected,act,skip=[],m){
      <div class="row expick-list">${all.filter(([,e])=>(e.part||'기타')===tab).map(([id])=>chip(id)).join(' ')||''}</div>`;
 }
 /* 수업 길이만큼 끝나는 시각 (F53) */
-function endTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return '';const [h,mm]=t.split(':').map(Number);const x=h*60+mm+CLASS_MIN;return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
+function endTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return '';const [h,mm]=t.split(':').map(Number);const x=h*60+mm+classMin();return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
 /* 지금 시각을 10분 단위로 (따라 하기 ②에서 지금 시간으로 PT를 잡을 때) */
 function nowSlot(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(Math.floor(d.getMinutes()/10)*10).padStart(2,'0')}`}
-const endText=t=>endTime(t)?`${t} ~ ${endTime(t)} (${CLASS_MIN}분)`:'';
+const endText=t=>endTime(t)?`${t} ~ ${endTime(t)} (${classMin()}분)`:'';
 MOD.schedule=o=>{
   const m=M(o.mid); const s=o.sid?SES(o.sid):null; const ss=msessions(m.id); const last=ss.slice(-1)[0];
   const lastT=ss.slice().reverse().find(x=>/^\d{1,2}:\d{2}$/.test(x.time||''));
