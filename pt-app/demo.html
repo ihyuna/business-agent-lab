@@ -3235,6 +3235,8 @@ function lastWarmup(m,exId,date){
    남은 세트를 여유 1개 더 남기게 바꾸고 주황색(cond)으로 표시한다. 세트를 끝낸 결과가 계획과 많이 다르면
    같은 종목의 남은 세트를 바꾸고 보라색(live)으로 표시한다. 바뀐 세트에는 원래 숫자(from)와 근거(lines)를 남긴다. */
 const SET_MIN=1, SWITCH_MIN=2, START_MIN=4, WRAP_MIN=5, CLASS_MIN=60, SPARE_MIN=5;
+/* 수업 길이: 설정 › 수업에서 고른 값, 없으면 60분 (F53, 2026-12-09) */
+const classMin=()=>(S&&S.settings&&+S.settings.classMin)||CLASS_MIN;
 const condBadNames=c=>COND_ITEMS.filter(([k])=>k!=='pain'&&c&&c[k]==='poor').map(([,l])=>l);
 function repRange(r){if(isNum(r))return [r,r];const m=String(r??'').match(/^\s*(\d+)\s*[-~]\s*(\d+)\s*$/);return m?[+m[1],+m[2]]:null}
 function shiftReps(r,d){if(isNum(r))return Math.max(1,r+d);const g=repRange(r);return g?`${Math.max(1,g[0]+d)}-${Math.max(1,g[1]+d)}`:r}
@@ -3308,7 +3310,7 @@ function planMinutes(s){return Math.round(START_MIN+liveEx(s).reduce((a,x)=>a+SW
 function planParts(s){const xs=liveEx(s);let sets=0,setT=0,rest=0;for(const x of xs){sets+=x.sets.length;setT+=x.sets.length*SET_MIN*(EX(x.exId).uni?2:1);rest+=x.sets.length*(x.rest||60)/60}
   return {n:xs.length,sets,setT:Math.round(setT),rest:Math.round(rest),sw:Math.max(0,xs.length-1)*SWITCH_MIN,start:START_MIN,wrap:WRAP_MIN}}
 function realMin(s){return Math.max(0,(Date.now()-Date.parse(s.startedAt))/60000)}
-function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=CLASS_MIN-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
+function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=classMin()-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
 const DROP_ORDER=['마무리 털기','혈류 모으기','유산소성 순환','보조'];
 function canDrop(s,x){
   if(!isLive(s)||x.sets.some(st=>st.done)||!timeState(s).tight) return false;
@@ -3796,7 +3798,7 @@ V.prep=r=>{
     <div class="card" style="padding:4px 12px"><div class="prep-row prep-head"><span></span><span>종목</span><span>지난 수업 기록</span><span>→ 오늘은</span><span>→ 오늘 할 세트 (무게 × 횟수)</span><span></span></div>${ro?rows:`<div class="dd-list pe-list" data-sid="${s.id}">${rows}</div>`}</div>
     ${ro?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`+
    (po?`<div class="pmx"><b>예상 시간 풀이</b> 시작 준비 ${pk.start}분 + 세트 ${pk.sets}개 하는 시간 ${pk.setT}분 + 휴식 시간 ${pk.rest}분 + 종목 옮기기 ${pk.sw}분 + 마무리 ${pk.wrap}분</div>`:'')+
-   actBar(pk.n?`<button class="pmbtn" data-act="toggle" data-t="pm-${s.id}" title="어떻게 나온 시간인지"><span class="small">예상 약 <b class="${pm>CLASS_MIN-SPARE_MIN?'a-cond':''}">${pm}분</b> / 수업 ${CLASS_MIN}분</span> <span class="tiny muted">${pk.n}종목 · ${pk.sets}세트${noWt?' (기본 세트 수 기준)':''} · 휴식 시간 포함 ${po?'▴':'▾'}</span></button>`:'<span></span>',ro?btn('수업 화면으로','openSession',{sid:s.id},'primary'):btn('수업 시작 ›','go',{to:'live',sid:s.id},'primary'));
+   actBar(pk.n?`<button class="pmbtn" data-act="toggle" data-t="pm-${s.id}" title="어떻게 나온 시간인지"><span class="small">예상 약 <b class="${pm>classMin()-SPARE_MIN?'a-cond':''}">${pm}분</b> / 수업 ${classMin()}분</span> <span class="tiny muted">${pk.n}종목 · ${pk.sets}세트${noWt?' (기본 세트 수 기준)':''} · 휴식 시간 포함 ${po?'▴':'▾'}</span></button>`:'<span></span>',ro?btn('수업 화면으로','openSession',{sid:s.id},'primary'):btn('수업 시작 ›','go',{to:'live',sid:s.id},'primary'));
 };
 V.briefing=V.prep; V.plan=V.prep;
 /* ---------- 수업: 맨 위 '시작' 한 장 (v3) ---------- */
@@ -4248,8 +4250,8 @@ function settingsSections(){
     stGroup('디자인',`<div class="st-item st-full">${stSeg(LOOKS,UI.look,'setLook')}</div>`)+
     stGroup('모양',stItem('','키 색상','',`<div class="ac-dots" role="radiogroup">${ACCENTS.map(([k,n,c,soft])=>`<button class="ac-dot${accentKey()===k?' on':''}" role="radio" aria-checked="${accentKey()===k}" aria-label="${n}" title="${n}" data-act="setAccent" data-v="${k}" style="--c:${c};--cs:${soft}"><i></i></button>`).join('')}</div>`)+
       stItem('','화면 모드','',stSeg(THEMES,UI.theme||'light','setTheme')))};
-  sec.class={ic:['timer'],t:'수업',sub:'휴식 시간 · 무게·횟수 채우기',body:()=>
-    stGroup('',stItem(stIcon('timer'),'휴식 시간 타이머','켜면 세트를 끝낼 때 계획한 휴식 시간으로 돌아요. 트레이너 답이 오기 전이라 기본은 꺼 둬요.',stSwitch(!!S.settings.restTimer,'setTimer')))+
+  sec.class={ic:['timer'],t:'수업',sub:'수업 길이 · 휴식 시간 · 무게·횟수 채우기',body:()=>
+    stGroup('',stItem(stIcon('timer'),'수업 길이','PT 잡기의 끝나는 시각과 수업 중 남은 시간을 이 길이로 계산해요.',stSeg([['30','30분'],['50','50분'],['60','60분'],['90','90분']],String(classMin()),'setClassMin'),'col')+stItem(stIcon('timer'),'휴식 시간 타이머','켜면 세트를 끝낼 때 계획한 휴식 시간으로 돌아요. 트레이너 답이 오기 전이라 기본은 꺼 둬요.',stSwitch(!!S.settings.restTimer,'setTimer')))+
     stGroup('지난 실제값 기준',stItem('','다음 목표가 없을 때 채울 숫자','같은 루틴에 없는 종목은 가장 최근으로 채워요. 바꾸면 앞으로 만드는 수업 준비부터 적용돼요.',stSeg([['same','같은 루틴'],['recent','가장 최근']],S.settings.basis,'setBasis'),'col'))};
   sec.roles={ic:['sliders'],t:'세트 기준',sub:'횟수 · 여유 횟수 · 세트 · 휴식(초)',body:()=>
     stGroup(`세트 기준 <span class="tag warn">기본값</span>`,`<div class="st-pad"><table><tr><th>역할</th><th>횟수 범위</th><th>목표 횟수</th><th>여유 횟수</th><th>세트</th><th>휴식(초)</th></tr>${roleRows}</table></div>`,'트레이너 기준이 있으면 바꿔요. 유산소성 순환은 횟수 칸을 라운드로 써요.')};
@@ -4297,10 +4299,10 @@ function exPicker(part,selected,act,skip=[],m){
      <div class="row expick-list">${all.filter(([,e])=>(e.part||'기타')===tab).map(([id])=>chip(id)).join(' ')||''}</div>`;
 }
 /* 수업 길이만큼 끝나는 시각 (F53) */
-function endTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return '';const [h,mm]=t.split(':').map(Number);const x=h*60+mm+CLASS_MIN;return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
+function endTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return '';const [h,mm]=t.split(':').map(Number);const x=h*60+mm+classMin();return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
 /* 지금 시각을 10분 단위로 (따라 하기 ②에서 지금 시간으로 PT를 잡을 때) */
 function nowSlot(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(Math.floor(d.getMinutes()/10)*10).padStart(2,'0')}`}
-const endText=t=>endTime(t)?`${t} ~ ${endTime(t)} (${CLASS_MIN}분)`:'';
+const endText=t=>endTime(t)?`${t} ~ ${endTime(t)} (${classMin()}분)`:'';
 MOD.schedule=o=>{
   const m=M(o.mid); const s=o.sid?SES(o.sid):null; const ss=msessions(m.id); const last=ss.slice(-1)[0];
   const lastT=ss.slice().reverse().find(x=>/^\d{1,2}:\d{2}$/.test(x.time||''));
@@ -5588,6 +5590,7 @@ const ACT={
   // 설정
   setTimer:d=>{S.settings.restTimer=d.v==='1';if(!S.settings.restTimer)UI.timer=null;save();render()},
   setBasis:d=>{S.settings.basis=d.v;save();render()},
+  setClassMin:d=>{S.settings.classMin=+d.v;save();render()},
   exSide:(d,el)=>{S.exercises[d.id].side=el.checked;save()},
   newEx:()=>{const name=fv('newExName').trim();if(!name)return toast('종목 이름을 적어 주세요');const id=uid('ex');S.exercises[id]={name,part:fv('newExPart')||'기타',unit:fv('newExUnit'),inc:numOr(fv('newExInc'))||2.5};clearDraft('newExName','newExInc');save();toast(name+' 종목을 만들었어요')},
 };

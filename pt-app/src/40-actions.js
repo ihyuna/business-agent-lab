@@ -257,6 +257,7 @@ const ACT={
   // 설정
   setTimer:d=>{S.settings.restTimer=d.v==='1';if(!S.settings.restTimer)UI.timer=null;save();render()},
   setBasis:d=>{S.settings.basis=d.v;save();render()},
+  setClassMin:d=>{S.settings.classMin=+d.v;save();render()},
   exSide:(d,el)=>{S.exercises[d.id].side=el.checked;save()},
   newEx:()=>{const name=fv('newExName').trim();if(!name)return toast('종목 이름을 적어 주세요');const id=uid('ex');S.exercises[id]={name,part:fv('newExPart')||'기타',unit:fv('newExUnit'),inc:numOr(fv('newExInc'))||2.5};clearDraft('newExName','newExInc');save();toast(name+' 종목을 만들었어요')},
 };

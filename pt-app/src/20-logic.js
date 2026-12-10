@@ -453,6 +453,8 @@ function lastWarmup(m,exId,date){
    남은 세트를 여유 1개 더 남기게 바꾸고 주황색(cond)으로 표시한다. 세트를 끝낸 결과가 계획과 많이 다르면
    같은 종목의 남은 세트를 바꾸고 보라색(live)으로 표시한다. 바뀐 세트에는 원래 숫자(from)와 근거(lines)를 남긴다. */
 const SET_MIN=1, SWITCH_MIN=2, START_MIN=4, WRAP_MIN=5, CLASS_MIN=60, SPARE_MIN=5;
+/* 수업 길이: 설정 › 수업에서 고른 값, 없으면 60분 (F53, 2026-12-09) */
+const classMin=()=>(S&&S.settings&&+S.settings.classMin)||CLASS_MIN;
 const condBadNames=c=>COND_ITEMS.filter(([k])=>k!=='pain'&&c&&c[k]==='poor').map(([,l])=>l);
 function repRange(r){if(isNum(r))return [r,r];const m=String(r??'').match(/^\s*(\d+)\s*[-~]\s*(\d+)\s*$/);return m?[+m[1],+m[2]]:null}
 function shiftReps(r,d){if(isNum(r))return Math.max(1,r+d);const g=repRange(r);return g?`${Math.max(1,g[0]+d)}-${Math.max(1,g[1]+d)}`:r}
@@ -526,7 +528,7 @@ function planMinutes(s){return Math.round(START_MIN+liveEx(s).reduce((a,x)=>a+SW
 function planParts(s){const xs=liveEx(s);let sets=0,setT=0,rest=0;for(const x of xs){sets+=x.sets.length;setT+=x.sets.length*SET_MIN*(EX(x.exId).uni?2:1);rest+=x.sets.length*(x.rest||60)/60}
   return {n:xs.length,sets,setT:Math.round(setT),rest:Math.round(rest),sw:Math.max(0,xs.length-1)*SWITCH_MIN,start:START_MIN,wrap:WRAP_MIN}}
 function realMin(s){return Math.max(0,(Date.now()-Date.parse(s.startedAt))/60000)}
-function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=CLASS_MIN-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
+function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=classMin()-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
 const DROP_ORDER=['마무리 털기','혈류 모으기','유산소성 순환','보조'];
 function canDrop(s,x){
   if(!isLive(s)||x.sets.some(st=>st.done)||!timeState(s).tight) return false;
