@@ -264,3 +264,46 @@ body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!importan
   .lwg .lw-fcol{flex:1 1 40%}
   .lw-rise .lw-char{width:390px;height:390px}.lwg .lw-foot{padding-bottom:300px}.lw-rise{bottom:-109px}
 }
+/* 소개 페이지 v6 시안 (2026-12-10 이현아 '깔린 스킬들 사용해서 홈페이지 디자인 해줘' + '케틀벨 너무 뜬금포로 크게'):
+   깔린 홈페이지 스킬(landing-page-design-elaya·landing-page·landing-page-design·brand-landingpage)과 문구 스킬(copywriting)의 규칙 가운데 Woday 틀과 맞는 것만.
+   첫 화면 = 버튼 하나 + 글자 링크 하나 + 근거 한 줄, 큰 제목 글자색 검정→#666 가로 그라데이션(배경은 단색), 제목·설명 폭 680,
+   큰 한 줄 문장 구역(단어가 차례로 진해짐), 나타남 32px·0.7초, 버튼 누를 때 0.98, 케틀벨 작게(v5) */
+.lw-gt{background:linear-gradient(90deg,#000,#666);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.lw-hero h1{max-width:680px;text-wrap:balance}
+.lw-hero p{max-width:680px;text-wrap:pretty}
+.lw-f h2,.lw-card h2,.lw-shead h2,.lw-sm h3{text-wrap:balance}.lw-f p,.lw-sm p,.lw-a p{text-wrap:pretty}
+.lw-tl{border:0;background:none;padding:0 8px;min-height:44px;font:600 16px/24px var(--font);color:#000;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#adb5bd;transition:text-decoration-color .3s cubic-bezier(.22,1,.36,1)}
+.lw-tl:hover{text-decoration-color:#000}.lw-tl:focus-visible{outline:2px solid #000;outline-offset:2px;border-radius:6px}
+.lw-hero .lw-btns{margin-top:12px;margin-bottom:-8px}
+.lw-proof{font-size:14px;line-height:20px;color:var(--lw-mute);margin:12px 0 32px;max-width:680px;text-wrap:balance}
+.lw-pill{transition:background-color .3s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1)}.lw-pill:active{transform:scale(.98)}
+.lw-in{transform:translateY(32px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+/* 큰 한 줄 문장 */
+.lw-tag{max-width:var(--lw-w);width:calc(100% - var(--lw-out)*2);margin:0 auto;padding:160px 0;box-sizing:border-box;text-align:center}
+.lw-tag p{margin:0 auto;max-width:1000px;font-size:60px;font-weight:700;line-height:1.15;letter-spacing:-.04em}
+.lw-w{color:rgba(255,255,255,.3);transition:color .6s cubic-bezier(.22,1,.36,1)}.lw-w.on{color:#fff}
+@media (prefers-reduced-motion:reduce){.lw-w{color:#fff;transition:none}}
+/* 케틀벨 크기 (v5) */
+.lw-fch{width:112px;height:112px;margin-top:6px}
+.lwg .lw-peek{width:120px;height:120px;margin-bottom:-28px}
+.lwg .lw-cta .lw-btns{margin-bottom:0}
+.lwg .lw-hch{width:200px;height:200px;margin-bottom:-56px}
+.lw-rise .lw-char{width:360px;height:360px}.lwg .lw-foot{padding-bottom:270px}.lw-rise{bottom:-100px}
+@container (max-width:1199px){
+  .lw-tag{padding:120px 0}.lw-tag p{font-size:48px}
+  .lw-fch{width:96px;height:96px}
+  .lwg .lw-peek{width:104px;height:104px;margin-bottom:-24px}
+  .lwg .lw-hch{width:170px;height:170px;margin-bottom:-48px}
+  .lw-rise .lw-char{width:300px;height:300px}.lwg .lw-foot{padding-bottom:225px}.lw-rise{bottom:-84px}
+}
+@container (max-width:809px){
+  .lw-tag{padding:80px 0}.lw-tag p{font-size:30px;line-height:36px}
+  .lw-fch{width:72px;height:72px;margin:0 auto}
+  .lwg .lw-peek{width:88px;height:88px;margin-bottom:-20px}
+  .lwg .lw-hch{width:130px;height:130px;margin-bottom:-36px}
+  .lw-rise .lw-char{width:220px;height:220px}.lwg .lw-foot{padding-bottom:165px}.lw-rise{bottom:-62px}
+  .lw-hero .lw-btns .lw-pill{width:100%}
+}
+.lw-f:not(.kb) .lw-ftop .lw-ftxt{max-width:none}
+.lw-hero>.lw-eye{text-wrap:balance}
+.lw-hero h1{max-width:820px}

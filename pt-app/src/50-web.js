@@ -278,18 +278,22 @@ const LW_IC={class:`<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><p
  save:`<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>`};
 const LW_SRC='Sports Medicine, Journal of Strength and Conditioning Research';
 const LW_FAQ=[
-  ['AI 초안은 무엇을 근거로 하나요?',`회원의 지난 PT 기록과, ${LW_SRC} 등 국제 학술지에 실린 연구의 기준(여유 횟수, 세트 사이 휴식, 추정 1RM 공식)을 함께 씁니다. 숫자마다 근거가 붙어 있고, 트레이너가 확인해 최종 확정합니다.`],
+  ['오늘 PT 초안은 무엇을 근거로 하나요?',`회원의 지난 PT 기록과, ${LW_SRC} 등 국제 학술지에 실린 연구의 기준(여유 횟수, 세트 사이 휴식, 추정 1RM 공식)을 함께 씁니다. 숫자마다 근거가 붙어 있고, 트레이너가 확인해 최종 확정합니다.`],
+  ['처음 온 회원은 첫 무게를 어떻게 정하나요?','회원 정보의 운동 시작 상태(운동 경험, 의자·균형·넘어짐 확인)로 어느 기준을 볼지 정합니다. 무게는 같은 종목의 최근 기록이나 그날 5회 시험 세트에서만 냅니다. 시험 세트를 마치면 남은 세트에 후보 무게가 채워지고, 통증을 표시한 세트에서는 후보를 내지 않습니다. 트레이너는 근거를 확인해 최종 확정합니다.'],
   ['가입 없이 먼저 써 볼 수 있나요?','네. \'먼저 둘러보기\'를 누르면 가입 없이 바로 시작합니다. 넣은 회원과 수업은 이 기기의 브라우저에 저장되고, 나중에 계정을 만들면 그대로 옮겨집니다.'],
   ['내 회원 기록은 누가 볼 수 있나요?','로그인한 트레이너 본인만 봅니다. 같은 센터의 트레이너라도 다른 계정이면 내 회원 기록을 볼 수 없습니다.'],
   ['아이패드에서 앱처럼 쓸 수 있나요?','아이패드 9세대 화면(1080 × 810)을 기준으로 만들었습니다. 사파리에서 공유(□↑) → \'홈 화면에 추가\'를 누르면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷이 없어도 열립니다.'],
   ['다른 기기에서도 이어서 쓸 수 있나요?','같은 이메일로 로그인하면 아이패드와 노트북 어디서든 같은 기록이 열립니다. 방법은 설정 → 도움말 → \'다른 기기에서 사용하는 방법\'에 있습니다.'],
   ['기록을 따로 보관할 수 있나요?','설정 → 백업에서 \'내려받기\'를 누르면 회원과 수업 기록 전체가 .json 파일 하나로 저장됩니다. \'불러오기\'로 그 파일을 다시 넣을 수 있습니다.'],
-  ['AI 검색은 어떻게 찾나요? 회원 기록이 AI로 가나요?','검색 칸에 \'김서연 지난달 벤치프레스\'처럼 말하듯 적으면 AI가 문장을 회원·기간·종목·부위 같은 찾기 조건으로만 바꿉니다. 회원 이름은 검색할 때마다 \'회원1\' 같은 표시로 바꿔 보내고, 수업 기록과 메모는 보내지 않습니다. 기록을 찾아 보여 주는 일은 기기 안에서 하므로, 저장된 기록만 나오고 없는 기록을 만들지 않습니다.'],
+  ['AI 검색은 어떻게 찾나요? 회원 기록이 AI로 가나요?','검색 칸에 \'김서연 지난달 벤치프레스\'처럼 말하듯 적으면 AI가 문장을 회원·기간·종목·부위 같은 찾기 조건으로만 바꿉니다. 회원 이름은 검색할 때마다 \'회원1\' 같은 표시로 바꿔 보내고, 수업 기록과 메모는 보내지 않습니다. 기록을 찾아 보여 주는 일은 기기 안에서 하므로, 저장된 기록만 나오고 없는 기록을 만들지 않습니다. AI에 연결되지 않을 때는 규칙으로 같은 조건을 찾습니다.'],
   ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적은 무게·횟수·메모를 수업 기록으로 옮기면, 그 기록이 다음 PT 초안의 근거가 됩니다. 기록에 없는 숫자를 지어내 채우지 않습니다.']];
 /* 소개 페이지 v2 (2026-12-09 이현아: Woday에서 좋았던 다섯 부분을 보며 다시, 키컬러 회색).
    Woday의 빨간 캐릭터 자리 = 회색 짐노트 케틀벨(앱 아이콘과 같은 픽셀 모양), 검은 버튼은 그대로 검정.
    첫 카드 = Woday 마지막 권유 카드 모양(가운데 제목·버튼, 큰 캐릭터 위로 실제 화면), 기능 카드 = Woday 기능 카드 모양(왼쪽 위 작은 제목, 칩, 아래로 잘린 화면; 12/09 15:49 이현아: 카드마다 케틀벨은 필요 없음),
    시작 카드 = Woday 가격 카드 모양(캐릭터가 카드 위로 고개를 내밂, 체크 목록. 가격은 없으니 넣지 않음), 자주 묻는 질문·아래 줄 = Woday 모양(아래 줄에서 큰 캐릭터가 올라옴). */
+/* 소개 페이지 v6 (D180, 2026-12-10 이현아 '넣어줘'): 깔린 홈페이지 스킬 + copywriting 스킬로 다시. 'AI'는 실제로 AI를 쓰는 기록 검색에만,
+   회원 유형별 첫 중량(D175) 카드 추가(그림 img/landing/type.jpg = jimnote/첫운동중량-D175/src/cap.js 05번, 사진용 '예시 회원'), 첫 화면 버튼 하나 + 근거 한 줄(수첩 기록 157회·회원 6명),
+   큰 한 줄 문장 '기억 대신 기록으로', 케틀벨 작게 */
 const LW_GRAY='#868e96';
 const lwChar=(px,cls='')=>{const m=KB_SVG.match(/<rect x="\d+"[^>]*>/g)||[];
   const body=m.map(r=>r.replace(/fill="#868e96"/,'fill="#343a40"').replace(/fill="#fff"/,`fill="${LW_GRAY}"`).replace(/fill="#111"/,'fill="#212529"')).join('');
@@ -300,54 +304,57 @@ V.landing=()=>{
   const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
   /* 기능 카드 = Woday 기능 카드: 한 줄에 한 장, 작은 분류 이름 → 좋아지는 점 한 문장 → 할 수 있는 동작 → 기능 이름 칩 → 그 기능이 보이는 실제 화면(카드 끝에서 잘림). 케틀벨은 넣지 않음(12/09 15:49 이현아) */
   /* v4 (12/09 16:31 이현아 '맞추자'): Woday처럼 케틀벨은 기능 카드 절반에만(오른쪽 위 277), 앱 화면은 왼쪽 맞춤 + 좁은 화면에서는 카드 오른쪽 밖으로 넘쳐 잘림 */
-  const feat=(id,eye,title,desc,ch,img,alt,kb)=>`<section class="lw-f lw-in${kb?' kb':''}"${id?` id="lw-${id}"`:''}><div class="lw-ftop"><div class="lw-ftxt"><div class="lw-feye">${eye}</div><h2>${title}</h2><p>${desc}</p>${chips(ch)}</div>${kb?lwChar(277,'lw-fch'):''}</div>${shot(img,alt,' lw-crop')}</section>`;
+  const feat=(id,eye,title,desc,ch,img,alt,kb)=>`<section class="lw-f lw-in${kb?' kb':''}"${id?` id="lw-${id}"`:''}><div class="lw-ftop"><div class="lw-ftxt"><div class="lw-feye">${eye}</div><h2>${title}</h2><p>${desc}</p>${chips(ch)}</div>${kb?lwChar(112,'lw-fch'):''}</div>${shot(img,alt,' lw-crop')}</section>`;
   const nav=`<nav class="lw-nav"><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="start">시작하기</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></nav>`;
   const ok=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>`;
   return `<div class="lw lwg scroll" data-sk="lp">
   <header class="lw-top"><div class="lw-bar"><div class="lw-brand">${lwIcon(40)}<b>짐노트</b></div>${nav}<span class="sp"></span>
-    <button class="lw-link" data-act="lwAuth" data-v="login">로그인</button><button class="lw-pill w sm" data-act="lwAuth" data-v="signup">시작하기</button>
+    <button class="lw-link" data-act="lwAuth" data-v="login">로그인</button><button class="lw-pill w sm" data-act="lwAuth" data-v="signup">계정 만들기</button>
     <button class="lw-burger" data-act="lwMenu" aria-label="메뉴"><i></i><i></i></button></div>
-    <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">시작하기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
+    <div class="lw-drop">${nav}<button class="lw-pill w" data-act="lwAuth" data-v="signup">계정 만들기</button><button class="lw-link" data-act="lwAuth" data-v="login">로그인</button></div></header>
   <section class="lw-card lw-hero">
     <div class="lw-h lw-h0">${lwIcon(80)}</div>
-    <div class="lw-eye lw-h lw-h1">PT 트레이너를 위한 AI&nbsp;비서</div>
-    <h1 class="lw-h lw-h2">지난 PT를 읽고<br>오늘 운동을 짜 둡니다</h1>
-    <p class="lw-h lw-h3">회원 PT를 시작하면 AI 에이전트가 지난 PT 기록으로 오늘 PT 초안을 만듭니다. 무게·횟수·휴식은 ${LW_SRC} 등 국제 학술지에 실린 연구를 근거로 정하고, 트레이너는 그 근거를 확인해 최종 확정합니다.</p>
-    <div class="lp-btns lw-btns lw-h lw-h4"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button><button class="lw-pill g lp-try" data-act="tryGuest">먼저 둘러보기</button></div>
-    <div class="lw-notes lw-h lw-h5"><span>가입 없이 바로 체험</span><span>기록은 내 계정에만 저장</span><span>아이패드 홈 화면에 추가</span></div>
+    <div class="lw-eye lw-h lw-h1">1:1 PT 트레이너용 수업 준비 앱</div>
+    <h1 class="lw-h lw-h2 lw-gt">지난 PT 기록으로<br>오늘 세트를 채워 둡니다</h1>
+    <p class="lw-h lw-h3">수업 준비를 열면 종목마다 지난 기록과 연구 기준으로 오늘 할 세트가 채워져 있습니다. 숫자마다 근거가 붙고, 트레이너는 근거를 확인해 최종 확정합니다.</p>
+    <div class="lp-btns lw-btns lw-h lw-h4"><button class="lw-pill lp-try" data-act="tryGuest">가입 없이 써 보기</button></div>
+    <button class="lw-tl lw-h lw-h4" data-act="goAuth" data-v="signup">계정 만들기 ›</button>
+    <div class="lw-proof lw-h lw-h5">현직 트레이너의 손글씨 수첩 기록 157회(회원 6명)로 만들고 확인했습니다</div>
     ${shot('today','짐노트 일정 화면',' lw-h lw-h6 lw-crop')}
   </section>
   <section class="lw-band lw-in" id="lw-flow"><div class="lw-bkb">${lwIcon(80)}</div>
-    <h3>일정 → 회원 기록부 → 수업 → 마무리,<br>PT 한 번의 모든 단계를 AI 비서가 돕습니다.</h3>
+    <h3>일정 → 회원 기록부 → 수업 → 마무리,<br>PT 한 번의 흐름이 한 앱에 이어집니다.</h3>
     <div class="lw-tiles">${[['today','일정'],['members','회원 기록부'],['class','수업'],['done','마무리']].map(([k,t])=>`<div><i>${NAV_IC[k]||LW_IC[k]}</i><span>${t}</span></div>`).join('')}</div></section>
-  ${feat('feat','오늘 PT 초안','숫자마다 근거가 붙습니다','AI 에이전트가 종목마다 지난 기록을 읽고 오늘 할 세트의 무게·횟수를 채웁니다. 칸마다 어떤 기록과 어떤 연구를 근거로 했는지 함께 보여 주므로, 트레이너는 근거만 확인하고 바로 확정합니다. 오랜만에 오는 회원은 따로 알리고, 예상 수업 시간도 계산합니다.',['오늘 PT 초안','근거 보기','논문 기준','오랜만에 온 회원','예상 시간'],'prep','짐노트 수업 준비 화면',1)}
-  ${feat('live','컨디션 반영','오늘 몸 상태에 맞춰<br>남은 세트를 다시 맞춥니다','수업 전에 수면·피로·근육통·통증을 고르면 그날 숫자를 조정합니다. 수업 중에는 앞 세트 결과로 남은 세트를 다시 맞추고, 바뀐 숫자는 색으로 구분해 보여 줍니다.',['컨디션 4가지','남은 세트 다시 맞추기','바뀐 숫자 색 표시',"'그대로' 한 번"],'live','짐노트 수업 시작 화면')}
-  <div class="lw-trio">${[['done','기록 앱과 다른 점','기록에서 끝나지 않고<br>다음 수업을 준비합니다','트레이너용 앱 대부분은 일지·일정·횟수 관리에서 끝납니다. 짐노트는 쌓인 기록으로 다음 수업의 무게·횟수까지 준비합니다.',['기록 → 오늘 초안']],
-    ['class','개인 운동 앱과 다른 점','회원 혼자가 아니라<br>트레이너가 씁니다','무게·횟수 추천은 지금까지 회원 혼자 쓰는 운동 앱에 있었습니다. 짐노트는 1:1 대면 수업에서 트레이너가 추천과 근거를 함께 봅니다.',['1:1 대면 수업','트레이너 확정']],
+  ${feat('feat','오늘 PT 초안','숫자마다 근거가 붙습니다','종목마다 지난 기록을 읽어 오늘 할 세트의 무게·횟수를 채웁니다. 칸마다 어떤 기록과 어떤 연구를 근거로 했는지 함께 보여 주므로, 트레이너는 근거를 확인하고 바로 확정합니다. 마지막 수업이 2주 이상 지난 회원은 따로 표시하고, 예상 수업 시간도 계산합니다.',['오늘 PT 초안','근거 보기','연구 기준','2주 이상 쉰 회원','예상 시간'],'prep','짐노트 수업 준비 화면',1)}
+  ${feat('type','회원 유형별 첫 중량','처음 온 회원도, 오래 쉰 회원도<br>시험 세트로 첫 무게를 찾습니다','회원 정보의 운동 경험(처음·쉼·꾸준히)과 의자·균형·넘어짐 확인으로 어느 기준을 볼지 정합니다. 무게는 같은 종목의 최근 기록이나 오늘 5회 시험 세트에서만 내고, 시험 세트를 마치면 남은 세트에 후보 무게가 채워집니다. 다음 수업을 시작할 때는 지난 수업 뒤 몸 상태와 위험 신호를 먼저 확인합니다.',['운동 경험 3가지','의자·균형·넘어짐','5회 시험 세트','남은 세트 후보 무게','지난 수업 뒤 위험 신호'],'type','짐노트 수업 중 시험 세트 화면 (사진용 예시 회원)')}
+  ${feat('live','컨디션 반영','오늘 몸 상태에 맞춰<br>남은 세트를 다시 맞춥니다','수업 전에 수면·피로·근육통·통증을 고르면 그날 숫자를 조정합니다. 수업 중에는 앞 세트 결과로 남은 세트를 다시 맞추고, 바뀐 숫자는 색으로 구분해 보여 줍니다.',['컨디션 4가지','남은 세트 다시 맞추기','바뀐 숫자 색 표시',"'그대로'로 바로 확정"],'live','짐노트 수업 시작 화면')}
+  <section class="lw-tag" aria-label="기억 대신 기록으로"><p>${'기억 대신 기록으로. 지난 수업이 다음 수업을 준비합니다.'.split(' ').map((w,i)=>`<span class="lw-w">${w}</span>${i===2?'<br>':' '}`).join('')}</p></section>
+  <div class="lw-trio">${[['done','기록이 다음 수업으로','쌓인 기록으로<br>다음 수업까지 준비합니다','수업 기록이 쌓이면 그 기록으로 다음 수업의 무게·횟수를 채워 둡니다. 기록을 남기는 일과 다음 수업을 준비하는 일이 한 화면에 이어집니다.',['기록 → 오늘 초안']],
+    ['class','트레이너가 쓰는 앱','1:1 수업에서<br>트레이너가 확정합니다','짐노트는 1:1 대면 수업을 하는 트레이너가 씁니다. 추천 숫자와 근거를 트레이너가 보고, 회원 앞에서 바로 고치거나 확정합니다.',['1:1 대면 수업','트레이너 확정']],
     ['lock','근거를 보여 줍니다','계산식과 연구를<br>숨기지 않습니다','추천 숫자마다 계산식과 근거 연구를 보여 줍니다. 회복 %나 준비도 점수 하나로 회원의 몸 상태를 판단하지 않습니다.',['계산식 공개','연구 출처']]].map(([ic,e,t,d,c])=>`<section class="lw-sm lw-in"><i class="lw-ict">${LW_IC[ic]}</i><div class="lw-eye">${e}</div><h3>${t}</h3><p>${d}</p>${chips(c)}</section>`).join('')}</div>
   ${feat('member','회원 기록부','회원 한 명의 PT를<br>한 장에 정리합니다','첫 수업일, 총 수업 횟수, 회차, 마지막 수업이 며칠 전인지가 맨 위에 정리됩니다. 지난 수업은 종목마다 지난번 세트, 그 전과 비교, 다음 PT 계획을 표로 보여 줍니다.',['회차·마지막 수업','특이사항·확인할 것','그 전과 비교','다음 PT 계획'],'member','짐노트 회원 기록부 화면')}
   ${feat('search','AI 기록 검색','말하듯 물으면<br>지난 기록을 찾아 줍니다','\'9/15랑 9/22 비교\', \'지난번 하체\'처럼 적으면 AI가 회원·기간·종목·부위를 알아듣고, 저장된 기록 가운데 맞는 것만 보여 줍니다. 같은 종목을 다른 이름으로 적은 기록도 함께 찾고, 두 날짜는 나란히 놓아 봅니다. 회원 이름과 기록은 AI에 보내지 않습니다.',['문장으로 찾기','알아들은 조건','다른 이름도 함께','두 날짜 나란히'],'search','짐노트 검색 화면',1)}
   ${feat('summary','마무리','끝난 수업이<br>다음 PT 초안이 됩니다','수업이 끝나면 종목마다 계획·실제·메모가 한 표로 남고, 지난번과 비교한 오름·내림·같음이 정리됩니다. 이 기록이 그대로 다음 PT 초안의 근거가 됩니다.',['계획과 실제','지난번과 비교','회원에게 보여 주기','다음 PT 초안'],'summary','짐노트 수업 기록지 화면')}
-  <section class="lw-start" id="lw-start"><div class="lw-shead lw-in"><h2>가입 없이<br>바로 써 봅니다.</h2><p>'먼저 둘러보기'로 시작하고, 계정을 만들면 그동안 넣은 회원과 수업이 그대로 옮겨집니다.</p></div>
-    <div class="lw-sw lw-in">${lwChar(237,'lw-peek')}<div class="lw-sc">
+  <section class="lw-start" id="lw-start"><div class="lw-shead lw-in"><h2>가입 없이<br>바로 써 봅니다.</h2><p>'가입 없이 써 보기'로 시작하고, 계정을 만들면 그동안 넣은 회원과 수업이 그대로 옮겨집니다.</p></div>
+    <div class="lw-sw lw-in">${lwChar(120,'lw-peek')}<div class="lw-sc">
     <div class="lw-sch"><span class="lw-brand d">${lwIcon(28)}<b>짐노트 웹앱</b></span></div>
-    <div class="lw-sbig">먼저 둘러보기</div>
+    <div class="lw-sbig">가입 없이<br>써 보기</div>
     <div class="lw-sbox"><b>지금 버전 ${APP_VER}</b><span>아이패드 9세대 화면(1080 × 810) 기준</span></div>
     <ul>${['가입 없이 바로 시작','계정을 만들면 기록이 그대로 옮겨짐','기록은 로그인한 트레이너 본인만 봄','같은 이메일로 다른 기기에서 이어서','아이패드 홈 화면에 추가하면 앱처럼 열림','백업 파일(.json) 내려받기·불러오기'].map(t=>`<li>${ok}${t}</li>`).join('')}</ul>
-    <button class="lw-pill" data-act="tryGuest">먼저 둘러보기</button></div></div>
+    <button class="lw-pill" data-act="tryGuest">가입 없이 써 보기</button></div></div>
     <small>회원 기록은 로그인한 트레이너 본인만 볼 수 있습니다. 짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></section>
-  <section class="lw-card lw-cta lw-in"><h2>다음 PT 준비는<br>AI 비서에게 맡기세요.</h2><p>지난 PT 기록을 읽고 오늘 운동을 짜 두는 PT 트레이너 전용 AI 비서입니다.</p>
-    <div class="lw-btns"><button class="lw-pill" data-act="goAuth" data-v="signup">시작하기</button></div>
-    <div class="lw-hstage">${lwChar(493,'lw-hch')}${shot('member','짐노트 회원 기록부 화면',' lw-crop')}</div></section>
-  <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓰는 트레이너가 많이 묻는 질문 ${LW_FAQ.length}가지를 모았습니다.</p>
-    <button class="lw-pill d" data-act="goAuth" data-v="signup">시작하기</button><div class="lw-fkb">${lwChar(110)}</div></div>
+  <section class="lw-card lw-cta lw-in"><h2 class="lw-gt">제안은 짐노트가,<br>결정은 트레이너가.</h2><p>지난 PT 기록으로 다음 수업의 무게·횟수를 채워 두는 1:1 PT 트레이너용 앱입니다.</p>
+    <div class="lw-btns"><button class="lw-pill" data-act="tryGuest">가입 없이 써 보기</button></div>
+    <div class="lw-hstage">${lwChar(200,'lw-hch')}${shot('member','짐노트 회원 기록부 화면',' lw-crop')}</div></section>
+  <section class="lw-faq" id="lw-faq"><div class="lw-fl lw-in"><h2>자주 묻는<br>질문</h2><p>짐노트를 처음 쓸 때 궁금한 점 ${LW_FAQ.length}가지입니다.</p>
+    <button class="lw-pill d" data-act="tryGuest">가입 없이 써 보기</button><div class="lw-fkb">${lwChar(110)}</div></div>
     <div class="lw-fr">${LW_FAQ.map(([q,a])=>`<div class="lw-q lw-in"><button class="lw-qb" data-act="lwFaq" aria-expanded="false"><i></i>${q}</button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
-  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${lwIcon(40)}<b>짐노트</b></div><b>지난 PT를 읽고 오늘 운동을 짜 두는 AI 비서.</b><span>PT 트레이너를 위한 회원 기록 웹앱</span>
-    <button class="lw-pill w sm" data-act="goAuth" data-v="signup">시작하기</button><small>짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></div>
-    <div class="lw-fcol"><b>기능</b><button data-act="lwGo" data-v="feat">오늘 PT 초안</button><button data-act="lwGo" data-v="live">컨디션 반영</button><button data-act="lwGo" data-v="member">회원 기록부</button><button data-act="lwGo" data-v="search">AI 기록 검색</button><button data-act="lwGo" data-v="summary">마무리</button></div>
+  <footer class="lw-foot"><div class="lw-fbrand"><div class="lw-brand">${lwIcon(40)}<b>짐노트</b></div><b>지난 PT 기록으로 오늘 수업을 준비합니다.</b><span>PT 트레이너를 위한 회원 기록 웹앱</span>
+    <button class="lw-pill w sm" data-act="tryGuest">가입 없이 써 보기</button><small>짐노트 ${APP_VER} · 26-2 프로젝트학기제</small></div>
+    <div class="lw-fcol"><b>기능</b><button data-act="lwGo" data-v="feat">오늘 PT 초안</button><button data-act="lwGo" data-v="type">회원 유형별 첫 중량</button><button data-act="lwGo" data-v="live">컨디션 반영</button><button data-act="lwGo" data-v="member">회원 기록부</button><button data-act="lwGo" data-v="search">AI 기록 검색</button><button data-act="lwGo" data-v="summary">마무리</button></div>
     <div class="lw-fcol"><b>메뉴</b><button data-act="lwGo" data-v="feat">기능</button><button data-act="lwGo" data-v="start">시작하기</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div>
-    <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">시작하기</button><button data-act="tryGuest">먼저 둘러보기</button></div>
-    <div class="lw-rise">${lwChar(887)}</div></footer>
+    <div class="lw-fcol"><b>계정</b><button data-act="goAuth" data-v="login">로그인</button><button data-act="goAuth" data-v="signup">계정 만들기</button><button data-act="tryGuest">가입 없이 써 보기</button></div>
+    <div class="lw-rise">${lwChar(360)}</div></footer>
   </div>`;
 };
 ACT.lwGo=d=>{const t=document.getElementById('lw-'+d.v);if(t){t.scrollIntoView({block:'start'});const tp=document.querySelector('.lw-top');if(tp)tp.classList.remove('open')}};
@@ -359,7 +366,10 @@ function lwAfter(app){const root=app.querySelector('.lw');if(!root||root._io)ret
   const els=root.querySelectorAll('.lw-in');
   if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){els.forEach(e=>e.classList.add('on'));root.classList.add('ready');return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{root,rootMargin:'0px 0px -45% 0px'});
-  els.forEach(e=>io.observe(e));requestAnimationFrame(()=>root.classList.add('ready'));}
+  els.forEach(e=>io.observe(e));requestAnimationFrame(()=>root.classList.add('ready'));
+  const ws=[...root.querySelectorAll('.lw-w')];let qd=0;
+  const tick=()=>{qd=0;const line=root.clientHeight*.62;ws.forEach(w=>{if(!w.classList.contains('on')&&w.getBoundingClientRect().top<line)w.classList.add('on')})};
+  if(ws.length){root.addEventListener('scroll',()=>{if(!qd){qd=1;requestAnimationFrame(tick)}},{passive:true});tick()}}
 
 /* ---------- 화면: 로그인 · 가입 ---------- */
 V.auth=()=>{
