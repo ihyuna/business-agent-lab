@@ -15,7 +15,7 @@ const MUSCLE_MAP=(()=>{const o={};const put=(ids,spec)=>{for(const id of ids.spl
   put('pushdown lyingtri','triceps');put('bicurl hammer','biceps');
   put('cybrow bbrow truet multirow megat lowrow trowunk trrow highrow cstbar dyrow primerow karrow','lats traps biceps:0.5 reardelt:0.5');
   put('shrug','traps');put('panalat latpd seoullat panasibl asspull panacirc onearmcable','lats biceps:0.5');put('pullover','lats chest:0.5');put('armpd','lats');
-  put('crunch smithplank crunchb plank hanglr','abs');
+  put('crunch smithplank crunchb plank hanglr','abs');put('bulls','quads glutes:0.5');
   put('squat','quads glutes hams:0.5 lowback:0.5');put('hipthrust','glutes hams:0.5');put('chestpress cablecross','chest frontdelt:0.5 triceps:0.5');
   put('pullup','lats biceps:0.5');put('seatrow tbar dbrow','lats traps biceps:0.5 reardelt:0.5');put('machsp','frontdelt sidedelt:0.5 triceps:0.5');put('frontr','frontdelt');put('facepull','reardelt traps:0.5');
   return o})();

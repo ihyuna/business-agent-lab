@@ -65,12 +65,12 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    const ses=await p.evaluate(()=>__pt.S.sessions.find(s=>s.status==='planned').id);
    await p.evaluate(sid=>__pt.ACT.openSession({sid}),ses);await p.waitForTimeout(200);{const f=await firstCard(p,'prep');ok(f==='수업 준비','수업 준비 첫 안내 한 장: '+f)}cm=await walkCoach(p,'prep');ok(cm.length>=5,'수업 준비 하나씩 '+cm.join(', '));
    await noDnum(p,'수업 준비');ok(/수업 준비/.test(await p.textContent('#app .top h1'))&&/예상 약 \d+분/.test(await appText(p)),'수업 준비 제목·예상 시간');
-   ok(/지난 수업 기록\s*→ 오늘은\s*→ 오늘 할 세트/.test(await p.textContent('#app .prep-head')),'표 머리 화살표 순서 (F39)');
+   ok(/지난 수업\s*오늘\s*세트/.test(await p.textContent('#app .prep-head')),'표 머리 순서: 지난 수업 → 오늘 → 세트');
    {const t=await appText(p);ok(!/AI/.test(t)&&!/미리 채운 무게·횟수는/.test(t),"수업 준비에 AI 말·사용법 글 없음 (D130, D140)")}
    ok(!!(await p.$('#app > nav.tabbar')),'수업 준비에도 맨 위 메뉴');
-   {const open1=/주의사항 · 다음에 확인할 것/.test(await appText(p));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);const closed=!/주의사항 · 다음에 확인할 것/.test(await appText(p))&&/펼치기/.test(await p.textContent('#app .brief'));await p.click('#app .brief [data-act="toggle"]');await p.waitForTimeout(120);
-    ok(open1&&closed&&/주의사항 · 다음에 확인할 것/.test(await appText(p)),'수업 전에 볼 것: 처음부터 펼쳐 있고 접었다 펼 수 있음 (F26)')}
-   ok(((await appText(p)).match(/일 만의 수업/g)||[]).length<=1,'오래 쉰 날 띠는 한 번만');
+   {const t=await appText(p);ok(!!(await p.$('#app .pt-top'))&&/수업 전에 볼 것/.test(t)&&!(await p.$('#app .brief'))&&!/주의사항 0|확인할 것 0/.test(t),'수업 준비 맨 위: 적힌 것만 한 판, 0개 요약 없음 (12/10)');
+    ok(!/만이에요|낮출지는|일 만의 수업|근거 보기 ›/.test(t)&&!(await p.$('#app .pe-why')),'수업 준비: 설명 문장·종목마다 제안 줄 없음 (12/10)')}
+   ok(await p.evaluate(()=>[...document.querySelectorAll('#app [data-act="addTests"]')].every(b=>b.closest('.pt-ex .gp-hd'))),'시험 세트 넣기는 있으면 운동 판 머리에만');
    /* D175 첫 운동 중량: 시험 세트 → 오늘 작업 중량 후보 (복사본으로만 계산해 수업 흐름은 그대로) */
    {const r=await p.evaluate(sid=>{const P=__pt;const x={exId:'bench',sets:[]};
       const c1=P.testCandidate(x,{aw:40,ar:5,rir:3},10,3,2.5), c2=P.testCandidate(x,{aw:20,ar:10,rir:5},5,1,2.5), c3=P.testCandidate(x,{aw:40,ar:12,rir:0},10,3,2.5), c4=P.testCandidate(x,{aw:40,ar:5,rir:2,pain:true},10,3,2.5), c5=P.testCandidate(x,{aw:null,ar:5},10,3,2.5), c6=P.testCandidate(x,{aw:40,ar:5},10,3,2.5);const c7=P.testCandidate(x,{aw:40,ar:5,rir:3},20,3,2.5);
@@ -418,8 +418,8 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
   // 종목 사전 점검 (피드백 36·43, D176): 고친 이름·부위, 함께 부위, 영어 이름. 트레이너가 바꾼 값은 그대로
   {const c9=await b.newContext({viewport:{width:1080,height:810}});const p9=await page(c9,[]);await p9.goto(U);await p9.waitForTimeout(400);
    const r=await p9.evaluate(()=>{const n=__pt.notebookState().exercises;const old={atlinc:{name:'아틀 인클라인',part:'가슴'},rearfly:{name:'내가 바꾼 이름',part:'어깨'},traise:{name:'T레이즈',part:'어깨'}};__pt.fillDict(old);
-     return {n:[n.atlinc.name,n.strive.name,n.strive.part,n.traise.part,n.traise.part2,n.deadlift.part2,n.deadlift.en,n.bulls.en===undefined],old:[old.atlinc.name,old.rearfly.name,old.traise.part,old.traise.part2]}});
-   ok(JSON.stringify(r.n)===JSON.stringify(['아틀란티스 인클라인 머신','스트라이브 숄더프레스','어깨','등','어깨','등','Deadlift',true]),'종목 사전: 고친 이름·부위, 함께 부위, 영어 이름(불확실한 건 비움) '+JSON.stringify(r.n));
+     return {n:[n.atlinc.name,n.strive.name,n.strive.part,n.traise.part,n.traise.part2,n.deadlift.part2,n.deadlift.en,n.onearmcable.en===undefined,n.megat.name,n.bulls.en],old:[old.atlinc.name,old.rearfly.name,old.traise.part,old.traise.part2]}});
+   ok(JSON.stringify(r.n)===JSON.stringify(['아틀란티스 인클라인 머신','스트라이브 숄더프레스','어깨','등','어깨','등','Deadlift',true,'메가메스 티바로우','Bulgarian split squat']),'종목 사전: 고친 이름·부위, 함께 부위, 영어 이름(불확실한 건 비움) '+JSON.stringify(r.n));
    ok(JSON.stringify(r.old)===JSON.stringify(['아틀란티스 인클라인 머신','내가 바꾼 이름','등','어깨']),'예전 계정 사전: 손대지 않은 값만 고치고 트레이너가 바꾼 이름은 그대로 '+JSON.stringify(r.old));
    await c9.close()}
   await b.close();srv.close();console.log(fails?`FAILED ${fails}`:'ALL OK');process.exit(fails?1:0);

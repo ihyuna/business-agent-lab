@@ -1682,6 +1682,18 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 #device #app .timebar.tbn{overflow:hidden;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .24s ease,height .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),padding .3s cubic-bezier(.4,0,.2,1)}
 #device #app .timebar.tbn.closing{transform:translateY(-110%);opacity:0;height:0!important;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}
 #device #app .timebar.tbn .tb-el{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* 수업 준비 다시 (2026-12-10 시안) */
+.pt-top{margin-bottom:12px}
+.pt-grid{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 14px;padding:12px 14px;font-size:14px;line-height:1.5}
+.pt-grid .pt-l{color:var(--muted);font-size:13px;padding-top:1px}
+.pt-grid .pt-v>div+div{margin-top:2px}
+.pt-ex .gp-bd{padding:0 12px 4px}
+.pt-ex .prep-head{margin:0 -12px;padding:8px 12px;background:transparent;border-radius:0}
+.pt-top .gp-bd,.pt-ex .gp-bd{padding:0}
+.pt-grid{padding:10px 14px}
+.pt-ex .gp-bd{padding:0 12px 4px}
+#device .pt-ex .prep-head{background:transparent!important;border-bottom:1px solid var(--line)!important;margin:0 -12px;padding:8px 12px;border-radius:0}
 </style>
 <script>
 (()=>{
@@ -1760,7 +1772,7 @@ const EXERCISES={
   truet:{name:'트루 티바로우',part:'등',unit:'kg',inc:2.5},
   multirow:{name:'멀티로우',part:'등',unit:'kg',inc:2.5,side:true},
   shrug:{name:'슈러그',part:'등',unit:'kg',inc:2.5,side:true},
-  megat:{name:'메가머스 티바로우',part:'등',unit:'kg',inc:2.5},
+  megat:{name:'메가메스 티바로우',part:'등',unit:'kg',inc:2.5},
   panalat:{name:'파나타 싱글 랫풀다운',part:'등',unit:'kg',inc:2.5,side:true},
   lowrow:{name:'로우 로우 (Low row)',part:'등',unit:'kg',inc:2.5,side:true},
   latpd:{name:'랫풀다운',part:'등',unit:'',inc:2.5},
@@ -1846,16 +1858,16 @@ const NEW_EX={squat:{name:'바벨 스쿼트',part:'하체',unit:'kg',inc:2.5},hi
   machsp:{name:'머신 숄더프레스',part:'어깨',unit:'kg',inc:2.5},frontr:{name:'프론트 레이즈',part:'어깨',unit:'kg',inc:1},facepull:{name:'페이스 풀',part:'어깨',unit:'kg',inc:2.5},
   crunchb:{name:'크런치',part:'복근',unit:'',inc:1},plank:{name:'플랭크',part:'복근',unit:'',inc:1},hanglr:{name:'행잉 레그레이즈',part:'복근',unit:'',inc:1}};
 /* 종목 사전 점검 (사용자 피드백 36·43, 2026-12-10 D176): 영어 이름, 함께 쓰는 부위, 이름·부위 고침.
-   영어 이름은 확실한 것만 넣는다(수첩 판독이 불확실하거나 트레이너 확인이 필요한 19개는 비움). 기록(raw·무게·횟수)은 바꾸지 않는다 */
-const EX_EN={yraise:"Y raise (prone/cable)",traise:"T raise (prone horizontal abduction)",strive:"Strive shoulder press (machine)",serratus:"Serratus anterior exercise",deadlift:"Deadlift",pullover:"Dumbbell pullover",atlinc:"Atlantis incline press (machine)",panacirc:"Panatta Lat Pulldown Circular",extrot:"Cable external rotation",rearfly:"Rear delt fly",smithplank:"Smith machine plank",superinc:"Super incline press (machine)",lowrow:"Low row",highrow:"High row (machine)",monster:"Monster Glute (machine)",inner:"Hip adduction (machine)",outer:"Hip abduction (machine)",inout:"Hip adduction / abduction (machine)",calf:"Calf raise",scurl:"Seated leg curl",hacksq:"Hack squat",legpress:"Leg press",legext:"Leg extension",olhack:"Single-leg hack press",lunge:"Walking lunge",hackpress:"Hack press (machine)",goblet:"Goblet squat",dbsdl:"Dumbbell stiff-leg deadlift",lycurl:"Lying leg curl",incdb:"Incline dumbbell press",nitro:"Nautilus Nitro chest press",bbinc:"Barbell incline bench press",panadec:"Panatta decline chest press",smithpu:"Smith machine push-up",sdbsp:"Seated dumbbell shoulder press",dbsp:"Dumbbell shoulder press",ohp:"Overhead press",machlat:"Machine lateral raise",dblat:"Dumbbell lateral raise",panasp:"Panatta shoulder press",pushdown:"Cable triceps pushdown",cybrow:"Cybex seated row",bbrow:"Barbell bent-over row",shrug:"Shrug",panalat:"Panatta single lat pulldown",latpd:"Lat pulldown",pushup:"Push-up",frontraise:"Cable front raise (dual cable)",dbstsp:"Standing dumbbell shoulder press",backext:"Back extension",pecdeck:"Pec deck fly",panapress:"Panatta press",smithinc:"Smith machine incline press",dbchest:"Dumbbell chest press",hipabd:"Hip abduction",asspull:"Assisted pull-up",arnold:"Arnold press",dbupright:"Dumbbell upright row",smithsplit:"Smith machine split squat",incbench:"Incline bench press",kneepu:"Knee push-up",cstbar:"Chest-supported T-bar row",nautchest:"Nautilus chest press",dips:"Dip machine",upright:"Upright row (behind the back)",gym80sp:"gym80 shoulder press",armpd:"Straight-arm cable pulldown",primerow:"PRIME seated row",bench:"Bench press",incmach:"Incline press machine",revpec:"Reverse pec deck fly",seatohp:"Seated overhead press",rdl:"Romanian deadlift",lyingtri:"Lying triceps extension",bicurl:"Biceps curl",hammer:"Hammer curl",cabrev:"Cable reverse fly",onearmlat:"One-arm lateral raise (machine/cable)",seatbbsp:"Seated barbell shoulder press",legcurl:"Leg curl",stiffdl:"Stiff-leg deadlift",squat:"Barbell back squat",hipthrust:"Hip thrust",chestpress:"Chest press machine",cablecross:"Cable crossover",pullup:"Pull-up",seatrow:"Seated cable row",tbar:"T-bar row",dbrow:"One-arm dumbbell row",machsp:"Machine shoulder press",frontr:"Front raise",facepull:"Face pull",crunchb:"Crunch",plank:"Plank",hanglr:"Hanging leg raise"};
+   영어 이름은 확실한 것만 넣는다. 트레이너 확인 17개는 12/10 이현아 '논문 기준으로 넣어줘'로 논문·제조사 자료에서 확인된 것만 채움(원암 케이블 등 판독 불확실은 비움). 기록(raw·무게·횟수)은 바꾸지 않는다 */
+const EX_EN={yraise:"Y raise (prone/cable)",traise:"T raise (prone horizontal abduction)",strive:"Strive shoulder press (machine)",serratus:"Serratus anterior exercise",deadlift:"Deadlift",pullover:"Dumbbell pullover",atlinc:"Atlantis incline press (machine)",panacirc:"Panatta Lat Pulldown Circular",extrot:"Cable external rotation",rearfly:"Rear delt fly",smithplank:"Smith machine plank",superinc:"Super incline press (machine)",lowrow:"Low row",highrow:"High row (machine)",monster:"Monster Glute (machine)",inner:"Hip adduction (machine)",outer:"Hip abduction (machine)",inout:"Hip adduction / abduction (machine)",calf:"Calf raise",scurl:"Seated leg curl",hacksq:"Hack squat",legpress:"Leg press",legext:"Leg extension",olhack:"Single-leg hack press",lunge:"Walking lunge",hackpress:"Hack press (machine)",goblet:"Goblet squat",dbsdl:"Dumbbell stiff-leg deadlift",lycurl:"Lying leg curl",incdb:"Incline dumbbell press",nitro:"Nautilus Nitro chest press",bbinc:"Barbell incline bench press",panadec:"Panatta decline chest press",smithpu:"Smith machine push-up",sdbsp:"Seated dumbbell shoulder press",dbsp:"Dumbbell shoulder press",ohp:"Overhead press",machlat:"Machine lateral raise",dblat:"Dumbbell lateral raise",panasp:"Panatta shoulder press",pushdown:"Cable triceps pushdown",cybrow:"Cybex seated row",bbrow:"Barbell bent-over row",shrug:"Shrug",panalat:"Panatta single lat pulldown",latpd:"Lat pulldown",pushup:"Push-up",frontraise:"Cable front raise (dual cable)",dbstsp:"Standing dumbbell shoulder press",backext:"Back extension",pecdeck:"Pec deck fly",panapress:"Panatta press",smithinc:"Smith machine incline press",dbchest:"Dumbbell chest press",hipabd:"Hip abduction",asspull:"Assisted pull-up",arnold:"Arnold press",dbupright:"Dumbbell upright row",smithsplit:"Smith machine split squat",incbench:"Incline bench press",kneepu:"Knee push-up",cstbar:"Chest-supported T-bar row",nautchest:"Nautilus chest press",dips:"Dip machine",upright:"Upright row (behind the back)",gym80sp:"gym80 shoulder press",armpd:"Straight-arm cable pulldown",primerow:"PRIME seated row",bench:"Bench press",incmach:"Incline press machine",revpec:"Reverse pec deck fly",seatohp:"Seated overhead press",rdl:"Romanian deadlift",lyingtri:"Lying triceps extension",bicurl:"Biceps curl",hammer:"Hammer curl",cabrev:"Cable reverse fly",onearmlat:"One-arm lateral raise (machine/cable)",seatbbsp:"Seated barbell shoulder press",legcurl:"Leg curl",stiffdl:"Stiff-leg deadlift",squat:"Barbell back squat",hipthrust:"Hip thrust",chestpress:"Chest press machine",cablecross:"Cable crossover",pullup:"Pull-up",seatrow:"Seated cable row",tbar:"T-bar row",dbrow:"One-arm dumbbell row",machsp:"Machine shoulder press",frontr:"Front raise",facepull:"Face pull",crunchb:"Crunch",plank:"Plank",hanglr:"Hanging leg raise",bulls:"Bulgarian split squat",karrow:"Kroc row",dyrow:"Iso-Lateral D.Y. Row (Hammer Strength)",dbinckg:"Incline dumbbell press",truet:"T-bar row",trrow:"T-bar row",megat:"T-bar row",trabd:"Hip abduction (machine)",seoullat:"Neutral-grip lat pulldown",panasibl:"Neutral-grip lat pulldown",atominc:"Incline chest press (machine)",multirow:"Multi row (machine)"};
 const EX_PART2={pullover:'가슴',traise:'어깨',yraise:'어깨',deadlift:'등'};
 /* 예전 계정·데모에 저장된 사전: 트레이너가 손대지 않은 값(예전 값 그대로)만 새 값으로 바꾼다 */
 const DICT_FIX=[['atlinc','name','아틀 인클라인','아틀란티스 인클라인 머신'],['strive','name','스트라이브','스트라이브 숄더프레스'],['strive','part','기타','어깨'],
   ['rearfly','name','케이블 리어델트 플라이','리어델트 플라이'],['panacirc','name','파나타 서큘 랫풀다운 (뉴트럴)','파나타 랫풀다운 서큘러 (뉴트럴)'],
-  ['smithplank','part','기타','복근'],['traise','part','어깨','등'],['yraise','part','어깨','등']];
+  ['smithplank','part','기타','복근'],['megat','name','메가머스 티바로우','메가메스 티바로우'],['traise','part','어깨','등'],['yraise','part','어깨','등']];
 function fillDict(ex){if(!ex)return;for(const [id,f,o,n] of DICT_FIX){const e=ex[id];if(e&&e[f]===o)e[f]=n}
   for(const [id,e] of Object.entries(ex)){if(e.en===undefined&&EX_EN[id])e.en=EX_EN[id];if(e.part2===undefined&&EX_PART2[id]&&e.part!==EX_PART2[id])e.part2=EX_PART2[id]}}
-const BASIC_ALIAS={bench:['플랫 벤치 프레스','바벨 체스트 프레스','미들 체스트 프레스','미들 바벨 체스트 프레스'],squat:['백 스쿼트'],ohp:['오버헤드 프레스','밀리터리 프레스'],
+const BASIC_ALIAS={bulls:['불가리안 스플릿 스쿼트'],karrow:['크록 로우'],dyrow:['D.Y. 로우','도리안 예이츠 로우'],dbinckg:['인클라인 덤벨 프레스'],bench:['플랫 벤치 프레스','바벨 체스트 프레스','미들 체스트 프레스','미들 바벨 체스트 프레스'],squat:['백 스쿼트'],ohp:['오버헤드 프레스','밀리터리 프레스'],
   dblat:['덤벨 사이드 레터럴 레이즈'],machlat:['머신 사이드 레터럴 레이즈'],latpd:['랫 풀다운'],pushdown:['트라이셉 푸쉬다운'],bicurl:['바이셉 컬'],rdl:['RDL']};
 function basicExercises(){const o={};for(const ids of Object.values(BASIC_EX_IDS))for(const id of ids.split(' ')){const e=EXERCISES[id]||NEW_EX[id];o[id]={...e};if(BASIC_ALIAS[id])o[id].alias=BASIC_ALIAS[id].slice()}fillDict(o);return o}
 const EX_PARTS=['하체','가슴','등','어깨','팔','복근','전신','기타'];
@@ -3798,25 +3810,6 @@ function roChip(s,x,i){const st=x.sets[i];const a=adjCls(st);return `<button cla
 /* D175 시작 상태 한 줄 (회원 정보에서 고른 것). kg 계산에는 쓰지 않는다 */
 function startLine(m){const st=m.start||{};const bits=[st.exp?lab(START_EXP,st.exp):'',...FUNC_CHECKS.filter(([k])=>st[k]).map(([,l])=>l)].filter(Boolean);
   return bits.length||st.why?`<div class="small" style="margin-top:4px"><span class="tag">시작 상태</span> ${esc(bits.join(' · '))}${st.why?` <span class="tiny muted">쉰 이유: ${esc(st.why)}</span>`:''}</div>`:''}
-function prepStrip(s,m){
-  const prev=prevDone(m,s.date); const last=prev[0]; const lastCond=prev.find(p=>p.cond); const lastSameS=prev.find(p=>p.templateId===s.templateId);
-  const gap=last?daysBetween(last.date,s.date):null; const gapSame=lastSameS?daysBetween(lastSameS.date,s.date):null;
-  const skipped=msessions(m.id).filter(p=>p.status==='plan_only'&&p.templateId===s.templateId&&p.date<s.date&&(!lastSameS||p.date>lastSameS.date));
-  const lastChecks=last?last.cautionChecks||{}:{};
-  const none='';
-  const memo=todayMemos(m,s), ck=checks(m).filter(n=>n.due!==s.id);
-  const a=`<div class="card"><h2>주의사항 · 다음에 확인할 것</h2>${openCautions(m).map(c=>`<div class="small"><span class="tag warn">${esc(c.part)}</span> ${esc(c.text)}${lastChecks[c.id]?` <span class="tiny muted">지난번 ${lab(CHECK4,lastChecks[c.id])}</span>`:''}</div>`).join('')}
-    ${ck.map(c=>`<div class="small">· ${esc(c.text)} <span class="tiny muted">${c.created?md(c.created):''}</span></div>`).join('')}${!openCautions(m).length&&!ck.length?none:''}
-    ${memo.length?`<div class="note-box" style="margin-top:4px"><b class="tiny">오늘 메모</b> ${memo.map(n=>esc(n.text)).join(' / ')}</div>`:''}</div>`;
-  const b=`<div class="card"><h2>목표 · 훈련 방향</h2>${s.goal?`<div class="small">오늘 목표 <b>${esc(s.goal)}</b></div>`:''}${m.goals.filter(g=>!g.end).map(g=>`<div class="small">· ${esc(g.text)}</div>`).join('')||(s.goal?'':none)}${curBlock(m)?`<div class="tiny muted">방향: ${blockText(curBlock(m))}</div>`:''}</div>`;
-  const c=`<div class="card"><h2>지난 수업</h2>${last?`<div class="small"><b>${gap}일 전</b> ${mdw(last.date)} ${esc(splitName(last))}${lastSameS&&lastSameS.id!==last.id?` · 지난 ${esc(splitName(s))} <b>${gapSame}일 전</b>`:''}</div>
-    ${skipped.map(p=>`<div class="tiny muted">${md(p.date)} ${esc(splitName(p))} 칸은 계획만 있어 건너뜀</div>`).join('')}
-    <div class="tiny muted">${lastCond?`${md(lastCond.date)} 컨디션: ${condLine(lastCond.cond)}`:''}</div>
-    ${startLine(m)}
-    ${[...new Set([...prev.slice(0,2),lastSameS].filter(Boolean))].filter(p=>p.memo).map(p=>`<div class="tiny">${md(p.date)} ${esc(splitName(p))} 메모: ${esc(p.memo)}</div>`).join('')}
-    ${m.notes.filter(n=>['self_train','diet','lifestyle'].includes(n.kind)).map(n=>`<div class="tiny"><span class="tag">${NOTE_KINDS[n.kind]}</span> ${esc(n.text)}</div>`).join('')}`:`<div class="small">첫 수업이에요.</div>${startLine(m)}`}</div>`;
-  return `<div class="strip">${a}${b}${c}</div>`; /* 오래 쉰 날 띠는 접어도 보이도록 briefHTML 쪽에 한 번만 둔다 */
-}
 /* v4 (2026-11-05, D78), 2026-11-30 이름 '수업 준비'로 맞춤(F48). 종목마다 지난번 → 판단(올림·유지·내림) → 오늘 무게·횟수 → 근거 한 줄. 맨 위 '수업 전에 볼 것'은 펼쳐 두고 접을 수 있다(F26) */
 function planTop(x){let b=null,n=0;for(const st of x.sets){if(st.kind==='warmup'||st.kind==='test')continue;n++;if(!isNum(st.pw))continue;const r=isNum(st.pr)?st.pr:firstNum(st.pr)||0;if(!b||st.pw>b.w||(st.pw===b.w&&r>b.r))b={w:st.pw,r}}return b?{...b,n}:{w:null,r:null,n}}
 function actTop(x){const t=topSet(x);const n=x.sets.filter(st=>st.kind!=='warmup'&&st.kind!=='test'&&(st.aw!=null||st.ar!=null)).length;return t?{...t,n}:null}
@@ -3841,12 +3834,19 @@ function whyShort(s,x){
   if(tg==='시작 무게'){const w=(x.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw))||{}).pw;return `처음 하는 종목이라 시작 무게${w!=null?' '+fw(w,x.exId):''}, 역할(${x.role}) 기준 ${R.target}회`} // 따라 하기 (D142)
   return `기록이 없어 역할(${x.role}) 기준 ${R.target}회, 무게는 수업 중 찾기`;
 }
-function briefLine(s,m){
-  const prev=prevDone(m,s.date); const last=prev[0]; const gap=last?daysBetween(last.date,s.date):null;
-  const nC=openCautions(m).length, nK=checks(m).filter(n=>n.due!==s.id).length, nM=todayMemos(m,s).length;
-  const open=!UI.open['briefc-'+s.id]; /* F26 (2026-11-30): 처음부터 펼쳐 두고, 접을 수 있게 */
-  const bits=[gap!=null?`지난 수업 <b>${gap}일 전</b>`:'첫 수업',`주의사항 <b>${nC}</b>`,`확인할 것 <b>${nK}</b>`,nM?`오늘 메모 <b>${nM}</b>`:'',s.goal?`오늘 목표 <b>${esc(s.goal)}</b>`:''].filter(Boolean).join(' · ');
-  return `<div class="brief"><span class="small">${bits}</span><span class="sp"></span><button class="btn ghost small" data-act="toggle" data-t="briefc-${s.id}">${open?'접기 ▴':'펼치기 ▾'}</button></div>${gap!=null&&gap>=14?`<div class="banner row" style="margin-bottom:8px"><span>${gap}일 만의 수업 · 쉰 이유와 지금 증상 확인</span><span class="sp"></span>${WEBAPP&&s.status==='planned'&&liveEx(s).some(x=>x.status==='planned'&&!x.sets.some(st=>st.kind==='test'))?btn('시험 세트 넣기','addTests',{sid:s.id},'small'):''}</div>`:''}${open?prepStrip(s,m):''}`;
+/* 수업 준비 다시 (2026-12-10 시안): 설명 문장·빈 칸·0개 요약 없이, 있는 것만 한 판에. 수첩 기록은 그대로 보인다(12/10 이현아: 예시 값은 홈페이지·발표 그림용 예시 회원에만) */
+const showTxt=t=>String(t||'').trim();
+function prepTop(s,m){
+  const prev=prevDone(m,s.date), last=prev[0], same=prev.find(p=>p.templateId===s.templateId);
+  const gap=last?daysBetween(last.date,s.date):null, lastChecks=last?last.cautionChecks||{}:{};
+  const rows=[];const row=(l,h)=>{if(h)rows.push(`<div class="pt-l">${l}</div><div class="pt-v">${h}</div>`)};
+  row('주의사항',openCautions(m).map(c=>`<div><span class="tag warn">${esc(c.part)}</span> ${esc(c.text)}${lastChecks[c.id]?` <span class="tiny muted">지난번 ${lab(CHECK4,lastChecks[c.id])}</span>`:''}</div>`).join(''));
+  row('확인할 것',checks(m).filter(n=>n.due!==s.id).map(c=>`<div>${esc(c.text)}</div>`).join(''));
+  row('오늘 메모',todayMemos(m,s).map(n=>`<div>${esc(n.text)}</div>`).join(''));
+  row('목표',[s.goal?`<div>오늘 <b>${esc(s.goal)}</b></div>`:'',...m.goals.filter(g=>!g.end&&showTxt(g.text)).map(g=>`<div>${esc(showTxt(g.text))}</div>`),curBlock(m)?`<div class="muted">방향 ${blockText(curBlock(m))}</div>`:''].join(''));
+  {const st=m.start||{};const bits=[st.exp?lab(START_EXP,st.exp):'',...FUNC_CHECKS.filter(([k])=>st[k]).map(([,l])=>l)].filter(Boolean);row('시작 상태',bits.length||st.why?`<div>${esc(bits.join(' · '))}${st.why?` <span class="muted">쉰 이유 ${esc(st.why)}</span>`:''}</div>`:'')}
+  if(last){const mm=same&&showTxt(same.memo);row('지난 수업',`<div>${mdw(last.date)} ${esc(splitName(last))} · <b class="${gap>=14?'a-cond':''}">${gap}일 전</b>${same&&same.id!==last.id?` <span class="muted">· 지난 ${esc(splitName(s))} ${daysBetween(same.date,s.date)}일 전</span>`:''}</div>${(()=>{const lc=prev.find(p=>p.cond);return lc?`<div class="muted">${md(lc.date)} 컨디션 ${condLine(lc.cond)}</div>`:''})()}${mm?`<div class="muted">${esc(mm)}</div>`:''}`)}
+  return rows.length?gp('수업 전에 볼 것',`<div class="pt-grid">${rows.join('')}</div>`,{cls:'pt-top'}):'';
 }
 V.prep=r=>{
   const s=SES(r.sid), m=M(s.memberId); const ro=s.status!=='planned'; let n=0;
@@ -3862,13 +3862,13 @@ V.prep=r=>{
       ${sm?`<button class="btn ghost small lastbtn" data-act="toggle" data-t="${key}" title="지난 기록 펼치기"><span class="small">${lastTxt}</span> <span class="faint">${open?'▴':'▾'}</span></button>`:'<span class="lastbtn first small faint">처음 하는 종목</span>'}
       <button class="judge ${jc}" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}" title="근거 보기">${jt}</button><div class="pe-sets">${x.sets.map((st,i)=>ro?roChip(s,x,i):setChip(s,x,i)).join('')||''}${ro?'':btn('+','addSet',{sid:s.id,uid:x.uid},'small ghost')}</div>
       ${ro?'':`<button class="btn ghost more" data-act="modal" data-type="exMenu" data-sid="${s.id}" data-uid="${x.uid}" aria-label="종목 메뉴">…</button>`}</div>
-      <div class="pe-why"><span class="tag${x.edited?' good':''}">${x.edited?'트레이너 계획':'제안'}</span> <span class="small">${esc(whyShort(s,x))}</span> <button class="linkbtn" data-act="basis" data-sid="${s.id}" data-uid="${x.uid}">근거 보기 ›</button></div>
-      ${open?`<div class="prep-hist">${h.slice().reverse().map(o=>`<div>${mdw(o.s.date)} ${esc(splitName(o.s))} · <b>${esc(fsets(o.x.sets,x.exId,'a'))}</b>${o.x.setting?` <span class="tiny muted">세팅 ${esc(o.x.setting)}</span>`:''}${o.x.raw?`<div class="dimline">수첩: ${esc(o.x.raw)}</div>`:''}</div>`).join('')}${memo&&memo.memo?`<div class="tiny muted">종목 메모 ${memo.date?md(memo.date):''}: ${esc(memo.memo)}</div>`:''}</div>`:''}
+      ${open?`<div class="prep-hist">${h.slice().reverse().map(o=>`<div>${mdw(o.s.date)} ${esc(splitName(o.s))} · <b>${esc(fsets(o.x.sets,x.exId,'a'))}</b>${o.x.setting?` <span class="tiny muted">세팅 ${esc(o.x.setting)}</span>`:''}${showTxt(o.x.raw)?`<div class="dimline">수첩: ${esc(showTxt(o.x.raw))}</div>`:''}</div>`).join('')}${memo&&memo.memo?`<div class="tiny muted">종목 메모 ${memo.date?md(memo.date):''}: ${esc(memo.memo)}</div>`:''}</div>`:''}
       </div>`)}).join('');
   const pm=planMinutes(s); const pk=planParts(s); const po=UI.open['pm-'+s.id]&&pk.n; const noWt=pk.n&&liveEx(s).every(x=>x.sets.every(noW)); /* 피드백 54번: 종목이 없으면 시간을 안 보이고, 무게가 하나도 없으면 '기본 세트 수 기준'이라고 밝힌다 */
   return topBar(esc(m.code)+' 수업 준비',`${mdw(s.date)} ${esc(s.time||'')} · ${esc(splitName(s))}${ro?' · 수업이 시작돼 고칠 수 없어요':''}`,ro?'':btn('+ 종목','modal',{type:'addEx',sid:s.id},'small'))+
-   `<div class="scroll" data-sk="main">${briefLine(s,m)}
-    <div class="card" style="padding:4px 12px"><div class="prep-row prep-head"><span></span><span>종목</span><span>지난 수업 기록</span><span>→ 오늘은</span><span>→ 오늘 할 세트 (무게 × 횟수)</span><span></span></div>${ro?rows:`<div class="dd-list pe-list" data-sid="${s.id}">${rows}</div>`}</div>
+   `<div class="scroll" data-sk="main">${prepTop(s,m)}
+    ${(()=>{const last=prevDone(m,s.date)[0],gap=last?daysBetween(last.date,s.date):null;const tb=WEBAPP&&s.status==='planned'&&gap!=null&&gap>=14&&liveEx(s).some(x=>x.status==='planned'&&!x.sets.some(st=>st.kind==='test'))?btn('시험 세트 넣기','addTests',{sid:s.id},'small'):'';
+      return gp(`오늘 할 운동 <span class="muted">${n}</span>`,`<div class="prep-row prep-head"><span></span><span>종목</span><span>지난 수업</span><span>오늘</span><span>세트 (무게 × 횟수)</span><span></span></div>${ro?rows:`<div class="dd-list pe-list" data-sid="${s.id}">${rows}</div>`}`,{cls:'pt-ex',right:tb})})()}
     ${ro?`<div style="margin-top:8px">${legendHTML()}</div>`:''}</div>`+
    (po?`<div class="pmx"><b>예상 시간 풀이</b> 시작 준비 ${pk.start}분 + 세트 ${pk.sets}개 하는 시간 ${pk.setT}분 + 휴식 시간 ${pk.rest}분 + 종목 옮기기 ${pk.sw}분 + 마무리 ${pk.wrap}분</div>`:'')+
    actBar(pk.n?`<button class="pmbtn" data-act="toggle" data-t="pm-${s.id}" title="어떻게 나온 시간인지"><span class="small">예상 약 <b class="${pm>classMin()-SPARE_MIN?'a-cond':''}">${pm}분</b> / 수업 ${classMin()}분</span> <span class="tiny muted">${pk.n}종목 · ${pk.sets}세트${noWt?' (기본 세트 수 기준)':''} · 휴식 시간 포함 ${po?'▴':'▾'}</span></button>`:'<span></span>',ro?btn('수업 화면으로','openSession',{sid:s.id},'primary'):btn('수업 시작 ›','go',{to:'live',sid:s.id},'primary'));
@@ -4550,7 +4550,7 @@ const MUSCLE_MAP=(()=>{const o={};const put=(ids,spec)=>{for(const id of ids.spl
   put('pushdown lyingtri','triceps');put('bicurl hammer','biceps');
   put('cybrow bbrow truet multirow megat lowrow trowunk trrow highrow cstbar dyrow primerow karrow','lats traps biceps:0.5 reardelt:0.5');
   put('shrug','traps');put('panalat latpd seoullat panasibl asspull panacirc onearmcable','lats biceps:0.5');put('pullover','lats chest:0.5');put('armpd','lats');
-  put('crunch smithplank crunchb plank hanglr','abs');
+  put('crunch smithplank crunchb plank hanglr','abs');put('bulls','quads glutes:0.5');
   put('squat','quads glutes hams:0.5 lowback:0.5');put('hipthrust','glutes hams:0.5');put('chestpress cablecross','chest frontdelt:0.5 triceps:0.5');
   put('pullup','lats biceps:0.5');put('seatrow tbar dbrow','lats traps biceps:0.5 reardelt:0.5');put('machsp','frontdelt sidedelt:0.5 triceps:0.5');put('frontr','frontdelt');put('facepull','reardelt traps:0.5');
   return o})();
@@ -5250,7 +5250,7 @@ function runOld(k,from,to){const sc=OLD[k];for(let i=from;i<(to??sc.steps.length
 const R_=(k,i,say,why)=>({...OLD[k].steps[i],say,why});
 const ACK=(say,why,label,done,auto)=>({say,why,ack:label,at:()=>'#guide [data-g="ack"]',done,auto});
 const basisStep=(sGet,ex,say,why)=>({say,why,
-  at:()=>UI.modal&&UI.modal.type==='basis'?'.modal [data-act="closeModal"]':`.linkbtn[data-uid="${gex(sGet(),ex).uid}"]`,
+  at:()=>UI.modal&&UI.modal.type==='basis'?'.modal [data-act="closeModal"]':`.judge[data-uid="${gex(sGet(),ex).uid}"]`,
   done:()=>UI.flags.basisLast===gex(sGet(),ex).uid&&!UI.modal,
   auto:()=>{ensureR('prep',sGet());UI.flags.basisLast=gex(sGet(),ex).uid;UI.modal=null;render()}});
 const SCENES=[
@@ -5267,12 +5267,9 @@ const SCENES=[
   sit:"지난 수업은 13일 전 9/24 당기기, 지난 하체는 9/22예요. 9/22 핵스쿼트는 40kg × 16, 12였고 수첩에 \"60kg 도전 예정\"이라고 적어 뒀어요.",
   why:"무게·횟수·세트를 기억이 아니라 기록으로 정하려고요. 앱이 근거를 붙여 숫자를 먼저 채워 두고, 정하는 건 트레이너예요.",
   steps:[
-   {say:"맨 위에 지난 수업, 주의사항, 다음에 확인할 것, 오늘 메모가 펼쳐져 있어요. 다 읽었으면 '접기'를 눌러 아래 표를 넓게 봐요.",why:"수업 전에 꼭 알아야 할 것(통증, 지난 컨디션, 지난 메모, 오늘 메모)을 한 번에 보려고요.",
-    at:()=>`[data-act="toggle"][data-t="briefc-${GD.s107().id}"]`,
-    done:()=>!!UI.open['briefc-'+GD.s107().id],
-    auto:()=>{ensureR('prep',GD.s107());UI.open['briefc-'+GD.s107().id]=true;render()}},
+   ACK("맨 위 '수업 전에 볼 것'에 지난 수업, 주의사항, 다음에 확인할 것, 오늘 메모 중 적힌 것만 모여 있어요.","수업 전에 꼭 알아야 할 것(통증, 지난 컨디션, 지난 메모, 오늘 메모)을 한 번에 보려고요.",'다 읽었어요',()=>!!UI.flags['ptop-'+GD.s107().id],()=>{ensureR('prep',GD.s107());UI.flags['ptop-'+GD.s107().id]=true;render()}),
    R_(1,0,"핵스쿼트 줄 '지난번' 칸(9/22 40kg × 16, 40kg × 12)을 눌러 최근 4회를 펼쳐요.","한 번 기록만 보면 우연일 수 있어서, 몇 주 흐름(8/24 20kg → 9/22 40kg)을 같이 봐요."),
-   basisStep(GD.s107,'hacksq',"판단 칸이 '무게 ↑', 오늘 무게·횟수가 60kg이에요. 근거 줄 '근거 보기 ›'를 눌러 읽고 '닫기'.","60kg이 어디서 나왔는지(9/22에 남긴 목표) 보고, 오늘 그대로 써도 될지 판단하려고요.")]},
+   basisStep(GD.s107,'hacksq',"판단 칸이 '무게 ↑', 오늘 무게·횟수가 60kg이에요. 그 칸을 눌러 근거를 읽고 '닫기'.","60kg이 어디서 나왔는지(9/22에 남긴 목표) 보고, 오늘 그대로 써도 될지 판단하려고요.")]},
  {t:'3. 같은 화면: 숫자 고치기',sub:'18:40 · 화면: 수업 준비',
   goal:'앱이 채운 숫자를 트레이너 판단으로 고쳐요.',
   sit:"앱은 핵스쿼트를 워밍업 30kg·45kg × 12, 본세트 60kg × 8 × 3으로 채웠어요. 수첩을 보면 이날 실제로는 워밍업 40kg × 8 한 세트, 60kg × 12 × 3을 했어요.",
@@ -5341,7 +5338,7 @@ const SCENES=[
    R_(6,1,"날짜를 10/14로 고르고 '옮기기'.","날짜만 바뀌고 계획 숫자는 그대로예요."),
    ACK("10/14 (수)가 됐다고 치고 아래 '10/14로 넘어가기'를 눌러요.","시연용 날짜를 넘기는 거예요. 실제 앱에서는 하지 않아요.",'10/14로 넘어가기',OLD[6].steps[2].done,OLD[6].steps[2].auto),
    R_(6,3,"이00_3 칸을 눌러 '수업 준비'를 열어요.","10/7에 정한 숫자가 들어왔는지 보려고요."),
-   basisStep(GD.sLeg,'scurl',"시티드 레그컬 판단이 '무게 ↑', 근거가 '10/7 수업 끝에 정한 다음 목표'(60kg × 25)예요. '근거 보기 ›'로 확인하고 '닫기'.","지난번 마무리에서 정한 숫자가 오늘 무게·횟수가 된 거예요. 핵스쿼트는 10/7 실제값에서 왔어요."),
+   basisStep(GD.sLeg,'scurl',"시티드 레그컬 판단이 '무게 ↑', 근거가 '10/7 수업 끝에 정한 다음 목표'(60kg × 25)예요. 판단 칸을 눌러 확인하고 '닫기'.","지난번 마무리에서 정한 숫자가 오늘 무게·횟수가 된 거예요. 핵스쿼트는 10/7 실제값에서 왔어요."),
    R_(6,4,"수첩 10/14에는 이너타이가 없어요. 이너타이 줄 '…' → '빼기', 이유 칩 '기타'.","'기타'는 이유가 따로 없을 때 골라요."),
    R_(6,5,"레그프레스 줄 '…' → '바꾸기' → '원레그 핵프레스' → 이번에는 '루틴 틀에도 바꾸기'.","두 번째로 바꾸는 거라 루틴 틀에도 넣어요. 다음 하체부터는 처음부터 원레그 핵프레스로 채워져요."),
    R_(6,6,"'수업 시작 ›', 컨디션은 그대로 두고 '시작'.","오늘은 컨디션이 평소라 숫자가 그대로예요."),

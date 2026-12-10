@@ -22,8 +22,8 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/coach');fs.mk
   await p.evaluate(()=>{const e=document.querySelector('.pl-mid .blk');if(e)e.scrollIntoView({block:'center',behavior:'instant'});window.scrollTo(0,0)});await p.waitForTimeout(100);
   await shot('today','.pl-mid .blk',{l:56,r:30,t:34,b:34});
   const sid=await p.evaluate(()=>__pt.S.sessions.find(s=>s.status==='planned').id);
-  await p.evaluate(sid=>__pt.ACT.openSession({sid}),sid);await p.waitForTimeout(250);
-  await shot('goal','.strip .card:nth-child(2)',{l:3,r:3,t:3,b:3});
+  await p.evaluate(sid=>__pt.ACT.openSession({sid}),sid);await p.waitForTimeout(900); // 화면 넘김 움직임이 끝난 뒤 찍는다(250ms면 옆으로 밀린 채 찍힘)
+  await shot('goal','.pt-top',{l:3,r:3,t:3,b:3});
   await shot('prep','.prep-head',{l:2,t:2,b:170,w:740});
   await p.evaluate(mid=>{__pt.UI.cur['tpl-'+mid]='t2d';__pt.ACT.go({to:'templates',mid})},m2);await p.waitForTimeout(250);
   await shot('tpl','#app .scroll .card',{l:2,t:2,b:2,w:600,h:330});

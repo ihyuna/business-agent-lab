@@ -93,3 +93,15 @@
 #device #app .timebar.tbn{overflow:hidden;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .24s ease,height .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),padding .3s cubic-bezier(.4,0,.2,1)}
 #device #app .timebar.tbn.closing{transform:translateY(-110%);opacity:0;height:0!important;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}
 #device #app .timebar.tbn .tb-el{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* 수업 준비 다시 (2026-12-10 시안) */
+.pt-top{margin-bottom:12px}
+.pt-grid{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 14px;padding:12px 14px;font-size:14px;line-height:1.5}
+.pt-grid .pt-l{color:var(--muted);font-size:13px;padding-top:1px}
+.pt-grid .pt-v>div+div{margin-top:2px}
+.pt-ex .gp-bd{padding:0 12px 4px}
+.pt-ex .prep-head{margin:0 -12px;padding:8px 12px;background:transparent;border-radius:0}
+.pt-top .gp-bd,.pt-ex .gp-bd{padding:0}
+.pt-grid{padding:10px 14px}
+.pt-ex .gp-bd{padding:0 12px 4px}
+#device .pt-ex .prep-head{background:transparent!important;border-bottom:1px solid var(--line)!important;margin:0 -12px;padding:8px 12px;border-radius:0}
