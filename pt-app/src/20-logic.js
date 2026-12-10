@@ -218,6 +218,40 @@ function lastWeight(m,exId,beforeDate){
 }
 const wFor=(e1,reps,rir,inc)=>floorTo(e1/(1+(reps+rir)/30),inc);
 
+/* 기관 지침 참고 범위 (D175): 같은 종목의 '현재' 추정 1RM(14일 안 기록)이 있을 때만 % 범위를 계산해 근거 보기에 보여 준다. 숫자 칸은 채우지 않는다.
+   AHA 2023 과학성명(Paluch 외, Circulation 149(3):e217-e231): 새 근력운동 시작 강도 1RM의 40~60%, 8~12회, 1~3세트, 주 2회 이상.
+   NSCA 2019 고령자 입장문(Fragala 외, JSCR 33(8):2019-2052): 노쇠한 고령자는 1RM의 20~30%에서 시작해 80%까지. 의자·균형·낙상 확인은 노쇠 판정이 아니다 */
+function guideLines(m,exId,e1,date,inc){
+  const st=m.start||{}; const frailQ=FUNC_CHECKS.some(([k])=>st[k]); if(st.exp!=='new'&&!frailQ) return [];
+  const cur=e1&&daysBetween(e1.date,date)<=CUR_E1_DAYS; const out=[];
+  const rng=(a,b)=>`${floorTo(e1.e*a,inc)}~${floorTo(e1.e*b,inc)}${EX(exId).unit||''}${EX(exId).side?'(한쪽)':''}`;
+  if(!cur){out.push(`[정보 부족: 시험부터] 최근 ${CUR_E1_DAYS}일 안에 이 종목 기록이 없어 기관 지침 % 범위는 계산하지 않아요`);return out}
+  if(st.exp==='new') out.push(`[기관 지침 참고 범위] AHA 2023: 새 근력운동은 1RM의 40~60%로 시작 → 추정 1RM ${r1(e1.e)}(${md(e1.date)})이면 ${rng(.4,.6)}. 8~12회, 1~3세트, 주 2회 이상. 첫날 꼭 해야 하는 양은 아니에요`);
+  if(frailQ) out.push(`[기관 지침 참고 범위] NSCA 2019: 노쇠한 고령자는 1RM의 20~30%로 시작 → ${rng(.2,.3)}. 의자·균형·낙상 확인만으로 노쇠를 판정하지 않아요`);
+  return out;
+}
+/* 시험 세트 → 오늘 작업 중량 후보 (D175): 오늘 이 기구에서 한 시험 세트 무게·횟수·여유 횟수로만 계산한다(다른 기구·예전 기록은 환산하지 않음).
+   10회 넘는 세트, 무게 없음, 통증이면 후보를 내지 않는다. 시험 무게보다 무겁게는 채우지 않는다 */
+function testCandidate(x,st,reps,rir,inc){
+  const aw=st.aw, ar=isNum(st.ar)?st.ar:firstNum(st.ar);
+  if(st.pain) return {w:null,lines:['[정보 부족] 시험 세트에서 통증이 있어 후보를 내지 않았어요']};
+  if(!isNum(aw)||aw<=0) return {w:null,lines:['[정보 부족] 시험 세트에 무게가 없어(맨몸) 후보를 내지 않았어요. 가벼운 무게로 한 번 더 시험해요']};
+  if(!isNum(ar)||ar<1) return {w:null,lines:['[정보 부족] 시험 세트 횟수가 없어 후보를 내지 않았어요']};
+  if(ar>10) return {w:null,lines:[`[정보 부족] 시험 세트를 ${ar}회 해서 계산하지 않았어요(공식은 10회 이하만). 무게를 올려 한 번 더 시험해요`]};
+  if(reps>10) return {w:null,lines:[`[정보 부족] 본세트가 ${reps}회라 후보를 내지 않았어요(공식은 10회 이하만). 시험 세트를 보고 트레이너가 정해요`]};
+  const rr=isNum(st.rir)?st.rir:0; const e=aw*(1+(ar+rr)/30); let w=wFor(e,reps,rir,inc); const capped=w>aw; if(capped) w=aw;
+  return {w,lines:[`[당일 관찰 기반 후보] 시험 세트 ${fw(aw,x.exId)} × ${ar}회 · 여유 ${rr}회${isNum(st.rir)?'':'(안 골라서 0으로 봄)'} → 추정 1RM ${aw} × (1 + (${ar} + ${rr}) ÷ 30) = ${r1(e)}`,
+    `본세트 ${reps}회 · 여유 ${rir}회 → ${r1(e)} ÷ (1 + ${reps+rir}/30) = ${r1(e/(1+(reps+rir)/30))} → 눈금 ${inc}에 맞춰 ${capped?`${fw(w,x.exId)}(시험 무게보다 무겁게는 채우지 않음)`:fw(w,x.exId)}`,
+    '오늘 이 기구에서 한 시험 결과로만 낸 후보예요. 예전 기록이나 다른 기구 기록은 환산하지 않아요. 확정은 트레이너가 해요']};
+}
+function fillFromTest(s,x,i){
+  const st=x.sets[i]; const R=S.settings.roles[x.role]||S.settings.roles['보조']; const inc=+EX(x.exId).inc||2.5; const rir=isNum(x.prir)?x.prir:R.rir;
+  const rest=x.sets.filter((t,j)=>j>i&&!t.done&&t.kind!=='warmup'&&t.kind!=='test'); x.testInfo=null; if(!rest.length) return;
+  const reps0=t=>isNum(t.pr)?t.pr:(repRange(t.pr)||[R.target,R.target])[1];
+  const c0=testCandidate(x,st,reps0(rest[0]),rir,inc); if(c0.w==null){x.testInfo=c0.lines;return}
+  for(const t of rest){const c=testCandidate(x,st,reps0(t),rir,inc);if(c.w==null||c.w===t.pw)continue;
+    t.adj={by:'live',src:i,from:{w:t.pw,r:t.pr},lines:c.lines,cond:t.adj&&t.adj.by==='cond'?t.adj.lines:null};t.pw=c.w}
+}
 function fillExercise(m,item,date,splitId,force,prevItems){
   const R=S.settings.roles[item.role]||S.settings.roles['보조']; const e=EX(item.exId); const inc=+e.inc||2.5;
   const out={sets:[],basis:{tag:'',date:'',lines:[],options:[]},rest:R.rest,prir:R.rir};
@@ -235,7 +269,7 @@ function fillExercise(m,item,date,splitId,force,prevItems){
     if(tgt.t.r==null) B.lines.push(`횟수·세트는 역할(${item.role}) 기준: ${R.rmin}~${R.rmax}회 가운데 ${R.target}회 × ${R.sets}세트 (기본값)`);
   } else if(mode==='same'||mode==='recent'){
     const src=mode==='same'?same:recent;
-    out.sets=src.x.sets.filter(st=>st.aw!=null||st.ar!=null).map(st=>mkSet(st.kind,st.aw,st.ar));
+    out.sets=src.x.sets.filter(st=>st.kind!=='test'&&(st.aw!=null||st.ar!=null)).map(st=>mkSet(st.kind,st.aw,st.ar)); // D175: 시험 세트는 다음 계획으로 옮기지 않는다
     B.tag=mode==='same'?'같은 루틴':'최근'; B.date=src.s.date;
     B.lines.push(`${mdw(src.s.date)} ${splitName(src.s)} 실제값: ${fsets(src.x.sets,item.exId,'a')||'—'}`);
     // 그날 무게나 횟수가 비어 있으면: 무게는 그 전 실제 무게, 횟수는 역할 기준으로 채운다
@@ -269,6 +303,8 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
       B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);
+      if(WEBAPP&&!R.rounds&&TEST_ROLES.includes(item.role)){out.sets.unshift(mkSet('test',null,TEST_REPS));
+        B.lines.push(`[정보 부족: 시험부터] 맨 앞 시험 세트 ${TEST_REPS}회(기본값): 맨몸이나 가벼운 무게로 동작을 먼저 봐요. 해 보고 여유 횟수를 고르면 본세트 무게 후보가 채워져요 (D175)`);}
     }
   }
   if((mode==='target'||mode==='rule')&&out.sets.length){
@@ -303,14 +339,17 @@ function fillExercise(m,item,date,splitId,force,prevItems){
   const lastTop=(same||recent)&&topSet(((same||recent).x));
   if(mode!=='rule'&&lastTop&&isNum(lastTop.r)&&lastTop.r>10&&isNum(lastTop.w)) B.lines.push(`${md((same||recent).s.date)} ${fw(lastTop.w,item.exId)} × ${lastTop.r}회로 추정 1RM 공식을 쓰면 ${Math.round(lastTop.w*(1+lastTop.r/30)*10)/10}이 나오지만, 10회가 넘는 세트라 공식을 쓰지 않았어요 (공식은 10회 이하만)`);
   {const fst=out.sets.find(st=>st.kind!=='warmup'&&isNum(st.pw)&&st.pw>0);const ex1=e1For(m,item.exId,date);if(ex1&&fst){const er=30*(ex1.e/fst.pw-1)-R.rir;if(er>=0&&er<=25)B.lines.push(`기댓값: 이 회원 ${md(ex1.date)} ${ex1.w} × ${ex1.r}회로 본 추정 1RM ${r1(ex1.e)}이면 ${fw(fst.pw,item.exId)}에서 여유 ${R.rir}회 남기고 약 ${Math.round(er)}회${ex1.hi?' · 10회 넘는 세트로 추정해 덜 정확해서 무게·횟수 채우기에는 안 쓰고, 마무리에서 예상과 비교하는 데만 써요':''}`)}}
+  for(const l of guideLines(m,item.exId,e1,date,inc)) B.lines.push(l);
   B.lines.push("기본 추천은 컨디션 '보통' 기준이에요. 수업 시작에서 컨디션이 다르면 바뀐 숫자를 주황색으로 보여 줘요");
   return out;
 }
 
+/* 앱이 처음 낸 제안 (D175: 최초 추천값 · 트레이너가 고친 계획 · 실제를 남긴다) */
+const sugOf=sets=>sets.map(st=>[st.kind,st.pw,st.pr]);
 function planExercise(m,item,date,splitId,prevItems,force){
   const f=fillExercise(m,item,date,splitId,force,prevItems||[]);
   const memo=m.exMemos[item.exId];
-  return {uid:uid('e'),exId:item.exId,role:item.role,structure:item.structure||'스트레이트',origin:'template',status:'planned',reason:'',scope:'',raw:'',note:'',setting:memo?.setting||'',sets:f.sets,basis:f.basis,rest:f.rest,prir:f.prir,force:force||null,edited:false};
+  return {uid:uid('e'),exId:item.exId,role:item.role,structure:item.structure||'스트레이트',origin:'template',status:'planned',reason:'',scope:'',raw:'',note:'',setting:memo?.setting||'',sets:f.sets,basis:f.basis,rest:f.rest,prir:f.prir,force:force||null,edited:false,sug:sugOf(f.sets)};
 }
 function createPlanned(m,date,time,tid){
   const t=tplOf(m,tid); const s={id:uid('s'),memberId:m.id,date,time:time||'',templateId:tid,status:'planned',cond:null,cautionChecks:{},goal:'',memo:'',observations:[],nextTargets:{},exercises:[]};
@@ -324,8 +363,12 @@ function refillOrder(s){if(s.status!=='planned')return;for(const x of s.exercise
 function refill(s,x,force){
   const m=M(s.memberId); const idx=s.exercises.indexOf(x); const prev=prevCtx(s.exercises.slice(0,idx));
   const f=fillExercise(m,{exId:x.exId,role:x.role,structure:x.structure},s.date,s.templateId,force,prev);
-  x.sets=f.sets;x.basis=f.basis;x.rest=f.rest;x.prir=f.prir;x.force=force||null;x.edited=false;
+  if(x.addTest&&!f.sets.some(st=>st.kind==='test')){const k=f.sets.findIndex(st=>st.kind!=='warmup');f.sets.splice(k<0?f.sets.length:k,0,mkSet('test',null,TEST_REPS))}
+  x.sets=f.sets;x.basis=f.basis;x.rest=f.rest;x.prir=f.prir;x.force=force||null;x.edited=false;x.sug=sugOf(f.sets);
 }
+/* 오래 쉰 회원 (D175): 공백은 재평가 알림에만 쓰고, 트레이너가 누르면 종목마다 맨 앞에 시험 세트를 넣는다 */
+function addTestSets(s){for(const x of liveEx(s)){if(x.status!=='planned'||x.sets.some(st=>st.done||st.kind==='test'))continue;const R=S.settings.roles[x.role]||{};if(R.rounds||!TEST_ROLES.includes(x.role))continue;
+  const k=x.sets.findIndex(st=>st.kind!=='warmup');x.sets.splice(k<0?x.sets.length:k,0,mkSet('test',null,TEST_REPS));x.addTest=true}}
 
 /* ---------- 표기 ---------- */
 function fw(w,exId){if(w==null||w==='')return '—';const e=EX(exId);const u=e.unit||'';return e.side?`${w}/${w}${u}`:`${w}${u}`}
@@ -347,7 +390,7 @@ const roleShort=r=>r;
 
 /* ---------- 요약 계산 (9단계) ---------- */
 const ftop=(t,ex)=>fw(t.w,ex)+(t.r?' × '+t.r:'');
-function topSet(x){let b=null;for(const st of x.sets){if(st.kind==='warmup'||!isNum(st.aw))continue;const r=isNum(st.ar)?st.ar:firstNum(st.ar)||0;if(!b||st.aw>b.w||(st.aw===b.w&&r>b.r))b={w:st.aw,r}}return b}
+function topSet(x){let b=null;for(const st of x.sets){if(st.kind==='warmup'||st.kind==='test'||!isNum(st.aw))continue;const r=isNum(st.ar)?st.ar:firstNum(st.ar)||0;if(!b||st.aw>b.w||(st.aw===b.w&&r>b.r))b={w:st.aw,r}}return b}
 function prFor(m,s,x){
   const today=topSet(x); if(!today) return null;
   let best=null,bestDate='';
@@ -434,6 +477,7 @@ function answerTemplate(s,v){
 function finishSession(s){
   const m=M(s.memberId); const nx=ensureNext(s);
   for(const x of s.exercises){
+    x.sets=x.sets.filter(st=>st.kind!=='test'||st.done); // D175: 안 한 시험 세트는 기록에 남기지 않는다
     if(x.status==='planned'||x.status==='done'){if(x.sets.some(st=>st.done))x.status='done';else{x.status='removed';x.reason='기록 안 함'}}
     if(x.status!=='done') continue;
     if(x.setting||x.note){const p=m.exMemos[x.exId]||{};m.exMemos[x.exId]={setting:x.setting||p.setting||'',memo:x.note||p.memo||'',date:s.date}}
@@ -453,6 +497,8 @@ function lastWarmup(m,exId,date){
    남은 세트를 여유 1개 더 남기게 바꾸고 주황색(cond)으로 표시한다. 세트를 끝낸 결과가 계획과 많이 다르면
    같은 종목의 남은 세트를 바꾸고 보라색(live)으로 표시한다. 바뀐 세트에는 원래 숫자(from)와 근거(lines)를 남긴다. */
 const SET_MIN=1, SWITCH_MIN=2, START_MIN=4, WRAP_MIN=5, CLASS_MIN=60, SPARE_MIN=5;
+/* 수업 길이: 설정 › 수업에서 고른 값, 없으면 60분 (F53, 2026-12-09) */
+const classMin=()=>(S&&S.settings&&+S.settings.classMin)||CLASS_MIN;
 const condBadNames=c=>COND_ITEMS.filter(([k])=>k!=='pain'&&c&&c[k]==='poor').map(([,l])=>l);
 function repRange(r){if(isNum(r))return [r,r];const m=String(r??'').match(/^\s*(\d+)\s*[-~]\s*(\d+)\s*$/);return m?[+m[1],+m[2]]:null}
 function shiftReps(r,d){if(isNum(r))return Math.max(1,r+d);const g=repRange(r);return g?`${Math.max(1,g[0]+d)}-${Math.max(1,g[1]+d)}`:r}
@@ -482,9 +528,11 @@ function applyCondition(s){
 function revertLive(x,i){for(const t of x.sets){if(t.done||!t.adj||t.adj.by!=='live'||t.adj.src!==i)continue;t.pw=t.adj.from.w;t.pr=t.adj.from.r;delete t.adj}}
 function replanAfter(s,x,i){
   const st=x.sets[i]; if(!st) return;
-  for(let j=i+1;j<x.sets.length;j++){const t=x.sets[j];if(!t.done&&t.adj&&t.adj.by==='live'){t.pw=t.adj.from.w;t.pr=t.adj.from.r;delete t.adj}}
+  const fromTest=t=>st.kind!=='test'&&x.sets[t.adj.src]&&x.sets[t.adj.src].kind==='test'; // 시험 세트로 채운 숫자는 뒤 세트 결과로 되돌리지 않는다
+  for(let j=i+1;j<x.sets.length;j++){const t=x.sets[j];if(!t.done&&t.adj&&t.adj.by==='live'&&!fromTest(t)){t.pw=t.adj.from.w;t.pr=t.adj.from.r;delete t.adj}}
+  if(st.kind==='test'){x.testInfo=null;if(st.done)fillFromTest(s,x,i);return}
   if(!st.done||st.kind==='warmup') return;
-  const rest=x.sets.filter((t,j)=>j>i&&!t.done&&sameGroup(t,st)); if(!rest.length) return;
+  const rest=x.sets.filter((t,j)=>j>i&&!t.done&&sameGroup(t,st)&&t.kind!=='test'); if(!rest.length) return;
   const e=EX(x.exId), inc=+e.inc||2.5; const pw=st.pw, aw=st.aw; const ar=isNum(st.ar)?st.ar:firstNum(st.ar);
   if(isNum(aw)&&isNum(pw)&&aw<pw) return; // 가볍게 시작한 세트로 보고 남은 세트는 그대로 둔다
   const heavier=isNum(aw)&&(pw==null||(isNum(pw)&&aw>pw)); const g=repRange(st.pr); const no=setNo(x,i);
@@ -526,7 +574,7 @@ function planMinutes(s){return Math.round(START_MIN+liveEx(s).reduce((a,x)=>a+SW
 function planParts(s){const xs=liveEx(s);let sets=0,setT=0,rest=0;for(const x of xs){sets+=x.sets.length;setT+=x.sets.length*SET_MIN*(EX(x.exId).uni?2:1);rest+=x.sets.length*(x.rest||60)/60}
   return {n:xs.length,sets,setT:Math.round(setT),rest:Math.round(rest),sw:Math.max(0,xs.length-1)*SWITCH_MIN,start:START_MIN,wrap:WRAP_MIN}}
 function realMin(s){return Math.max(0,(Date.now()-Date.parse(s.startedAt))/60000)}
-function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=CLASS_MIN-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
+function timeState(s){const now=WEBAPP&&s.startedAt&&s.status==='in_progress'?realMin(s):(s.clock??START_MIN);const left=classMin()-now;const proj=liveEx(s).reduce((a,x)=>a+exMinutes(x),0);return {now,left,proj,tight:left-(proj+WRAP_MIN)<SPARE_MIN}}
 const DROP_ORDER=['마무리 털기','혈류 모으기','유산소성 순환','보조'];
 function canDrop(s,x){
   if(!isLive(s)||x.sets.some(st=>st.done)||!timeState(s).tight) return false;

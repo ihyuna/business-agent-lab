@@ -212,6 +212,12 @@ const ACT={
     y.origin='added';s.exercises.push(y);UI.cur[s.id]=y.uid;clearDraft('addRole');UI.modal=null;UI.exDrop=null;save();render()},
   // 수업 시작
   cond:d=>{const s=SES(d.sid);s.cond[d.item]=d.v;applyCondition(s);save();render()},
+  /* D175 첫 운동 중량: 시험 세트, 시작 상태, 지난 수업 뒤 불편·위험 신호 */
+  addTests:d=>{const s=SES(d.sid);addTestSets(s);save();render()},
+  mStartExp:d=>{const m=M(d.mid);m.start=m.start||{};m.start.exp=m.start.exp===d.v?null:d.v;m.start.date=todayIso();save();render()},
+  mStartChk:d=>{const m=M(d.mid);m.start=m.start||{};m.start[d.item]=!m.start[d.item];m.start.date=todayIso();save();render()},
+  condAfter:d=>{const s=SES(d.sid);s.cond.after=s.cond.after===d.v?null:d.v;save();render()},
+  redFlag:d=>{const s=SES(d.sid);const f=s.cond.flags=s.cond.flags||[];const k=f.indexOf(d.v);if(k<0)f.push(d.v);else f.splice(k,1);save();render()},
   ccheck:d=>{const s=SES(d.sid);s.cautionChecks[d.id]=d.v;save();render()},
   checkSame:d=>{const s=SES(d.sid),m=M(s.memberId);const p=prevDone(m,s.date)[0]?.cautionChecks||{};for(const c of openCautions(m))s.cautionChecks[c.id]=p[c.id]||'same';save();render()},
   painToCaution:d=>{const s=SES(d.sid),m=M(s.memberId);m.cautions.push({id:uid('c'),part:guessPart(s.cond.painWhere),text:s.cond.painWhere||'수업 전 통증',since:s.date,status:'open'});save();toast('주의사항에 넣었어요')},
@@ -227,8 +233,8 @@ const ACT={
   backToEx:d=>{UI.cur[d.sid]=d.uid;go('live',{sid:d.sid})},
   same:d=>{const {s,x,st}=gx(d);if(st.pr!=null&&!isNum(st.pr)){UI.edit={sid:d.sid,uid:d.uid,i:+d.i,f:'r'};render();return}confirmSet(x,st,s);UI.edit=null;startTimer(x);save();render()},
   undoSet:d=>{const {x,st}=gx(d);Object.assign(st,{aw:null,ar:null,done:false,src:null,rir:null,doneMin:null,restMin:null});updateExStatus(x);revertLive(x,+d.i);save();render()},
-  pain:d=>{const {st}=gx(d);st.pain=!st.pain;save();render()},
-  rir:d=>{const {st}=gx(d);st.rir=st.rir===+d.v?null:+d.v;save();render()},
+  pain:d=>{const {s,x,st}=gx(d);st.pain=!st.pain;if(st.kind==='test'&&st.done)replanAfter(s,x,+d.i);save();render()},
+  rir:d=>{const {s,x,st}=gx(d);st.rir=st.rir===+d.v?null:+d.v;if(st.kind==='test'&&st.done)replanAfter(s,x,+d.i);save();render()},
   obs:d=>{const s=SES(d.sid);s.observations=s.observations||[];const o=s.observations.find(v=>v.kind===d.item);if(o&&o.dir===d.v)s.observations=s.observations.filter(v=>v!==o);else if(o)o.dir=d.v;else s.observations.push({kind:d.item,dir:d.v});save();render()},
   timerOff:()=>{UI.timer=null;render()},
   swStart:()=>{SW.on=true;SW.t0=Date.now();render()},
@@ -257,6 +263,7 @@ const ACT={
   // 설정
   setTimer:d=>{S.settings.restTimer=d.v==='1';if(!S.settings.restTimer)UI.timer=null;save();render()},
   setBasis:d=>{S.settings.basis=d.v;save();render()},
+  setClassMin:d=>{S.settings.classMin=+d.v;save();render()},
   exSide:(d,el)=>{S.exercises[d.id].side=el.checked;save()},
   newEx:()=>{const name=fv('newExName').trim();if(!name)return toast('종목 이름을 적어 주세요');const id=uid('ex');S.exercises[id]={name,part:fv('newExPart')||'기타',unit:fv('newExUnit'),inc:numOr(fv('newExInc'))||2.5};clearDraft('newExName','newExInc');save();toast(name+' 종목을 만들었어요')},
 };
@@ -268,6 +275,7 @@ const ON={
   np:(v,d)=>{ensureNext(SES(d.sid)).np[d.f]=v;save()},
   sGoal:(v,d)=>{SES(d.sid).goal=v;save()},
   painWhere:(v,d)=>{SES(d.sid).cond.painWhere=v;save()},
+  mStartWhy:(v,d)=>{const m=M(d.mid);m.start=m.start||{};m.start.why=v;save()},
   exSetting:(v,d)=>{gx(d).x.setting=v;save()},
   exNote:(v,d)=>{gx(d).x.note=v;save()},
   sMemo:(v,d)=>{SES(d.sid).memo=v;save()},

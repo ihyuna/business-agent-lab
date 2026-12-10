@@ -105,3 +105,7 @@ body #device .lp-cta,body #device .lp-ghost,body #device .lg-b,body #device .lg-
 .od p.od-note{font-size:13px;color:var(--muted);margin-bottom:6px}
 .od .od-link{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .od .ob-steps{margin:8px 0 4px}
+/* D175 첫 운동 중량: 위험 신호는 빨강(refine.css 연한 칩 규칙보다 우선), 시험 세트 안내 글 */
+#device #app .banner.bad-banner{background:var(--bad-soft,#fdecec);color:var(--bad);font-weight:600}
+#device #app#app#app .chip.on.bad{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+#device #app .note-box.test-info{font-size:13px;line-height:1.5}
