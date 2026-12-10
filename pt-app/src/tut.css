@@ -55,6 +55,7 @@
 .tt-b[disabled]{opacity:.45;cursor:default}
 .tt-bub.k-t,.tt-bub.k-b,.tt-bub.k-l,.tt-bub.k-r,.tt-bub.k-tr{overflow:visible}
 .tt-bub.k-t:after,.tt-bub.k-b:after,.tt-bub.k-l:after,.tt-bub.k-r:after,.tt-bub.k-tr:after{content:'';position:absolute;width:18px;height:18px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.tt-ax{position:absolute;width:18px;height:18px;background:var(--panel,#fff);transform:rotate(45deg);border-radius:3px;pointer-events:none}
 .tt-bub.k-t:after{left:var(--ax,40px);top:-7px}.tt-bub.k-tr:after{left:var(--ax,360px);top:-7px}
 .tt-bub.k-b:after{left:var(--ax,40px);bottom:-7px}
 .tt-bub.k-l:after{left:-7px;top:var(--ay,28px)}.tt-bub.k-r:after{right:-7px;top:var(--ay,28px)}
