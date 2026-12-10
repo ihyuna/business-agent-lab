@@ -591,7 +591,8 @@ function drawHelp(){
     :helpBody(h[0],h[1],h[2],h[3])+(COACH[key]?`<div class="btns" style="justify-content:flex-start"><button class="tt-b g" data-act="helpCoach">이 화면 하나씩 짚어 보기</button></div>`:'');
   const d=ttDraw({dim:true,cls:'help',noKb:true,dimAct:'helpClose',key:'help-'+key+(tp?'-'+tp[0]:''),w:450,at:[Math.max(12,Math.min(W-462,r.x+r.w-420)),r.y+r.h+14],html:`${body}${list}
     <div class="btns"><button class="tt-b l" data-act="helpTut">따라 하기 처음부터</button><span class="sp"></span><button class="tt-b" data-act="helpClose">닫기</button></div>`});
-  const b=d.querySelector('.tt-bub'); b.classList.add('k-tr'); b.style.setProperty('--ax',Math.max(22,Math.min(420,r.x+r.w/2-parseFloat(b.style.left)-9))+'px');
+  // 꼬리(▲)는 말풍선 밖 따로 그린다: 말풍선에 꼬리 클래스(overflow:visible)를 달면 긴 도움말이 화면 아래에서 잘리고 안 내려가서(2026-12-09 발견)
+  const b=d.querySelector('.tt-bub'),bl=parseFloat(b.style.left)||b.offsetLeft,bt=parseFloat(b.style.top)||b.offsetTop; const ax=document.createElement('i'); ax.className='tt-ax'; ax.style.left=(bl+Math.max(22,Math.min(420,r.x+r.w/2-bl-9)))+'px'; ax.style.top=(bt-7)+'px'; b.before(ax);
   // ? 도움말 말풍선에는 케틀벨을 두지 않는다 (2026-12-02 이현아님)
   q&&q.classList.add('on');
 }
