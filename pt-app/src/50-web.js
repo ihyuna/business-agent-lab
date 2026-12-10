@@ -292,9 +292,9 @@ const LW_FAQ=[
    시작 카드 = Woday 가격 카드 모양(캐릭터가 카드 위로 고개를 내밂, 체크 목록. 가격은 없으니 넣지 않음), 자주 묻는 질문·아래 줄 = Woday 모양(아래 줄에서 큰 캐릭터가 올라옴). */
 const LW_GRAY='#868e96';
 const lwChar=(px,cls='')=>{const m=KB_SVG.match(/<rect x="\d+"[^>]*>/g)||[];
-  const body=m.map(r=>r.replace(/fill="#fff"/,`fill="${LW_GRAY}"`).replace(/fill="#111"/,'fill="#212529"').replace(/fill="#0b7a80"/,'fill="#343a40"')).join('');
+  const body=m.map(r=>r.replace(/fill="#868e96"/,'fill="#343a40"').replace(/fill="#fff"/,`fill="${LW_GRAY}"`).replace(/fill="#111"/,'fill="#212529"')).join('');
   return `<svg class="lw-char${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="3 3 10 10" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`};
-const lwIcon=px=>kbIcon(px).replace(/#0b7a80/g,LW_GRAY);
+const lwIcon=px=>kbIcon(px);  /* 앱 아이콘이 회색(2026-12-10)이라 홈페이지와 같음 */
 V.landing=()=>{
   const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
   const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
