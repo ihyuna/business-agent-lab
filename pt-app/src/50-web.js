@@ -295,10 +295,8 @@ const LW_FAQ=[
    회원 유형별 첫 중량(D175) 카드 추가(그림 img/landing/type.jpg = jimnote/첫운동중량-D175/src/cap.js 05번, 사진용 '예시 회원'), 첫 화면 버튼 하나 + 근거 한 줄(수첩 기록 157회·회원 6명),
    큰 한 줄 문장 '기억 대신 기록으로', 케틀벨 작게 */
 const LW_GRAY='#868e96';
-const lwChar=(px,cls='')=>{const m=KB_SVG.match(/<rect x="\d+"[^>]*>/g)||[];
-  const body=m.map(r=>r.replace(/fill="#868e96"/,'fill="#343a40"').replace(/fill="#fff"/,`fill="${LW_GRAY}"`).replace(/fill="#111"/,'fill="#212529"')).join('');
-  return `<svg class="lw-char${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="3 3 10 10" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`};
-const lwIcon=px=>kbIcon(px);  /* 앱 아이콘이 회색(2026-12-10)이라 홈페이지와 같음 */
+const lwChar=(px,cls='')=>kb1Char(px,'lw-char'+(cls?' '+cls:''));  /* D184: 홈페이지 캐릭터 = 새 K1 케틀벨 */
+const lwIcon=px=>kb1Icon(px);  /* D184: 홈페이지 로고 = 새 앱 아이콘(K1) */
 V.landing=()=>{
   const shot=(f,alt,cls='')=>`<div class="lw-shot${cls}"><img src="img/landing/${f}.jpg" alt="${alt}" loading="${f==='today'?'eager':'lazy'}" decoding="async"></div>`;
   const chips=a=>`<div class="lw-chips">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
