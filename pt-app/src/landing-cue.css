@@ -1,0 +1,121 @@
+/* 소개 페이지 v7 (D185 시안): cue.im/ko 2026-12-11 실측.
+   흰 바탕 · 본문 폭 1032 · 구역 위아래 80 · 글꼴 시스템(애플 기기에서 SF / Apple SD 고딕) · 굵기 590 · 제목 글자 사이 -1 / -0.75.
+   검정 알약 #1a1a19 · 회색 칸 #f4f4f4 · 모서리 24 · 회색 글자 #858481 · 진한 글자 #34322d. 분기점 1100 / 720 */
+body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!important}body.lwon #device{border:0!important;border-radius:0!important;box-shadow:none!important}
+#app .lw.scroll{background:#fff!important;padding:0!important;color:#34322d;container-type:inline-size;scroll-behavior:auto}
+.lwc{--cu-w:1032px;--cu-ink:#34322d;--cu-mute:#858481;--cu-tile:#f4f4f4;--cu-bk:#1a1a19;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",var(--font);-webkit-font-smoothing:antialiased}
+.lwc button{font-family:inherit;cursor:pointer}
+.lwc h1,.lwc h2,.lwc h3,.lwc p{margin:0}
+/* 위 줄 56, 흰 바탕 */
+.cu-top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px)}
+.cu-bar{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px}
+.cu-brand{display:flex;align-items:center;gap:8px}.cu-brand .kbicon{display:block;border-radius:7px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.cu-brand b{font-size:17px;font-weight:700;letter-spacing:-.02em;color:#0d0d0d}.cu-brand span{font-size:14px;color:var(--cu-mute)}
+.cu-bar .sp{flex:1}
+.cu-link{border:0;background:none;font-size:14px;font-weight:590;color:var(--cu-ink);padding:0 8px}
+/* 알약 버튼: 높이 40, 14/590, 모서리 999 */
+.cu-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;border-radius:999px;border:0;background:var(--cu-bk);color:#fff;font-size:14px;font-weight:590;transition:opacity .2s,background .2s}
+.cu-pill:hover{opacity:.85}
+.cu-pill.o{background:#fff;color:var(--cu-ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.cu-pill.g{background:rgba(0,0,0,.06);color:var(--cu-ink)}
+.cu-pill.sm{height:32px;padding:0 14px;font-size:13px}
+.cu-pill:focus-visible,.cu-tabs button:focus-visible,.cu-list button:focus-visible,.lwc .lw-qb:focus-visible{outline:2px solid #1a1a19;outline-offset:3px}
+.cu-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+/* 구역 */
+.cu-sec{padding:80px 24px}
+.cu-head{max-width:var(--cu-w);margin:0 auto 48px;text-align:center}
+.cu-head h2{font-size:40px;font-weight:590;line-height:48px;letter-spacing:-.75px;color:var(--cu-ink)}
+.cu-head p{margin-top:8px;font-size:16px;line-height:24px;color:var(--cu-mute)}
+/* 첫 화면 */
+.cu-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding-top:80px}
+.cu-hero h1{font-size:64px;font-weight:590;line-height:72px;letter-spacing:-1px;color:#0d0d0d}
+.cu-hero .cu-btns{margin-top:48px}
+.cu-or{margin-top:20px;font-size:14px;font-weight:510;line-height:20px;color:#808080}
+.cu-video{margin-top:64px;width:100%;max-width:var(--cu-w);aspect-ratio:1032/581;border-radius:24px;background:#f8f8f7;display:flex;align-items:center;justify-content:center}
+.cu-video span{font-size:14px;color:#b5b4b1}
+/* 네 칸: 회색 칸(높이 160, 모서리 24) + 아래 제목 16/510 + 설명 14 */
+.cu-tiles{max-width:var(--cu-w);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.cu-tbox{height:160px;border-radius:24px;background:var(--cu-tile);display:flex;align-items:center;justify-content:center}
+.cu-tbox svg{width:52px;height:52px;fill:none;stroke:#34322d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cu-tile h3{margin:16px 16px 0;font-size:16px;font-weight:510;line-height:20px;color:var(--cu-ink)}
+.cu-tile p{margin:4px 16px 0;font-size:14px;line-height:20px;color:var(--cu-mute)}
+/* 예시: 알약 탭 + 세 줄 흐름. 속도는 cue와 같게 약 27px/초 (cue 282초에 카드 22장 반 바퀴) */
+.cu-exs{padding-left:0;padding-right:0}
+.cu-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-16px auto 32px;padding:0 24px}
+.cu-tabs button{height:36px;padding:0 16px;border:0;border-radius:100px;background:none;font-size:14px;font-weight:510;color:var(--cu-ink);transition:background .2s}
+.cu-tabs button:hover{background:rgba(0,0,0,.04)}.cu-tabs button.on{background:rgba(0,0,0,.06)}
+.cu-rows{display:flex;flex-direction:column;gap:16px;overflow:hidden;padding:4px 0 8px}
+.cu-row{overflow:visible}
+.cu-track{display:flex;gap:24px;width:max-content;animation:cu-flow 64s linear infinite}
+.cu-track.rev{animation-direction:reverse;animation-duration:61s;margin-left:-172px}
+.cu-rows:hover .cu-track{animation-play-state:paused}
+@keyframes cu-flow{to{transform:translateX(calc(-50% - 12px))}}
+.cu-ex{width:320px;height:180px;box-sizing:border-box;padding:24px;border-radius:24px;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 4px 6px rgba(0,0,0,.04);display:flex;flex-direction:column;gap:14px;flex:none}
+.cu-ex i{font-style:normal;font-size:30px;line-height:34px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.cu-ex p{font-size:16px;line-height:24px;color:#1a1a1a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+/* 크게 보여 주기: 1032 × 640, 연한 색 바탕, 모서리 24, 안에 실제 화면 */
+.cu-show{max-width:var(--cu-w);margin:0 auto;aspect-ratio:1032/640;border-radius:24px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.cu-show.b{background:linear-gradient(180deg,#c9dffb 0%,#eaf3ff 100%)}
+.cu-show.y{background:linear-gradient(180deg,#fbe3a6 0%,#fdf3d8 100%)}
+.cu-pad{width:78%;background:#1a1a19;border-radius:22px 22px 0 0;padding:10px 10px 0;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.cu-pad img{display:block;width:100%;aspect-ratio:2160/1500;object-fit:cover;object-position:top;border-radius:14px 14px 0 0;background:#f3f6fb}
+/* 기록 잇기: 왼쪽 목록 + 오른쪽 화면 */
+.cu-conn{max-width:var(--cu-w);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(0,0,0,.1);border-radius:24px;overflow:hidden;min-height:448px}
+.cu-list{display:flex;flex-direction:column;gap:8px;padding:24px}
+.cu-list button{display:flex;align-items:center;gap:16px;padding:16px;border:0;border-radius:16px;background:none;text-align:left;transition:background .2s}
+.cu-list button:hover{background:rgba(55,53,47,.03)}.cu-list button.on{background:rgba(55,53,47,.06)}
+.cu-list i{width:48px;height:48px;flex:none;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center}
+.cu-list svg{width:24px;height:24px;fill:none;stroke:#34322d;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cu-list b{display:block;font-size:16px;font-weight:510;line-height:20px;color:var(--cu-ink)}
+.cu-list em{display:block;font-style:normal;font-size:16px;line-height:24px;color:var(--cu-mute)}
+.cu-cimg{background:linear-gradient(180deg,#c9dffb 0%,#eaf3ff 100%);display:flex;align-items:flex-end;justify-content:flex-end;padding:40px 0 0 32px;overflow:hidden}
+.cu-cimg .cu-pad{width:640px;flex:none;border-top-right-radius:0}
+/* 자주 묻는 질문: 줄 + 오른쪽 + */
+.cu-qs{max-width:var(--cu-w);margin:0 auto;border-top:1px solid rgba(0,0,0,.1)}
+.lwc .lw-q{border-bottom:1px solid rgba(0,0,0,.1)}
+.lwc .lw-qb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 23px;border:0;background:none;text-align:left;font-size:16px;font-weight:510;line-height:24px;color:var(--cu-ink)}
+.lwc .lw-qb i{position:relative;width:14px;height:14px;flex:none}
+.lwc .lw-qb i::before,.lwc .lw-qb i::after{content:'';position:absolute;left:0;top:6px;width:14px;height:1.5px;background:#6f6e6b;transition:transform .25s}
+.lwc .lw-qb i::after{transform:rotate(90deg)}.lwc .lw-q.open .lw-qb i::after{transform:rotate(0)}
+.lwc .lw-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.lwc .lw-a>div{overflow:hidden}.lwc .lw-q.open .lw-a{grid-template-rows:1fr}
+.lwc .lw-a p{padding:0 40px 24px 0;font-size:16px;line-height:24px;color:var(--cu-mute)}
+/* 마지막 권유 칸: #f4f4f4 1032×320, 왼쪽 글 + 오른쪽 캐릭터 무더기(아래에서 잘림) */
+.cu-cta{position:relative;max-width:var(--cu-w);height:320px;margin:60px auto 0;border-radius:24px;background:var(--cu-tile);padding:0 48px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden}
+.cu-cta h2{font-size:40px;font-weight:300;line-height:48px;letter-spacing:-.75px;color:var(--cu-ink)}.cu-cta h2 b{font-weight:700}
+.cu-cta .cu-btns{justify-content:flex-start;gap:16px;margin-top:28px;max-width:420px}
+.cu-ctxt{position:relative;z-index:1}
+.cu-pile{position:absolute;right:40px;bottom:0;width:460px;height:100%}
+.cu-pile span{position:absolute}
+.cu-pile svg{display:block}
+/* 아래 줄 */
+.cu-foot{max-width:var(--cu-w);margin:0 auto;padding:80px 24px;border-top:0}
+.cu-f1{display:flex;align-items:center;gap:16px;padding-top:24px;border-top:1px solid rgba(0,0,0,.1);font-size:14px;line-height:20px;color:var(--cu-ink)}
+.cu-f1 .sp{flex:1}.cu-ver{color:var(--cu-mute)}
+.cu-f2{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px}
+.cu-f2 button{border:0;background:none;padding:0;font-size:13px;line-height:20px;color:var(--cu-mute)}.cu-f2 button:hover{color:var(--cu-ink)}
+/* 나타남(cue: 그림 0→1 투명도) */
+.lwc.ready .lw-in{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease}
+.lwc.ready .lw-in.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.cu-track{animation:none}.lwc.ready .lw-in{opacity:1;transform:none;transition:none}}
+/* 1100 이하 */
+@container (max-width:1100px){
+  .cu-tiles{grid-template-columns:repeat(2,1fr)}
+  .cu-conn{grid-template-columns:1fr}.cu-cimg{padding:28px 0 0 28px}.cu-cimg .cu-pad{width:100%}
+  .cu-cta{height:auto;padding:48px 40px 240px;align-items:flex-start}.cu-pile{right:auto;left:50%;margin-left:-230px;height:240px;top:auto;transform:scale(.72);transform-origin:bottom center}
+}
+/* 720 이하 (폰) */
+@container (max-width:720px){
+  .cu-sec{padding:56px 20px}.cu-exs{padding-left:0;padding-right:0}
+  .cu-hero{padding-top:56px}.cu-hero h1{font-size:40px;line-height:48px;letter-spacing:-.75px}
+  .cu-hero .cu-btns{margin-top:32px;gap:10px}.cu-video{margin-top:40px;border-radius:16px}
+  .cu-head{margin-bottom:32px}.cu-head h2{font-size:28px;line-height:36px;letter-spacing:-.5px}
+  .cu-tiles{grid-template-columns:1fr 1fr;gap:16px}.cu-tbox{height:120px;border-radius:20px}.cu-tile h3,.cu-tile p{margin-left:4px;margin-right:4px}
+  .cu-ex{width:272px;height:168px;padding:20px}
+  .cu-tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 20px}.cu-tabs button{flex:none}
+  .cu-show{aspect-ratio:4/3;border-radius:16px}.cu-pad{width:88%;border-radius:14px 14px 0 0;padding:6px 6px 0}.cu-pad img{border-radius:9px 9px 0 0}
+  .cu-list{padding:12px}.cu-list button{padding:12px}.cu-list em{font-size:14px;line-height:20px}
+  .cu-cta{padding:40px 24px 220px;border-radius:20px}.cu-cta h2{font-size:30px;line-height:38px}.cu-cta .cu-btns{gap:10px}
+  .cu-pile{transform:scale(.6)}
+  .cu-brand span{display:none}.cu-foot{padding:56px 20px}
+}
