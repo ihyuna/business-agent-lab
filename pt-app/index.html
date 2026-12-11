@@ -1701,6 +1701,18 @@ const KB_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-
 /* 화면 디자인 이름 (2026-11-23 이현아님: '지금 디자인(A)' 자리에 애플 디자인을 넣는다. 지금은 이름만 바뀌고 화면은 예전 A 그대로) */
 const LOOKS=[['chart','기록부'],['emr','애플 디자인']];
 const kbIcon=px=>KB_SVG.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon" aria-hidden="true" `);
+/* D184 (2026-12-11): 새 짐노트 캐릭터 K1(cue 느낌 케틀벨, 한 색 몸 + 흰 눈 + 검은 눈동자). 앱 아이콘(icon.svg·png)과 홈페이지에만 씀.
+   앱 안(kbIcon·안내 캐릭터)은 그대로. 그림 원본: /mnt/project-files/jimnote/캐릭터-cue느낌-시안/ kb2.js K1 */
+const KB1=(c,f)=>`<path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="${c}" stroke-width="20" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="${c}"/>`
+  +(KB1_FACE[f]||KB1_FACE.base);
+const KB1_FACE={base:`<ellipse cx="76" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="78.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/><ellipse cx="124" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="126.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/>`,
+  wink:`<ellipse cx="76" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="80.1" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/><path d="M135.6 114.8 L114.1 128 L135.6 141.2" fill="none" stroke="#16181b" stroke-width="8.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  smile:`<path d="M61.2 133 Q76 113.2 90.9 133M109.2 133 Q124 113.2 138.9 133" fill="none" stroke="#16181b" stroke-width="7.4" stroke-linecap="round"/><path d="M91.8 149.5 Q100 157.8 108.3 149.5" fill="none" stroke="#16181b" stroke-width="5.8" stroke-linecap="round"/>`,
+  wow:`<ellipse cx="76" cy="126.4" rx="19.8" ry="23.1" fill="#fff"/><circle cx="76" cy="126.4" r="7.4" fill="#16181b"/><ellipse cx="124" cy="126.4" rx="19.8" ry="23.1" fill="#fff"/><circle cx="124" cy="126.4" r="7.4" fill="#16181b"/><ellipse cx="100" cy="154.4" rx="5.8" ry="7.4" fill="#16181b"/>`};
+const KB1_GRAY='#868e96';
+const kb1Char=(px,cls='',f,c)=>`<svg class="kb1${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="22 22 156 156" aria-hidden="true">${KB1(c||KB1_GRAY,f)}</svg>`;
+const KB1_ICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="45" fill="#fff"/><g transform="translate(100 101) scale(.8) translate(-100 -103)">${KB1(KB1_GRAY)}</g></svg>`;
+const kb1Icon=px=>KB1_ICON.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon kb1i" aria-hidden="true" `);
 'use strict';
 /* ---------- 상수 ---------- */
 const DOW=['일','월','화','수','목','금','토'];
