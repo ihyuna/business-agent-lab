@@ -6179,7 +6179,7 @@ const LW_SRC='Sports Medicine, Journal of Strength and Conditioning Research';
 const LW_FAQ=[
   ['오늘 PT 초안은 무엇을 근거로 하나요?',`회원의 지난 PT 기록과, ${LW_SRC} 등 국제 학술지에 실린 연구의 기준(여유 횟수, 세트 사이 휴식, 추정 1RM 공식)을 함께 씁니다. 숫자마다 근거가 붙어 있고, 트레이너가 확인해 최종 확정합니다.`],
   ['처음 온 회원은 첫 무게를 어떻게 정하나요?','회원 정보의 운동 시작 상태(운동 경험, 의자·균형·넘어짐 확인)로 어느 기준을 볼지 정합니다. 무게는 같은 종목의 최근 기록이나 그날 5회 시험 세트에서만 냅니다. 시험 세트를 마치면 남은 세트에 후보 무게가 채워지고, 통증을 표시한 세트에서는 후보를 내지 않습니다. 트레이너는 근거를 확인해 최종 확정합니다.'],
-  ['가입 없이 먼저 써 볼 수 있나요?','네. \'먼저 둘러보기\'를 누르면 가입 없이 바로 시작합니다. 넣은 회원과 수업은 이 기기의 브라우저에 저장되고, 나중에 계정을 만들면 그대로 옮겨집니다.'],
+  ['가입 없이 먼저 써 볼 수 있나요?','네. \'가입 없이 써 보기\'를 누르면 가입 없이 바로 시작합니다. 넣은 회원과 수업은 이 기기의 브라우저에 저장되고, 나중에 계정을 만들면 그대로 옮겨집니다.'],
   ['내 회원 기록은 누가 볼 수 있나요?','로그인한 트레이너 본인만 봅니다. 같은 센터의 트레이너라도 다른 계정이면 내 회원 기록을 볼 수 없습니다.'],
   ['아이패드에서 앱처럼 쓸 수 있나요?','아이패드 9세대 화면(1080 × 810)을 기준으로 만들었습니다. 사파리에서 공유(□↑) → \'홈 화면에 추가\'를 누르면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷이 없어도 열립니다.'],
   ['다른 기기에서도 이어서 쓸 수 있나요?','같은 이메일로 로그인하면 아이패드와 노트북 어디서든 같은 기록이 열립니다. 방법은 설정 → 도움말 → \'다른 기기에서 사용하는 방법\'에 있습니다.'],
@@ -6206,7 +6206,7 @@ const CU_EX={
  done:['마무리',[['🗒️','오늘 종목마다 계획이랑 실제를 한 표로 정리해 주세요.'],['📈','지난번보다 오른 것, 내린 것, 같은 것을 표시해 주세요.'],['🙋','회원에게 오늘 수업 기록을 보여 줄게요.'],['🗓️','다음 PT를 다음 주 화요일 저녁 7시로 잡아 주세요.'],['➡️','오늘 한 종목을 전부 다음 PT에 넣어 주세요.'],['📄','수업 기록지를 회원 기록부 양식으로 보여 주세요.']]],
  find:['기록 찾기',[['🔍','9/15랑 9/22 수업 나란히 비교해 줘.'],['🦵','지난번 하체 뭐 했지?'],['🏋️','지난달 벤치프레스 기록 찾아 줘.'],['🔤','덤벨 벤치를 다른 이름으로 적은 기록도 같이 찾아 줘.'],['🗂️','이번 달에 등 운동 한 날만 모아 줘.']]],
  mem:['회원 관리',[['🪪','첫 수업일, 회차, 마지막 수업을 회원 기록부 맨 위에 보여 주세요.'],['📌','무릎 수술 이력은 특이사항에 넣어 둘게요.'],['📊','최근 30일 출석·미출석·취소를 한눈에 보여 주세요.'],['📒','수첩에 적어 둔 지난 기록을 옮길게요. 다음 PT 근거로 써 주세요.'],['💾','회원 기록을 파일로 내려받아 따로 보관할게요.'],['💻','아이패드랑 노트북에서 같은 기록을 열게요.']]]};
-const CU_FLOW=[['today','일정','오늘 수업과 최근 30일 현황을 봅니다.','today'],['members','회원 기록부','회원 한 명의 PT를 한 장에 정리합니다.','member'],['class','수업','앞 세트 결과로 남은 세트를 맞춥니다.','live'],['done','마무리','계획과 실제를 한 표로 남깁니다.','summary'],['search','기록 검색','말하듯 적으면 지난 기록을 찾습니다.','search']];
+const CU_FLOW=[['today','일정','오늘 수업과 최근 30일 출석·미출석·취소를 봅니다.','today'],['members','회원 기록부','지난 수업마다 종목별 세트와 다음 PT 계획이 표로 있습니다.','member'],['class','수업','앞 세트를 마치면 남은 세트 숫자가 다시 맞춰집니다.','live'],['done','마무리','계획한 무게와 실제로 한 무게를 한 표에 남깁니다.','summary'],['search','기록 검색','\'9/15랑 9/22 비교\'처럼 적으면 두 날짜를 나란히 놓습니다.','search']];
 const cuCards=k=>{ /* 고른 탭의 카드가 세 줄 맨 앞에 오고, 다른 탭 카드가 뒤를 잇는다(같은 카드가 옆에 붙지 않게) */
   const ks=[k,...Object.keys(CU_EX).filter(x=>x!==k)];const rows=[[],[],[]];let n=0;
   ks.forEach(t=>CU_EX[t][1].forEach(c=>rows[n++%3].push(c)));
@@ -6219,26 +6219,26 @@ V.landing=()=>{
   <header class="cu-top"><div class="cu-bar"><div class="cu-brand">${lwIcon(28)}<b>짐노트</b><span>for PT 트레이너</span></div><span class="sp"></span>
     <button class="cu-link" data-act="lwAuth" data-v="login">로그인</button><button class="cu-pill sm" data-act="lwAuth" data-v="signup">계정 만들기</button></div></header>
   <section class="cu-sec cu-hero">
-    <h1 class="lw-in">지난 PT 기록으로,<br>오늘 수업을 준비하세요.</h1>
+    <h1 class="lw-in">수업 준비를 열면<br>오늘 세트가 채워져 있습니다.</h1>
     <div class="lp-btns cu-btns lw-in"><button class="cu-pill" data-act="tryGuest">가입 없이 써 보기</button><button class="cu-pill o" data-act="goAuth" data-v="signup">계정 만들기</button></div>
     <div class="cu-or lw-in">또는 아이패드 홈 화면에 추가해 앱처럼 쓰세요</div>
     <div class="cu-video lw-in" data-slot="motion" aria-label="소개 영상 자리"><span>모션그래픽 자리</span></div>
   </section>
-  <section class="cu-sec"><div class="cu-head lw-in"><h2>회원마다 한 장의 기록부를 가집니다</h2><p>수업에 필요한 기록을 한곳에 모으세요.</p></div>
-    <div class="cu-tiles">${[['members','회원 기록부','회차·마지막 수업·특이사항이 맨 위에 정리됩니다.'],['class','수업 준비','지난 기록과 연구 기준으로 오늘 세트를 채웁니다.'],['done','수업 기록','세트마다 무게·횟수·통증을 남깁니다.'],['search','기록 검색','말하듯 적으면 지난 기록을 찾습니다.']].map(([k,t,d])=>`<div class="cu-tile lw-in"><div class="cu-tbox"><i>${ic(k)}</i></div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
-  <section class="cu-sec cu-exs" id="lw-feat"><div class="cu-head lw-in"><h2>수업 하나에 필요한 일을<br>짐노트가 맡습니다</h2><p>수업 준비부터 마무리, 지난 기록 찾기까지 한 앱에서 이어집니다.</p></div>
+  <section class="cu-sec"><div class="cu-head lw-in"><h2>회원마다 기록부가 한 장씩 있습니다</h2><p>수첩 대신 이 네 곳에 적고 찾습니다.</p></div>
+    <div class="cu-tiles">${[['members','회원 기록부','첫 수업일, 회차, 마지막 수업, 특이사항이 맨 위에 있습니다.'],['class','수업 준비','종목마다 지난번 무게·횟수로 오늘 세트를 채웁니다.'],['done','수업 기록','세트마다 무게, 횟수, 통증을 적습니다.'],['search','기록 검색','\'지난번 하체\'처럼 적으면 그 기록을 찾습니다.']].map(([k,t,d])=>`<div class="cu-tile lw-in"><div class="cu-tbox"><i>${ic(k)}</i></div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
+  <section class="cu-sec cu-exs" id="lw-feat"><div class="cu-head lw-in"><h2>트레이너는 짐노트에<br>이런 일을 시킵니다</h2><p>탭을 누르면 그 단계에서 짐노트로 하는 일이 나옵니다.</p></div>
     <div class="cu-tabs lw-in" role="tablist">${Object.keys(CU_EX).map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="cuTab" data-v="${k}">${CU_EX[k][0]}</button>`).join('')}</div>
     <div class="cu-rows lw-in">${cuCards(tab)}</div></section>
-  <section class="cu-sec"><div class="cu-head lw-in"><h2>오늘 할 세트가 채워져 있습니다</h2><p>수업 준비를 열면 지난 기록과 연구 기준으로 채운 숫자가 근거와 함께 보입니다.</p></div>
+  <section class="cu-sec"><div class="cu-head lw-in"><h2>무게·횟수 칸마다 근거가 붙습니다</h2><p>지난 기록에 추정 1RM 공식과 여유 횟수 기준을 더해 채우고, 근거를 열면 어느 기록과 어느 연구를 썼는지 나옵니다.</p></div>
     <div class="cu-show b lw-in"><div class="cu-pad"><img src="img/landing/prep.jpg" alt="짐노트 수업 준비 화면" loading="lazy" decoding="async"></div></div></section>
-  <section class="cu-sec"><div class="cu-head lw-in"><h2>끝난 수업이 다음 PT 초안이 됩니다</h2><p>계획·실제·메모가 한 표로 남고, 그 기록이 다음 수업의 근거가 됩니다.</p></div>
+  <section class="cu-sec"><div class="cu-head lw-in"><h2>오늘 기록이 다음 수업을 채웁니다</h2><p>종목마다 계획한 무게, 실제로 한 무게, 메모가 한 표에 남습니다. 다음 수업 준비는 이 표에서 숫자를 가져옵니다.</p></div>
     <div class="cu-show y lw-in"><div class="cu-pad"><img src="img/landing/summary.jpg" alt="짐노트 수업 기록지 화면" loading="lazy" decoding="async"></div></div></section>
-  <section class="cu-sec" id="lw-start"><div class="cu-head lw-in"><h2>기록을 이으세요. 다음 수업이 준비됩니다</h2><p>일정에서 마무리까지, PT 한 번의 흐름이 한 앱에 이어집니다.</p></div>
+  <section class="cu-sec" id="lw-start"><div class="cu-head lw-in"><h2>일정에서 마무리까지 화면이 이어집니다</h2><p>일정에서 회원을 누르면 회원 기록부, 수업, 마무리 순서로 넘어갑니다. 기록 검색은 위 막대에서 언제든 엽니다.</p></div>
     <div class="cu-conn lw-in"><div class="cu-list">${CU_FLOW.map(([k,t,d],i)=>`<button class="${i===fl?'on':''}" data-act="cuFlow" data-v="${i}"><i>${ic(k)}</i><span><b>${t}</b><em>${d}</em></span></button>`).join('')}</div>
       <div class="cu-cimg"><div class="cu-pad"><img src="img/landing/${CU_FLOW[fl][3]}.jpg" alt="짐노트 ${CU_FLOW[fl][1]} 화면" loading="lazy" decoding="async"></div></div></div></section>
   <section class="cu-sec cu-faq" id="lw-faq"><div class="cu-head lw-in"><h2>자주 묻는 질문</h2></div>
     <div class="cu-qs">${LW_FAQ.map(([q,a])=>`<div class="lw-q"><button class="lw-qb" data-act="lwFaq" aria-expanded="false">${q}<i></i></button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
-  <section class="cu-sec"><div class="cu-cta lw-in"><div class="cu-ctxt"><h2>지난 PT 기록으로,<br><b>짐노트</b>에서.</h2>
+  <section class="cu-sec"><div class="cu-cta lw-in"><div class="cu-ctxt"><h2>수첩은 덮어 두고,<br><b>짐노트</b>로 수업하세요.</h2>
     <div class="cu-btns"><button class="cu-pill" data-act="tryGuest">가입 없이 써 보기</button><button class="cu-pill g" data-act="goAuth" data-v="signup">계정 만들기</button><button class="cu-pill g" data-act="goAuth" data-v="login">로그인</button></div></div>
     <div class="cu-pile" aria-hidden="true">${pile.map(([c,f,px,x,y,r])=>`<span style="left:${x}px;bottom:${y}px;transform:rotate(${r}deg)">${kb1Char(px,'',f,ACCENTS[c][2])}</span>`).join('')}</div></div></section>
   <footer class="cu-foot"><div class="cu-f1"><span>© 2026 짐노트 · 26-2 프로젝트학기제</span><span class="sp"></span><span class="cu-ver">버전 ${APP_VER}</span></div>
