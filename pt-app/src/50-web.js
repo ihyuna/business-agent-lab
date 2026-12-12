@@ -323,7 +323,7 @@ V.landing=()=>{
     <h1 class="lw-in">수업 준비를 열면<br>오늘 세트가 채워져 있습니다.</h1>
     <div class="lp-btns cu-btns lw-in"><button class="cu-pill" data-act="tryGuest">가입 없이 써 보기</button><button class="cu-pill o" data-act="goAuth" data-v="signup">계정 만들기</button></div>
     <div class="cu-or lw-in">또는 아이패드 홈 화면에 추가해 앱처럼 쓰세요</div>
-    <div class="cu-video lw-in" data-slot="motion" aria-label="소개 영상 자리"><span>모션그래픽 자리</span></div>
+    <div class="cu-video lw-in" data-slot="motion"><iframe src="motion.html?embed" title="짐노트 소개 영상" loading="lazy"></iframe></div>
   </section>
   <section class="cu-sec"><div class="cu-head lw-in"><h2>회원마다 기록부가 한 장씩 있습니다</h2><p>수첩 대신 이 네 곳에 적고 찾습니다.</p></div>
     <div class="cu-tiles">${[['members','회원 기록부','첫 수업일, 회차, 마지막 수업, 특이사항이 맨 위에 있습니다.'],['class','수업 준비','종목마다 지난번 무게·횟수로 오늘 세트를 채웁니다.'],['done','수업 기록','세트마다 무게, 횟수, 통증을 적습니다.'],['search','기록 검색','\'지난번 하체\'처럼 적으면 그 기록을 찾습니다.']].map(([k,t,d])=>`<div class="cu-tile lw-in"><div class="cu-tbox"><i>${ic(k)}</i></div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
