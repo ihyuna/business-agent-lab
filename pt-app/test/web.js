@@ -19,7 +19,7 @@ async function onboard(p,start,shotPrefix){if(shotPrefix){await p.screenshot({pa
   if(start==='notebook')await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;__pt.save();__pt.ACT.home()});
   if(!shotPrefix)await noCoach(p)}
 async function noCoach(p){await p.evaluate(()=>{for(const k of [...Object.keys(__pt.COACH),'show','history','search','memberEdit','detail','templates','members'])__pt.S.profile.coach[k]=true;__pt.S.profile.hello=true;__pt.save();__pt.ACT.noop();__pt.UI.cm=null;__pt.UI.first=null;__pt.ACT.home()});await p.waitForTimeout(100)}
-/* 화면 첫 안내 한 장 (D127): 정상 화면이 먼저 보이고 0.7초 뒤 한 장. 제목을 돌려주고 '알겠어요'로 닫는다 */
+/* 화면 첫 안내 한 장 (D127): 정상 화면이 먼저 보이고 0.7초 뒤 한 장. 제목을 돌려주고 '확인'으로 닫는다 */
 async function firstCard(p,name){await p.waitForTimeout(1400);if(!(await p.$('#app .tt.first')))return null;if(name)await p.screenshot({path:out+`/f-${name}.png`});const t=(await p.textContent('#app .tt.first h4')).trim();await p.click('#app [data-act="firstOk"]');await p.waitForTimeout(120);return t}
 async function walkCoach(p,name){await p.evaluate(()=>__pt.ACT.helpCoach());await p.waitForTimeout(150);const n=[];for(let k=0;k<12;k++){const c=await p.$('#app .cm');if(!c)break;if(k<2||name)await p.screenshot({path:out+`/c-${name}-${k+1}.png`});n.push(await p.textContent('#app .cm-card b'));await p.click('#app .cm-next');await p.waitForTimeout(120)}return n}
 async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitForTimeout(400)}
@@ -221,7 +221,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    const bc=await p.evaluate(()=>{const e=document.querySelector('#app .tt-bub').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height-30]});
    await p.mouse.click(bc[0],bc[1]);await p.waitForTimeout(120);const c=await ty();
    const r=await p.evaluate(()=>{const e=document.querySelector('#app [data-act="ttStart"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]});
-   ok(!c.typing&&c.len>a2.len&&c.btn&&c.tut==null&&/혼자 둘러볼게요/.test(await p.textContent('#app .tt-bub')),'나오는 중에 누르면 글씨가 다 채워지고, 그 누름은 버튼을 누르지 않음');
+   ok(!c.typing&&c.len>a2.len&&c.btn&&c.tut==null&&/혼자 둘러보기/.test(await p.textContent('#app .tt-bub')),'나오는 중에 누르면 글씨가 다 채워지고, 그 누름은 버튼을 누르지 않음');
    await p.mouse.click(r[0],r[1]);await p.waitForTimeout(1700);
    ok(await p.evaluate(()=>typeof __pt.S.profile.tut==='object'),'다 나온 뒤에 누르면 그대로 눌림');
    const d=await ty();ok(d.typing&&d.say,'① 말풍선도 타이핑, 나오는 동안 케틀벨은 말하는 그림');
@@ -236,13 +236,13 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .lp-btns [data-act="tryGuest"]')),'소개 화면에 먼저 둘러보기');
    await p.click('[data-act="tryGuest"]');await p.waitForTimeout(300);
    let s=await st(p);ok(s.route==='today'&&!s.fresh&&await p.evaluate(()=>!!__pt.S.profile.guest),'가입 없이 둘러보기 노트로 바로 시작');
-   ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 같이 해 볼래요');
+   ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 따라 하기 시작');
    ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
    ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
    ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.idle[data-pose="idle"] svg.kbs.n2 .f1 rect')&&!document.querySelector('#app .tt.hello .tt-kb [data-pose="hello"]')),'첫 인사 짐선생: 걸어 들어와서 기본 모습, 손 흔들기 없음 (D156)');
    await p.waitForTimeout(1800);await p.screenshot({path:out+'/t1-hello.png'});
    await p.click('[data-act="ttStart"]');await p.waitForTimeout(250);
-   ok((await st(p)).route==='members'&&!(await p.$('#app .tt')),'같이 해 볼래요 → 회원 화면을 먼저 그대로 보여 줌 (D138)');await p.waitForTimeout(1500);
+   ok((await st(p)).route==='members'&&!(await p.$('#app .tt')),'따라 하기 시작 → 회원 화면을 먼저 그대로 보여 줌 (D138)');await p.waitForTimeout(1500);
    ok((await st(p)).route==='members'&&!!(await p.$('#app .tt-hole'))&&/① 첫 회원/.test(await bub())&&/회원 넣기/.test(await p.textContent('#app .tt-strip .st.on')),'① 회원 넣기: + 회원만 밝게, 진행 표시');
    {const g=await p.evaluate(()=>{const st=document.querySelector('#app > .tt-strip'),r=st.getBoundingClientRect(),a=document.getElementById('app').getBoundingClientRect(),i=st.querySelector('.st.on i');return {bottom:Math.round(a.bottom-r.bottom),z:+getComputedStyle(st).zIndex,ring:getComputedStyle(i,'::before').borderStyle,spin:getComputedStyle(i,'::before').animationName,ok:!document.querySelector('#app .tt .tt-prog')}});
     ok(g.bottom===0&&g.z>260&&g.ring==='dashed'&&g.spin==='tt-spin'&&g.ok,'진행 줄은 화면 맨 아래 한 곳, 안내 층 위. 지금 단계는 점선 테두리가 빙글 (D142) '+JSON.stringify(g))}
@@ -266,7 +266,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    s=await st(p);ok(s.route==='today'&&s.sessions===7&&!!(await p.$('#app .tt-hole'))&&/③ 수업 해 보기/.test(await bub())&&/수업 해 보기/.test(await p.textContent('#app .tt-strip .st.on')),'③ 수업 해 보기: 오늘 화면에서 방금 잡은 수업 칸');await p.screenshot({path:out+'/t4-today.png'});
    // 진행 줄의 한 단계를 누르면 '그 단계부터 다시' 창: 취소 · 확인 (D142)
    await p.click('#app .tt-strip .st.done[data-v="1"]');await p.waitForTimeout(200);
-   ok(/PT 잡기부터 다시 할까요/.test(await p.textContent('#app .modal'))&&/저장되지 않아요/.test(await p.textContent('#app .modal'))&&(await p.$$eval('#app .modal .ds-btns .btn',a=>a.map(b=>b.textContent.trim()).join())).trim()==='취소,확인',"한 단계를 누르면 '그 단계부터 다시' 확인 창 (왼쪽 취소, 오른쪽 확인)");
+   ok(/PT 잡기부터 다시 하시겠습니까/.test(await p.textContent('#app .modal'))&&/저장되지 않습니다/.test(await p.textContent('#app .modal'))&&(await p.$$eval('#app .modal .ds-btns .btn',a=>a.map(b=>b.textContent.trim()).join())).trim()==='취소,확인',"한 단계를 누르면 '그 단계부터 다시' 확인 창 (왼쪽 취소, 오른쪽 확인)");
    await p.click('#app .modal [data-act="closeModal"]');await p.waitForTimeout(200);ok((await st(p)).sessions===7,'취소하면 그대로');
    await p.click('#app .tt-strip .st.done[data-v="1"]');await p.waitForTimeout(200);await p.click('#app .modal [data-act="ttRedoGo"]');await p.waitForTimeout(900);
    s=await st(p);ok(s.route==='member'&&s.sessions===6&&s.members===1&&/다음 PT 잡기/.test(await bub()),'확인하면 잡은 PT를 지우고 PT 잡기부터 다시');
@@ -290,7 +290,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(/2\/7/.test(await sub())&&/앞 세트 결과로 바뀐 숫자/.test(await bub())&&/컨디션 때문에 바뀐 숫자/.test(await bub())&&await p.evaluate(()=>{const x=__pt.S.sessions.find(x=>!x.tutEx).exercises[0];return x.sets[1].pw===60&&x.sets[1].pr===6&&x.sets[1].adj.by==='live'}),'6회를 적으면 남은 세트가 보라(60kg × 6)로 바뀌고, 주황·보라 두 가지를 같이 보여 줌');
    await p.click('#app [data-act="ttSub2"]');await p.waitForTimeout(250);ok(/3\/7/.test(await sub())&&/세트 넣기/.test(await bub()),'다음 → 3/7 세트 넣기');
    await p.click('#app .excard [data-act="addSet"]');await p.waitForTimeout(250);ok(/4\/7/.test(await sub()),'+ 세트 → 4/7 세트 빼기');
-   ok(/왼쪽으로 밀어요/.test(await bub())&&!!(await p.$('#app .tt-finger.swipe')),'세트 빼기도 종목처럼 줄을 밀라고 손가락이 밀어 보임 (D159)');
+   ok(/왼쪽으로 밀면/.test(await bub())&&!!(await p.$('#app .tt-finger.swipe')),'세트 빼기도 종목처럼 줄을 밀라고 손가락이 밀어 보임 (D159)');
    {const n=(await p.$$('#app .excard .set-row .setmore')).length;await p.click(`#app .excard .set-row >> nth=${n-1} >> .setmore`);await p.waitForTimeout(250);
     ok(!!(await p.$('#app .setmenu'))&&!(await p.$('#app .setmenu [data-act="askDelSet"]'))&&!(await p.$('#app .setmenu .sm-del')),'⋯ 세트 메뉴에는 빼기가 없음 (D159)');
     await p.click(`#app .excard .set-row >> nth=${n-1} >> .setmore`);await p.waitForTimeout(200);
@@ -309,17 +309,17 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(await p.evaluate(()=>{const m=document.querySelector('#app .modal.tt-only');const other=[...m.querySelectorAll('.btn')].find(b=>!b.classList.contains('tt-pick')&&b.dataset.act!=='closeModal');return !!m&&m.querySelector('[data-type="swap"]').classList.contains('tt-pick')&&!!other&&getComputedStyle(other).pointerEvents==='none'&&!m.querySelector('[data-act="removeNow"]')}),'종목 메뉴: 바꾸기·역할만, 지금 누를 것만 남기고 나머지는 흐림');
    await p.click('#app .modal [data-type="swap"]');await p.waitForTimeout(200);await p.click('#app .modal .expick-list .chip >> nth=0');await p.evaluate(()=>document.querySelector('#app .modal [data-act="doSwap"][data-v="today"]').click());await p.waitForTimeout(300);
    ok(/7\/7/.test(await sub()),'… → 다른 종목으로 바꾸기 → 7/7 종목 빼기');
-   await p.click('#app .dd-wrap>[data-act="exDrop"]');await p.waitForTimeout(250);ok(/왼쪽으로 밀어요/.test(await bub())&&!!(await p.$('#app .tt-finger.swipe')),'종목 ▾ → 줄을 밀라고 손가락이 밀어 보임');
+   await p.click('#app .dd-wrap>[data-act="exDrop"]');await p.waitForTimeout(250);ok(/왼쪽으로 밀면/.test(await bub())&&!!(await p.$('#app .tt-finger.swipe')),'종목 ▾ → 줄을 밀라고 손가락이 밀어 보임');
    {const uid=await p.evaluate(()=>__pt.S.profile.tut.xd);const r=await p.evaluate(u=>{const e=document.querySelector(`#app .exdrop .dd-row[data-uid="${u}"] .dd-slide`).getBoundingClientRect();return [e.x+e.width*0.7,e.y+e.height/2]},uid);
     await p.mouse.move(r[0],r[1]);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(r[0]-i*14,r[1]);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(300)}
    ok(!!(await p.$('#app .exdrop .dd-row.open-r'))&&/−/.test(await p.textContent('#app .tt-bub h4 ~ p')),'밀면 − 가 나오고 그것을 짚음');
    await p.click('#app .exdrop .dd-row.open-r .dd-del.r');await p.waitForTimeout(300);
-   ok(/다 해 봤어요/.test(await bub())&&/남은 세트는 제가 채워 뒀어요/.test(await bub()),'− → 종목이 빠지고 마무리를 가리킴. 남은 세트는 그대로로 채웠다고 알려 줌 (D162)');await p.screenshot({path:out+'/t5d-auto.png'});
+   ok(/모두 해 보았습니다/.test(await bub())&&/남은 세트는 따라 하기에서 미리 채웠습니다/.test(await bub()),'− → 종목이 빠지고 마무리를 가리킴. 남은 세트는 그대로로 채웠다고 알려 줌 (D162)');await p.screenshot({path:out+'/t5d-auto.png'});
    await p.click('#app .top [data-act="go"][data-to="summary"]');await p.waitForTimeout(300);
    ok((await st(p)).route==='summary'&&/트레이너가 보는/.test(await bub())&&/마무리 보기/.test(await p.textContent('#app .tt-strip .st.on')),'④ 마무리: 트레이너가 보는 화면');await p.screenshot({path:out+'/t6-summary.png'});
    await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);await p.click('#app .actbar [data-act="go"][data-to="show"]');await p.waitForTimeout(300);
    ok((await st(p)).route==='show'&&/회원에게 보여 주는/.test(await bub())&&/예시로 넣은 9\/1 수업/.test(await bub()),'회원에게 보여 주는 화면 설명 (지난번은 예시 9/1 수업과 견줌)');await p.screenshot({path:out+'/t7a-show-top.png'});
-   await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);ok(/같이 보면서/.test(await bub()),'회원 화면: 근육·무게 흐름, 같이 보며 이야기');await p.screenshot({path:out+'/t7-show.png'});
+   await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);ok(/함께 보며 설명/.test(await bub()),'회원 화면: 근육·무게 흐름, 같이 보며 이야기');await p.screenshot({path:out+'/t7-show.png'});
    await p.click('#app [data-act="ttWrapNext"]');await p.waitForTimeout(150);await p.click('#app .actbar [data-act="go"][data-to="nextplan"]');await p.waitForTimeout(300);
    ok((await st(p)).route==='nextplan'&&/끝내기/.test(await bub()),'다음 PT 계획 → 끝내기');
    await p.click('#app .actbar [data-act="finish"]');await p.waitForTimeout(300);
@@ -351,8 +351,8 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(s.members===0&&!!(await p.$('#app .tt.hello')),'다시 둘러보기는 빈 노트에서 인사부터');
    {ok(await p.evaluate(()=>{__pt.ACT.help();const b=document.querySelector('#app .tt.help');const r=!!b&&!b.querySelector('[data-act="helpHello"]')&&!!b.querySelector('[data-act="helpTut"]');__pt.ACT.helpClose();return r}),"? 도움말 아래: '첫 인사 다시' 없고 '따라 하기 처음부터'만");
     await p.evaluate(()=>{__pt.ACT.help()});await p.waitForTimeout(150);await p.click('#app .tt.help [data-act="helpTut"]');await p.waitForTimeout(6500);
-    ok((await st(p)).route==='today'&&!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&!(await p.$('#app > .tt-strip')),'따라 하기 처음부터 → 일정 화면에서 첫 인사부터 (같이 해 볼래요 / 혼자 둘러볼게요)')}
-   await p.click('[data-act="ttSolo"]');await p.waitForTimeout(150);{const early=!(await p.$('#app .tt'));await p.waitForTimeout(1300);ok(early&&!!(await p.$('#app .tt.first')),'혼자 둘러볼게요 → 정상 화면 먼저, 그 뒤 첫 안내 한 장')}
+    ok((await st(p)).route==='today'&&!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&!(await p.$('#app > .tt-strip')),'따라 하기 처음부터 → 일정 화면에서 첫 인사부터 (따라 하기 시작 / 혼자 둘러보기)')}
+   await p.click('[data-act="ttSolo"]');await p.waitForTimeout(150);{const early=!(await p.$('#app .tt'));await p.waitForTimeout(1300);ok(early&&!!(await p.$('#app .tt.first')),'혼자 둘러보기 → 정상 화면 먼저, 그 뒤 첫 안내 한 장')}
    ok(errs.length===0,'오류 없음 '+errs.join(' | '));await ctx.close()}
 
   console.log('== 클라우드 계정 (가짜 Supabase)');
