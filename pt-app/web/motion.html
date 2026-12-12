@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>짐노트 소개 영상</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+/* 짐노트 홈페이지 첫 화면 모션 M2 (2026-12-12 시안, 앱에는 아직 안 넣음).
+   cue.im 첫 화면 영상 실측(jimnote/홈페이지-모션/03-cue-장면별-분석.md)을 그대로 옮김:
+   세계 전체(점 격자 포함)가 움직이는 카메라, 2초에 한 번 큰 이동 + 그 사이 천천히 다가감,
+   캐릭터 등장 0.23초 +33px → 내려앉으며 가로 1.06 / 세로 0.93 → 세로 1.02 → 0.6초 멈춤, 처음엔 눈 감고 나옴,
+   글자는 단어마다 마스크 밑에서 0.2초(간격 0.05초), 나갈 때 0.1초.
+   화면 속 이름과 숫자는 설명용 예시값(12/12 이현아님 '임시 예시값 넣으면 될 것 같아'). 회원 색은 앱의 회원 색. */
+:root{--hi:#e5486f;--mute:#c4c8cc;--bg:#fbfcfd;--ink:#1f1f1f;--g:#858481;--acc:#868e96;--pink:#e5486f;--ok:#1e9a5a;--cond:#d97706;--live:#9b51e0;
+ --font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff;font-family:var(--font)}
+.mo{position:relative;width:100%;max-width:1032px;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:var(--bg);margin:40px auto}
+body.full .mo{max-width:none;width:1920px;height:1080px;margin:0;border-radius:0}
+body.embed{background:transparent}body.embed .mo{margin:0;max-width:none}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
+.fix{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+/* 바탕: cue의 점 격자 대신 노트 줄 (짐노트 = 수업 노트) */
+.grid{position:absolute;left:-4000px;top:-4000px;width:11000px;height:9000px;background-color:var(--bg);background-image:linear-gradient(rgba(112,143,183,.16) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(112,143,183,.16) 1.5px,transparent 1.5px),linear-gradient(rgba(112,143,183,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(112,143,183,.07) 1px,transparent 1px);background-size:160px 160px,160px 160px,40px 40px,40px 40px}
+.shade{position:absolute;left:-4000px;top:-4000px;width:11000px;height:9000px}
+.a{position:absolute;left:0;top:0}
+.hl{font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1.12;white-space:nowrap}
+.hl em{font-style:normal}
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .015em .14em;margin-bottom:-.14em}
+.wi{display:inline-block}
+.side{left:120px;top:360px;font-size:84px}
+.ch{transform-origin:50% 100%}
+.ch svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+/* 흰 iPad: 테두리 없음, 크게, 오른쪽·아래로 잘림 (cue 흰 폰) */
+.ipad{left:800px;top:140px;width:1280px;height:960px;border-radius:56px;background:#fff;box-shadow:0 40px 110px rgba(0,0,0,.10),0 2px 10px rgba(0,0,0,.05);overflow:hidden}
+.ipad .cam-dot{position:absolute;left:50%;top:18px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e3e3e3}
+.scr{position:absolute;left:0;top:0;width:1280px;height:960px}
+.t44{font-size:46px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.t26{font-size:27px;color:var(--g);font-weight:500;letter-spacing:-.01em}
+.lab{font-size:24px;color:var(--g);font-weight:600}
+.row{position:absolute;left:64px;width:1150px;height:96px;border-radius:24px;background:#f6f6f6;display:flex;align-items:center;font-size:32px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.row .c1{position:absolute;left:32px}.row .c2{position:absolute;left:330px;font-weight:500;color:#555}.row .c3{position:absolute;left:690px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;font-size:24px;font-weight:700;white-space:nowrap}
+.ck{background:#e7f5ec;color:var(--ok)}
+.pill{height:84px;padding:0 44px;border-radius:42px;background:#1a1a19;color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
+.cond{position:absolute;top:176px;height:70px;width:232px;border-radius:20px;background:#f6f6f6;font-size:27px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink)}
+.cond b{font-weight:700;color:var(--g)}
+.roll{display:inline-block;height:1.25em;overflow:hidden;vertical-align:bottom;position:relative}
+.roll>span>span{display:block;line-height:1.25em;white-space:nowrap}
+.tap{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(40,40,40,.2);box-shadow:0 0 0 2px rgba(255,255,255,.7) inset}
+.card{background:#fff;border-radius:32px;box-shadow:0 24px 70px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.05)}
+.icon{width:150px;height:150px;border-radius:40px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center}
+.ilab{font-size:28px;font-weight:600;color:#555;text-align:center;width:260px;margin-left:-55px;margin-top:16px;letter-spacing:-.02em}
+.tile{position:absolute;width:56px;height:34px;border-radius:8px}
+.ctl{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;z-index:5}
+.ctl button{width:36px;height:36px;border-radius:18px;border:0;background:rgba(26,26,25,.72);color:#fff;font-size:14px;cursor:pointer}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:rgba(0,0,0,.25);z-index:5}
+body.full .ctl,body.full .bar{display:none}
+</style></head>
+<body>
+<div class="mo" id="mo" role="img" aria-label="짐노트 소개 모션: 회원 케틀벨들이 인사하고, 한 회원의 기록부, 수업 준비, 숫자 근거, 컨디션, 시험 세트, 수업 중, 수업 기록지, 다음 수업 준비, 결과 안내서, 기록 검색이 차례로 나옵니다.">
+<div class="stage" id="st"><div class="world" id="w"><div class="grid" id="grid"></div><div class="shade" id="dim" style="background:#000"></div><div class="shade" id="dark" style="background:#0c2e30"></div></div><div class="world" id="w2" style="display:none"><div class="grid"></div></div><div class="fix" id="f2" style="display:none"></div></div>
+<div class="ctl"><button id="pp" aria-label="멈춤">❚❚</button></div><div class="bar" id="bar"></div>
+</div>
+<script>
+/* ================= 엔진: 모든 움직임은 t(초)의 함수 → ?t=12.3 으로 어느 순간이든 같은 정지 화면 ================= */
+const E={o:t=>1-Math.pow(1-t,3),i:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,l:t=>t,s:t=>t<1?0:1,
+  b:t=>{const c=1.70158*1.2,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+const W=document.getElementById('w'),W2=document.getElementById('w2'),F2=document.getElementById('f2');let T=[],CUR=W;
+const mk=(cls,html,css,p=CUR)=>{const d=document.createElement('div');d.className='a '+(cls||'');if(html!=null)d.innerHTML=html;if(css)Object.assign(d.style,css);p.appendChild(d);return d};
+const K=(e,p,keys)=>{(e._k||(e._k={}))[p]=keys.map(k=>[k[0],k[1],k[2]||'o']);if(!T.includes(e))T.push(e);return e};
+const val=(keys,t)=>{if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++){const [t1,v1,ez]=keys[i],[t0,v0]=keys[i-1];if(t<t1){return v0+(v1-v0)*E[ez||'o']((t-t0)/(t1-t0))}}return keys[keys.length-1][1]};
+const FX=(e,f)=>{(e._fx||(e._fx=[])).push(f);if(!T.includes(e))T.push(e);return e};
+/* 보였다가(tin) 사라짐(tout, 0.1초 = cue 실측) */
+const show=(e,tin,tout,fade=.12)=>K(e,'o',[[tin-fade,0],[tin,1]].concat(tout!=null?[[tout,1,'l'],[tout+.1,0]]:[]));
+function paintSet(L,Z,X,Y,w,t){
+  for(const e of L){const k=e._k||{},g=(p,d)=>k[p]?val(k[p],t):d;
+    let x=g('x',0),y=g('y',0),s=g('s',1),sx=g('sx',1),sy=g('sy',1),r=g('r',0),o=g('o',1);
+    if(e._fx)for(const f of e._fx){const v=f(t);if(!v)continue;x+=v.x||0;y+=v.y||0;r+=v.r||0;if(v.sx)sx*=v.sx;if(v.sy)sy*=v.sy;if(v.o!=null)o*=v.o}
+    e.style.opacity=o;e.style.visibility=o<.003?'hidden':'visible';
+    e.style.transform=`${e._xs?"translateX(-50%) ":""}translate(${x}px,${y}px) rotate(${r}deg) scale(${s*sx},${s*sy})`;
+    if(e._paint)e._paint(t)}
+  const z=val(Z,t),cx=val(X,t),cy=val(Y,t);w.style.transform=`translate(960px,540px) scale(${z}) translate(${-cx}px,${-cy}px)`}
+/* 카메라 키: [t, 배율, 중심x, 중심y, 곡선] */
+let CZ=[],CX=[],CY=[];const cam=(...ks)=>ks.forEach(([t,z,x,y,ez='io'])=>{CZ.push([t,z,ez]);CX.push([t,x,ez]);CY.push([t,y,ez])});
+
+/* ================= K1 케틀벨 캐릭터 (src/10-data.js D184 모양) ================= */
+const BODY=c=>`<path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="${c}" stroke-width="20" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="${c}"/>`;
+const FACE={
+ base:`<ellipse cx="76" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="124" cy="128" rx="18.2" ry="21.5" fill="#fff"/><g class="pu"><ellipse cx="78.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/><ellipse cx="126.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/></g>`,
+ shut:`<path d="M60 131 Q76 139 92 131M108 131 Q124 139 140 131" fill="none" stroke="#16181b" stroke-width="7.4" stroke-linecap="round"/>`,
+ wink:`<ellipse cx="76" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="80.1" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/><path d="M135.6 114.8 L114.1 128 L135.6 141.2" fill="none" stroke="#16181b" stroke-width="8.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ smile:`<path d="M61.2 133 Q76 113.2 90.9 133M109.2 133 Q124 113.2 138.9 133" fill="none" stroke="#16181b" stroke-width="7.4" stroke-linecap="round"/><path d="M91.8 149.5 Q100 157.8 108.3 149.5" fill="none" stroke="#16181b" stroke-width="5.8" stroke-linecap="round"/>`,
+ wow:`<ellipse cx="76" cy="126.4" rx="19.8" ry="23.1" fill="#fff"/><circle cx="76" cy="126.4" r="7.4" fill="#16181b"/><ellipse cx="124" cy="126.4" rx="19.8" ry="23.1" fill="#fff"/><circle cx="124" cy="126.4" r="7.4" fill="#16181b"/><ellipse cx="100" cy="154.4" rx="5.8" ry="7.4" fill="#16181b"/>`,
+ sleepy:`<path d="M60 128 L92 128M108 128 L140 128" stroke="#16181b" stroke-width="7.4" stroke-linecap="round"/><ellipse cx="100" cy="152" rx="6" ry="4" fill="#16181b"/>`};
+const NAMES=Object.keys(FACE);
+/* 발바닥(가운데 아래)이 (x,y)에 오도록 놓는다 */
+function ch(color,size,x,y,p=CUR){const d=mk('ch',null,{left:x-size/2+'px',top:y-size+'px',width:size+'px',height:size+'px'},p);d._col=color;
+  d.innerHTML=NAMES.map(n=>`<svg viewBox="22 22 156 156" data-f="${n}">${BODY(color)}${FACE[n]}</svg>`).join('');
+  d._sv={};d.querySelectorAll('svg').forEach(s=>d._sv[s.dataset.f]=s);d._pu=d._sv.base.querySelector('.pu');
+  d._face=[[-1,'base']];d._bl=[];d._look=[[-1,0,0]];T.push(d);
+  d._paint=t=>{let f='base';for(const [a,n] of d._face)if(t>=a)f=n;
+    for(const [a,du] of d._bl)if(t>=a&&t<a+du&&(f==='base'||f==='wow'))f='shut';
+    for(const n of NAMES)d._sv[n].style.display=n===f?'block':'none';
+    let lx=0,ly=0;for(let i=0;i<d._look.length;i++){const [a,x2,y2]=d._look[i];if(t>=a){const pv=d._look[i-1]||[a,0,0];const u=Math.min(1,(t-a)/.14);lx=pv[1]+(x2-pv[1])*E.o(u);ly=pv[2]+(y2-pv[2])*E.o(u)}}
+    d._pu.setAttribute('transform',`translate(${lx} ${ly})`)};
+  return d}
+const face=(c,t,n)=>{c._face.push([t,n]);c._face.sort((a,b)=>a[0]-b[0])};
+const blink=(c,t,du=.1)=>c._bl.push([t,du]);
+const look=(c,t,x,y)=>{c._look.push([t,x,y]);c._look.sort((a,b)=>a[0]-b[0])};
+/* 말풍선 (발표 2·10·12·13장): say 말하기(꼬리) · me 자기 말(캐릭터 색) · think 생각(작은 원 2개) · q 물음표 생각 · shout 외침(뾰족) */
+function bub(c,kind,text,t0,t1,{dx=0,dy=0,fs=30}={}){const sz=parseFloat(c.style.width),cx=parseFloat(c.style.left)+sz/2,top=parseFloat(c.style.top);
+  const col=c._col,b=mk('bub',null,{left:cx+dx+'px',top:top+dy-14+'px'},c.parentNode);
+  const ink='#16181b';let h='';
+  if(kind==='shout'){const w=Math.max(150,text.length*fs*.62+90),H=fs*2.6;let pts=[];const n=18;for(let i=0;i<n;i++){const a=Math.PI*2*i/n,r=i%2?1:.8;pts.push(((w/2)*r*Math.cos(a)+w/2).toFixed(1)+','+((H/2)*r*Math.sin(a)+H/2).toFixed(1))}
+    h=`<svg width="${w}" height="${H+40}" style="overflow:visible"><polygon points="${pts.join(' ')} " fill="#fff" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M${w/2-18} ${H*.86} L${w/2} ${H+34} L${w/2+14} ${H*.86}" fill="#fff" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><rect x="${w/2-17}" y="${H*.8}" width="30" height="10" fill="#fff"/></svg><div style="position:absolute;left:0;top:0;width:${w}px;height:${H}px;display:flex;align-items:center;justify-content:center;font-size:${fs*1.2}px;font-weight:800;color:${ink}">${text}</div>`;
+    b.style.marginLeft=-w/2+'px';b.style.marginTop=-(H+40)+'px'}
+  else if(kind==='q'){h=`<div style="width:${fs*2.6}px;height:${fs*2.6}px;border-radius:50%;background:#fff;border:3.5px solid ${ink};display:flex;align-items:center;justify-content:center;font-size:${fs*1.3}px;font-weight:800;color:${ink}">?</div><i style="position:absolute;left:${fs*.9}px;top:${fs*2.7}px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid ${ink}"></i><i style="position:absolute;left:${fs*.6}px;top:${fs*2.7+22}px;width:9px;height:9px;border-radius:50%;background:#fff;border:2.5px solid ${ink}"></i>`;
+    b.style.marginLeft=-fs*1.3+'px';b.style.marginTop=-(fs*2.6+40)+'px'}
+  else{const me=kind==='me',bg=me?col+'26':'#fff',bd=me?col:ink,th=kind==='think';
+    h=`<div style="white-space:nowrap;padding:${fs*.42}px ${fs*.75}px;border-radius:999px;background:${bg};border:3.5px solid ${bd};font-size:${fs}px;font-weight:700;color:${ink}">${text}</div>`+
+      (th?`<i style="position:absolute;right:${fs*.3}px;bottom:-26px;width:16px;height:16px;border-radius:50%;background:${bg};border:3px solid ${bd}"></i><i style="position:absolute;right:${fs*.05}px;bottom:-44px;width:9px;height:9px;border-radius:50%;background:${bg};border:2.5px solid ${bd}"></i>`
+        :`<i style="position:absolute;left:50%;bottom:-13px;margin-left:-10px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:13px solid ${bd}"></i>`);
+    b.style.marginTop=-(2.1*fs+(th?50:26))+'px';b.dataset.c='1'}
+  b.innerHTML=h;b.style.position='absolute';
+  const o=b.dataset.c?'50% 100%':'50% 100%';b.style.transformOrigin=o;
+  const inner=mk('',null,null,b);inner.remove();
+  K(b,'o',[[t0,0],[t0+.2,1]].concat(t1!=null?[[t1,1,'l'],[t1+.12,0]]:[]));K(b,'s',[[t0,.4],[t0+.3,1.05,'o'],[t0+.5,1,'io']].concat(t1!=null?[[t1,1,'l'],[t1+.12,.6]]:[]));
+  FX(b,t=>{let x=0;if(c._fx)for(const f of c._fx){const v=f(t);if(v&&v.x)x+=v.x}const k=c._k&&c._k.x;if(k)x+=val(k,t);return x?{x}:null});
+  if(b.dataset.c)b._xs='-50%';return b}
+/* 등장: cue 실측 (0.23초에 쉬던 자리보다 33px 위 → 0.31초 착지 눌림 가로1.06/세로0.93 → 0.45초 세로1.02 → 0.6초 멈춤), 눈 감고 나와서 뜸 */
+function enter(c,t0,{h=360,big=1}={}){const top=-33*big;
+  FX(c,t=>{const u=t-t0;if(u<0)return{o:0};
+    if(u<.23){const e=E.o(u/.23);return{y:h+(top-h)*e,sx:1-.05*(1-e),sy:1+.08*(1-e)}}
+    if(u<.31){const e=E.i((u-.23)/.08);return{y:top*(1-e)}}
+    if(u<.45){const e=E.io((u-.31)/.14);return{sx:1.06-.08*e,sy:.93+.09*e}}
+    if(u<.6){const e=E.io((u-.45)/.15);return{sx:.98+.02*e,sy:1.02-.02*e}}return null});
+  blink(c,t0-.01,.14);blink(c,t0+.31,.09)}
+function leave(c,t0){FX(c,t=>{const u=t-t0;if(u<0)return null;if(u<.1){return{sy:1-.06*E.o(u/.1),sx:1+.04*E.o(u/.1)}}const e=E.i(Math.min(1,(u-.1)/.22));return{y:-30+420*e+30*(1-e)*0,sy:1+.06*e,o:u>.32?0:1}})}
+/* 제자리 뜀 (대기 동작, 반응) */
+function hop(c,t0,h=30){FX(c,t=>{const u=t-t0;if(u<0||u>.5)return null;
+  if(u<.15){const e=E.o(u/.15);return{y:-h*e,sy:1+.05*e,sx:1-.03*e}}
+  if(u<.28){const e=E.i((u-.15)/.13);return{y:-h*(1-e),sy:1.05-.05*e,sx:.97+.03*e}}
+  const e=E.io((u-.28)/.22);return{sx:1+.05*Math.sin(Math.PI*e),sy:1-.06*Math.sin(Math.PI*e)}})}
+const tilt=(c,t0,deg,du=.5)=>FX(c,t=>{const u=t-t0;return u<0||u>du?null:{r:deg*Math.sin(Math.PI*u/du)}});
+/* 가만히 있을 때도 멈추지 않음: 2~3.6초마다 깜빡임, 가끔 작게 뜀 (cue 끝 줄 실측: 서로 다른 때) */
+function idle(c,t0,t1,seed,hops=true){let r=seed*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let t=t0+.6+rnd()*1.2;t<t1-.3;t+=2+rnd()*1.6)blink(c,t);
+  if(hops)for(let t=t0+1.4+rnd()*2;t<t1-.6;t+=3+rnd()*2.4)hop(c,t,14+rnd()*12)}
+
+/* ================= 글자: 단어마다 마스크 밑에서 0.2초, 간격 0.05초 / 나갈 때 0.1초 ================= */
+function title(html,css,tin,tout,{gap=.05,dur=.22,cls='hl'}={}){
+  const e=mk(cls,null,css);e.innerHTML=html;const fs=parseFloat(css.fontSize||84);const ws=[];
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.nodeValue.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}const m=document.createElement('span');m.className='wm';const i=document.createElement('span');i.className='wi';i.textContent=w;m.appendChild(i);ws.push(i);f.appendChild(m)});n.replaceChild(f,c)}else if(c.nodeName!=='BR')walk(c)})};walk(e);
+  ws.forEach((w,i)=>{const a=tin+i*gap;K(w,'y',[[a,fs*1.2],[a+dur,0,'o']])});
+  K(e,'o',[[0,1]].concat(tout!=null?[[tout,1,'l'],[tout+.1,0]]:[]));return e}
+/* 숫자가 굴러 바뀜 (0.3초) */
+function roll(parent,vals,times,css={}){const r=document.createElement('span');r.className='roll';Object.assign(r.style,css);
+  const inner=document.createElement('span');inner.style.display='block';vals.forEach(v=>{const s=document.createElement('span');s.innerHTML=v;inner.appendChild(s)});r.appendChild(inner);parent.appendChild(r);
+  const keys=[[0,0]];times.forEach((t,i)=>{keys.push([t,-i*1.25,'l'],[t+.3,-(i+1)*1.25,'io'])});
+  T.push(inner);inner._k={};inner._paint=t=>{inner.style.transform=`translateY(${val(keys,t)}em)`};inner.style.transform='translateY(0)';return r}
+/* 누름: 회색 동그라미 + 눌림 */
+function tap(p,x,y,t){const d=mk('tap',null,{left:x+'px',top:y+'px'},p);K(d,'o',[[t-.2,0],[t-.08,1],[t+.2,1,'l'],[t+.4,0]]);K(d,'s',[[t-.2,.6],[t-.08,1],[t,.82],[t+.14,1]]);return d}
+const press=(e,t)=>K(e,'s',[[t-.05,1],[t,.94],[t+.18,1,'b']]);
+
+/* ================= 장면 ================= */
+/* 케틀벨 색: M3 색(초록 뺌) 기준, 초록 자리는 노랑, 두 번째 청록 자리는 파랑으로 같은 채도에 맞춤. 짐노트 = 회색 6 */
+const C={p1:'#0b7a80',p2:'#9b51e0',p3:'#e5486f',p4:'#e0a100',p5:'#d97706',p6:'#2f7fe0',k1:'#868e96'};
+let DUR=83.4,T1,T2,Z1,Z2;
+/* 실제 시간 → 장면: o = M2 원래 시간표(옮김), n = 새 장면 */
+const SEG=[[0,10.5,'o',0],[10.5,15.0,'n'],[15.0,60.0,'o',-4.5],[60.0,65.5,'n'],[65.5,99,'o',-10]];
+function paint(t){const g=SEG.find(x=>t>=x[0]&&t<x[1])||SEG[SEG.length-1];const old=g[2]==='o';
+  W.style.display=old?'':'none';W2.style.display=old?'none':'';F2.style.display=old?'none':'';
+  if(old)paintSet(T1,Z1[0],Z1[1],Z1[2],W,t+g[3]);else paintSet(T2,Z2[0],Z2[1],Z2[2],W2,t)}
+function build(){
+/* 바탕 어두워짐: 27~37초 cue처럼 #e4e4e4 (25.5~40.5), 하이라이트 검정 (45~50.6) */
+K(document.getElementById('dim'),'o',[[25.4,0],[26.0,.075],[40.4,.075,'l'],[40.9,0]]);
+K(document.getElementById('dark'),'o',[[0,0]]);
+K(document.getElementById('grid'),'o',[[0,1]]);
+
+/* ---------- S1 0~3.0 인사: 짐노트(K1)가 나와 통통 빠르게 뛰며 'Nice to meet you!' (단어마다 한 번씩 뜀) ---------- */
+{const row=mk('',null,{left:'0px',top:'0px',width:'1920px',height:'1080px'});
+ const k=ch(C.k1,250,960,720,row);enter(k,.25,{big:1.3});
+ const W4=['Nice','to','meet','you!'],tw=[.85,1.12,1.39,1.66];
+ const hl=mk('hl',null,{left:'0px',top:'250px',width:'1920px',textAlign:'center',fontSize:'128px',letterSpacing:'-2px'},row);
+ W4.forEach((w,i)=>{const m=document.createElement('span');m.style.cssText='display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .14em';const sp=document.createElement('span');sp.textContent=w;sp.style.display='inline-block';m.appendChild(sp);hl.appendChild(m);
+   K(sp,'y',[[tw[i]-.02,150],[tw[i]+.18,0]]);K(sp,'o',[[tw[i]-.03,0],[tw[i]-.02,1]]);hop(k,tw[i]-.05,i===3?54:34)});
+ blink(k,2.3);look(k,1.0,-6,-6);look(k,1.7,0,-2);
+ const sub=mk('t26',`1:1 PT 트레이너를 위한 수업 기록 앱`,{left:'0px',top:'790px',width:'1920px',textAlign:'center',fontSize:'34px'},row);K(sub,'o',[[2.0,0],[2.25,1]]);K(sub,'y',[[2.0,14],[2.25,0]]);
+ K(row,'o',[[0,1],[2.95,1,'l'],[3.05,0]])}
+cam([0,1,960,540],[1.0,1.06,960,540,'o'],[3.0,1.1,960,540,'l']);
+
+/* ---------- S2 3.0~6.2 '회원이 여섯이면, 기록부도 여섯.' 회원 색 케틀벨 6개 ---------- */
+title('회원마다 <em style="color:var(--acc)">기록부 한 권씩.</em>',{left:'0px',top:'200px',width:'1920px',textAlign:'center',fontSize:'84px'},3.15,6.1);
+const S2=[];{const cols=['p1','p2','p3','p4','p5','p6'],sz=180,gap=45,x0=960-(6*sz+5*gap)/2+sz/2;
+ const ord=[2,3,1,4,0,5];/* 가운데부터 바깥으로 */
+ cols.forEach((c,i)=>{const k=ch(C[c],sz,x0+i*(sz+gap),760);S2.push(k);const t0=3.35+ord.indexOf(i)*.23;enter(k,t0);K(k,'o',[[0,1],[6.15,1,'l'],[6.25,0]]);
+   if(i!==2){blink(k,t0+1.3+i*.21);if(i%2)hop(k,t0+1.0+i*.13,18)}});
+ hop(S2[2],4.9,26)}
+cam([3.0,1.1,960,540,'s'],[3.4,.92,960,560,'o'],[6.2,.98,960,560,'l']);
+
+/* ---------- S3 6.2~10.5 이하은 한 명 + 기록 네 가지 (cue 아이디 장면: 아이콘 나올 때마다 눈이 따라감) ---------- */
+const ICO={cal:`<svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="${C.p3}" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+ cnt:`<div style="font-size:64px;font-weight:800;color:${C.p3};letter-spacing:-.04em">24</div>`,
+ goal:`<svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="${C.p3}" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="${C.p3}"/></svg>`,
+ book:`<svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="${C.p3}" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>`};
+title('<em style="color:var(--hi)">전부</em> 한 장에.',{left:'0px',top:'110px',width:'1920px',textAlign:'center',fontSize:'84px'},6.35,10.3);
+const hero=ch(C.p3,300,960,800);enter(hero,6.3,{big:1.6});K(hero,'o',[[0,1],[10.4,1,'l'],[10.5,0]]);
+const IC=[['cal','오늘 일정',560,450,-7,-3],['cnt','수업 24회',1360,450,7,-3],['goal','목표 3개월 −5kg',600,770,-7,4],['book','기록부',1320,770,7,4]];
+const icons=IC.map(([k,l,x,y,lx,ly],i)=>{const d=mk('',`<div class="icon">${ICO[k]}</div><div class="ilab">${l}</div>`,{left:x-75+'px',top:y-75+'px'});const t0=6.9+i*.55;
+  K(d,'s',[[t0,0],[t0+.22,1.1,'o'],[t0+.4,1,'io']]);K(d,'o',[[t0,0],[t0+.05,1],[10.4,1,'l'],[10.5,0]]);look(hero,t0+.02,lx,ly);return d});
+look(hero,9.2,0,0);blink(hero,9.45);
+/* 기록부 아이콘이 다음 장면의 문: 빨려 들어감 */
+K(icons[0],'s',[[6.9,0],[7.12,1.1,'o'],[7.3,1,'io'],[10.05,1,'l'],[10.45,2.2,'i']]);
+cam([6.2,1.0,960,560,'s'],[6.6,1.04,960,560,'o'],[10.0,1.1,980,570,'l'],[10.45,2.9,560,450,'i']);
+
+/* ---------- 기기 (S4~S9, S11~S12) ---------- */
+const pad=mk('ipad','<div class="cam-dot"></div>');
+K(pad,'o',[[0,0],[10.49,0],[10.5,1,'s'],[44.95,1,'l'],[45,0,'s'],[55.5,0,'l'],[55.5,1,'s'],[65.4,1,'l'],[65.5,0,'s']]);
+K(pad,'x',[[10.5,0]]);
+const P=(cls,html,css)=>mk(cls,html,css,pad);
+/* 왼쪽 글자 + 이하은 케틀벨 (세계 안에 있어서 카메라가 다가가면 밀려남) */
+/* 카메라가 화면으로 다가가면 글자는 0.1초에 빠지고, 뒤로 빠지면 다시 나옴 */
+const ST=(h,...wins)=>{const e=title(h,{left:'110px',top:'350px',fontSize:'72px'},wins[0][0],null);const k=[[0,1]];
+  wins.forEach(([a,b],i)=>{if(i)k.push([a-.15,0,'l'],[a,1]);k.push([b,1,'l'],[b+.1,0])});K(e,'o',k);return e};
+const me=ch(C.p3,170,330,960);enter(me,11.0);K(me,'o',[[0,1],[44.6,1,'l'],[44.7,0]]);idle(me,11.6,44,3,false);
+
+/* S4 10.5~15.0 기록부 */
+ST('PT 일지에<br><em style="color:var(--hi)">지난 수업이 날짜별로.</em>',[10.75,14.9]);
+const s4=P('scr',`<div class="a" style="left:64px;top:64px;display:flex;align-items:center;gap:24px"><div style="width:96px;height:96px;position:relative" id="s4k"></div><div><div class="t44">이하은 회원 기록부</div><div class="t26" style="margin-top:6px">수업 24회 · 첫 수업 2026.07.08 · 목표 3개월 −5kg</div></div></div>
+ <div class="a lab" style="left:64px;top:220px">PT 일지</div>`);
+K(s4,'o',[[0,0],[10.49,0],[10.5,1,'s'],[14.85,1,'l'],[15.0,0]]);K(s4,'x',[[14.8,0],[15.05,-120,'i']]);
+{const k=ch(C.p3,96,48,96,s4.querySelector('#s4k'));blink(k,12.4)}
+[['10/12 (월)','상체 · 5종목'],['10/09 (금)','하체 · 4종목'],['10/05 (월)','상체 · 5종목']].forEach(([d,s],i)=>{
+  const r=P('row',`<span class="c1">${d}</span><span class="c2" style="left:260px">${s}</span><span class="chip ck" style="position:absolute;left:640px">✓ 완료</span>`,{top:270+i*116+'px'});s4.appendChild(r);
+  const t0=11.25+i*.12;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]])});
+look(me,11.3,7,-2);hop(me,11.9,18);
+const btn=P('a',`<div class="pill">수업 준비 열기</div>`,{left:'64px',top:'660px'});s4.appendChild(btn);K(btn,'o',[[12.0,0],[12.2,1]]);K(btn,'y',[[12.0,30],[12.3,0]]);
+tap(s4,250,702,13.3);press(btn,13.3);
+const bk=P('a',`<span class="chip ck" style="height:84px;border-radius:42px;font-size:30px;padding:0 34px">수업 준비 · 10/15 (목) 19:00</span>`,{left:'64px',top:'660px'});s4.appendChild(bk);K(bk,'o',[[13.45,0],[13.55,1]]);K(bk,'s',[[13.45,.8],[13.75,1,'b']]);K(btn,'o',[[12.0,0],[12.2,1],[13.45,1,'l'],[13.5,0]]);
+cam([10.45,1.6,1300,600,'s'],[10.85,1.0,960,540,'o'],[13.0,1.03,980,550,'l'],[13.4,1.12,1050,620,'io'],[14.6,1.14,1060,620,'l'],[15.0,1.0,960,540,'io']);
+
+/* S5 15.0~20.5 수업 준비: 오늘 칸이 지난 기록으로 굴러 채워짐 */
+ST('지난 기록으로<br><em style="color:var(--hi)">오늘 세트 채우기.</em>',[15.2,16.45],[18.85,20.4]);
+const s5=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 준비</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 19:00 · 하체 · 이하은</div>`);
+K(s5,'o',[[15.0,0],[15.01,1]]);K(s5,'x',[[15.0,120],[15.35,0,'o'],[34.3,0,'l'],[34.55,-120,'i']]);K(s5,'o',[[15.0,0],[15.05,1],[34.45,1,'l'],[34.55,0]]);
+const CN=[['수면','보통'],['피로','보통'],['근육통','없음'],['통증','없음']].map(([a,b],i)=>{const d=P('cond',`${a} <b>${b}</b>`,{left:64+i*248+'px'});s5.appendChild(d);K(d,'o',[[15.3+i*.06,0],[15.4+i*.06,1]]);return d});
+const hdr=P('a lab',`<span style="position:absolute;left:32px">종목</span><span style="position:absolute;left:330px;white-space:nowrap">지난 수업 10/9</span><span style="position:absolute;left:690px">오늘</span>`,{left:'64px',top:'300px',width:'1100px'});s5.appendChild(hdr);
+const PR=[['레그프레스','40/40kg × 20 × 3',['40/40kg × <b>20</b> × 3','40/40kg × <b style="color:var(--cond)">19</b> × 3']],
+          ['시티드 레그컬','40 × 18 × 3',['40 × <b>20</b> × 3','40 × <b style="color:var(--cond)">19</b> × 3']],
+          ['레그 익스텐션','50 × 20 × 3',['50 × <b>20</b> × 3','50 × <b style="color:var(--cond)">19</b> × 3']]];
+const rows5=PR.map(([n,l,v],i)=>{const r=P('row',`<span class="c1">${n}</span><span class="c2">${l}</span><span class="c3"></span>`,{top:350+i*112+'px'});s5.appendChild(r);
+  const t0=15.45+i*.12;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);
+  roll(r.querySelector('.c3'),['<span style="color:#bbb">— × —</span>',...v],[16.6+i*.14,27.25+i*.35]);return r});
+const same=P('a',`<span class="chip" style="background:#fdeaf0;color:var(--pink)">● 같은 루틴 실제값</span>`,{left:'850px',top:'286px'});s5.appendChild(same);K(same,'o',[[17.3,0],[17.4,1],[25.3,1,'l'],[25.4,0]]);K(same,'s',[[17.3,.7],[17.6,1,'b']]);
+const up=P('a',`<span class="chip" style="background:#eaf2fd;color:#2a64b8;height:40px;font-size:21px">횟수 ↑</span>`,{left:'1010px',top:'490px'});s5.appendChild(up);K(up,'o',[[17.55,0],[17.65,1],[25.3,1,'l'],[25.4,0]]);
+look(me,16.5,7,0);hop(me,16.9,22);
+cam([15.0,1.0,960,540,'s'],[16.4,1.03,970,540,'l'],[17.0,1.36,1450,620,'io'],[17.4,1.37,1460,620,'l'],[17.8,1.42,1560,640,'io'],[18.4,1.43,1570,640,'l'],[18.9,1.0,960,540,'io'],[20.5,1.03,960,540,'l']);
+
+/* S6 20.5~25.5 숫자마다 근거 + 짐노트(회색 K1)가 옆에 나와 근거를 가리킴 */
+ST('<span style="color:var(--mute)">제안은 짐노트가,</span><br><em style="color:var(--hi)">확정은 트레이너가.</em>',[20.7,22.25],[24.95,25.4]);
+tap(s5,880,520,21.3);
+const sheet=P('a card',`<div style="padding:44px 52px"><div class="t44" style="font-size:38px">시티드 레그컬 · 무게·횟수 근거</div>
+ <div style="margin-top:26px;display:flex;flex-direction:column;gap:18px;font-size:29px;font-weight:500;color:#333">
+ <div class="ln"><b>지금 기준</b> 같은 루틴 실제값</div><div class="ln">10/9 (금) 하체 실제값 40 × 18 × 3</div><div class="ln">세 세트 모두 18회를 채워서 → 오늘은 20회</div></div>
+ <div class="lab" style="margin-top:30px">다른 기준으로 채워 보기</div><div style="display:flex;gap:14px;margin-top:14px" class="opts">
+ <span class="chip" style="background:#1a1a19;color:#fff;height:58px;font-size:26px">같은 루틴 실제값</span><span class="chip" style="background:#f2f2f2;color:#444;height:58px;font-size:26px">가장 최근 실제값</span><span class="chip" style="background:#f2f2f2;color:#444;height:58px;font-size:26px">규칙</span></div></div>`,{left:'40px',top:'360px',width:'1200px',height:'640px'});
+s5.appendChild(sheet);K(sheet,'y',[[21.4,700],[21.85,0,'o'],[25.0,0,'l'],[25.3,700,'i']]);K(sheet,'o',[[21.4,0],[21.45,1],[25.25,1,'l'],[25.35,0]]);
+sheet.querySelectorAll('.ln').forEach((l,i)=>{K(l,'o',[[22.1+i*.35,0],[22.2+i*.35,1]]);K(l,'x',[[22.1+i*.35,30],[22.4+i*.35,0]])});
+sheet.querySelectorAll('.opts .chip').forEach((l,i)=>{K(l,'s',[[23.3+i*.1,0],[23.55+i*.1,1,'b']])});
+const jn=ch(C.k1,150,560,960);enter(jn,21.6);leave(jn,25.2);K(jn,'o',[[0,1]]);tilt(jn,22.4,8,.6);blink(jn,24.6);
+look(me,21.7,-7,0);look(me,22.6,7,-3);
+cam([20.5,1.0,960,540,'s'],[22.2,1.0,960,540,'l'],[22.8,1.2,1280,780,'io'],[23.0,1.21,1290,800,'l'],[23.5,1.22,1290,860,'io'],[24.4,1.23,1300,870,'l'],[24.9,1.0,960,540,'io'],[25.5,1.02,960,540,'l']);
+
+/* S7 25.5~30.5 컨디션: 수면 나쁨 → 숫자 주황으로 굴러 바뀜 (배경 #e4e4e4로 어두워짐) */
+ST('컨디션에 맞춰<br><em style="color:var(--hi)">무게·횟수 조정.</em>',[25.6,27.15],[29.55,30.4]);
+tap(s5,180,211,26.4);press(CN[0],26.4);
+K(CN[0],'o',[[15.3,0],[15.4,1],[26.45,1,'l'],[26.5,0]]);
+const bad=P('cond',`수면 <b style="color:var(--cond)">나쁨</b>`,{left:'64px',background:'#fdf1e3'});s5.appendChild(bad);K(bad,'o',[[26.45,0],[26.5,1]]);K(bad,'s',[[26.45,.85],[26.75,1,'b']]);
+const band=P('a',`<div style="height:52px;border-radius:16px;background:var(--cond);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;padding:0 22px;white-space:nowrap">수면 나쁨 → 9세트 바뀜 · 세트마다 여유 1회 더</div>`,{left:'64px',top:'262px'});s5.appendChild(band);
+K(band,'o',[[26.8,0],[26.9,1]]);K(band,'x',[[26.8,-40],[27.1,0]]);K(hdr,'o',[[15.4,0],[15.5,1],[26.8,1,'l'],[26.85,0]]);
+bub(me,'think','어제 잠을 못 잤어요…',25.9,29.4,{dx:190,dy:-30,fs:38});tilt(me,27.45,-10,.4);tilt(me,27.9,-10,.4);
+cam([25.5,1.02,960,540,'s'],[27.1,1.05,980,540,'l'],[27.6,1.36,1560,560,'io'],[27.9,1.36,1560,560,'l'],[28.2,1.36,1580,670,'io'],[28.5,1.36,1580,670,'l'],[28.8,1.36,1580,780,'io'],[29.1,1.37,1580,780,'l'],[29.6,1.0,960,540,'io'],[30.5,1.02,960,540,'l']);
+
+/* S7b 30.5~34.5 처음 하는 종목: 5회 시험 세트 → 당일 관찰 기반 후보 */
+ST('처음 하는 종목은<br><em style="color:var(--hi)">5회 시험 세트로.</em>',[30.6,31.65],[34.05,34.4]);
+const tr=P('row',`<span class="c1">힙 어브덕션</span><span class="c2" style="color:var(--g)">처음 하는 종목</span><span class="c3 tb"></span>`,{top:'686px'});s5.appendChild(tr);K(tr,'o',[[30.6,0],[30.7,1]]);K(tr,'y',[[30.6,40],[30.9,0]]);
+const tbtn=P('a',`<span class="chip" style="background:#1a1a19;color:#fff;height:58px;font-size:26px">＋ 시험 세트 넣기</span>`,{left:'754px',top:'705px'});s5.appendChild(tbtn);K(tbtn,'o',[[30.8,0],[30.9,1],[31.45,1,'l'],[31.5,0]]);
+tap(s5,880,734,31.35);press(tbtn,31.35);
+const trow=P('row',`<span class="c1" style="color:var(--g);font-size:28px">시험</span><span class="c2"></span><span class="c3" style="font-size:26px;color:var(--g)"></span>`,{top:'796px',background:'#fff',border:'3px solid #e6e6e6'});s5.appendChild(trow);
+K(trow,'o',[[31.5,0],[31.6,1]]);K(trow,'s',[[31.5,.9],[31.8,1,'b']]);
+roll(trow.querySelector('.c2'),['<span style="color:#bbb">— kg × 5회</span>','25kg × 5회 · 여유 3회'],[32.3]);
+roll(trow.querySelector('.c3'),['&nbsp;','<span style="color:#2a64b8;font-weight:700">당일 관찰 기반 후보 25 × 12</span>'],[33.0]);
+bub(me,'q','',31.9,34.0,{dy:-20});hop(me,33.1,26);
+cam([30.5,1.02,960,540,'s'],[31.6,1.05,980,560,'l'],[32.1,1.34,1400,880,'io'],[33.6,1.37,1420,890,'l'],[34.1,1.0,960,540,'io'],[34.5,1.01,960,540,'l']);
+
+/* S8 34.5~40.5 수업 중: 1세트 23회 → 남은 세트 보라로 바뀜, 그대로 → 초록 ✓ */
+ST('수업 중에는<br><em style="color:var(--hi)">세트마다 바로 확정.</em>',[34.7,35.65],[38.15,40.4]);
+const s8=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 중</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 18:40 지남</div>
+ <div class="a" style="left:64px;top:186px"><span class="chip ck" style="height:60px;font-size:27px">레그프레스 ✓ ✓ ✓</span></div>
+ <div class="a t44" style="left:64px;top:290px;font-size:38px">시티드 레그컬</div>`);
+K(s8,'x',[[34.45,120],[34.8,0,'o']]);K(s8,'o',[[34.45,0],[34.5,1],[40.45,1,'l'],[40.5,0]]);
+const SETS=[0,1,2].map(i=>{const r=P('row',`<span class="c1">${i+1}세트</span><span class="c2" style="left:220px;color:var(--ink);font-weight:700"></span><span class="ok" style="position:absolute;left:640px"></span>`,{top:360+i*112+'px'});s8.appendChild(r);
+  const t0=34.95+i*.1;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);return r});
+roll(SETS[0].querySelector('.c2'),['40 × 19','40 × <b style="color:var(--ink)">23</b>'],[36.6]);
+[1,2].forEach(i=>roll(SETS[i].querySelector('.c2'),['40 × 19','<span style="color:var(--live)">40 × 23</span>'],[37.2+i*.12]));
+const keep=(r,t,done)=>{const o=r.querySelector('.ok');const b=document.createElement('span');b.className='chip';b.style.cssText='background:#1a1a19;color:#fff;height:60px;font-size:27px';b.textContent='그대로';o.appendChild(b);
+  const c=document.createElement('span');c.className='chip ck';c.style.cssText='position:absolute;left:0;top:0;height:60px;font-size:27px';c.textContent='✓ 확정';o.appendChild(c);
+  K(b,'o',[[35.2,0],[35.3,1],[done,1,'l'],[done+.05,0]]);K(c,'o',[[done,0],[done+.05,1]]);K(c,'s',[[done,.7],[done+.3,1,'b']]);if(t)tap(s8,64+640+64,r.offsetTop?0:0,t)};
+keep(SETS[0],null,36.95);keep(SETS[1],null,38.45);keep(SETS[2],null,39.25);
+const field=P('a',null,{left:'280px',top:'368px',width:'200px',height:'80px',borderRadius:'18px',border:'4px solid #2f7fe0'});s8.appendChild(field);K(field,'o',[[36.25,0],[36.3,1],[36.9,1,'l'],[37.0,0]]);
+tap(s8,380,408,36.2);tap(s8,770,520,38.4);tap(s8,770,632,39.2);
+const note=P('a',`<div style="font-size:26px;font-weight:600;color:var(--live);background:#f3eefe;border-radius:16px;padding:14px 22px;white-space:nowrap">1세트 23회 = 목표보다 4개 더 → 10회 넘는 세트라 무게는 그대로, 남은 세트 목표 23회</div>`,{left:'64px',top:'700px'});s8.appendChild(note);
+K(note,'o',[[37.4,0],[37.5,1]]);K(note,'y',[[37.4,30],[37.7,0]]);
+hop(me,37.0,24);look(me,37.4,7,2);hop(me,38.5,20);hop(me,39.3,26);
+cam([34.5,1.01,960,540,'s'],[35.6,1.03,970,540,'l'],[36.1,1.34,1300,560,'io'],[36.9,1.35,1300,560,'l'],[37.3,1.3,1380,720,'io'],[37.7,1.31,1380,720,'l'],[38.15,1.0,960,540,'io'],[40.5,1.04,960,540,'l']);
+
+/* S9 40.5~45.0 마무리: 계획과 실제를 한 표에 → 뒤로 빠져 종이 한 장처럼 */
+ST('<span style="color:var(--mute)">계획과 실제를</span><br><em style="color:var(--hi)">수업 기록지 한 장에.</em>',[40.7,44.8]);
+const SUM=[['레그프레스','40/40kg × 19 × 3','40/40kg × 19 × 3',''],['시티드 레그컬','40 × 19 × 3','40 × 23 × 3','var(--live)'],['레그 익스텐션','50 × 19 × 3','50 × 19 × 3','']];
+const s9=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 기록지</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이하은</div>
+ <div class="a lab" style="left:96px;top:210px">종목</div><div class="a lab" style="left:394px;top:210px">계획</div><div class="a lab" style="left:754px;top:210px">실제</div>`);
+K(s9,'x',[[40.45,120],[40.8,0,'o']]);K(s9,'o',[[40.45,0],[40.5,1],[44.95,1,'l'],[45,0,'s']]);
+SUM.forEach(([n,p,a,c],i)=>{const r=P('row',`<span class="c1">${n}</span><span class="c2">${p}</span><span class="c3 act" style="color:${c||'var(--ink)'}">${a}</span>`,{top:260+i*112+'px'});s9.appendChild(r);
+  const t0=41.0+i*.12;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);const ac=r.querySelector('.act');K(ac,'x',[[t0+.35,60],[t0+.65,0]]);K(ac,'o',[[t0+.35,0],[t0+.45,1]])});
+const saved=P('a',`<span class="chip ck" style="height:60px;font-size:27px">✓ 기록부에 저장</span>`,{left:'64px',top:'620px'});s9.appendChild(saved);K(saved,'s',[[42.2,0],[42.5,1,'b']]);
+look(me,41.1,7,0);blink(me,43.2);
+cam([40.5,1.0,960,540,'s'],[41.0,1.02,970,540,'l'],[41.8,.86,1060,560,'o'],[44.9,.9,1060,560,'l']);
+
+/* ---------- S10 45.0~55.5 오늘 기록 → 다음 수업 준비: 검은 화면 없이, 실제값이 옆 카드의 '지난 수업' 칸으로 옮겨 감 ---------- */
+const paper=mk('card',`<div style="padding:40px 48px"><div class="t44" style="font-size:36px">수업 기록지 · 10/15 (목) 하체</div>
+ <div class="lab" style="position:absolute;left:48px;top:100px">종목</div><div class="lab" style="position:absolute;left:378px;top:100px">계획</div><div class="lab" style="position:absolute;left:698px;top:100px">실제</div></div>`,{left:'460px',top:'320px',width:'1000px',height:'470px'});
+K(paper,'o',[[44.85,0],[45.05,1],[50.6,1,'l'],[50.9,0]]);K(paper,'s',[[44.85,.96],[45.4,1]]);
+const cell=(r,c)=>[460+48+[0,330,650][c],320+150+r*96];
+const PV=[];
+SUM.forEach(([n,p2,a2,co],r)=>[n,p2,a2].forEach((v,c)=>{const [x,y]=cell(r,c);const d=mk('',`<div style="font-size:${c?27:28}px;font-weight:${c===2?700:600};color:${c===2&&co?co:'#222'};white-space:nowrap">${v}</div>`,{left:x+'px',top:y+'px'});
+  K(d,'o',[[44.85,0],[45.05,1],[50.6,1,'l'],[50.9,0]]);if(c===2)PV.push(d)}));
+const NX=1700,NY=300;
+const next=mk('card',`<div style="padding:40px 48px"><div class="t44" style="font-size:36px">다음 수업 준비 · 10/22 (목) 하체</div>
+ <div class="lab" style="position:absolute;left:48px;top:112px">종목</div><div class="lab" style="position:absolute;left:378px;top:112px">지난 수업 10/15</div><div class="lab" style="position:absolute;left:698px;top:112px">오늘</div></div>`,{left:NX+'px',top:NY+'px',width:'1000px',height:'480px'});
+K(next,'o',[[46.1,0],[46.3,1],[55.4,1,'l'],[55.5,0]]);K(next,'s',[[46.1,.9],[46.6,1,'b']]);
+const NROW=[['레그프레스','40/40kg × 19 × 3','40/40kg × 19 × 3'],['시티드 레그컬','40 × 23 × 3','40 × 23 × 3'],['레그 익스텐션','50 × 19 × 3','50 × 19 × 3']];
+const ncell=(r,c)=>[NX+48+[0,330,650][c],NY+160+r*96];
+NROW.forEach((rw,r)=>{
+  const [x0,y0]=ncell(r,0);const nm=mk('',`<div style="font-size:28px;font-weight:600;color:#222;white-space:nowrap">${rw[0]}</div>`,{left:x0+'px',top:y0+'px'});K(nm,'o',[[46.3+r*.06,0],[46.4+r*.06,1],[55.4,1,'l'],[55.5,0]]);
+  const [x1,y1]=ncell(r,1);const ph=mk('',`<div style="font-size:27px;color:#c4c8cc;white-space:nowrap">— × —</div>`,{left:x1+'px',top:y1+'px'});K(ph,'o',[[46.3,0],[46.4,1],[47.6+r*.15,1,'l'],[47.7+r*.15,0]]);
+  /* 기록지 실제값이 그대로 날아와 '지난 수업' 칸에 앉음 */
+  const [sx,sy]=cell(r,2),t0=47.0+r*.15,t1=t0+.95;
+  const fly=mk('',`<div style="font-size:27px;font-weight:700;color:${r===1?'var(--pink)':'#222'};white-space:nowrap;background:${r===1?'#fdeaf0':'#fff'};border-radius:12px;padding:4px 10px;margin:-4px -10px;box-shadow:0 8px 20px rgba(0,0,0,.10)">${rw[1]}</div>`,{left:sx+'px',top:sy+'px'});
+  K(fly,'o',[[t0-.01,0],[t0,1,'s'],[55.4,1,'l'],[55.5,0]]);K(fly,'x',[[t0,0],[t1,x1-sx,'io']]);K(fly,'y',[[t0,0],[t0+.45,-90-r*10,'o'],[t1,y1-sy,'i']]);K(fly,'s',[[t0,1],[t0+.2,1.12,'o'],[t1-.1,1.06,'l'],[t1+.12,1,'b']]);
+  K(PV[r],'o',[[44.85,0],[45.05,1],[t0,1,'l'],[t0+.15,.35],[50.6,.35,'l'],[50.9,0]]);
+  /* 오늘 칸은 지난 수업에서 옆으로 */
+  const [x2,y2]=ncell(r,2);const td=mk('',`<div style="font-size:27px;font-weight:700;color:${r===1?'var(--pink)':'#222'};white-space:nowrap">${rw[2]}</div>`,{left:x2+'px',top:y2+'px'});
+  const t2=48.55+r*.12;K(td,'o',[[t2,0],[t2+.12,1],[55.4,1,'l'],[55.5,0]]);K(td,'x',[[t2,-80],[t2+.35,0]])});
+/* 두 카드 사이 점선 화살표 */
+const arr=mk('',`<svg width="200" height="40" style="overflow:visible"><path d="M0 20 L170 20" stroke="#c4c8cc" stroke-width="4" stroke-dasharray="10 10" fill="none"/><path d="M158 8 L178 20 L158 32" stroke="#c4c8cc" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,{left:'1490px',top:'535px',width:'200px',height:'40px',overflow:'hidden',transformOrigin:'0 50%'});
+K(arr,'o',[[46.5,0],[46.55,1],[50.6,1,'l'],[50.9,0]]);K(arr,'sx',[[46.55,0],[47.0,1]]);
+const ring=mk('',null,{left:NX+30+'px',top:NY+248+'px',width:'940px',height:'84px',border:'4px solid '+C.p3,borderRadius:'20px'});K(ring,'o',[[49.3,0],[49.4,1],[55.4,1,'l'],[55.5,0]]);K(ring,'s',[[49.3,1.12],[49.65,1]]);
+title('오늘 기록이 <em style="color:var(--hi)">다음 수업 준비로.</em>',{left:'620px',top:'170px',width:'1920px',textAlign:'center',fontSize:'76px'},46.6,50.9);
+const me2=ch(C.p3,170,1590,930);enter(me2,46.4);K(me2,'o',[[0,1],[55.4,1,'l'],[55.5,0]]);look(me2,46.9,-7,-3);look(me2,47.3,7,-4);look(me2,48.7,7,0);hop(me2,48.3,24);
+idle(me2,51.8,55.3,17,true);look(me2,51.4,8,-2);
+cam([44.9,.9,1060,560,'l'],[45.6,1.0,960,555,'io'],[46.0,1.0,970,555,'l'],[46.9,.8,1580,560,'io'],[50.4,.82,1585,560,'l'],[51.3,1.0,NX+420,560,'io'],[55.0,1.08,NX+440,560,'l'],[55.45,3.4,NX+480,600,'i']);
+
+/* ---------- S11 55.5~60.0 회원에게 보여 주기: PT 결과 안내서 ---------- */
+ST('회원에게는<br><em style="color:var(--hi)">PT 결과 안내서.</em>',[55.75,57.85],[59.05,59.9]);
+const body=(fill)=>`<svg width="230" height="430" viewBox="0 0 100 190"><circle cx="50" cy="16" r="12" fill="#e9e9e9"/><rect x="28" y="32" width="44" height="60" rx="14" fill="#e9e9e9"/><rect x="12" y="36" width="12" height="52" rx="6" fill="#e9e9e9"/><rect x="76" y="36" width="12" height="52" rx="6" fill="#e9e9e9"/>${fill}</svg>`;
+const LEG=(c,cls)=>`<rect class="${cls}" x="30" y="92" width="18" height="46" rx="8" fill="${c}"/><rect class="${cls}" x="52" y="92" width="18" height="46" rx="8" fill="${c}"/>`;
+const s11=P('scr',`<div class="a t44" style="left:64px;top:56px">PT 결과 안내서</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이하은 회원님</div>
+ <div class="a" style="left:80px;top:200px;text-align:center"><div class="b1">${body(`<rect x="30" y="92" width="18" height="46" rx="8" fill="#e9e9e9"/><rect x="52" y="92" width="18" height="46" rx="8" fill="#e9e9e9"/>${LEG(C.p3,'q')}<rect x="32" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/><rect x="54" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/>`)}</div><div class="lab">앞</div></div>
+ <div class="a" style="left:330px;top:200px;text-align:center"><div>${body(`<rect class="gl" x="30" y="82" width="40" height="18" rx="9" fill="${C.p3}" opacity=".7"/><rect x="30" y="100" width="18" height="38" rx="8" fill="#e9e9e9"/><rect x="52" y="100" width="18" height="38" rx="8" fill="#e9e9e9"/><rect class="hm" x="30" y="100" width="18" height="38" rx="8" fill="${C.p3}"/><rect class="hm" x="52" y="100" width="18" height="38" rx="8" fill="${C.p3}"/><rect x="32" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/><rect x="54" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/>`)}</div><div class="lab">뒤</div></div>`);
+K(s11,'o',[[0,0],[55.49,0],[55.5,1,'s'],[59.95,1,'l'],[60.0,0]]);K(s11,'x',[[59.9,0],[60.15,-120,'i']]);
+const parts=[['.q','앞 허벅지 · 레그프레스, 레그 익스텐션'],['.hm','뒤 허벅지 · 시티드 레그컬'],['.gl','엉덩이 · 레그프레스']];
+parts.forEach(([sel,txt],i)=>{s11.querySelectorAll(sel).forEach(e=>{e.style.opacity=0;T.push(e);e._k={};e._paint=t=>{e.style.opacity=val([[56.7+i*.45,0],[56.95+i*.45,sel==='.gl'?.7:1]],t)}});
+  const r=P('row',`<span class="c1" style="font-size:28px">${txt}</span>`,{left:'600px',width:'640px',top:250+i*112+'px'});s11.appendChild(r);K(r,'o',[[56.75+i*.45,0],[56.85+i*.45,1]]);K(r,'x',[[56.75+i*.45,40],[57.05+i*.45,0]])});
+const tot=P('a',`<span class="chip ck" style="height:60px;font-size:27px">총 9세트 · 운동 3가지</span>`,{left:'600px',top:'600px'});s11.appendChild(tot);K(tot,'s',[[58.2,0],[58.5,1,'b']]);
+const noteM=P('a t26',`메모·주의사항은 빼고 보여 줘요`,{left:'600px',top:'690px',fontSize:'25px'});s11.appendChild(noteM);K(noteM,'o',[[0,0]]);
+const me3=ch(C.p3,170,330,960);enter(me3,56.0);K(me3,'o',[[0,1],[65.4,1,'l'],[65.5,0]]);hop(me3,58.3,22);idle(me3,58.6,65.2,11,false);
+cam([55.5,1.6,1300,600,'s'],[55.9,1.0,960,540,'o'],[57.8,1.03,970,540,'l'],[58.3,1.2,1250,600,'io'],[58.6,1.21,1260,610,'l'],[59.1,1.0,960,540,'io'],[60.0,1.02,960,540,'l']);
+
+/* ---------- S12 60.0~65.5 기록 검색: 적으면 두 날짜가 나란히 ---------- */
+ST('기록 검색으로<br><em style="color:var(--hi)">날짜별 비교.</em>',[60.2,60.75],[62.55,65.3]);
+const s12=P('scr',`<div class="a t44" style="left:64px;top:56px">기록 검색</div>
+ <div class="a" style="left:64px;top:140px;width:1000px;height:96px;border-radius:26px;border:3px solid #e3e3e3;background:#fff"><div class="q" style="position:absolute;left:30px;top:24px;font-size:34px;font-weight:600;white-space:nowrap"></div></div>
+ <div class="a sb" style="left:1084px;top:140px"><div class="pill" style="height:96px;border-radius:26px">찾기</div></div>
+ <div class="a lab hd" style="left:96px;top:290px">종목</div><div class="a lab hd" style="left:394px;top:290px">10/9 (금)</div><div class="a lab hd" style="left:754px;top:290px">10/15 (목)</div>`);
+K(s12,'x',[[59.95,120],[60.3,0,'o']]);K(s12,'o',[[59.95,0],[60.0,1]]);
+{const q=s12.querySelector('.q'),str='이하은 10/9랑 10/15 비교';T.push(q);q._k={};q._paint=t=>{const n=Math.max(0,Math.min(str.length,Math.floor((t-60.9)/.05)));q.innerHTML=str.slice(0,n)+(t<62.1&&t>60.4&&Math.floor(t*3)%2===0?'<span style="color:#2f7fe0">|</span>':'')}}
+tap(s12,1150,188,62.15);press(s12.querySelector('.sb'),62.15);
+s12.querySelectorAll('.hd').forEach(h=>K(h,'o',[[62.3,0],[62.4,1]]));
+[['레그프레스','40/40kg × 20 × 3','40/40kg × 19 × 3'],['시티드 레그컬','40 × 18 × 3','40 × 23 × 3'],['레그 익스텐션','50 × 20 × 3','50 × 19 × 3']].forEach(([n,a,b],i)=>{
+  const r=P('row',`<span class="c1">${n}</span><span class="c2">${a}</span><span class="c3">${b}</span><span class="chip ck" style="position:absolute;left:1010px;height:44px;padding:0 14px">✓</span>`,{top:340+i*112+'px'});s12.appendChild(r);
+  const t0=62.45+i*.15;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);K(r.querySelector('.c3'),'x',[[t0+.1,60],[t0+.4,0]])});
+look(me3,60.6,7,-3);hop(me3,62.6,26);
+cam([60.0,1.02,960,540,'s'],[60.7,1.04,970,540,'l'],[61.1,1.4,1330,420,'io'],[62.0,1.42,1350,420,'l'],[62.5,1.0,960,560,'o'],[65.3,1.05,970,560,'l']);
+
+/* ---------- S13 65.5~73.4 끝: 케틀벨 7개 왼쪽부터 0.08초 간격 → 각자 깜빡·뜀 → 짐노트로 모임 ---------- */
+title('회원마다 다른 수업, <em style="color:var(--acc)">짐노트에서.</em>',{left:'0px',top:'230px',width:'1920px',textAlign:'center',fontSize:'84px'},65.65,69.25);
+{const cols=['p1','p2','p3','k1','p4','p5','p6'],sz=160,gap=45,x0=960-(7*sz+6*gap)/2+sz/2;const row=[];
+ cols.forEach((c,i)=>{const k=ch(C[c],sz,x0+i*(sz+gap),720);row.push(k);const t0=66.0+i*.08;
+   K(k,'s',[[t0,0],[t0+.2,1.12,'o'],[t0+.38,1,'io']]);K(k,'o',[[t0-.01,0],[t0,1,'s']]);blink(k,t0,.12);
+   if(c!=='k1'){const dx=960-(x0+i*(sz+gap));K(k,'x',[[69.25,0],[69.6,dx,'i']]);K(k,'s',[[t0,0],[t0+.2,1.12,'o'],[t0+.38,1,'io'],[69.25,1,'l'],[69.6,.3,'i']]);K(k,'o',[[t0-.01,0],[t0,1,'s'],[69.5,1,'l'],[69.6,0]])}
+   idle(k,66.8,69.2,i+5,true)});
+
+ const k1=row[3];K(k1,'y',[[69.2,0],[69.65,-80,'io']]);K(k1,'s',[[66.24,0],[66.44,1.12,'o'],[66.62,1,'io'],[69.2,1,'l'],[69.65,1.55,'b']]);K(k1,'x',[[69.2,0],[69.65,-230,'io']]);
+ blink(k1,72.2);
+ const nm=mk('hl',null,{left:'880px',top:'468px',fontSize:'150px'});['짐','노','트'].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.display='inline-block';nm.appendChild(s);K(s,'o',[[69.75+i*.1,0],[69.76+i*.1,1,'s']]);K(s,'y',[[69.75+i*.1,30],[69.95+i*.1,0]])});
+ const ex=mk('t26','화면 속 이름과 숫자는 예시예요',{left:'0px',top:'940px',width:'1920px',textAlign:'center',fontSize:'24px',color:'#aaa'});K(ex,'o',[[0,0]]);
+ const tg=mk('t26','1:1 PT 트레이너를 위한 수업 기록 앱',{left:'0px',top:'700px',width:'1920px',textAlign:'center',fontSize:'34px'});K(tg,'o',[[70.2,0],[70.5,1]]);K(tg,'y',[[70.2,14],[70.5,0]])}
+cam([65.5,1.0,960,560,'s'],[65.9,.92,960,560,'o'],[69.2,.95,960,560,'l'],[69.65,1.0,960,560,'io'],[72.0,1.04,960,560,'l']);
+/* ================= M3에 새로 넣은 장면 (회원 여럿): 실제 시간 10.5~15.0, 60.0~65.5 ================= */
+T1=T;Z1=[CZ,CX,CY];T=[];CZ=[];CX=[];CY=[];CUR=W2;
+const tint=(c,a)=>c+a;
+/* N1 10.5~15.0 오늘 일정: 회원 넷이 목록 줄마다 튀어나옴 (cue 'Build a whole team' 목록) */
+title('일정에서<br><em style="color:var(--acc)">오늘 수업 한눈에.</em>',{left:'110px',top:'350px',fontSize:'72px'},10.75,14.5);
+{const pad2=mk('ipad','<div class="cam-dot"></div>');const sc=mk('scr',`<div class="a t44" style="left:64px;top:56px">일정</div><div class="a t26" style="left:64px;top:118px">10/15 (목) · 오늘 수업 4</div>`,null,pad2);
+ K(pad2,'o',[[0,1],[15.0,1,'l'],[15.01,0]]);
+ const SCH=[['10:00','김예린','하체 · 3번째','p4'],['14:00','정우진','상체 · 12번째','p5'],['19:00','이하은','하체 · 25번째','p3'],['20:30','최유나','전신 · 9번째','p6']];
+ SCH.forEach(([tm,nm,ds,c],i)=>{const r=mk('row',`<span class="c1" style="color:#555">${tm}</span><span style="position:absolute;left:290px">${nm}</span><span style="position:absolute;left:470px;font-weight:500;color:#777">${ds}</span><span class="chip" style="position:absolute;left:820px;background:${tint(C[c],'1f')};color:${C[c]}">수업 준비</span>`,{top:200+i*126+'px',height:'110px',background:tint(C[c],'0d')},pad2);
+   const t0=11.0+i*.2;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);
+   const k=ch(C[c],86,215,100,r);enter(k,t0+.12,{h:70});idle(k,t0+.8,15,i+2,true);
+   if(nm==='이하은'){tap(r,600,55,13.9);K(r,'s',[[13.85,1],[13.92,.97],[14.1,1,'b']]);0}});
+ cam([10.5,1.6,560,450,'s'],[10.9,1.0,960,540,'o'],[13.5,1.04,980,550,'l'],[14.55,1.06,1000,560,'l'],[14.98,2.8,1400,655,'i'])}
+/* N2 60.0~65.5 여섯 명 모두 다음 수업 준비 (cue 'They split the work': 여러 캐릭터가 동시에 일함, 카드가 옆으로 흐름) */
+{const hd=mk('hl',null,{left:'0px',top:'96px',width:'1920px',textAlign:'center',fontSize:'72px'},F2);
+ const tt=title('여섯 회원 모두, <em style="color:var(--acc)">다음 수업 준비.</em>',{left:'0px',top:'96px',width:'1920px',textAlign:'center',fontSize:'72px'},60.3,65.3);F2.appendChild(tt);hd.remove();
+ const CARDS=[['p1','이도윤','10/16 (금)',['핵스쿼트','40kg × 12 × 3'],['레그 컬','50 × 20 × 3'],['카프레이즈','40 × 20 × 3']],
+  ['p2','이서준','10/16 (금)',['데드리프트','70kg × 6 × 4'],['바벨 로우','50kg × 8 × 3'],['풀업','맨몸 × 6 × 3']],
+  ['p3','이하은','10/22 (목)',['시티드 레그컬','40 × 23 × 3'],['레그프레스','40/40kg × 19 × 3'],['레그 익스텐션','50 × 19 × 3']],
+  ['p4','김예린','10/17 (토)',['레그프레스','30/30kg × 15 × 3'],['힙 어브덕션','25 × 12 × 3'],['런지','맨몸 × 12 × 3']],
+  ['p5','정우진','10/19 (월)',['벤치프레스','60kg × 8 × 4'],['랫풀다운','55 × 10 × 3'],['숄더프레스','14kg × 10 × 3']],
+  ['p6','최유나','10/18 (일)',['스쿼트','30kg × 10 × 3'],['시티드 로우','35 × 12 × 3'],['플랭크','40초 × 3']]];
+ const fills=[60.9,61.2,61.5,61.8,62.9,64.1];
+ CARDS.forEach(([c,nm,dt,...rows],i)=>{const x=140+i*620,y=430;const card=mk('card',`<div style="height:120px;border-radius:32px 32px 0 0;background:${tint(C[c],'14')}"></div>
+   <div style="position:absolute;left:130px;top:24px"><div style="font-size:34px;font-weight:700;color:var(--ink)">${nm}</div><div class="t26" style="font-size:24px">다음 수업 ${dt}</div></div>`,{left:x+'px',top:y+'px',width:'560px',height:'440px'});
+   const t0=fills[i];K(card,'o',[[60.0+i*.06,0],[60.15+i*.06,1]]);K(card,'y',[[60.0+i*.06,60],[60.45+i*.06,0]]);
+   rows.forEach(([n,v],r)=>{const rw=mk('',`<div style="font-size:27px;font-weight:600;color:#333;width:220px;white-space:nowrap">${n}</div><div class="v" style="position:absolute;left:240px;top:18px;font-size:27px;font-weight:700;white-space:nowrap"></div>`,{left:'36px',top:150+r*90+'px',width:'490px',height:'72px',borderRadius:'18px',background:'#f6f6f4',padding:'18px 20px'},card);
+     roll(rw.querySelector('.v'),['<span style="color:#bbb">— × —</span>',`<span style="color:${C[c]}">${v}</span>`],[t0+r*.1])});
+   const ok=mk('',`<span class="chip ck" style="height:44px;font-size:22px">✓ 준비 끝</span>`,{left:'390px',top:'34px'},card);K(ok,'s',[[t0+.35,0],[t0+.65,1,'b']]);
+   const k=ch(C[c],100,x+70,y+92);enter(k,60.1+i*.12,{h:90});hop(k,t0+.38,28);idle(k,t0+1.3,65.4,i+21,false)});
+ 
+ cam([60.0,1.6,1660,640,'s'],[60.4,.9,1100,640,'o'],[60.9,.9,1150,640,'l'],[64.6,.9,3100,640,'io'],[65.05,.92,3150,640,'l'],[65.48,2.6,3200,640,'i'])}
+T2=T;Z2=[CZ,CX,CY];
+}
+/* ================= 재생 ================= */
+const st=document.getElementById('st');
+function start(){const mo=document.getElementById('mo');const fit=()=>{st.style.transform=`scale(${mo.clientWidth/1920})`};
+  const q=new URLSearchParams(location.search);if(q.has('full'))document.body.classList.add('full');if(q.has('embed'))document.body.classList.add('embed');fit();addEventListener('resize',fit);
+  const bar=document.getElementById('bar'),pp=document.getElementById('pp');
+  if(q.has('t')){document.querySelector('.ctl').style.display='none';paint(+q.get('t'));document.title='ready';return}
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0,last=null,play=false;
+  const step=n=>{if(play){if(last!=null)t+=(n-last)/1000;last=n;if(t>=DUR){t=DUR;play=false;pp.textContent='↺';pp.ariaLabel='다시 보기'}}else last=null;paint(t);bar.style.width=(t/DUR*100)+'%';requestAnimationFrame(step)};
+  pp.onclick=()=>{if(t>=DUR)t=0;play=!play;pp.textContent=play?'❚❚':'▶';pp.ariaLabel=play?'멈춤':'재생'};
+  if(reduce){t=82;pp.textContent='▶'}
+  new IntersectionObserver(es=>{if(es[0].isIntersecting&&!reduce&&t===0)play=true},{threshold:.4}).observe(mo);requestAnimationFrame(step)}
+build();start();
+</script></body></html>
