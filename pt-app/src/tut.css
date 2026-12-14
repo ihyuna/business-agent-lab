@@ -272,3 +272,34 @@ body #device.apple .cm .cm-n{color:var(--g-yt)!important}
 .tt.dock.anim .tt-kb{animation:tt-hop .5s .15s ease-out both}
 .tt.dock.hello.anim .tt-kb,.tt.dock.first.anim .tt-kb{animation:tt-in-l .55s .3s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes tt-in-l{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
+/* ---- D198 (2026-12-14 이현아 '튜토리얼을 홈페이지와 맞춰'): 홈페이지(cue)와 같은 모양 — 시스템 글꼴, 흰 둥근 말풍선(꼬리 없음), 검은 알약 버튼, 회색 이름표, 노랑 없음. 케틀벨 K1 ---- */
+#device{--g-y:#1a1a19;--g-y2:#1a1a19;--g-yi:#fff;--g-ys:#f4f4f4;--g-yt:#34322d;--g-yl:rgba(0,0,0,.12)}
+.tt-dim{background:rgba(26,26,25,.42)!important}
+.tt-hole{box-shadow:0 0 0 9999px rgba(26,26,25,.42),0 0 0 3px #fff,0 0 0 6px rgba(26,26,25,.18)!important;border-radius:16px!important}
+.tt-tap .cm-hole,body #device .cm .cm-hole{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(26,26,25,.18),0 0 0 9999px rgba(26,26,25,.3)!important}
+.modal.tt-only .btn.tt-pick{box-shadow:0 0 0 3px #1a1a19!important}
+.tt-bub,.tt:not(.help) .tt-bub,.tt:not(.help) .tt-bub .sm,.tt-bub h4,.tt-bub b,.tt-bub button{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",var(--font)!important;-webkit-font-smoothing:antialiased!important}
+.tt-bub{background:#fff!important;color:#34322d!important;border-radius:24px!important;border:1px solid rgba(0,0,0,.12)!important;box-shadow:0 4px 6px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.14)!important;padding:22px 24px 18px!important}
+.tt-bub::before,.tt-bub::after{display:none!important}
+.tt-bub h4{color:#0d0d0d!important;font-weight:650!important;letter-spacing:-.02em!important;font-size:19px!important}
+.tt:not(.help) .tt-bub{font-size:15px!important;line-height:1.65!important}
+.tt:not(.help) .tt-bub .sm{color:#858481!important;font-size:12.5px!important}
+.tt-bub mark,.tt-bub .hl,.tt-bub em{background:none!important;color:#0d0d0d!important;font-weight:650;font-style:normal;box-shadow:none!important;text-decoration:none!important}
+.tt-b{border-radius:999px!important;height:40px;padding:0 20px!important;background:#1a1a19!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
+.tt-b.g{background:#f4f4f4!important;color:#34322d!important}
+.tt-res{border:1px solid rgba(0,0,0,.12)!important;border-radius:16px!important;background:#fff!important}
+.tt-res .cap{background:#f4f4f4!important;color:#858481!important}
+.tt-prog .st.on i{background:#1a1a19!important;color:#fff!important}
+.tt-kb{filter:none!important}
+.tt.dock .tt-bub{border-radius:24px!important;border:1px solid rgba(0,0,0,.12)!important;box-shadow:0 4px 6px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.16)!important}
+.tt.dock .tt-bub>.tt-nm{background:#f4f4f4!important;color:#34322d!important;border-radius:999px!important;font:600 13px/1 -apple-system,"Apple SD Gothic Neo",var(--font)!important;padding:7px 12px!important;top:-15px!important;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.tt.dock .tt-kb .kp svg{image-rendering:auto!important}
+.tt-b.l{background:#fff!important;color:#34322d!important;border:1px solid rgba(0,0,0,.14)!important;font-weight:600!important}
+.tt-skip .tt-b.l{background:none!important;border:0!important;height:auto!important;padding:6px 2px!important;color:#858481!important;font-weight:500!important}
+
+.tt-kb .kp svg{transform:none!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.tt-kb .kp{transform-origin:50% 100%}
+.k1 .sh{opacity:0}.k1-idle .ey{animation:k1e 3.6s steps(1) infinite}.k1-idle .sh{animation:k1s 3.6s steps(1) infinite}
+@keyframes k1e{0%,95%{opacity:1}95.1%,100%{opacity:0}}@keyframes k1s{0%,95%{opacity:0}95.1%,100%{opacity:1}}
+.k1-talk .mo{animation:k1m .32s steps(1) infinite}
+@keyframes k1m{0%,49%{opacity:1}50%,100%{opacity:0}}
