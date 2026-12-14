@@ -239,7 +239,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 같이 해 볼래요');
    ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
    ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
-   ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.idle[data-pose="idle"] svg.kbs.n2 .f1 rect')&&!document.querySelector('#app .tt.hello .tt-kb [data-pose="hello"]')),'첫 인사 짐선생: 걸어 들어와서 기본 모습, 손 흔들기 없음 (D156)');
+   ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.idle[data-pose="idle"] svg.k1.k1-idle .ey')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.say svg.k1-talk .mo')&&!document.querySelector('#app .tt.hello .tt-kb [data-pose="hello"]')&&document.querySelector('#app .tt.hello .tt-nm').textContent==='케틀벨'&&/짐노트 캐릭터 케틀벨/.test(document.querySelector('#app .tt.hello .tt-bub').textContent)),'첫 인사 케틀벨(K1): 가만히 있을 땐 눈 깜빡, 말할 땐 입, 이름표 케틀벨 (D198)');
    await p.waitForTimeout(1800);await p.screenshot({path:out+'/t1-hello.png'});
    await p.click('[data-act="ttStart"]');await p.waitForTimeout(250);
    ok((await st(p)).route==='members'&&!(await p.$('#app .tt')),'같이 해 볼래요 → 회원 화면을 먼저 그대로 보여 줌 (D138)');await p.waitForTimeout(1500);
@@ -280,7 +280,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.click('#app .actbar [data-act="go"][data-to="live"]');await p.waitForTimeout(600);ok(/컨디션 고르기/.test(await bub())&&/나쁨/.test(await bub()),'수업 시작: 수면 나쁨을 눌러 보게 함');
    await p.click('#app .chip[data-act="cond"][data-item="sleep"][data-v="poor"]');await p.waitForTimeout(300);
    ok(/주황/.test(await bub())&&/60kg × 10-15 → 60kg × 9-14/.test(await bub())&&(await p.$$('#app .card .setchip.a-cond:not(.sy)')).length>=3,'나쁨 → 주황으로 바뀐 숫자 설명 (60kg × 10-15 → 9-14, 지난 9/1 기록에서)');
-   ok(!!(await p.$('#app .tt.dock .tt-kb .kp.say[data-pose="talk"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre'))&&!!(await p.$('#app .tt .tt-kb .kb-petw svg.kb-pet')),'밝힌 곳 설명도 짐선생이 앞을 보고 말하고 옆에 펫, 같은 단계라 만세 없음 (D155)');
+   ok(!!(await p.$('#app .tt.dock .tt-kb .kp.say[data-pose="talk"]'))&&!(await p.$('#app .tt .tt-kb .kp.pre'))&&!(await p.$('#app .tt .tt-kb .kb-petw')),'밝힌 곳 설명도 케틀벨이 말하고 펫은 없음, 같은 단계라 만세 없음 (D198)');
    await p.click('#app .tt-bub [data-act="ttWrapNext"]');await p.waitForTimeout(200);ok(/시작/.test(await p.textContent('#app .tt-bub h4')),'다음 → 시작 누르기');
    await p.click('#app [data-act="startSession"]');await p.waitForTimeout(700);
    const sub=()=>p.textContent('#app .tt-strip .st.on small').catch(()=>'');
@@ -324,7 +324,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok((await st(p)).route==='nextplan'&&/끝내기/.test(await bub()),'다음 PT 계획 → 끝내기');
    await p.click('#app .actbar [data-act="finish"]');await p.waitForTimeout(300);
    ok((await st(p)).route==='today'&&/첫 수업 완료/.test(await bub())&&!(await p.$('#app > .tt-strip'))&&!!(await p.$('#app [data-act="ttEnd"][data-v="signup"]')),'끝: 수업 저장 · 계정 만들기로 이어짐');await noDnum(p,'따라 하기 끝');
-   ok(!!(await p.$('#app .tt .tt-kb .kp.main[data-pose="yay"] svg.kbs.n2')),'다 끝나면 짐선생이 만세 (그림 2장, D155)');
+   ok(!!(await p.$('#app .tt .tt-kb .kp.main[data-pose="yay"] svg.k1')),'다 끝나면 케틀벨이 나와 인사 (D198)');
    ok(await p.evaluate(()=>{const S=__pt.S;const x=S.sessions.find(x=>!x.tutEx);const sq=x.exercises.find(e=>e.status==='done');const lv=x.exercises.filter(e=>e.status==='done');return S.sessions.length===8&&S.sessions.some(y=>y.status==='planned'&&y.templateId===x.templateId)&&x.status==='completed'&&lv.length===4&&lv.every(e=>e.sets.every(t=>t.done))&&lv.some(e=>e.sets.some(t=>t.tutAuto&&t.src==='confirmed'))&&sq&&sq.sets.some(t=>t.done&&t.aw===60&&t.ar===6&&!t.tutAuto)&&(sq.dropSets||[]).length===1&&x.exercises.some(e=>e.status==='swapped')&&x.exercises.some(e=>e.status==='removed')}),'적은 무게·횟수(60×6)와 뺀 세트(이유)가 기록으로 남고, 남은 세트는 그대로로 채워 종목 4개가 다 참 (D162), 바꾼·뺀 종목도 남음. 루틴이 있어 다음 PT(1주 뒤)가 저절로 잡힘');
    ok(/예시 수업 지우기/.test(await bub()),'끝: 예시로 넣은 지난 수업을 지울 수 있다고 알려 줌 (D162)');
    await p.screenshot({path:out+'/t8-end.png'});

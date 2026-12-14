@@ -12,14 +12,21 @@
 /* 케틀벨 동작 (D143): 그림 자료와 kbSprite 는 51-kb.js. 말풍선 하나에 층을 겹쳐 둔다.
    pre(먼저 잠깐: 걸어 들어옴 · 만세) → say(글씨가 나오는 동안: 옆으로 서서 말하기 · 뒤돌아 화면 가리키기) → idle(다 나오면: 앞을 보고 눈 깜빡).
    첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
-/* 짐선생(D154): 같은 층 구조. 옆에는 늘 케틀벨 펫이 뽀잉뽀잉 뛴다(.kb-petw) */
-function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`, pet=`<div class="kb-petw">${petSprite()}</div>`;
-  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('talk','say')+L('idle','idle')+pet; // 손 흔들기 뺌, 기본 모습으로 (12/03 10:50 이현아)
-  if(o.kbPose==='party') return L('yay','main')+pet; // 폭죽 동작은 뺐다(12/03), 만세로
-  const say=o.kbSay==='look'?'talk':(o.kbSay||'talk'); // 뒤돌아 가리키기는 뺐다(12/03)
-  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')+pet}
-/* 옆·뒤 그림이 바라볼 쪽: 말하기는 말풍선 쪽, 가리키기는 밝힌 곳 쪽. 자리를 옮긴 뒤(첫 인사·도움말) 다시 부른다 */
-// 짐선생은 늘 왼쪽 아래에서 앞이나 뒤를 보므로(D154) 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
+/* 케틀벨 (D198, 2026-12-14 이현아 '튜토리얼을 홈페이지와 맞춰', 'A', '이름은 짐노트 캐릭터 케틀벨', '표정은 최소한'):
+   짐선생·펫 대신 홈페이지와 같은 K1 회색 케틀벨(흰 스티커 테두리) 하나. 표정은 둘만: 가만히 있을 때 눈 깜빡, 글이 나오는 동안 입이 움직인다.
+   층 구조(pre → say → idle)는 그대로 두고 그림만 바꿨다. 짐선생·펫 그림 자료(51-kb.js)는 지우지 않고 남겨 둔다 */
+const K1C='#868e96';
+const K1_BODY=`<path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="${K1C}" stroke-width="20" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="${K1C}"/>`;
+const K1_EYES=`<g class="ey"><ellipse cx="76" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="78.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/><ellipse cx="124" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="126.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/></g>`;
+const K1_SHUT=`<g class="sh"><path d="M60 131 Q76 139 92 131M108 131 Q124 139 140 131" fill="none" stroke="#16181b" stroke-width="7" stroke-linecap="round"/></g>`;
+const K1_MOUTH=`<ellipse class="mo" cx="100" cy="158" rx="7" ry="5.5" fill="#16181b"/>`;
+const k1Svg=pose=>`<svg class="k1 ${pose==='talk'?'k1-talk':'k1-idle'}" viewBox="14 14 172 172" width="100%" height="100%" aria-hidden="true">${K1_BODY}${K1_EYES}${K1_SHUT}${pose==='talk'?K1_MOUTH:''}</svg>`;
+function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${k1Svg(pose)}</div>`;
+  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('talk','say')+L('idle','idle');
+  if(o.kbPose==='party') return L('yay','main');
+  const say=o.kbSay==='look'?'talk':(o.kbSay||'talk');
+  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')}
+// 케틀벨은 늘 말풍선 왼쪽에서 앞을 보므로 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
 function kbFace(){}
 
 /* 말풍선 글씨 빠른 타이핑 (D143, "케틀벨 말풍선의 글씨는 좀 빠른 타이핑으로 … 글씨가 나오는 중 아무데나 누르면 글씨가 전부 채워지게").
@@ -144,7 +151,7 @@ function ttDraw(o){
   const isNew=!!o.key&&UI.ttLast!==o.key, yay=isNew&&o.prog!=null&&UI.kbProg!=null&&o.prog>UI.kbProg; if(o.prog!=null)UI.kbProg=o.prog;
   if(!o.kbSay&&h&&!fc&&o.block===false&&o.cls!=='first')o.kbSay='look'; // 밝힌 곳을 설명할 땐 뒤돌아 그곳을 가리킨다
   const dock=!o.noKb; // 짐선생 말풍선은 늘 화면 아래에 붙는다(D154). ? 도움말(noKb)만 예전 자리
-  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">짐선생</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
+  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">케틀벨</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
   if(dock){d.classList.add('dock');ttDock(d,o,h,fc,W,H);
     if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
@@ -191,7 +198,7 @@ function ttDock(d,o,h,fc,W,H){
   const L=cost(lo)===0||cost(lo)<=cost(hi)?lo:hi; d.classList.toggle('dock-top',L===hi);
   bub.style.left=bx+'px'; bub.style.top=L.by+'px';
   bub.style.setProperty('--ay',Math.max(14,Math.min(bh-30,L.kt+kw*.3-L.by))+'px');
-  if(kb){kb.style.width=kw+'px';kb.style.left='12px';kb.style.top=L.kt+'px';kb.style.setProperty('--pw',pw+'px')}
+  if(kb){const k=Math.min(150,bx-20);kb.style.width=k+'px';kb.style.left=(bx-k-6)+'px';kb.style.top=Math.max(50,L.by+bh-k-4)+'px'} // 케틀벨은 말풍선 바로 왼쪽, 아래 끝을 맞춘다 (D198)
 }
 /* 말풍선 밖(밝힌 버튼 포함)을 누르면 (D138 → D142, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 그 화면을 그대로 보여 준다.
    다음 화면으로 넘어가는 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
@@ -457,7 +464,7 @@ function tutWrap(t,s,r,onS,modal){
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>짐선생</b>이에요. 옆에서 뛰는 건 제 짝꿍 케틀벨이고요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트 캐릭터 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty||UI.tutAgain?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
@@ -606,3 +613,34 @@ ACT.helpGo=d=>{UI.help=false;if(d.v==='settings')go('settings');else if(d.v==='s
 ACT.helpTut=()=>{UI.kbProg=null;UI.help=false;UI.first=null;UI.cm=null;S.profile.tut=null;S.profile.hello=false;UI.helloAgain=true;UI.tutAgain=true;save();home('today')};
 ACT.helpA2hs=()=>{UI.help=false;go('settings');ACT.setSec&&ACT.setSec({v:'guide'})};
 ACT.helpCoach=()=>{const k=coachKey();UI.help=false;UI.first=null;UI.cm={key:k,i:0,on:true};render()};
+/* 튜토리얼 중에도 화면을 내려 볼 수 있게: 막(.tt-blk/.tt-dim) 위에서 굴리거나 끌면 뒤 화면이 내려가고,
+   밝힌 곳 · 손가락 · 짚는 카드는 그 화면을 따라 같이 움직인다 (D198, 2026-12-14 이현아 '내리면 내려지게, 눌러야 하는 게 따라 올라가야') */
+(function(){
+  let st=null;
+  const scOf=e=>e&&e.closest?e.closest('[data-sk],.scroll'):null;
+  const under=(x,y)=>document.elementsFromPoint(x,y).find(e=>e.closest('#app')&&!e.closest('.tt,.cm,.tt-strip'));
+  const mainSc=()=>[...document.querySelectorAll('#app [data-sk],#app .scroll')].filter(e=>e.scrollHeight>e.clientHeight+2&&!e.closest('.tt')).sort((a,b)=>b.clientHeight*b.clientWidth-a.clientHeight*a.clientWidth)[0]||null;
+  function init(tt){const hole=tt.querySelector('.tt-hole,.cm-hole');
+    if(!hole){st={tt,sc:null};return}
+    const r=hole.getBoundingClientRect();const sc=scOf(under(r.left+r.width/2,r.top+r.height/2));
+    st={tt,hole,sc,base:sc?sc.scrollTop:0,top0:parseFloat(hole.style.top)||0,
+      blks:[...tt.querySelectorAll(':scope>.tt-blk:not(.hole)')],
+      movers:[...tt.querySelectorAll('.tt-blk.hole,.tt-finger,.tt-rip,.cm-card')].map(m=>[m,parseFloat(m.style.top)||0])}}
+  function follow(){if(!st||!st.sc||!st.hole||!st.tt.isConnected)return;
+    const app=document.getElementById('app');const W=app.offsetWidth,H=app.offsetHeight;
+    const dy=st.sc.scrollTop-st.base, y=st.top0-dy;
+    st.hole.style.top=y+'px'; st.movers.forEach(([m,t])=>m.style.top=(t-dy)+'px');
+    const x=parseFloat(st.hole.style.left)||0,w=st.hole.offsetWidth,h=st.hole.offsetHeight;
+    const R=[[0,0,W,Math.max(0,y)],[0,y+h,W,H-y-h],[0,y,x,h],[x+w,y,W-x-w,h]];
+    st.blks.forEach((b,i)=>{const q=R[i];if(!q)return;b.style.left=q[0]+'px';b.style.top=q[1]+'px';b.style.width=Math.max(0,q[2])+'px';b.style.height=Math.max(0,q[3])+'px'})}
+  document.addEventListener('scroll',e=>{if(st&&e.target===st.sc)follow()},true);
+  const target=(x,y)=>(st&&st.sc)||scOf(under(x,y))||mainSc();
+  const over=t=>{if(!t.closest)return false;if(t.closest('.tt-blk,.tt-dim,.tt-kb'))return true;const b=t.closest('.tt .tt-bub,.tt .cm-card');return !!b&&b.scrollHeight<=b.clientHeight+1};
+  document.addEventListener('wheel',e=>{if(!over(e.target))return;
+    const sc=target(e.clientX,e.clientY);if(!sc)return;sc.scrollTop+=e.deltaY*(e.deltaMode===1?16:1);e.preventDefault()},{capture:true,passive:false});
+  let tch=null,eat=false;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];tch=over(e.target)&&t?{y:t.clientY,sc:target(t.clientX,t.clientY),moved:0}:null},{capture:true,passive:true});
+  document.addEventListener('touchmove',e=>{if(!tch||!tch.sc)return;const y=e.touches[0].clientY;tch.sc.scrollTop+=tch.y-y;tch.moved+=Math.abs(tch.y-y);tch.y=y;if(tch.moved>6)eat=true;e.preventDefault()},{capture:true,passive:false});
+  document.addEventListener('click',e=>{if(eat){eat=false;if(e.target.closest&&e.target.closest('.tt-blk,.tt-dim')){e.stopPropagation();e.preventDefault()}}},true);
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.classList&&n.classList.contains('tt'))init(n)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
