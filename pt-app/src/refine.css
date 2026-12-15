@@ -115,3 +115,7 @@
 .es-tb .es-cp{display:block;margin-top:4px;font-size:12px}
 .es-cpa{margin:14px 0 12px}
 .es-tb .lnk,.es-cpa .lnk{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:2px 0;cursor:pointer}
+/* D199 회원 유형·기본 루틴 틀 */
+#app .caut-tag{color:var(--cond);font-weight:600}
+#app .nm-prev{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
+#app .tpl-base{margin-bottom:10px;line-height:1.5}

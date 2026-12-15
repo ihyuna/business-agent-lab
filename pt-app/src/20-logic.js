@@ -300,9 +300,16 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       B.lines.push(`목표 ${R.target}회·여유 ${R.rir}회 → ${Math.round(e1.e*10)/10} ÷ (1 + ${R.target+R.rir}/30) = ${Math.round(e1.e/(1+(R.target+R.rir)/30)*10)/10} → 눈금 ${inc}에 맞춰 ${w}`);
       B.lines.push('공식: 무게 × (1 + (횟수 + 여유 횟수) ÷ 30), 10회 이하 세트만 (기본값)');
     } else {
+      /* D199: 기록이 없는 종목은 회원 유형으로 세트 수·횟수·여유만 정한다(무게는 비움, 시험 세트에서) */
+      const T=typeR(m,item.role);
+      if(T){const RR=T.R;out.sets=[];for(let i=0;i<RR.sets;i++)out.sets.push(mkSet('working',null,RR.target));B.tag='무게 찾기';out.prir=Math.max(R.rir+1,RR.rir);
+        B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
+        B.lines.push(`회원 유형 ${T.src} → ${RR.rmin}~${RR.rmax}회 가운데 ${RR.target}회 × ${RR.sets}세트, 목표 여유 ${out.prir}회`);
+        B.lines.push('유형은 세트 수·횟수만 정하고 무게는 계산하지 않아요. 기록이 생기면 기록이 앞서요');}
+      else{
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
-      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);
+      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);}
       if(WEBAPP&&!R.rounds&&TEST_ROLES.includes(item.role)){out.sets.unshift(mkSet('test',null,TEST_REPS));
         B.lines.push(`[정보 부족: 시험부터] 맨 앞 시험 세트 ${TEST_REPS}회(기본값): 맨몸이나 가벼운 무게로 동작을 먼저 봐요. 해 보고 여유 횟수를 고르면 본세트 무게 후보가 채워져요 (D175)`);}
     }
@@ -344,6 +351,31 @@ function fillExercise(m,item,date,splitId,force,prevItems){
   return out;
 }
 
+/* ---------- 회원 유형과 기본 루틴 틀 (D199) ---------- */
+function typeR(m,role){const ty=m&&m.start&&m.start.type;const P=TYPE_PLAN[ty];if(!P||!['메인','보조'].includes(role))return null;
+  const R=S.settings.roles[role]||S.settings.roles['보조'];const o={...R};
+  if(P.sets)o.sets=Math.min(P.sets,R.sets);if(P.setsAdd)o.sets=Math.max(1,R.sets+P.setsAdd);if(P.rmin){o.rmin=P.rmin;o.rmax=P.rmax;o.target=P.target}
+  if(P.rirAdd)o.rir=R.rir+P.rirAdd;if(P.rirMin!=null)o.rir=Math.max(R.rir,P.rirMin);return {R:o,src:P.src}}
+function ensureEx(id){if(S.exercises[id])return true;const e=(typeof EXERCISES!=='undefined'&&EXERCISES[id])||(typeof NEW_EX!=='undefined'&&NEW_EX[id]);if(!e)return false;S.exercises[id]={...e};fillDict({[id]:S.exercises[id]});return true}
+function baseTemplate(m,key,note,date){const b=BASE_ROUTINES[key];if(!b)return null;let name=b.name;for(let k=2;m.templates.some(t=>t.name===name);k++)name=b.name+' '+k;
+  const t={id:uid('t'),name,base:key,items:b.items.filter(([id])=>ensureEx(id)).map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:date||todayIso(),note:note||'기본 루틴 틀로 만듦 (트레이너 수첩 루틴)'}]};
+  m.templates.push(t);return t}
+function applySplitPlan(m,planId){const p=SPLIT_PLANS.find(x=>x[0]===planId);if(!p)return;for(const k of p[2])baseTemplate(m,k);m.split={name:p[1]}}
+/* 루틴이 없는 수업을 끝내면 오늘 한 종목으로 루틴을 만든다. 이름은 종목 부위로 */
+function guessTplName(xs){const ps=[...new Set(xs.map(x=>EX(x.exId).part||'기타'))];
+  if(ps.every(p=>p==='하체'))return '하체';if(ps.every(p=>['가슴','어깨','팔'].includes(p)))return '밀기';if(ps.every(p=>['등','팔'].includes(p)))return '당기기';
+  if(ps.every(p=>['가슴','어깨','팔','등'].includes(p)))return '상체';return '전신'}
+function tplFromToday(m,s,xs,name){let n=name||guessTplName(xs);const b=n;for(let k=2;m.templates.some(t=>t.name===n);k++)n=b+' '+k;
+  const t={id:uid('t'),name:n,items:xs.map(x=>({exId:x.exId,role:x.role,structure:x.structure||'스트레이트'})),versions:[{date:s.date,note:`${md(s.date)} 수업에서 한 종목으로 만듦`}]};m.templates.push(t);return t}
+/* 마무리에서 루틴 틀을 어떻게 할지 (웹앱): 다르면 끝낼 때 오늘 것으로 맞춘다. 트레이너가 '그대로 두기'를 누르면 안 맞춘다 */
+function tplPlan(s){const m=M(s.memberId);const t=tplOf(m,s.templateId);
+  if(t){if(!differsFromTemplate(s))return null;const before=t.items.map(i=>i.exId),after=todayItems(s).map(x=>x.exId);
+    const diff=[...after.filter(id=>!before.includes(id)).map(id=>`${EX(id).name} 넣음`),...before.filter(id=>!after.includes(id)).map(id=>`${EX(id).name} 뺌`)];
+    if(!diff.length)diff.push('순서 바뀜');return {kind:'fix',t,diff}}
+  const xs=todayItems(s).filter(x=>x.status!=='removed'&&x.sets.some(st=>st.done));return xs.length?{kind:'make',name:guessTplName(xs),xs}:null}
+function applyTplPlan(s){if(s.tplAnswer)return;const m=M(s.memberId);const p=tplPlan(s);if(!p)return;
+  if(p.kind==='fix'){s.tplPrev=clone(p.t.items);answerTemplate(s,'yes');s.tplAnswer='auto'}
+  else{const t=tplFromToday(m,s,p.xs);s.templateId=t.id;s.tplAnswer='made'}}
 /* 앱이 처음 낸 제안 (D175: 최초 추천값 · 트레이너가 고친 계획 · 실제를 남긴다) */
 const sugOf=sets=>sets.map(st=>[st.kind,st.pw,st.pr]);
 function planExercise(m,item,date,splitId,prevItems,force){
@@ -483,6 +515,7 @@ function finishSession(s){
     if(x.setting||x.note){const p=m.exMemos[x.exId]||{};m.exMemos[x.exId]={setting:x.setting||p.setting||'',memo:x.note||p.memo||'',date:s.date}}
     const t=nx.targets[x.exId]; if(t&&(t.w!=null||t.r!=null||(t.text||'').trim())) s.nextTargets[x.exId]={w:t.w??null,r:t.r??null,text:(t.text||'').trim()};
   }
+  if(WEBAPP) applyTplPlan(s); // D199: 오늘 바뀐 종목을 루틴 틀에 맞춘다(그대로 두기를 누르지 않았으면)
   s.status='completed'; s.endedAt=new Date().toISOString();
   return nx.np.on&&(nx.np.tid||!m.templates.length)?createPlanned(m,nx.np.date||addDays(s.date,7),nx.np.time,nx.np.tid||''):null;
 }
