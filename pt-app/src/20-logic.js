@@ -31,6 +31,15 @@ const upcoming=mid=>msessions(mid).find(s=>s.status==='planned'||s.status==='in_
 const tplOf=(m,tid)=>m.templates.find(t=>t.id===tid);
 const splitName=(s)=>{const m=M(s.memberId);return tplOf(m,s.templateId)?.name||s.splitName||'루틴 없음'};
 /* 화면 글에서 결정 번호(D숫자)를 뺀다 (사용자 피드백 1차 F43). 예전에 저장된 근거 줄에도 쓴다 */
+/* 근거 글 (2026-12-16 이현아님 '근거 문장 단위 줄바꿈 하고 ~해요 어미보다 ~합니다·습니다'): 문장마다 나누고 ~요 어미를 ~습니다로.
+   예전에 저장된 근거 줄에도 쓰려고 보여 줄 때 바꾼다. 숫자 속 마침표(12.5)는 나누지 않는다 */
+const HAM_END=[['아니에요','아닙니다'],['않아요','않습니다'],['없어요','없습니다'],['주세요','주십시오'],['이에요','입니다'],['예요','입니다'],['해요','합니다'],['돼요','됩니다'],['봐요','봅니다'],['줘요','줍니다'],['둬요','둡니다'],['바꿔요','바꿉니다'],['채워져요','채워집니다'],['채워요','채웁니다'],['앞서요','앞섭니다'],['늘려요','늘립니다'],['맞춰요','맞춥니다'],['써요','씁니다'],['만들어요','만듭니다'],['들어가요','들어갑니다'],['나와요','나옵니다'],['나요','납니다'],['가요','갑니다'],['와요','옵니다'],['줄여요','줄입니다'],['올려요','올립니다'],['내려요','내립니다'],['따라가요','따라갑니다'],['골라요','고릅니다'],['적어요','적습니다'],['남겨요','남깁니다'],['보여요','보입니다'],['넣어요','넣습니다'],['빼요','뺍니다']];
+function hamSentence(t){t=t.replace(/([가-힣])어요(?=$|[\s.,)\]:])/g,(m,c)=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k%28===20?c+'습니다':m});
+  for(const [a,b] of HAM_END)t=t.replace(new RegExp(a+'(?=$|[\\s.,)\\]:])','g'),b);return t}
+function hamLines(t){return String(t??'').split(/(?<=[^0-9]\.)\s+(?=\S)/).map(x=>hamSentence(x.trim())).filter(Boolean)}
+const hamHtml=t=>hamLines(noD(t)).map(esc).join('<br>');
+function whyBox(lines,label){const ls=lines.flatMap(l=>hamLines(l));if(!ls.length)return '';
+  return `<details class="why"><summary>${esc(label||'근거')}</summary><div class="why-b">${ls.map(l=>`<div>${esc(l)}</div>`).join('')}</div></details>`}
 const noD=t=>String(t??'').replace(/\s*\((?:논문 기준 임시값, )?D\d+\)/g,'').replace(/,\s*D\d+\)/g,')').replace(/논문 기준 임시값/g,'기본값').replace(/같은 분할/g,'같은 루틴');
 const hasAct=x=>x.sets.some(st=>st.aw!=null||st.ar!=null);
 const liveEx=s=>s.exercises.filter(x=>x.status!=='removed'&&x.status!=='swapped');
@@ -306,7 +315,7 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       if(T){const RR=T.R;out.sets=[];for(let i=0;i<RR.sets;i++)out.sets.push(mkSet('working',null,RR.target));B.tag='무게 찾기';out.prir=Math.max(R.rir+1,RR.rir);
         B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
         B.lines.push(`회원 유형 ${T.src} → ${RR.rmin}~${RR.rmax}회 가운데 ${RR.target}회 × ${RR.sets}세트, 목표 여유 ${out.prir}회`);
-        B.lines.push('유형은 세트 수·횟수만 정하고 무게는 계산하지 않아요. 기록이 생기면 기록이 앞서요');}
+        B.lines.push('유형은 세트 수·횟수만 정하고 무게는 계산하지 않습니다. 기록이 생기면 기록이 앞섭니다.');}
       else{
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');

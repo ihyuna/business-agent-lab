@@ -366,9 +366,11 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await tap('#app [data-act="nmType"][data-v="steady"]');
    {const t=await p.textContent('#app .modal');ok(/상·하체 2분할 · 추천/.test(t)&&/바벨 스쿼트/.test(t)&&!/수첩/.test(t),'꾸준히 운동 → 상·하체 2분할 추천 (ACSM 2009 중급), 수첩 근거 없음')}
    await tap('#app [data-act="nmType"][data-v="back"]');
-   {const t=await p.textContent('#app .modal');ok(/전신 2분할 · 추천/.test(t)&&/공인 기준이 없어요/.test(t),'쉬다가 다시 → 전신 2분할 추천 + 숫자는 안 바꾸고 다시 확인 (D175 문서)')}
+   {const t=await p.textContent('#app .modal');ok(/전신 2분할 · 추천/.test(t)&&/공인 기준이 없습니다/.test(t),'쉬다가 다시 → 전신 2분할 추천 + 숫자는 안 바꾸고 다시 확인 (D175 문서)')}
    await tap('#app [data-act="nmType"][data-v="new"]');
    {const t=await p.textContent('#app .modal');ok(/전신 2분할 · 추천/.test(t)&&/전신 A/.test(t)&&/전신 B/.test(t)&&/레그프레스/.test(t)&&/ACSM 2026/.test(t)&&!/수첩/.test(t)&&!/nm-/.test(t),'처음 운동 → 전신 2분할 추천과 루틴 미리 보기 (ACSM 2009 초보 전신, ACSM 2026 묶음)')}
+   {const w=await p.evaluate(()=>{const d=document.querySelector('#app .modal details.why');if(!d)return null;const was=d.open;d.querySelector('summary').click();return {was,now:d.open,n:d.querySelectorAll('.why-b>div').length,t:d.textContent}});
+    ok(w&&!w.was&&w.now&&w.n>=4&&!/해요|어요|에요|예요/.test(w.t)&&/합니다/.test(w.t),'회원 넣기 근거: 처음엔 접힌 토글(▾), 누르면 문장마다 한 줄씩, ~합니다 '+JSON.stringify(w))}
    await p.evaluate(()=>document.querySelector('#app [data-act="addMember"]').click());await p.waitForTimeout(250);
    const r=await p.evaluate(()=>{const m=__pt.S.members.find(m=>m.code==='유형A');return {type:m.start&&m.start.type,exp:m.start&&m.start.exp,split:m.split&&m.split.name,t:m.templates.map(t=>t.name+':'+t.items.map(i=>i.exId+'/'+i.role).join(',')),mid:m.id}});
    ok(r.type==='new'&&r.exp==='new'&&r.split==='전신 2분할'&&r.t.length===2&&/^전신 A:legpress\/메인,chestpress\/보조,seatrow\/보조,legcurl\/보조,crunchb\/마무리 털기$/.test(r.t[0]),'넣으면 유형·운동 경험(D175)·분할법·기본 루틴 2개: '+JSON.stringify(r));
@@ -376,9 +378,11 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    await p.evaluate(()=>document.querySelector('[data-act="saveSchedule"]').click());await p.waitForTimeout(200);
    const pl=await p.evaluate(mid=>{const s=__pt.S.sessions.filter(s=>s.memberId===mid&&s.status==='planned').slice(-1)[0];return {sid:s.id,tn:s.templateId,ex:s.exercises.map(x=>({id:x.exId,role:x.role,sets:x.sets.map(t=>t.kind+':'+t.pw+'x'+t.pr),prir:x.prir,b:(x.basis&&x.basis.lines||[]).join('|')}))}},r.mid);
    const lp=pl.ex.find(x=>x.id==='legpress'),ln=pl.ex.find(x=>x.id==='crunchb');
-   ok(lp&&lp.sets.join()==='test:nullx5,working:nullx10,working:nullx10'&&lp.prir===3&&/회원 유형 처음 운동/.test(lp.b)&&/무게는 계산하지 않아요/.test(lp.b),'처음 운동 메인: 무게 비움 + 시험 세트 + 10회 × 2세트, 여유 3 '+JSON.stringify(lp&&lp.sets));
+   ok(lp&&lp.sets.join()==='test:nullx5,working:nullx10,working:nullx10'&&lp.prir===3&&/회원 유형 처음 운동/.test(lp.b)&&/무게는 계산하지 않습니다/.test(lp.b),'처음 운동 메인: 무게 비움 + 시험 세트 + 10회 × 2세트, 여유 3 '+JSON.stringify(lp&&lp.sets));
    ok(ln&&ln.role==='마무리 털기'&&!/회원 유형/.test(ln.b),'마무리 털기는 유형으로 안 바뀜');
    await p.evaluate(sid=>__pt.ACT.openSession({sid}),pl.sid);await p.waitForTimeout(200);
+   {const h=await p.evaluate(([sid,uid])=>{__pt.ACT.basis({sid,uid});const m=document.querySelector('#app .modal');const t=m.innerHTML;__pt.ACT.closeModal();return t},[pl.sid,await p.evaluate(sid=>__pt.S.sessions.find(q=>q.id===sid).exercises.find(e=>e.exId==='legpress').uid,pl.sid)]);
+    ok(/않습니다/.test(h)&&!/않아요|앞서요|봐요|채워져요/.test(h)&&/<br>/.test(h),'근거 창: 문장마다 줄바꿈, ~합니다')}
    {const t=await appText(p);ok(/무릎 주의/.test(t)&&/처음 운동/.test(t),'수업 준비: 무릎 주의사항 → 하체 종목에 무릎 주의 표시, 시작 상태에 유형');await noDnum(p,'수업 준비 (유형)')}
    // 유형 바꾸기 → 기록 없는 종목 다시 채움
    await p.evaluate(mid=>__pt.ACT.mStartType({mid,v:'steady'}),r.mid);

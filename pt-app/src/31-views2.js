@@ -515,7 +515,7 @@ MOD.schedule=o=>{
   const tid=dv('sc-s',last?nextTpl(m,last):m.templates[0]?.id); const tn=tplOf(m,tid)?.name||'';
   return `<h3>${s?'수업 옮기기':'다음 PT 잡기'}</h3><div class="row" style="margin-bottom:10px">${dIn('sc-d','',{type:'date',v:defDate,w:160})}${dIn('sc-t','',{type:'time',v:defTime,w:120})}<span class="small muted sc-end">${esc(endText(dv('sc-t',defTime)))}</span>${s?`<span class="small muted">${esc(splitName(s))}</span>`:m.templates.length?dSel('sc-s',m.templates.map(t=>[t.id,t.name]),tid,{w:130}):''}</div>
    ${!s&&!m.templates.length&&!tutNow?(()=>{const b=dv('sc-base','');return `<div class="field" style="margin-bottom:8px"><label>루틴</label><div class="row">${chips([['','루틴 없이'],...Object.entries(BASE_ROUTINES).map(([k,r])=>[k,r.name])],b,'draftSet',{key:'sc-base'})}</div>
-     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div><div class="tiny muted" style="margin-top:2px">${esc(BASE_ROUTINES[b].from)}. 잡으면 이 회원 루틴 틀에 들어가고, 무게·횟수는 수업 준비에서 채워요.</div>`:''}</div>`})():''}
+     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div>${whyBox([BASE_ROUTINES[b].from+'.','잡으면 이 회원 루틴 틀에 들어갑니다.','무게·횟수는 수업 준비에서 채웁니다.'])}`:''}</div>`})():''}
    <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':!m.templates.length&&dv('sc-base','')?'':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
    <div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}${btn(s?'옮기기':'잡기','saveSchedule',null,'primary')}</div>`;
 };
@@ -536,7 +536,7 @@ MOD.basis=o=>{
   const s=SES(o.sid), x=s.exercises.find(e=>e.uid===o.uid); const B=x.basis||{lines:[],options:[]}; const ro=s.status!=='planned';
   const names={target:'다음 목표',same:'같은 루틴 실제값',recent:'가장 최근 실제값',rule:'규칙'};
   return `<h3>${esc(EX(x.exId).name)} 무게·횟수 근거</h3><div class="small" style="margin-bottom:6px">지금 기준: <b>${names[B.mode]||'—'}</b>${x.edited?' · 직접 고친 숫자가 있어요':''}</div>
-   <ul class="small" style="padding-left:18px;margin:0 0 10px">${B.lines.filter(showLine).map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
+   <ul class="small" style="padding-left:18px;margin:0 0 10px">${B.lines.filter(showLine).map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>
    ${ro?'<div class="tiny muted">수업이 시작돼 기준을 바꿀 수 없어요.</div>':(B.options||[]).length>1?`<div class="small muted" style="margin-bottom:4px">다른 기준으로 채워 보기${x.edited?' (직접 고친 숫자는 덮어써요)':''}</div><div class="row">${B.options.map(k=>`<button class="chip${k===B.mode?' on':''}" data-act="rebasis" data-sid="${s.id}" data-uid="${x.uid}" data-v="${k}">${names[k]}</button>`).join(' ')}</div>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`;
 };
@@ -551,8 +551,8 @@ MOD.adj=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid),st=x.sets[+o
   const title=by==='cond'?'컨디션 때문에 바뀐 숫자':fromTest?'시험 세트 결과로 채운 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
   return `<h3>${esc(EX(x.exId).name)} ${esc(setLabel(x,+o.i))} · ${title}</h3>
    ${A.from?`<div class="row" style="margin-bottom:8px"><span class="setchip ro">원래 ${esc(fwr(A.from.w,A.from.r,x.exId))}</span><span>→</span><span class="setchip ro ${by==='cond'||by==='live'?'a-'+by:''}">지금 ${esc(fwr(st.pw,st.pr,x.exId))}</span></div>`:''}
-   <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
-   ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>`:''}
+   <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>
+   ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>`:''}
    
    <div class="row" style="justify-content:flex-end;margin-top:12px">${!st.done&&A.from&&(by==='cond'||by==='live')?btn('원래 숫자로','undoAdj',{sid:s.id,uid:x.uid,i:o.i}):''}${btn('닫기','closeModal')}</div>`};
 MOD.remove=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);
@@ -617,7 +617,7 @@ function nmTypeBlock(){const tt=S.profile&&S.profile.tut;if(tt&&typeof tt==='obj
    ${ty==='older'?`<div class="row" style="margin-top:6px"><span class="tiny muted">해당하면 눌러요</span>${FUNC_CHECKS.map(([k,l])=>`<button class="chip${UI.draft['nm-'+k]?' on':''}" data-act="nmChk" data-v="${k}">${l}</button>`).join('')}</div>`:''}</div>
    ${ty?`<div class="field nm-base" style="margin-top:10px"><label>기본 루틴 틀</label><div class="row">${chips(SPLIT_PLANS.map(([id,n])=>[id,n+(id===TYPE_SPLIT[ty]?' · 추천':'')]),sp,'nmSplit')}</div>
     ${plan?`<div class="nm-prev">${plan[2].map(k=>`<div><b>${esc(BASE_ROUTINES[k].name)}</b> <span class="small">${BASE_ROUTINES[k].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</span></div>`).join('')}</div>
-    <div class="tiny muted" style="margin-top:4px">${esc(SPLIT_NOTE[sp]||'')}. 종목은 상체·하체 밀기·당기기 묶음마다 흔한 것 하나예요 [ACSM 2026]. 무게는 비워 두고 첫 수업 시험 세트로 정해요. ${esc(TYPE_PLAN[ty]?(TYPE_PLAN[ty].src||TYPE_PLAN[ty].note):'세트·횟수는 역할 기본값')}. 넣은 뒤 루틴 틀에서 바꿀 수 있어요.</div>`:''}</div>`:''}`}
+    ${whyBox([SPLIT_NOTE[sp]||'','종목은 상체·하체 밀기·당기기 묶음마다 흔한 종목을 하나씩 넣었습니다 [ACSM 2026].','무게는 비워 두고 첫 수업 시험 세트로 정합니다.',TYPE_PLAN[ty]?(TYPE_PLAN[ty].src||TYPE_PLAN[ty].note):'세트·횟수는 역할 기본값으로 채웁니다.','넣은 뒤 루틴 틀에서 바꿀 수 있습니다.'])}`:''}</div>`:''}`}
 MOD.newMember=()=>{const nm=(UI.draft['nm-name']||'').trim();
   return `<h3>회원 넣기</h3>
    <div class="field"><label>이름 <span class="bad">(필수)</span></label>${dIn('nm-name','예: 김서연',{full:1})}</div>

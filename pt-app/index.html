@@ -1695,6 +1695,16 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 #app .caut-tag{color:var(--cond);font-weight:600}
 #app .nm-prev{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
 #app .tpl-base{margin-bottom:10px;line-height:1.5}
+/* 근거 토글 (2026-12-16): ▾를 누르면 근거 문장이 한 줄씩 펼쳐진다 */
+details.why{margin-top:6px;font-size:12px;color:var(--muted)}
+details.why>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--muted);user-select:none}
+details.why>summary::-webkit-details-marker{display:none}
+details.why>summary::after{content:'▾';font-size:11px;transition:transform .15s}
+details.why[open]>summary::after{transform:rotate(180deg)}
+details.why .why-b{margin-top:4px;line-height:1.55}
+details.why .why-b>div{margin:1px 0}
+.tpl-base details.why{display:inline-block;margin:0 0 0 6px;vertical-align:middle}
+.tpl-base details.why[open]{display:block;margin:6px 0 0}
 </style>
 <script>
 (()=>{
@@ -1746,7 +1756,7 @@ const TYPE_EXP={new:'new',back:'break',steady:'steady'};
 const TYPE_PLAN={
   new:{sets:2,rmin:8,rmax:12,target:10,rirAdd:1,src:'처음 운동: 8~12회 · 2세트 · 여유 1개 더 [AHA 2023 8~12회·1~3세트, ACSM 2026 종목당 2세트 이상·여유 2~3]'},
   older:{sets:1,rmin:10,rmax:15,target:12,rirMin:3,src:'고령·몸 기능 확인: 1세트부터 · 10~15회 · 실패까지 안 감 [NSCA 2019 표 1, ACSM 2026]'},
-  back:{note:'쉬다가 다시: 공백 기간만으로 숫자를 정하는 공인 기준이 없어요. 쉰 이유와 지금 증상을 확인하고 시험 세트로 정해요 [D175 문서]'},
+  back:{note:'쉬다가 다시: 공백 기간만으로 숫자를 정하는 공인 기준이 없습니다. 쉰 이유와 지금 증상을 확인하고 시험 세트로 정합니다 [D175 문서].'},
   steady:null};
 /* 기본 루틴: 종목은 국제 기준의 '동작 묶음'으로 고른다. 이름 있는 종목을 정해 주는 기준은 없어서, 묶음마다 새 계정 기본 종목에서
    흔한 것 하나를 넣고 트레이너가 바꾼다.
@@ -1766,7 +1776,7 @@ const BASE_ROUTINES={
    PT가 주 2~3회면 부위마다 주 1회라 'ACSM 2026·WHO 2020 주 2회 이상'에 못 미친다 */
 const SPLIT_PLANS=[['full2','전신 2분할',['fullA','fullB']],['ul2','상·하체 2분할',['lower','upper']],['ppl3','3분할',['lower','push','pull']]];
 const TYPE_SPLIT={new:'full2',older:'full2',back:'full2',steady:'ul2'};
-const SPLIT_NOTE={full2:'주 2~3회 전신: 처음 운동하는 회원 기준 [ACSM 2009 근거 A, WHO 2020]',ul2:'주 4회(개인 운동 포함)일 때 부위마다 주 2회 [ACSM 2009 중급]',ppl3:'PT가 주 2~3회면 부위마다 주 1회예요. 주 2회 이상 [ACSM 2026, WHO 2020]이 되려면 개인 운동을 더해야 해요'};
+const SPLIT_NOTE={full2:'처음 운동하는 회원은 주 2~3회 전신을 권합니다 [ACSM 2009 근거 A, WHO 2020].',ul2:'주 4회(개인 운동 포함)면 부위마다 주 2회가 됩니다 [ACSM 2009 중급].',ppl3:'PT가 주 2~3회면 부위마다 주 1회입니다. 주 2회 이상 [ACSM 2026, WHO 2020]이 되려면 개인 운동을 더해야 합니다.'};
 /* 주의사항 부위 → 그 부위를 쓰는 종목 부위 (확인 알림만, 종목을 빼거나 숫자를 바꾸지 않는다) */
 const CAUTION_EX_PARTS={무릎:['하체'],발목:['하체'],고관절:['하체'],허리:['하체','등'],어깨:['가슴','어깨','등'],손목:['가슴','어깨','팔'],목:['어깨','등']};
 const AFTER3=[['none','없음'],['some','조금'],['hard','일상이 힘듦']];
@@ -2893,6 +2903,15 @@ const upcoming=mid=>msessions(mid).find(s=>s.status==='planned'||s.status==='in_
 const tplOf=(m,tid)=>m.templates.find(t=>t.id===tid);
 const splitName=(s)=>{const m=M(s.memberId);return tplOf(m,s.templateId)?.name||s.splitName||'루틴 없음'};
 /* 화면 글에서 결정 번호(D숫자)를 뺀다 (사용자 피드백 1차 F43). 예전에 저장된 근거 줄에도 쓴다 */
+/* 근거 글 (2026-12-16 이현아님 '근거 문장 단위 줄바꿈 하고 ~해요 어미보다 ~합니다·습니다'): 문장마다 나누고 ~요 어미를 ~습니다로.
+   예전에 저장된 근거 줄에도 쓰려고 보여 줄 때 바꾼다. 숫자 속 마침표(12.5)는 나누지 않는다 */
+const HAM_END=[['아니에요','아닙니다'],['않아요','않습니다'],['없어요','없습니다'],['주세요','주십시오'],['이에요','입니다'],['예요','입니다'],['해요','합니다'],['돼요','됩니다'],['봐요','봅니다'],['줘요','줍니다'],['둬요','둡니다'],['바꿔요','바꿉니다'],['채워져요','채워집니다'],['채워요','채웁니다'],['앞서요','앞섭니다'],['늘려요','늘립니다'],['맞춰요','맞춥니다'],['써요','씁니다'],['만들어요','만듭니다'],['들어가요','들어갑니다'],['나와요','나옵니다'],['나요','납니다'],['가요','갑니다'],['와요','옵니다'],['줄여요','줄입니다'],['올려요','올립니다'],['내려요','내립니다'],['따라가요','따라갑니다'],['골라요','고릅니다'],['적어요','적습니다'],['남겨요','남깁니다'],['보여요','보입니다'],['넣어요','넣습니다'],['빼요','뺍니다']];
+function hamSentence(t){t=t.replace(/([가-힣])어요(?=$|[\s.,)\]:])/g,(m,c)=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k%28===20?c+'습니다':m});
+  for(const [a,b] of HAM_END)t=t.replace(new RegExp(a+'(?=$|[\\s.,)\\]:])','g'),b);return t}
+function hamLines(t){return String(t??'').split(/(?<=[^0-9]\.)\s+(?=\S)/).map(x=>hamSentence(x.trim())).filter(Boolean)}
+const hamHtml=t=>hamLines(noD(t)).map(esc).join('<br>');
+function whyBox(lines,label){const ls=lines.flatMap(l=>hamLines(l));if(!ls.length)return '';
+  return `<details class="why"><summary>${esc(label||'근거')}</summary><div class="why-b">${ls.map(l=>`<div>${esc(l)}</div>`).join('')}</div></details>`}
 const noD=t=>String(t??'').replace(/\s*\((?:논문 기준 임시값, )?D\d+\)/g,'').replace(/,\s*D\d+\)/g,')').replace(/논문 기준 임시값/g,'기본값').replace(/같은 분할/g,'같은 루틴');
 const hasAct=x=>x.sets.some(st=>st.aw!=null||st.ar!=null);
 const liveEx=s=>s.exercises.filter(x=>x.status!=='removed'&&x.status!=='swapped');
@@ -3168,7 +3187,7 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       if(T){const RR=T.R;out.sets=[];for(let i=0;i<RR.sets;i++)out.sets.push(mkSet('working',null,RR.target));B.tag='무게 찾기';out.prir=Math.max(R.rir+1,RR.rir);
         B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
         B.lines.push(`회원 유형 ${T.src} → ${RR.rmin}~${RR.rmax}회 가운데 ${RR.target}회 × ${RR.sets}세트, 목표 여유 ${out.prir}회`);
-        B.lines.push('유형은 세트 수·횟수만 정하고 무게는 계산하지 않아요. 기록이 생기면 기록이 앞서요');}
+        B.lines.push('유형은 세트 수·횟수만 정하고 무게는 계산하지 않습니다. 기록이 생기면 기록이 앞섭니다.');}
       else{
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
@@ -3871,7 +3890,7 @@ V.templates=r=>{
     const ti=m.templates.indexOf(t), nT=m.templates.length;
     const bse=t.base&&BASE_ROUTINES[t.base];
     const same=bse&&bse.items.map(i=>i[0]+i[1]).join('|')===t.items.map(i=>i.exId+i.role).join('|');
-    body=`${bse?`<div class="tpl-base small"><span class="tag">기본 틀</span> ${same?`${esc(bse.from)}. `:`기본 ${esc(bse.name)} 루틴에서 시작해 수업과 트레이너가 고친 대로 바뀌었어요. `}무게·횟수는 수업 준비에서 기록으로 채워요. 수업에서 종목을 바꾸면 끝낼 때 여기도 맞춰져요.</div>`:''}<div class="row" style="margin-bottom:8px"><span>루틴 이름</span>${bIn('tplName',t.name,{mid:m.id,tid:t.id},{w:180,ph:'예: 하체'})}${nT>1?`<span class="sp"></span><span class="tiny muted">도는 순서 ${ti+1}번째</span>${btn('‹ 앞으로','tplOrder',{mid:m.id,tid:t.id,dir:-1},'small',ti===0)}${btn('뒤로 ›','tplOrder',{mid:m.id,tid:t.id,dir:1},'small',ti===nT-1)}`:''}</div>
+    body=`${bse?`<div class="tpl-base small"><span class="tag">기본 틀</span>${whyBox([same?bse.from+'.':`기본 ${bse.name} 루틴에서 시작해 수업과 트레이너가 고친 대로 바뀌었습니다.`,'무게·횟수는 수업 준비에서 기록으로 채웁니다.','수업에서 종목을 바꾸면 끝낼 때 여기도 맞춰집니다.'])}</div>`:''}<div class="row" style="margin-bottom:8px"><span>루틴 이름</span>${bIn('tplName',t.name,{mid:m.id,tid:t.id},{w:180,ph:'예: 하체'})}${nT>1?`<span class="sp"></span><span class="tiny muted">도는 순서 ${ti+1}번째</span>${btn('‹ 앞으로','tplOrder',{mid:m.id,tid:t.id,dir:-1},'small',ti===0)}${btn('뒤로 ›','tplOrder',{mid:m.id,tid:t.id,dir:1},'small',ti===nT-1)}`:''}</div>
       ${t.items.length?`<table><tr><th>#</th><th>종목</th><th>역할</th><th>세트 구성</th><th></th></tr>${rows}</table>`:''}
       <div class="row" style="margin-top:8px">${btn('+ 종목','modal',{type:'tplPick',mid:m.id,tid:t.id},'small')}
       </div>
@@ -4483,7 +4502,7 @@ MOD.schedule=o=>{
   const tid=dv('sc-s',last?nextTpl(m,last):m.templates[0]?.id); const tn=tplOf(m,tid)?.name||'';
   return `<h3>${s?'수업 옮기기':'다음 PT 잡기'}</h3><div class="row" style="margin-bottom:10px">${dIn('sc-d','',{type:'date',v:defDate,w:160})}${dIn('sc-t','',{type:'time',v:defTime,w:120})}<span class="small muted sc-end">${esc(endText(dv('sc-t',defTime)))}</span>${s?`<span class="small muted">${esc(splitName(s))}</span>`:m.templates.length?dSel('sc-s',m.templates.map(t=>[t.id,t.name]),tid,{w:130}):''}</div>
    ${!s&&!m.templates.length&&!tutNow?(()=>{const b=dv('sc-base','');return `<div class="field" style="margin-bottom:8px"><label>루틴</label><div class="row">${chips([['','루틴 없이'],...Object.entries(BASE_ROUTINES).map(([k,r])=>[k,r.name])],b,'draftSet',{key:'sc-base'})}</div>
-     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div><div class="tiny muted" style="margin-top:2px">${esc(BASE_ROUTINES[b].from)}. 잡으면 이 회원 루틴 틀에 들어가고, 무게·횟수는 수업 준비에서 채워요.</div>`:''}</div>`})():''}
+     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div>${whyBox([BASE_ROUTINES[b].from+'.','잡으면 이 회원 루틴 틀에 들어갑니다.','무게·횟수는 수업 준비에서 채웁니다.'])}`:''}</div>`})():''}
    <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':!m.templates.length&&dv('sc-base','')?'':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
    <div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}${btn(s?'옮기기':'잡기','saveSchedule',null,'primary')}</div>`;
 };
@@ -4504,7 +4523,7 @@ MOD.basis=o=>{
   const s=SES(o.sid), x=s.exercises.find(e=>e.uid===o.uid); const B=x.basis||{lines:[],options:[]}; const ro=s.status!=='planned';
   const names={target:'다음 목표',same:'같은 루틴 실제값',recent:'가장 최근 실제값',rule:'규칙'};
   return `<h3>${esc(EX(x.exId).name)} 무게·횟수 근거</h3><div class="small" style="margin-bottom:6px">지금 기준: <b>${names[B.mode]||'—'}</b>${x.edited?' · 직접 고친 숫자가 있어요':''}</div>
-   <ul class="small" style="padding-left:18px;margin:0 0 10px">${B.lines.filter(showLine).map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
+   <ul class="small" style="padding-left:18px;margin:0 0 10px">${B.lines.filter(showLine).map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>
    ${ro?'<div class="tiny muted">수업이 시작돼 기준을 바꿀 수 없어요.</div>':(B.options||[]).length>1?`<div class="small muted" style="margin-bottom:4px">다른 기준으로 채워 보기${x.edited?' (직접 고친 숫자는 덮어써요)':''}</div><div class="row">${B.options.map(k=>`<button class="chip${k===B.mode?' on':''}" data-act="rebasis" data-sid="${s.id}" data-uid="${x.uid}" data-v="${k}">${names[k]}</button>`).join(' ')}</div>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`;
 };
@@ -4519,8 +4538,8 @@ MOD.adj=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid),st=x.sets[+o
   const title=by==='cond'?'컨디션 때문에 바뀐 숫자':fromTest?'시험 세트 결과로 채운 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
   return `<h3>${esc(EX(x.exId).name)} ${esc(setLabel(x,+o.i))} · ${title}</h3>
    ${A.from?`<div class="row" style="margin-bottom:8px"><span class="setchip ro">원래 ${esc(fwr(A.from.w,A.from.r,x.exId))}</span><span>→</span><span class="setchip ro ${by==='cond'||by==='live'?'a-'+by:''}">지금 ${esc(fwr(st.pw,st.pr,x.exId))}</span></div>`:''}
-   <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
-   ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>`:''}
+   <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>
+   ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>`:''}
    
    <div class="row" style="justify-content:flex-end;margin-top:12px">${!st.done&&A.from&&(by==='cond'||by==='live')?btn('원래 숫자로','undoAdj',{sid:s.id,uid:x.uid,i:o.i}):''}${btn('닫기','closeModal')}</div>`};
 MOD.remove=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);
@@ -4585,7 +4604,7 @@ function nmTypeBlock(){const tt=S.profile&&S.profile.tut;if(tt&&typeof tt==='obj
    ${ty==='older'?`<div class="row" style="margin-top:6px"><span class="tiny muted">해당하면 눌러요</span>${FUNC_CHECKS.map(([k,l])=>`<button class="chip${UI.draft['nm-'+k]?' on':''}" data-act="nmChk" data-v="${k}">${l}</button>`).join('')}</div>`:''}</div>
    ${ty?`<div class="field nm-base" style="margin-top:10px"><label>기본 루틴 틀</label><div class="row">${chips(SPLIT_PLANS.map(([id,n])=>[id,n+(id===TYPE_SPLIT[ty]?' · 추천':'')]),sp,'nmSplit')}</div>
     ${plan?`<div class="nm-prev">${plan[2].map(k=>`<div><b>${esc(BASE_ROUTINES[k].name)}</b> <span class="small">${BASE_ROUTINES[k].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</span></div>`).join('')}</div>
-    <div class="tiny muted" style="margin-top:4px">${esc(SPLIT_NOTE[sp]||'')}. 종목은 상체·하체 밀기·당기기 묶음마다 흔한 것 하나예요 [ACSM 2026]. 무게는 비워 두고 첫 수업 시험 세트로 정해요. ${esc(TYPE_PLAN[ty]?(TYPE_PLAN[ty].src||TYPE_PLAN[ty].note):'세트·횟수는 역할 기본값')}. 넣은 뒤 루틴 틀에서 바꿀 수 있어요.</div>`:''}</div>`:''}`}
+    ${whyBox([SPLIT_NOTE[sp]||'','종목은 상체·하체 밀기·당기기 묶음마다 흔한 종목을 하나씩 넣었습니다 [ACSM 2026].','무게는 비워 두고 첫 수업 시험 세트로 정합니다.',TYPE_PLAN[ty]?(TYPE_PLAN[ty].src||TYPE_PLAN[ty].note):'세트·횟수는 역할 기본값으로 채웁니다.','넣은 뒤 루틴 틀에서 바꿀 수 있습니다.'])}`:''}</div>`:''}`}
 MOD.newMember=()=>{const nm=(UI.draft['nm-name']||'').trim();
   return `<h3>회원 넣기</h3>
    <div class="field"><label>이름 <span class="bad">(필수)</span></label>${dIn('nm-name','예: 김서연',{full:1})}</div>

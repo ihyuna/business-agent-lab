@@ -365,7 +365,7 @@ V.templates=r=>{
     const ti=m.templates.indexOf(t), nT=m.templates.length;
     const bse=t.base&&BASE_ROUTINES[t.base];
     const same=bse&&bse.items.map(i=>i[0]+i[1]).join('|')===t.items.map(i=>i.exId+i.role).join('|');
-    body=`${bse?`<div class="tpl-base small"><span class="tag">기본 틀</span> ${same?`${esc(bse.from)}. `:`기본 ${esc(bse.name)} 루틴에서 시작해 수업과 트레이너가 고친 대로 바뀌었어요. `}무게·횟수는 수업 준비에서 기록으로 채워요. 수업에서 종목을 바꾸면 끝낼 때 여기도 맞춰져요.</div>`:''}<div class="row" style="margin-bottom:8px"><span>루틴 이름</span>${bIn('tplName',t.name,{mid:m.id,tid:t.id},{w:180,ph:'예: 하체'})}${nT>1?`<span class="sp"></span><span class="tiny muted">도는 순서 ${ti+1}번째</span>${btn('‹ 앞으로','tplOrder',{mid:m.id,tid:t.id,dir:-1},'small',ti===0)}${btn('뒤로 ›','tplOrder',{mid:m.id,tid:t.id,dir:1},'small',ti===nT-1)}`:''}</div>
+    body=`${bse?`<div class="tpl-base small"><span class="tag">기본 틀</span>${whyBox([same?bse.from+'.':`기본 ${bse.name} 루틴에서 시작해 수업과 트레이너가 고친 대로 바뀌었습니다.`,'무게·횟수는 수업 준비에서 기록으로 채웁니다.','수업에서 종목을 바꾸면 끝낼 때 여기도 맞춰집니다.'])}</div>`:''}<div class="row" style="margin-bottom:8px"><span>루틴 이름</span>${bIn('tplName',t.name,{mid:m.id,tid:t.id},{w:180,ph:'예: 하체'})}${nT>1?`<span class="sp"></span><span class="tiny muted">도는 순서 ${ti+1}번째</span>${btn('‹ 앞으로','tplOrder',{mid:m.id,tid:t.id,dir:-1},'small',ti===0)}${btn('뒤로 ›','tplOrder',{mid:m.id,tid:t.id,dir:1},'small',ti===nT-1)}`:''}</div>
       ${t.items.length?`<table><tr><th>#</th><th>종목</th><th>역할</th><th>세트 구성</th><th></th></tr>${rows}</table>`:''}
       <div class="row" style="margin-top:8px">${btn('+ 종목','modal',{type:'tplPick',mid:m.id,tid:t.id},'small')}
       </div>
