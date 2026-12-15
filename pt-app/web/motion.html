@@ -175,23 +175,37 @@ const press=(e,t)=>K(e,'s',[[t-.05,1],[t,.94],[t+.18,1,'b']]);
 /* ================= 장면 ================= */
 /* 케틀벨 색: M3 색(초록 뺌) 기준, 초록 자리는 노랑, 두 번째 청록 자리는 파랑으로 같은 채도에 맞춤. 짐노트 = 회색 6 */
 const C={p1:'#0b7a80',p2:'#9b51e0',p3:'#e5486f',p4:'#e0a100',p5:'#d97706',p6:'#2f7fe0',k1:'#868e96'};
-let DUR=83.4,T1,T2,T3,Z1,Z2,Z3;
-/* 실제 시간 → 장면: o = M2 원래 시간표(옮김), n = 새 장면, x = 'PT 시작' 밀어 넘기기(옛 시간 25.5에서 멈춘 화면을 옆으로 밀어냄)
-   D202: 30.0~32.0 'PT 시작' 2초 넣음, 다음 수업 준비 혼자 보이는 때 2초 줄임(옛 52.5~54.5 건너뜀) → 전체 83.4초 그대로 */
-const SEG=[[0,10.5,'o',0],[10.5,15.0,'n'],[15.0,30.0,'o',-4.5],[30.0,32.0,'x',25.5],[32.0,59.0,'o',-6.5],[59.0,60.0,'o',-4.5],[60.0,65.5,'n'],[65.5,99,'o',-10]];
-function paint(t){const g=SEG.find(x=>t>=x[0]&&t<x[1])||SEG[SEG.length-1];const k=g[2];
-  W.style.display=k==='n'?'none':'';W2.style.display=k==='n'?'':'none';F2.style.display=k==='n'?'':'none';W3.style.display=k==='x'?'':'none';
-  if(k==='o')paintSet(T1,Z1[0],Z1[1],Z1[2],W,t+g[3]);
-  else if(k==='n')paintSet(T2,Z2[0],Z2[1],Z2[2],W2,t);
-  else{const u=t-g[0],D=g[1]-g[0],sw=.26,pi=E.io(Math.min(1,u/sw)),po=E.io(Math.max(0,(u-(D-sw))/sw));
-    paintSet(T1,Z1[0],Z1[1],Z1[2],W,g[3]);paintSet(T3,Z3[0],Z3[1],Z3[2],W3,t);
-    const dw=u<D/2?-1920*pi:1920*(1-po),d3=u<D/2?1920*(1-pi):-1920*po;
-    W.style.transform=`translateX(${dw}px) `+W.style.transform;W3.style.transform=`translateX(${d3}px) `+W3.style.transform;
-    const mv=(u<sw&&u>0)||(u>D-sw&&u<D);const bl=mv?Math.round(40*Math.sin(Math.PI*(u<sw?u/sw:(u-(D-sw))/sw))):0;MB.setAttribute('stdDeviation',bl+' 0');W.style.filter=W3.style.filter=bl?'url(#mb)':''}
-  if(k!=='x'){W.style.filter=W3.style.filter=''}}
+let DUR=82.75,T1,T2,T3,Z1,Z2,Z3;
+/* 실제 시간 → 장면 (D202c)
+   o: 옛 시간표(t+off) · n: 새 장면 W2(t+off) · c: 앞 화면을 멈춘 채 다음 화면이 그 안에서 확대되며 겹쳐 나타남(줌인 안에서 줌인)
+   x: 밀어 넘기기('PT 시작' 30~32초, 'PT 종료' 62.9~64.9초), 가운데 카드는 W3 */
+const SEG=[{a:0,b:10.5,k:'o',off:0},{a:10.5,b:15.0,k:'n',off:0},
+ {a:15.0,b:15.3,k:'c',from:'n',ft:14.99,to:'w',off:-4.5},
+ {a:15.3,b:30.0,k:'o',off:-4.5},
+ {a:30.0,b:32.0,k:'x',from:'w',ft:25.5,to:'w',tt:25.55},
+ {a:32.0,b:57.4,k:'o',off:-6.55},
+ {a:57.4,b:57.7,k:'c',from:'w',ft:50.85,to:'n',off:2.6},
+ {a:57.7,b:62.9,k:'n',off:2.6},
+ {a:62.9,b:64.9,k:'x',from:'n',ft:65.45,to:'w',tt:55.55},
+ {a:64.9,b:99,k:'o',off:-9.35}];
+const PS={w:()=>[T1,Z1,W],n:()=>[T2,Z2,W2],v:()=>[T3,Z3,W3]};
+function pw(key,t){const [L,Z,w]=PS[key]();paintSet(L,Z[0],Z[1],Z[2],w,t);return w}
+function only(ws){for(const w of [W,W2,W3,F2]){w.style.display='none';w.style.opacity='';w.style.zIndex='';w.style.filter=''}
+  for(const w of ws){w.style.display='';if(w===W2)F2.style.display=''}}
+function paint(t){const g=SEG.find(x=>t>=x.a&&t<x.b)||SEG[SEG.length-1];const u=t-g.a,D=g.b-g.a;
+  if(g.k==='o'){only([W]);pw('w',t+g.off);return}
+  if(g.k==='n'){only([W2]);pw('n',t+g.off);return}
+  if(g.k==='c'){const f=PS[g.from]()[2],to=PS[g.to]()[2];only([f,to]);pw(g.from,g.ft);pw(g.to,t+g.off);const o=E.o(u/D);
+    to.style.zIndex=3;to.style.opacity=o;if(to===W2){F2.style.zIndex=4;F2.style.opacity=o}if(f===W2){F2.style.opacity=1-o}return}
+  const sw=.26,first=u<D/2,key=first?g.from:g.to,w=PS[key]()[2];only([w,W3]);pw(key,first?g.ft:g.tt);pw('v',t);
+  const pi=E.io(Math.min(1,u/sw)),po=E.io(Math.max(0,(u-(D-sw))/sw));
+  const dw=first?-1920*pi:1920*(1-po),d3=first?1920*(1-pi):-1920*po;
+  w.style.transform=`translateX(${dw}px) `+w.style.transform;W3.style.transform=`translateX(${d3}px) `+W3.style.transform;if(w===W2)F2.style.transform=`translateX(${dw}px)`;
+  const mv=(u<sw&&u>0)||(u>D-sw&&u<D);const bl=mv?Math.round(40*Math.sin(Math.PI*(u<sw?u/sw:(u-(D-sw))/sw))):0;MB.setAttribute('stdDeviation',bl+' 0');
+  for(const e of [w,W3,F2])e.style.filter=bl?'url(#mb)':''}
 function build(){
 /* 바탕 어두워짐: 27~37초 cue처럼 #e4e4e4 (25.5~40.5), 하이라이트 검정 (45~50.6) */
-K(document.getElementById('dim'),'o',[[0,0]]);/* D202: 바탕은 끝까지 흰색 */
+K(document.getElementById('dim'),'o',[[25.52,0],[25.53,.075,'s'],[50.95,.075,'l'],[50.96,0,'s']]);/* D202c: PT 시작부터 PT 종료까지 회색 */
 K(document.getElementById('dark'),'o',[[0,0]]);
 K(document.getElementById('grid'),'o',[[0,1]]);
 
@@ -216,7 +230,7 @@ const S2=[];{const cols=['p1','p2','p3','p4','p5','p6'],sz=180,gap=45,x0=960-(6*
  hop(S2[2],4.9,26)}
 cam([3.0,1.1,960,540,'s'],[3.4,.92,960,560,'o'],[6.2,.98,960,560,'l']);
 
-/* ---------- S3 6.2~10.5 이하은 한 명 + 기록 네 가지 (cue 아이디 장면: 아이콘 나올 때마다 눈이 따라감) ---------- */
+/* ---------- S3 6.2~10.5 이현아 한 명 + 기록 네 가지 (cue 아이디 장면: 아이콘 나올 때마다 눈이 따라감) ---------- */
 const ICO={cal:`<svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="${C.p3}" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
  cnt:`<div style="font-size:64px;font-weight:800;color:${C.p3};letter-spacing:-.04em">24</div>`,
  goal:`<svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="${C.p3}" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="${C.p3}"/></svg>`,
@@ -235,7 +249,7 @@ cam([6.2,1.0,960,560,'s'],[6.6,1.04,960,560,'o'],[10.0,1.1,980,570,'l'],[10.45,2
 const pad=mk('ipad','<div class="cam-dot"></div>');
 K(pad,'o',[[0,0],[10.49,0],[10.5,1,'s'],[50.6,1,'l'],[50.9,0],[55.49,0,'l'],[55.5,1,'s'],[65.4,1,'l'],[65.5,0,'s']]);
 const P=(cls,html,css)=>mk(cls,html,css,pad);
-/* 왼쪽 글자 + 이하은 케틀벨 (세계 안에 있어서 카메라가 다가가면 밀려남) */
+/* 왼쪽 글자 + 이현아 케틀벨 (세계 안에 있어서 카메라가 다가가면 밀려남) */
 /* 카메라가 화면으로 다가가면 글자는 0.1초에 빠지고, 뒤로 빠지면 다시 나옴 */
 const ST=(h,...wins)=>{const e=title(h,{left:'110px',top:'350px',fontSize:'72px'},wins[0][0],null);const k=[[0,1]];
   wins.forEach(([a,b],i)=>{if(i)k.push([a-.15,0,'l'],[a,1]);k.push([b,1,'l'],[b+.1,0])});K(e,'o',k);return e};
@@ -243,7 +257,7 @@ const me=ch(C.p3,170,330,960);sweat(me,25.5,44.7);enter(me,11.0);K(me,'o',[[0,1]
 
 /* S4 10.5~15.0 기록부 */
 ST('PT 일지에<br><em style="color:var(--hi)">지난 수업이 날짜별로.</em>',[10.75,14.9]);
-const s4=P('scr',`<div class="a" style="left:64px;top:64px;display:flex;align-items:center;gap:24px"><div style="width:96px;height:96px;position:relative" id="s4k"></div><div><div class="t44">이하은 회원 기록부</div><div class="t26" style="margin-top:6px">수업 24회 · 첫 수업 2026.07.08 · 목표 3개월 −5kg</div></div></div>
+const s4=P('scr',`<div class="a" style="left:64px;top:64px;display:flex;align-items:center;gap:24px"><div style="width:96px;height:96px;position:relative" id="s4k"></div><div><div class="t44">이현아 회원 기록부</div><div class="t26" style="margin-top:6px">수업 24회 · 첫 수업 2026.07.08 · 목표 3개월 −5kg</div></div></div>
  <div class="a lab" style="left:64px;top:220px">PT 일지</div>`);
 K(s4,'o',[[0,0],[10.49,0],[10.5,1,'s'],[14.85,1,'l'],[15.0,0]]);K(s4,'x',[[14.8,0],[15.05,-120,'i']]);
 {const k=ch(C.p3,96,48,96,s4.querySelector('#s4k'));blink(k,12.4)}
@@ -254,11 +268,11 @@ look(me,11.3,7,-2);hop(me,11.9,18);
 const btn=P('a',`<div class="pill">수업 준비 열기</div>`,{left:'64px',top:'660px'});s4.appendChild(btn);K(btn,'o',[[12.0,0],[12.2,1]]);K(btn,'y',[[12.0,30],[12.3,0]]);
 tap(s4,250,702,13.3);press(btn,13.3);
 const bk=P('a',`<span class="chip ck" style="height:84px;border-radius:42px;font-size:30px;padding:0 34px">수업 준비 · 10/15 (목) 19:00</span>`,{left:'64px',top:'660px'});s4.appendChild(bk);K(bk,'o',[[13.45,0],[13.55,1]]);K(bk,'s',[[13.45,.8],[13.75,1,'b']]);K(btn,'o',[[12.0,0],[12.2,1],[13.45,1,'l'],[13.5,0]]);
-cam([10.45,1.6,1300,600,'s'],[10.85,1.0,960,540,'o'],[15.0,1.0,960,540,'l']);
+cam([10.45,.5,1440,620,'s'],[11.0,1.0,960,540,'o'],[15.0,1.0,960,540,'l']);
 
 /* S5 15.0~20.5 수업 준비: 오늘 칸이 지난 기록으로 굴러 채워짐 */
 ST('지난 기록으로<br><em style="color:var(--hi)">오늘 세트 채우기.</em>',[15.2,20.4]);
-const s5=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 준비</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 19:00 · 하체 · 이하은</div>`);
+const s5=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 준비</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 19:00 · 하체 · 이현아</div>`);
 K(s5,'o',[[15.0,0],[15.01,1]]);K(s5,'x',[[15.0,120],[15.35,0,'o'],[34.3,0,'l'],[34.55,-120,'i']]);K(s5,'o',[[15.0,0],[15.05,1],[34.45,1,'l'],[34.55,0]]);
 const CN=[['수면','보통'],['피로','보통'],['근육통','없음'],['통증','없음']].map(([a,b],i)=>{const d=P('cond',`${a} <b>${b}</b>`,{left:64+i*248+'px'});s5.appendChild(d);K(d,'o',[[15.3+i*.06,0],[15.4+i*.06,1]]);return d});
 const hdr=P('a lab',`<span style="position:absolute;left:32px">종목</span><span style="position:absolute;left:330px;white-space:nowrap">지난 수업 10/9</span><span style="position:absolute;left:690px">오늘</span>`,{left:'64px',top:'300px',width:'1100px'});s5.appendChild(hdr);
@@ -307,7 +321,7 @@ const trow=P('row',`<span class="c1" style="color:var(--g);font-size:28px">시�
 K(trow,'o',[[31.5,0],[31.6,1]]);K(trow,'s',[[31.5,.9],[31.8,1,'b']]);
 roll(trow.querySelector('.c2'),['<span style="color:#bbb">— kg × 5회</span>','25kg × 5회 · 여유 3회'],[32.3]);
 roll(trow.querySelector('.c3'),['&nbsp;','<span style="color:#2a64b8;font-weight:700">당일 관찰 기반 후보 25 × 12</span>'],[33.0]);
-bub(me,'q','',31.9,34.0,{dy:-20});zoomEl(trow,32.4,33.8,1.08);hop(me,33.1,26);
+zoomEl(trow,32.4,33.8,1.08);hop(me,33.1,26);
 cam([30.5,1.0,960,540,'s'],[34.5,1.0,960,540,'l']);
 
 /* S8 34.5~40.5 수업 중: 1세트 23회 → 남은 세트 보라로 바뀜, 그대로 → 초록 ✓ */
@@ -334,7 +348,7 @@ cam([34.5,1.0,960,540,'s'],[40.5,1.0,960,540,'l']);
 /* S9 40.5~45.0 마무리: 계획과 실제를 한 표에 → 뒤로 빠져 종이 한 장처럼 */
 ST('<span style="color:var(--mute)">계획과 실제를</span><br><em style="color:var(--hi)">수업 기록지 한 장에.</em>',[40.7,44.65]);
 const SUM=[['레그프레스','40/40kg × 19 × 3','40/40kg × 19 × 3',''],['시티드 레그컬','40 × 19 × 3','40 × 23 × 3','var(--live)'],['레그 익스텐션','50 × 19 × 3','50 × 19 × 3','']];
-const s9=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 기록지</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이하은</div>
+const s9=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 기록지</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이현아</div>
  <div class="a lab" style="left:96px;top:210px">종목</div><div class="a lab" style="left:394px;top:210px">계획</div><div class="a lab" style="left:754px;top:210px">실제</div>`);
 K(s9,'x',[[40.45,120],[40.8,0,'o']]);K(s9,'o',[[40.45,0],[40.5,1],[55.4,1,'l'],[55.45,0,'s']]);
 SUM.forEach(([n,p,a,c],i)=>{const r=P('row',`<span class="c1">${n}</span><span class="c2">${p}</span><span class="c3 act" style="color:${c||'var(--ink)'}">${a}</span>`,{top:260+i*112+'px'});s9.appendChild(r);
@@ -348,9 +362,9 @@ const SA=.62,AX=488,AY=600,BX=1432,BY=600;
 K(pad,'s',[[44.8,1],[45.6,SA,'io'],[55.49,SA,'l'],[55.5,1,'s']]);K(pad,'x',[[10.5,0],[44.8,0],[45.6,AX-1440,'io'],[55.49,AX-1440,'l'],[55.5,0,'s']]);K(pad,'y',[[44.8,0],[45.6,AY-620,'io'],[55.49,AY-620,'l'],[55.5,0,'s']]);
 const aw=(lx,ly)=>[AX+(lx-640)*SA,AY+(ly-480)*SA],bw=(lx,ly)=>[BX+(lx-640)*SA,BY+(ly-480)*SA];
 const nxt=mk('ipad','<div class="cam-dot"></div>',{left:BX-640+'px',top:BY-480+'px'});
-K(nxt,'s',[[46.1,SA*.9],[46.6,SA,'b'],[50.7,SA,'l'],[51.4,.8,'io']]);K(nxt,'o',[[46.1,0],[46.3,1],[55.4,1,'l'],[55.5,0]]);
-K(nxt,'x',[[50.7,0],[51.4,960-BX,'io']]);K(nxt,'y',[[50.7,0],[51.4,560-BY,'io']]);
-nxt.insertAdjacentHTML('beforeend',`<div class="a t44" style="left:64px;top:56px">다음 수업 준비</div><div class="a t26" style="left:64px;top:118px">10/22 (목) 19:00 · 하체 · 이하은</div>
+K(nxt,'s',[[46.1,SA*.9],[46.6,SA,'b']]);K(nxt,'o',[[46.1,0],[46.3,1],[55.4,1,'l'],[55.5,0]]);
+
+nxt.insertAdjacentHTML('beforeend',`<div class="a t44" style="left:64px;top:56px">다음 수업 준비</div><div class="a t26" style="left:64px;top:118px">10/22 (목) 19:00 · 하체 · 이현아</div>
  <div class="a lab" style="left:96px;top:210px">종목</div><div class="a lab" style="left:394px;top:210px">지난 수업 10/15</div><div class="a lab" style="left:754px;top:210px">오늘</div>`);
 const NROW=[['레그프레스','40/40kg × 19 × 3','40/40kg × 19 × 3'],['시티드 레그컬','40 × 23 × 3','40 × 23 × 3'],['레그 익스텐션','50 × 19 × 3','50 × 19 × 3']];
 const ACTS=[...s9.querySelectorAll('.act')];
@@ -369,17 +383,17 @@ const ring=mk('',null,{left:'60px',top:256+112+'px',width:'1158px',height:'104px
 /* 두 화면 사이 점선 화살표 */
 const arr=mk('',`<svg width="110" height="40" style="overflow:visible"><path d="M0 20 L86 20" stroke="#c4c8cc" stroke-width="4" stroke-dasharray="10 10" fill="none"/><path d="M74 8 L94 20 L74 32" stroke="#c4c8cc" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,{left:'905px',top:'580px',width:'110px',height:'40px',overflow:'hidden',transformOrigin:'0 50%'});
 K(arr,'o',[[46.5,0],[46.55,1],[50.6,1,'l'],[50.9,0]]);K(arr,'sx',[[46.55,0],[47.0,1]]);
-title('오늘 기록이 <em style="color:var(--hi)">다음 수업 준비로.</em>',{left:'0px',top:'150px',width:'1920px',textAlign:'center',fontSize:'76px'},46.6,50.9);
+title('오늘 기록이 <em style="color:var(--hi)">다음 수업 준비로.</em>',{left:'0px',top:'150px',width:'1920px',textAlign:'center',fontSize:'76px'},46.6,50.5);
 const me2=ch(C.p3,140,960,1040);enter(me2,46.4);K(me2,'o',[[0,1],[55.4,1,'l'],[55.5,0]]);look(me2,46.4,0,-3);look(me2,46.9,-7,-4);look(me2,47.3,7,-4);look(me2,48.7,7,-3);hop(me2,48.3,24);
-K(me2,'x',[[50.7,0],[51.4,-660,'io']]);K(me2,'y',[[50.7,0],[51.4,-60,'io']]);hop(me2,51.5,20);look(me2,51.4,8,-3);blink(me2,52.1);blink(me2,54.75);
+sweat(me2,45,99);blink(me2,49.9);
 /* 카메라는 움직이지 않음 (D202: 다 나온 뒤 줌 대신 정지). 끝에서만 B 안으로 들어가며 다음 장면으로 */
-cam([40.5,1.0,960,540,'s'],[55.15,1.0,960,540,'l'],[55.45,3.4,1060,560,'i']);
+cam([40.5,1.0,960,540,'s'],[50.5,1.0,960,540,'l'],[50.85,2.4,BX,BY,'i']);
 
 /* ---------- S11 55.5~60.0 회원에게 보여 주기: PT 결과 안내서 ---------- */
 ST('회원에게는<br><em style="color:var(--hi)">PT 결과 안내서.</em>',[55.75,59.9]);
 const body=(fill)=>`<svg width="230" height="430" viewBox="0 0 100 190"><circle cx="50" cy="16" r="12" fill="#e9e9e9"/><rect x="28" y="32" width="44" height="60" rx="14" fill="#e9e9e9"/><rect x="12" y="36" width="12" height="52" rx="6" fill="#e9e9e9"/><rect x="76" y="36" width="12" height="52" rx="6" fill="#e9e9e9"/>${fill}</svg>`;
 const LEG=(c,cls)=>`<rect class="${cls}" x="30" y="92" width="18" height="46" rx="8" fill="${c}"/><rect class="${cls}" x="52" y="92" width="18" height="46" rx="8" fill="${c}"/>`;
-const s11=P('scr',`<div class="a t44" style="left:64px;top:56px">PT 결과 안내서</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이하은 회원님</div>
+const s11=P('scr',`<div class="a t44" style="left:64px;top:56px">PT 결과 안내서</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이현아 회원님</div>
  <div class="a" style="left:80px;top:200px;text-align:center"><div class="b1">${body(`<rect x="30" y="92" width="18" height="46" rx="8" fill="#e9e9e9"/><rect x="52" y="92" width="18" height="46" rx="8" fill="#e9e9e9"/>${LEG(C.p3,'q')}<rect x="32" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/><rect x="54" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/>`)}</div><div class="lab">앞</div></div>
  <div class="a" style="left:330px;top:200px;text-align:center"><div>${body(`<rect class="gl" x="30" y="82" width="40" height="18" rx="9" fill="${C.p3}" opacity=".7"/><rect x="30" y="100" width="18" height="38" rx="8" fill="#e9e9e9"/><rect x="52" y="100" width="18" height="38" rx="8" fill="#e9e9e9"/><rect class="hm" x="30" y="100" width="18" height="38" rx="8" fill="${C.p3}"/><rect class="hm" x="52" y="100" width="18" height="38" rx="8" fill="${C.p3}"/><rect x="32" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/><rect x="54" y="140" width="14" height="44" rx="7" fill="#e9e9e9"/>`)}</div><div class="lab">뒤</div></div>`);
 K(s11,'o',[[0,0],[55.49,0],[55.5,1,'s'],[59.95,1,'l'],[60.0,0]]);K(s11,'x',[[59.9,0],[60.15,-120,'i']]);
@@ -389,7 +403,7 @@ parts.forEach(([sel,txt],i)=>{s11.querySelectorAll(sel).forEach(e=>{e.style.opac
 const tot=P('a',`<span class="chip ck" style="height:60px;font-size:27px">총 9세트 · 운동 3가지</span>`,{left:'600px',top:'600px'});s11.appendChild(tot);K(tot,'s',[[58.2,0],[58.5,1,'b']]);
 const noteM=P('a t26',`메모·주의사항은 빼고 보여 줘요`,{left:'600px',top:'690px',fontSize:'25px'});s11.appendChild(noteM);K(noteM,'o',[[0,0]]);
 const me3=ch(C.p3,170,330,960);enter(me3,56.0);look(me3,55.9,6,-4);K(me3,'o',[[0,1],[65.4,1,'l'],[65.5,0]]);hop(me3,58.3,22);idle(me3,58.6,65.2,11,false);
-cam([55.5,1.6,1300,600,'s'],[55.9,1.0,960,540,'o'],[60.0,1.0,960,540,'l']);
+cam([55.5,1.0,960,540,'s'],[60.0,1.0,960,540,'l']);
 
 /* ---------- S12 60.0~65.5 기록 검색: 적으면 두 날짜가 나란히 ---------- */
 ST('기록 검색으로<br><em style="color:var(--hi)">날짜별 비교.</em>',[60.2,65.3]);
@@ -398,7 +412,7 @@ const s12=P('scr',`<div class="a t44" style="left:64px;top:56px">기록 검색</
  <div class="a sb" style="left:1084px;top:140px"><div class="pill" style="height:96px;border-radius:26px">찾기</div></div>
  <div class="a lab hd" style="left:96px;top:290px">종목</div><div class="a lab hd" style="left:394px;top:290px">10/9 (금)</div><div class="a lab hd" style="left:754px;top:290px">10/15 (목)</div>`);
 K(s12,'x',[[59.95,120],[60.3,0,'o']]);K(s12,'o',[[59.95,0],[60.0,1]]);
-{const q=s12.querySelector('.q'),str='이하은 10/9랑 10/15 비교';T.push(q);q._k={};q._paint=t=>{const n=Math.max(0,Math.min(str.length,Math.floor((t-60.9)/.05)));q.innerHTML=str.slice(0,n)+(t<62.1&&t>60.4&&Math.floor(t*3)%2===0?'<span style="color:#2f7fe0">|</span>':'')}}
+{const q=s12.querySelector('.q'),str='이현아 10/9랑 10/15 비교';T.push(q);q._k={};q._paint=t=>{const n=Math.max(0,Math.min(str.length,Math.floor((t-60.9)/.05)));q.innerHTML=str.slice(0,n)+(t<62.1&&t>60.4&&Math.floor(t*3)%2===0?'<span style="color:#2f7fe0">|</span>':'')}}
 zoomEl(s12.children[1],60.85,61.7,1.06,'0 50%');tap(s12,1150,188,62.15);press(s12.querySelector('.sb'),62.15);
 s12.querySelectorAll('.hd').forEach(h=>K(h,'o',[[62.3,0],[62.4,1]]));
 [['레그프레스','40/40kg × 20 × 3','40/40kg × 19 × 3'],['시티드 레그컬','40 × 18 × 3','40 × 23 × 3'],['레그 익스텐션','50 × 20 × 3','50 × 19 × 3']].forEach(([n,a,b],i)=>{
@@ -428,18 +442,18 @@ const tint=(c,a)=>c+a;
 title('일정에서<br><em style="color:var(--acc)">오늘 수업 한눈에.</em>',{left:'110px',top:'350px',fontSize:'72px'},10.75,14.5);
 {const pad2=mk('ipad','<div class="cam-dot"></div>');const sc=mk('scr',`<div class="a t44" style="left:64px;top:56px">일정</div><div class="a t26" style="left:64px;top:118px">10/15 (목) · 오늘 수업 4</div>`,null,pad2);
  K(pad2,'o',[[0,1],[15.0,1,'l'],[15.01,0]]);
- const SCH=[['10:00','김예린','하체 · 3번째','p4'],['14:00','정우진','상체 · 12번째','p5'],['19:00','이하은','하체 · 25번째','p3'],['20:30','최유나','전신 · 9번째','p6']];
+ const SCH=[['10:00','김예린','하체 · 3번째','p4'],['14:00','정우진','상체 · 12번째','p5'],['19:00','이현아','하체 · 25번째','p3'],['20:30','최유나','전신 · 9번째','p6']];
  SCH.forEach(([tm,nm,ds,c],i)=>{const r=mk('row',`<span class="c1" style="color:#555">${tm}</span><span style="position:absolute;left:290px">${nm}</span><span style="position:absolute;left:470px;font-weight:500;color:#777">${ds}</span><span class="chip" style="position:absolute;left:820px;background:${tint(C[c],'1f')};color:${C[c]}">수업 준비</span>`,{top:200+i*126+'px',height:'110px',background:tint(C[c],'0d')},pad2);
    const t0=11.0+i*.2;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);
    const k=ch(C[c],86,215,100,r);enter(k,t0+.12,{h:70});idle(k,t0+.8,15,i+2,true);
-   if(nm==='이하은'){tap(r,600,55,13.9);K(r,'s',[[13.85,1],[13.92,.97],[14.1,1,'b']]);0}});
+   if(nm==='이현아'){tap(r,600,55,13.9);K(r,'s',[[13.85,1],[13.92,.97],[14.1,1,'b']]);0}});
  cam([10.5,1.6,560,450,'s'],[10.9,1.0,960,540,'o'],[13.5,1.04,980,550,'l'],[14.55,1.06,1000,560,'l'],[14.98,2.8,1400,655,'i'])}
 /* N2 60.0~65.5 여섯 명 모두 다음 수업 준비 (cue 'They split the work': 여러 캐릭터가 동시에 일함, 카드가 옆으로 흐름) */
 {const hd=mk('hl',null,{left:'0px',top:'96px',width:'1920px',textAlign:'center',fontSize:'72px'},F2);
  const tt=title('여섯 회원 모두, <em style="color:var(--acc)">다음 수업 준비.</em>',{left:'0px',top:'96px',width:'1920px',textAlign:'center',fontSize:'72px'},60.3,65.3);F2.appendChild(tt);hd.remove();
  const CARDS=[['p1','이도윤','10/16 (금)',['핵스쿼트','40kg × 12 × 3'],['레그 컬','50 × 20 × 3'],['카프레이즈','40 × 20 × 3']],
   ['p2','이서준','10/16 (금)',['데드리프트','70kg × 6 × 4'],['바벨 로우','50kg × 8 × 3'],['풀업','맨몸 × 6 × 3']],
-  ['p3','이하은','10/22 (목)',['시티드 레그컬','40 × 23 × 3'],['레그프레스','40/40kg × 19 × 3'],['레그 익스텐션','50 × 19 × 3']],
+  ['p3','이현아','10/22 (목)',['시티드 레그컬','40 × 23 × 3'],['레그프레스','40/40kg × 19 × 3'],['레그 익스텐션','50 × 19 × 3']],
   ['p4','김예린','10/17 (토)',['레그프레스','30/30kg × 15 × 3'],['힙 어브덕션','25 × 12 × 3'],['런지','맨몸 × 12 × 3']],
   ['p5','정우진','10/19 (월)',['벤치프레스','60kg × 8 × 4'],['랫풀다운','55 × 10 × 3'],['숄더프레스','14kg × 10 × 3']],
   ['p6','최유나','10/18 (일)',['스쿼트','30kg × 10 × 3'],['시티드 로우','35 × 12 × 3'],['플랭크','40초 × 3']]];
@@ -452,13 +466,22 @@ title('일정에서<br><em style="color:var(--acc)">오늘 수업 한눈에.</em
    const ok=mk('',`<span class="chip ck" style="height:44px;font-size:22px">✓ 준비 끝</span>`,{left:'390px',top:'34px'},card);K(ok,'s',[[t0+.35,0],[t0+.65,1,'b']]);
    const k=ch(C[c],100,x+70,y+92);enter(k,60.1+i*.12,{h:90});hop(k,t0+.38,28);idle(k,t0+1.3,65.4,i+21,false)});
  
- cam([60.0,1.6,1660,640,'s'],[60.4,.9,1100,640,'o'],[60.9,.9,1150,640,'l'],[64.6,.9,3100,640,'io'],[65.05,.92,3150,640,'l'],[65.48,2.6,3200,640,'i'])}
+ cam([60.0,.5,1100,640,'s'],[60.4,.9,1100,640,'o'],[60.9,.9,1150,640,'l'],[64.6,.9,3100,640,'io'],[65.5,.9,3150,640,'l']);
+ {const sh=mk('shade',null,{background:'#000'});W2.insertBefore(sh,W2.children[1]);K(sh,'o',[[59.9,0],[59.91,.075,'s']])}}
 T2=T;Z2=[CZ,CX,CY];
 /* ================= D202 'PT 시작' (실제 시간 30.0~32.0): 흰 바탕 그대로, 옆으로 밀려 들어왔다 밀려 나감. 이때부터 캐릭터가 땀을 흘림 ================= */
 T=[];CZ=[];CX=[];CY=[];CUR=W3;
-title('19:00, <em style="color:var(--hi)">PT 시작.</em>',{left:'0px',top:'230px',width:'1920px',textAlign:'center',fontSize:'128px',letterSpacing:'-2px'},30.3,null,{gap:.07});
-{const sub=mk('t26','10/15 (목) 하체 · 이하은 회원',{left:'0px',top:'420px',width:'1920px',textAlign:'center',fontSize:'34px'});K(sub,'o',[[30.45,0],[30.7,1]]);K(sub,'y',[[30.45,14],[30.7,0]]);
+const G1=mk('',null,{width:'1920px',height:'1080px'});K(G1,'o',[[0,1],[40,1,'l'],[40.01,0,'s']]);
+{const sh=mk('',null,{width:'1920px',height:'1080px',background:'rgba(0,0,0,.075)'},G1);CUR=G1;
+ title('19:00, <em style="color:var(--hi)">PT 시작.</em>',{left:'0px',top:'230px',width:'1920px',textAlign:'center',fontSize:'128px',letterSpacing:'-2px'},30.3,null,{gap:.07});
+ const sub=mk('t26','10/15 (목) 하체 · 이현아 회원',{left:'0px',top:'420px',width:'1920px',textAlign:'center',fontSize:'34px'});K(sub,'o',[[30.45,0],[30.7,1]]);K(sub,'y',[[30.45,14],[30.7,0]]);
  const k=ch(C.p3,280,960,900);sweat(k,0,99);look(k,0,0,-4);hop(k,30.7,30);hop(k,31.2,22);blink(k,30.95)}
+CUR=W3;const G2=mk('',null,{width:'1920px',height:'1080px'});K(G2,'o',[[0,0],[40,0,'l'],[40.01,1,'s']]);
+{CUR=G2;
+ title('19:50, <em style="color:var(--hi)">PT 종료.</em>',{left:'0px',top:'230px',width:'1920px',textAlign:'center',fontSize:'128px',letterSpacing:'-2px'},63.2,null,{gap:.07});
+ const sub=mk('t26','10/15 (목) 하체 · 이현아 회원 · 총 9세트',{left:'0px',top:'420px',width:'1920px',textAlign:'center',fontSize:'34px'});K(sub,'o',[[63.35,0],[63.6,1]]);K(sub,'y',[[63.35,14],[63.6,0]]);
+ const k=ch(C.p3,280,960,900);look(k,0,0,-4);hop(k,63.6,34);hop(k,64.1,22);blink(k,63.9)}
+CUR=W3;
 cam([0,1,960,540]);
 T3=T;Z3=[CZ,CX,CY];
 }
