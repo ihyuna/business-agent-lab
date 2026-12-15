@@ -58,14 +58,14 @@ body.full .ctl,body.full .bar{display:none}
 </style></head>
 <body>
 <div class="mo" id="mo" role="img" aria-label="짐노트 소개 모션: 회원 케틀벨들이 인사하고, 한 회원의 기록부, 수업 준비, 숫자 근거, 컨디션, 시험 세트, 수업 중, 수업 기록지, 다음 수업 준비, 결과 안내서, 기록 검색이 차례로 나옵니다.">
-<div class="stage" id="st"><div class="world" id="w"><div class="grid" id="grid"></div><div class="shade" id="dim" style="background:#000"></div><div class="shade" id="dark" style="background:#0c2e30"></div></div><div class="world" id="w2" style="display:none"><div class="grid"></div></div><div class="world" id="w3" style="display:none"><div class="grid" style="left:0;top:0;width:1920px;height:1080px;box-shadow:0 0 80px rgba(0,0,0,.10)"></div></div><div class="fix" id="f2" style="display:none"></div></div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="-5%" width="110%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg><div class="stage" id="st"><div class="world" id="w"><div class="grid" id="grid"></div><div class="shade" id="dim" style="background:#000"></div><div class="shade" id="dark" style="background:#0c2e30"></div></div><div class="world" id="w2" style="display:none"><div class="grid"></div></div><div class="world" id="w3" style="display:none"><div class="grid" style="left:0;top:0;width:1920px;height:1080px;box-shadow:0 0 80px rgba(0,0,0,.10)"></div></div><div class="fix" id="f2" style="display:none"></div></div>
 <div class="ctl"><button id="pp" aria-label="멈춤">❚❚</button></div><div class="bar" id="bar"></div>
 </div>
 <script>
 /* ================= 엔진: 모든 움직임은 t(초)의 함수 → ?t=12.3 으로 어느 순간이든 같은 정지 화면 ================= */
 const E={o:t=>1-Math.pow(1-t,3),i:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,l:t=>t,s:t=>t<1?0:1,
   b:t=>{const c=1.70158*1.2,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
-const W=document.getElementById('w'),W2=document.getElementById('w2'),W3=document.getElementById('w3'),F2=document.getElementById('f2');let T=[],CUR=W;
+const MB=document.getElementById('mbg'),W=document.getElementById('w'),W2=document.getElementById('w2'),W3=document.getElementById('w3'),F2=document.getElementById('f2');let T=[],CUR=W;
 const mk=(cls,html,css,p=CUR)=>{const d=document.createElement('div');d.className='a '+(cls||'');if(html!=null)d.innerHTML=html;if(css)Object.assign(d.style,css);p.appendChild(d);return d};
 const K=(e,p,keys)=>{(e._k||(e._k={}))[p]=keys.map(k=>[k[0],k[1],k[2]||'o']);if(!T.includes(e))T.push(e);return e};
 const val=(keys,t)=>{if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++){const [t1,v1,ez]=keys[i],[t0,v0]=keys[i-1];if(t<t1){return v0+(v1-v0)*E[ez||'o']((t-t0)/(t1-t0))}}return keys[keys.length-1][1]};
@@ -110,6 +110,10 @@ function sweat(c,t0,t1){const sv=document.createElementNS('http://www.w3.org/200
   const D=[[152,96,5,0],[48,104,-5,.45],[160,120,6,.8]].map(([x,y,dx,ph])=>{const g=document.createElementNS('http://www.w3.org/2000/svg','path');g.setAttribute('d',DROP);g.setAttribute('fill','#7cc6f2');g.setAttribute('stroke','#fff');g.setAttribute('stroke-width','2.5');sv.appendChild(g);return {g,x,y,dx,ph}});
   c.appendChild(sv);const prev=c._paint;c._paint=t=>{prev(t);const on=t>=t0&&t<t1;sv.style.display=on?'block':'none';if(!on)return;
     for(const d of D){const u=((t-t0)/1.1+d.ph)%1;const e=E.i(u);d.g.setAttribute('transform',`translate(${d.x+d.dx*u} ${d.y+18*e}) scale(${.85+.25*Math.min(1,u*3)})`);d.g.setAttribute('opacity',u<.12?u/.12:u>.75?(1-u)/.25:1)}};return c}
+/* D202b 요소 확대: 카메라(배경 전체)는 움직이지 않고 그 요소만 떠올라 커졌다가 돌아감 (0.25초 들어감, 0.25초 나옴) */
+function zoomEl(e,t0,t1,z=1.12,origin='50% 50%'){e.style.transformOrigin=origin;const amt=t=>t<t0||t>t1+.25?0:t<t0+.25?E.o((t-t0)/.25):t<t1?1:1-E.io((t-t1)/.25);
+  FX(e,t=>{const u=amt(t);return u?{sx:1+(z-1)*u,sy:1+(z-1)*u}:null});const prev=e._paint;
+  e._paint=t=>{if(prev)prev(t);const u=amt(t);e.style.boxShadow=u?`0 ${20*u}px ${50*u}px rgba(0,0,0,${(.16*u).toFixed(3)})`:'';e.style.zIndex=u?5:''};return e}
 const face=(c,t,n)=>{c._face.push([t,n]);c._face.sort((a,b)=>a[0]-b[0])};
 const blink=(c,t,du=.1)=>c._bl.push([t,du]);
 const look=(c,t,x,y)=>{c._look.push([t,x,y]);c._look.sort((a,b)=>a[0]-b[0])};
@@ -179,10 +183,12 @@ function paint(t){const g=SEG.find(x=>t>=x[0]&&t<x[1])||SEG[SEG.length-1];const 
   W.style.display=k==='n'?'none':'';W2.style.display=k==='n'?'':'none';F2.style.display=k==='n'?'':'none';W3.style.display=k==='x'?'':'none';
   if(k==='o')paintSet(T1,Z1[0],Z1[1],Z1[2],W,t+g[3]);
   else if(k==='n')paintSet(T2,Z2[0],Z2[1],Z2[2],W2,t);
-  else{const u=t-g[0],D=g[1]-g[0],sw=.5,pi=E.io(Math.min(1,u/sw)),po=E.io(Math.max(0,(u-(D-sw))/sw));
+  else{const u=t-g[0],D=g[1]-g[0],sw=.26,pi=E.io(Math.min(1,u/sw)),po=E.io(Math.max(0,(u-(D-sw))/sw));
     paintSet(T1,Z1[0],Z1[1],Z1[2],W,g[3]);paintSet(T3,Z3[0],Z3[1],Z3[2],W3,t);
     const dw=u<D/2?-1920*pi:1920*(1-po),d3=u<D/2?1920*(1-pi):-1920*po;
-    W.style.transform=`translateX(${dw}px) `+W.style.transform;W3.style.transform=`translateX(${d3}px) `+W3.style.transform}}
+    W.style.transform=`translateX(${dw}px) `+W.style.transform;W3.style.transform=`translateX(${d3}px) `+W3.style.transform;
+    const mv=(u<sw&&u>0)||(u>D-sw&&u<D);const bl=mv?Math.round(40*Math.sin(Math.PI*(u<sw?u/sw:(u-(D-sw))/sw))):0;MB.setAttribute('stdDeviation',bl+' 0');W.style.filter=W3.style.filter=bl?'url(#mb)':''}
+  if(k!=='x'){W.style.filter=W3.style.filter=''}}
 function build(){
 /* 바탕 어두워짐: 27~37초 cue처럼 #e4e4e4 (25.5~40.5), 하이라이트 검정 (45~50.6) */
 K(document.getElementById('dim'),'o',[[0,0]]);/* D202: 바탕은 끝까지 흰색 */
@@ -251,7 +257,7 @@ const bk=P('a',`<span class="chip ck" style="height:84px;border-radius:42px;font
 cam([10.45,1.6,1300,600,'s'],[10.85,1.0,960,540,'o'],[15.0,1.0,960,540,'l']);
 
 /* S5 15.0~20.5 수업 준비: 오늘 칸이 지난 기록으로 굴러 채워짐 */
-ST('지난 기록으로<br><em style="color:var(--hi)">오늘 세트 채우기.</em>',[15.2,16.45],[18.85,20.4]);
+ST('지난 기록으로<br><em style="color:var(--hi)">오늘 세트 채우기.</em>',[15.2,20.4]);
 const s5=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 준비</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 19:00 · 하체 · 이하은</div>`);
 K(s5,'o',[[15.0,0],[15.01,1]]);K(s5,'x',[[15.0,120],[15.35,0,'o'],[34.3,0,'l'],[34.55,-120,'i']]);K(s5,'o',[[15.0,0],[15.05,1],[34.45,1,'l'],[34.55,0]]);
 const CN=[['수면','보통'],['피로','보통'],['근육통','없음'],['통증','없음']].map(([a,b],i)=>{const d=P('cond',`${a} <b>${b}</b>`,{left:64+i*248+'px'});s5.appendChild(d);K(d,'o',[[15.3+i*.06,0],[15.4+i*.06,1]]);return d});
@@ -264,11 +270,11 @@ const rows5=PR.map(([n,l,v],i)=>{const r=P('row',`<span class="c1">${n}</span><s
   roll(r.querySelector('.c3'),['<span style="color:#bbb">— × —</span>',...v],[16.6+i*.14,27.25+i*.35]);return r});
 const same=P('a',`<span class="chip" style="background:#fdeaf0;color:var(--pink)">● 같은 루틴 실제값</span>`,{left:'850px',top:'286px'});s5.appendChild(same);K(same,'o',[[17.3,0],[17.4,1],[25.3,1,'l'],[25.4,0]]);K(same,'s',[[17.3,.7],[17.6,1,'b']]);
 const up=P('a',`<span class="chip" style="background:#eaf2fd;color:#2a64b8;height:40px;font-size:21px">횟수 ↑</span>`,{left:'1010px',top:'490px'});s5.appendChild(up);K(up,'o',[[17.55,0],[17.65,1],[25.3,1,'l'],[25.4,0]]);
-look(me,16.5,7,0);hop(me,16.9,22);
+look(me,16.5,7,0);hop(me,16.9,22);zoomEl(rows5[1],17.05,18.6,1.1);
 cam([15.0,1.0,960,540,'s'],[20.5,1.0,960,540,'l']);
 
 /* S6 20.5~25.5 숫자마다 근거 + 짐노트(회색 K1)가 옆에 나와 근거를 가리킴 */
-ST('<span style="color:var(--mute)">제안은 짐노트가,</span><br><em style="color:var(--hi)">확정은 트레이너가.</em>',[20.7,22.25],[24.95,25.4]);
+ST('<span style="color:var(--mute)">제안은 짐노트가,</span><br><em style="color:var(--hi)">확정은 트레이너가.</em>',[20.7,25.4]);
 tap(s5,880,520,21.3);
 const sheet=P('a card',`<div style="padding:44px 52px"><div class="t44" style="font-size:38px">시티드 레그컬 · 무게·횟수 근거</div>
  <div style="margin-top:26px;display:flex;flex-direction:column;gap:18px;font-size:29px;font-weight:500;color:#333">
@@ -283,17 +289,17 @@ look(me,21.7,-7,0);look(me,22.6,7,-3);
 cam([20.5,1.0,960,540,'s'],[25.5,1.0,960,540,'l']);
 
 /* S7 25.5~30.5 컨디션: 수면 나쁨 → 숫자 주황으로 굴러 바뀜 (배경 #e4e4e4로 어두워짐) */
-ST('컨디션에 맞춰<br><em style="color:var(--hi)">무게·횟수 조정.</em>',[25.6,27.15],[29.55,30.4]);
+ST('컨디션에 맞춰<br><em style="color:var(--hi)">무게·횟수 조정.</em>',[25.6,30.4]);
 tap(s5,180,211,26.4);press(CN[0],26.4);
 K(CN[0],'o',[[15.3,0],[15.4,1],[26.45,1,'l'],[26.5,0]]);
 const bad=P('cond',`수면 <b style="color:var(--cond)">나쁨</b>`,{left:'64px',background:'#fdf1e3'});s5.appendChild(bad);K(bad,'o',[[26.45,0],[26.5,1]]);K(bad,'s',[[26.45,.85],[26.75,1,'b']]);
 const band=P('a',`<div style="height:52px;border-radius:16px;background:var(--cond);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;padding:0 22px;white-space:nowrap">수면 나쁨 → 9세트 바뀜 · 세트마다 여유 1회 더</div>`,{left:'64px',top:'262px'});s5.appendChild(band);
 K(band,'o',[[26.8,0],[26.9,1]]);K(band,'x',[[26.8,-40],[27.1,0]]);K(hdr,'o',[[15.4,0],[15.5,1],[26.8,1,'l'],[26.85,0]]);
-bub(me,'think','어제 잠을 못 잤어요…',25.9,29.4,{dx:190,dy:-30,fs:38});tilt(me,27.45,-10,.4);tilt(me,27.9,-10,.4);
+bub(me,'think','어제 잠을 못 잤어요…',25.9,29.4,{dx:190,dy:-30,fs:38});tilt(me,27.45,-10,.4);tilt(me,27.9,-10,.4);zoomEl(band,27.0,28.4,1.16,'0 50%');
 cam([25.5,1.0,960,540,'s'],[30.5,1.0,960,540,'l']);
 
 /* S7b 30.5~34.5 처음 하는 종목: 5회 시험 세트 → 당일 관찰 기반 후보 */
-ST('처음 하는 종목은<br><em style="color:var(--hi)">5회 시험 세트로.</em>',[30.6,31.65],[34.05,34.4]);
+ST('처음 하는 종목은<br><em style="color:var(--hi)">5회 시험 세트로.</em>',[30.6,34.4]);
 const tr=P('row',`<span class="c1">힙 어브덕션</span><span class="c2" style="color:var(--g)">처음 하는 종목</span><span class="c3 tb"></span>`,{top:'686px'});s5.appendChild(tr);K(tr,'o',[[30.6,0],[30.7,1]]);K(tr,'y',[[30.6,40],[30.9,0]]);
 const tbtn=P('a',`<span class="chip" style="background:#1a1a19;color:#fff;height:58px;font-size:26px">＋ 시험 세트 넣기</span>`,{left:'754px',top:'705px'});s5.appendChild(tbtn);K(tbtn,'o',[[30.8,0],[30.9,1],[31.45,1,'l'],[31.5,0]]);
 tap(s5,880,734,31.35);press(tbtn,31.35);
@@ -301,11 +307,11 @@ const trow=P('row',`<span class="c1" style="color:var(--g);font-size:28px">시�
 K(trow,'o',[[31.5,0],[31.6,1]]);K(trow,'s',[[31.5,.9],[31.8,1,'b']]);
 roll(trow.querySelector('.c2'),['<span style="color:#bbb">— kg × 5회</span>','25kg × 5회 · 여유 3회'],[32.3]);
 roll(trow.querySelector('.c3'),['&nbsp;','<span style="color:#2a64b8;font-weight:700">당일 관찰 기반 후보 25 × 12</span>'],[33.0]);
-bub(me,'q','',31.9,34.0,{dy:-20});hop(me,33.1,26);
+bub(me,'q','',31.9,34.0,{dy:-20});zoomEl(trow,32.4,33.8,1.08);hop(me,33.1,26);
 cam([30.5,1.0,960,540,'s'],[34.5,1.0,960,540,'l']);
 
 /* S8 34.5~40.5 수업 중: 1세트 23회 → 남은 세트 보라로 바뀜, 그대로 → 초록 ✓ */
-ST('수업 중에는<br><em style="color:var(--hi)">세트마다 바로 확정.</em>',[34.7,35.65],[38.15,40.4]);
+ST('수업 중에는<br><em style="color:var(--hi)">세트마다 바로 확정.</em>',[34.7,40.4]);
 const s8=P('scr',`<div class="a t44" style="left:64px;top:56px">수업 중</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 18:40 지남</div>
  <div class="a" style="left:64px;top:186px"><span class="chip ck" style="height:60px;font-size:27px">레그프레스 ✓ ✓ ✓</span></div>
  <div class="a t44" style="left:64px;top:290px;font-size:38px">시티드 레그컬</div>`);
@@ -322,7 +328,7 @@ const field=P('a',null,{left:'280px',top:'368px',width:'200px',height:'80px',bor
 tap(s8,380,408,36.2);tap(s8,770,520,38.4);tap(s8,770,632,39.2);
 const note=P('a',`<div style="font-size:26px;font-weight:600;color:var(--live);background:#f3eefe;border-radius:16px;padding:14px 22px;white-space:nowrap">1세트 23회 = 목표보다 4개 더 → 10회 넘는 세트라 무게는 그대로, 남은 세트 목표 23회</div>`,{left:'64px',top:'700px'});s8.appendChild(note);
 K(note,'o',[[37.4,0],[37.5,1]]);K(note,'y',[[37.4,30],[37.7,0]]);
-hop(me,37.0,24);look(me,37.4,7,2);hop(me,38.5,20);hop(me,39.3,26);
+hop(me,37.0,24);look(me,37.4,7,2);zoomEl(SETS[0],36.15,36.95,1.1);zoomEl(note,37.55,38.25,1.1,'0 50%');hop(me,38.5,20);hop(me,39.3,26);
 cam([34.5,1.0,960,540,'s'],[40.5,1.0,960,540,'l']);
 
 /* S9 40.5~45.0 마무리: 계획과 실제를 한 표에 → 뒤로 빠져 종이 한 장처럼 */
@@ -367,10 +373,10 @@ title('오늘 기록이 <em style="color:var(--hi)">다음 수업 준비로.</em
 const me2=ch(C.p3,140,960,1040);enter(me2,46.4);K(me2,'o',[[0,1],[55.4,1,'l'],[55.5,0]]);look(me2,46.4,0,-3);look(me2,46.9,-7,-4);look(me2,47.3,7,-4);look(me2,48.7,7,-3);hop(me2,48.3,24);
 K(me2,'x',[[50.7,0],[51.4,-660,'io']]);K(me2,'y',[[50.7,0],[51.4,-60,'io']]);hop(me2,51.5,20);look(me2,51.4,8,-3);blink(me2,52.1);blink(me2,54.75);
 /* 카메라는 움직이지 않음 (D202: 다 나온 뒤 줌 대신 정지). 끝에서만 B 안으로 들어가며 다음 장면으로 */
-cam([40.5,1.0,960,540,'s'],[55.0,1.0,960,540,'l'],[55.45,3.4,1060,560,'i']);
+cam([40.5,1.0,960,540,'s'],[55.15,1.0,960,540,'l'],[55.45,3.4,1060,560,'i']);
 
 /* ---------- S11 55.5~60.0 회원에게 보여 주기: PT 결과 안내서 ---------- */
-ST('회원에게는<br><em style="color:var(--hi)">PT 결과 안내서.</em>',[55.75,57.85],[59.05,59.9]);
+ST('회원에게는<br><em style="color:var(--hi)">PT 결과 안내서.</em>',[55.75,59.9]);
 const body=(fill)=>`<svg width="230" height="430" viewBox="0 0 100 190"><circle cx="50" cy="16" r="12" fill="#e9e9e9"/><rect x="28" y="32" width="44" height="60" rx="14" fill="#e9e9e9"/><rect x="12" y="36" width="12" height="52" rx="6" fill="#e9e9e9"/><rect x="76" y="36" width="12" height="52" rx="6" fill="#e9e9e9"/>${fill}</svg>`;
 const LEG=(c,cls)=>`<rect class="${cls}" x="30" y="92" width="18" height="46" rx="8" fill="${c}"/><rect class="${cls}" x="52" y="92" width="18" height="46" rx="8" fill="${c}"/>`;
 const s11=P('scr',`<div class="a t44" style="left:64px;top:56px">PT 결과 안내서</div><div class="a t26" style="left:64px;top:118px">10/15 (목) 하체 · 이하은 회원님</div>
@@ -386,20 +392,20 @@ const me3=ch(C.p3,170,330,960);enter(me3,56.0);look(me3,55.9,6,-4);K(me3,'o',[[0
 cam([55.5,1.6,1300,600,'s'],[55.9,1.0,960,540,'o'],[60.0,1.0,960,540,'l']);
 
 /* ---------- S12 60.0~65.5 기록 검색: 적으면 두 날짜가 나란히 ---------- */
-ST('기록 검색으로<br><em style="color:var(--hi)">날짜별 비교.</em>',[60.2,60.75],[62.55,65.3]);
+ST('기록 검색으로<br><em style="color:var(--hi)">날짜별 비교.</em>',[60.2,65.3]);
 const s12=P('scr',`<div class="a t44" style="left:64px;top:56px">기록 검색</div>
  <div class="a" style="left:64px;top:140px;width:1000px;height:96px;border-radius:26px;border:3px solid #e3e3e3;background:#fff"><div class="q" style="position:absolute;left:30px;top:24px;font-size:34px;font-weight:600;white-space:nowrap"></div></div>
  <div class="a sb" style="left:1084px;top:140px"><div class="pill" style="height:96px;border-radius:26px">찾기</div></div>
  <div class="a lab hd" style="left:96px;top:290px">종목</div><div class="a lab hd" style="left:394px;top:290px">10/9 (금)</div><div class="a lab hd" style="left:754px;top:290px">10/15 (목)</div>`);
 K(s12,'x',[[59.95,120],[60.3,0,'o']]);K(s12,'o',[[59.95,0],[60.0,1]]);
 {const q=s12.querySelector('.q'),str='이하은 10/9랑 10/15 비교';T.push(q);q._k={};q._paint=t=>{const n=Math.max(0,Math.min(str.length,Math.floor((t-60.9)/.05)));q.innerHTML=str.slice(0,n)+(t<62.1&&t>60.4&&Math.floor(t*3)%2===0?'<span style="color:#2f7fe0">|</span>':'')}}
-tap(s12,1150,188,62.15);press(s12.querySelector('.sb'),62.15);
+zoomEl(s12.children[1],60.85,61.7,1.06,'0 50%');tap(s12,1150,188,62.15);press(s12.querySelector('.sb'),62.15);
 s12.querySelectorAll('.hd').forEach(h=>K(h,'o',[[62.3,0],[62.4,1]]));
 [['레그프레스','40/40kg × 20 × 3','40/40kg × 19 × 3'],['시티드 레그컬','40 × 18 × 3','40 × 23 × 3'],['레그 익스텐션','50 × 20 × 3','50 × 19 × 3']].forEach(([n,a,b],i)=>{
   const r=P('row',`<span class="c1">${n}</span><span class="c2">${a}</span><span class="c3">${b}</span><span class="chip ck" style="position:absolute;left:1010px;height:44px;padding:0 14px">✓</span>`,{top:340+i*112+'px'});s12.appendChild(r);
   const t0=62.45+i*.15;K(r,'o',[[t0,0],[t0+.08,1]]);K(r,'y',[[t0,40],[t0+.3,0]]);K(r.querySelector('.c3'),'x',[[t0+.1,60],[t0+.4,0]])});
 look(me3,60.6,7,-4);hop(me3,62.6,26);
-cam([60.0,1.0,960,540,'s'],[60.7,1.0,960,540,'l'],[61.1,1.4,1330,420,'io'],[62.0,1.42,1350,420,'l'],[62.5,1.0,960,560,'o'],[65.3,1.0,960,560,'l']);
+cam([60.0,1.0,960,540,'s'],[65.3,1.0,960,540,'l']);
 
 /* ---------- S13 65.5~73.4 끝: 케틀벨 7개 왼쪽부터 0.08초 간격 → 각자 깜빡·뜀 → 짐노트로 모임 ---------- */
 title('회원마다 다른 수업, <em style="color:var(--acc)">짐노트에서.</em>',{left:'0px',top:'230px',width:'1920px',textAlign:'center',fontSize:'84px'},65.65,69.25);
