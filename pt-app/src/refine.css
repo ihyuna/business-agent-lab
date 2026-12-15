@@ -115,3 +115,17 @@
 .es-tb .es-cp{display:block;margin-top:4px;font-size:12px}
 .es-cpa{margin:14px 0 12px}
 .es-tb .lnk,.es-cpa .lnk{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:2px 0;cursor:pointer}
+/* D199 회원 유형·기본 루틴 틀 */
+#app .caut-tag{color:var(--cond);font-weight:600}
+#app .nm-prev{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
+#app .tpl-base{margin-bottom:10px;line-height:1.5}
+/* 근거 토글 (2026-12-16): ▾를 누르면 근거 문장이 한 줄씩 펼쳐진다 */
+details.why{margin-top:6px;font-size:12px;color:var(--muted)}
+details.why>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--muted);user-select:none}
+details.why>summary::-webkit-details-marker{display:none}
+details.why>summary::after{content:'▾';font-size:11px;transition:transform .15s}
+details.why[open]>summary::after{transform:rotate(180deg)}
+details.why .why-b{margin-top:4px;line-height:1.55}
+details.why .why-b>div{margin:1px 0}
+.tpl-base details.why{display:inline-block;margin:0 0 0 6px;vertical-align:middle}
+.tpl-base details.why[open]{display:block;margin:6px 0 0}

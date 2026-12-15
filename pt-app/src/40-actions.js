@@ -102,12 +102,18 @@ const ACT={
   go:d=>{const p={};if(d.mid)p.mid=d.mid;if(d.sid)p.sid=d.sid;go(d.to,p)},
   openSession:d=>{const s=SES(d.sid);go(openSessionRoute(s),{sid:s.id})},
   /* '+ 회원' = 회원 넣기 창 (사용자 피드백 1차 F29). 예전에는 누르자마자 '새 회원'을 만들고 뒤로 가기 길에 기록부를 끼워 넣었다 */
-  newMember:()=>{clearDraft('nm-name','nm-goal','nm-part','nm-caution');UI.modal={type:'newMember'};UI.edit=null;render();document.querySelector('#app [data-k="nm-name"]')?.focus()},
+  nmType:d=>{UI.draft['nm-type']=UI.draft['nm-type']===d.v?'':d.v;delete UI.draft['nm-split'];render()},
+  nmSplit:d=>{UI.draft['nm-split']=d.v;render()},
+  nmChk:d=>{UI.draft['nm-'+d.v]=!UI.draft['nm-'+d.v];render()},
+  newMember:()=>{clearDraft('nm-name','nm-goal','nm-part','nm-caution','nm-type','nm-split',...FUNC_CHECKS.map(([k])=>'nm-'+k));UI.modal={type:'newMember'};UI.edit=null;render();document.querySelector('#app [data-k="nm-name"]')?.focus()},
   addMember:()=>{const name=fv('nm-name').trim();if(!name)return toast('이름을 적어 주세요');
     const m={id:uid('m'),code:name,goals:[],cautions:[],notes:[],body:[],movement:[],blocks:[],exMemos:{},templates:[],packages:[]}; // packages:[] 이 없으면 다시 열 때 예시 30회가 붙었다
     const g=fv('nm-goal').trim();if(g)m.goals.push({id:uid('g'),text:g,start:todayIso()});
     const ct=fv('nm-caution').trim();if(ct)m.cautions.push({id:uid('c'),part:fv('nm-part')||guessPart(ct),text:ct,since:todayIso(),status:'open'});
-    S.members.push(m);clearDraft('nm-name','nm-goal','nm-part','nm-caution');save();saveScroll();
+    /* D199 회원 유형 → 운동 시작 상태(D175)와 기본 루틴 틀 */
+    const ty=UI.draft['nm-type'];if(ty){m.start={type:ty};if(TYPE_EXP[ty])m.start.exp=TYPE_EXP[ty];for(const [k] of FUNC_CHECKS)if(ty==='older'&&UI.draft['nm-'+k])m.start[k]=true;
+      applySplitPlan(m,UI.draft['nm-split']||TYPE_SPLIT[ty])}
+    S.members.push(m);clearDraft('nm-name','nm-goal','nm-part','nm-caution','nm-type','nm-split',...FUNC_CHECKS.map(([k])=>'nm-'+k));save();saveScroll();
     UI.modal=null;UI.stack=[{name:'members'}];UI.route={name:'member',mid:m.id};UI.flags.hiNext=m.id;
     toast(`${name} 회원을 넣었어요. 다음 PT를 잡아 볼까요?`,null,4000)},
   confirmReset:d=>{UI.confirmReset=d.v==='1';render()},
@@ -169,7 +175,7 @@ const ACT={
   recentTab:d=>{UI.cur.recentTab=d.v;render()},
   saveSchedule:()=>{const o=UI.modal;const m=M(o.mid);const date=fv('sc-d');if(!date)return toast('날짜를 골라 주세요');
     if(o.sid){const s=SES(o.sid);if(s.date!==date||(s.time||'')!==fv('sc-t'))logChange({kind:'moved',sid:s.id,mid:s.memberId,date,from:s.date,fromTime:s.time||'',toTime:fv('sc-t')||'',reason:fv('mv-r')||''});s.date=date;s.time=fv('sc-t');UI.modal=null;clearDraft('sc-d','sc-t');save();toast('날짜만 옮겼어요. 계획은 그대로예요.')}
-    else{/* 루틴이 없어도 잡는다. 종목은 수업 준비나 수업 중에 넣는다 (D134) */const tid=m.templates.length?fv('sc-s'):'';const time=fv('sc-t');const s=createPlanned(m,date,time,tid);UI.modal=null;if(UI.flags.hiNext===m.id)delete UI.flags.hiNext;clearDraft('sc-d','sc-t','sc-s');save();
+    else{/* 루틴이 없어도 잡는다. 종목은 수업 준비나 수업 중에 넣는다 (D134) */let tid=m.templates.length?fv('sc-s'):'';const bk=!m.templates.length&&UI.draft['sc-base'];if(bk){const t=baseTemplate(m,bk,'다음 PT 잡기에서 기본 루틴으로 넣음');if(t)tid=t.id}const time=fv('sc-t');const s=createPlanned(m,date,time,tid);UI.modal=null;if(UI.flags.hiNext===m.id)delete UI.flags.hiNext;clearDraft('sc-d','sc-t','sc-s','sc-base');save();
       toast(`${mdw(date)}${time?' '+time:''} ${tplOf(m,tid)?.name?tplOf(m,tid).name+' ':''}수업을 잡았어요. 일정 화면과 캘린더에도 생겼어요.`,null,3600)}},
   // 예정 루틴
   basis:d=>{UI.modal={type:'basis',sid:d.sid,uid:d.uid};UI.flags.basisSeen=true;UI.flags.basisLast=d.uid;UI.edit=null;render()},
@@ -214,6 +220,9 @@ const ACT={
   cond:d=>{const s=SES(d.sid);s.cond[d.item]=d.v;applyCondition(s);save();render()},
   /* D175 첫 운동 중량: 시험 세트, 시작 상태, 지난 수업 뒤 불편·위험 신호 */
   addTests:d=>{const s=SES(d.sid);addTestSets(s);save();render()},
+  mStartType:d=>{const m=M(d.mid);m.start=m.start||{};const v=m.start.type===d.v?null:d.v;m.start.type=v;if(v&&TYPE_EXP[v])m.start.exp=TYPE_EXP[v];m.start.date=todayIso();
+    for(const s of S.sessions)if(s.memberId===m.id&&s.status==='planned')refillOrder(s); // 기록 없는 종목의 세트·횟수를 새 유형으로 다시 채움(직접 고친 종목은 그대로)
+    save();render()},
   mStartExp:d=>{const m=M(d.mid);m.start=m.start||{};m.start.exp=m.start.exp===d.v?null:d.v;m.start.date=todayIso();save();render()},
   mStartChk:d=>{const m=M(d.mid);m.start=m.start||{};m.start[d.item]=!m.start[d.item];m.start.date=todayIso();save();render()},
   condAfter:d=>{const s=SES(d.sid);s.cond.after=s.cond.after===d.v?null:d.v;save();render()},

@@ -189,7 +189,7 @@ V.summary=r=>{
   const promoted=s.promoted||[];
   const candRows=cands.map(c=>`<div class="li"><span style="flex:1" class="small">${esc(c)}</span>${promoted.includes(c)?'<span class="tag good">올림</span>':btn('주의사항으로','promote',{sid:s.id,text:c},'small')}</div>`).join('');
   const differs=differsFromTemplate(s);
-  const tplQ=s.tplAnswer?`<div class="card"><h2>루틴 틀</h2><div class="small">${s.tplAnswer==='yes'?'루틴 틀을 오늘 종목·순서로 고쳤어요. 바뀐 날이 남았어요.':'루틴 틀은 그대로 둬요.'}</div></div>`
+  const tplQ=WEBAPP?tplCardWeb(s):s.tplAnswer?`<div class="card"><h2>루틴 틀</h2><div class="small">${s.tplAnswer==='yes'?'루틴 틀을 오늘 종목·순서로 고쳤어요. 바뀐 날이 남았어요.':'루틴 틀은 그대로 둬요.'}</div></div>`
     :differs?`<div class="card ask"><h2>루틴 틀도 고칠까요?</h2><div class="small" style="margin-bottom:6px">오늘 종목이나 순서가 ${esc(splitName(s))} 루틴 틀과 달라요. 고치면 다음 ${esc(splitName(s))}부터 오늘 것으로 채워요.</div><div class="row">${btn('예, 오늘 것으로','tplAnswer',{sid:s.id,v:'yes'},'small')}${btn('아니요','tplAnswer',{sid:s.id,v:'no'},'small')}</div></div>`:'';
   const np=nx.np; const part=UI.route.name;
   /* v4.3 (2026-11-05): 마무리를 셋으로 나눈다. 마무리 = 트레이너 기록 확인, show = 회원에게 보여 주는 화면, nextplan = 다음 PT 계획 */
@@ -514,16 +514,29 @@ MOD.schedule=o=>{
   const defDate=tutNow?(typeof realToday==='function'?realToday():todayIso()):s?s.date:(last?addDays(last.date,7):iso(new Date())); const defTime=tutNow?nowSlot():s?s.time:(lastT?lastT.time:'');
   const tid=dv('sc-s',last?nextTpl(m,last):m.templates[0]?.id); const tn=tplOf(m,tid)?.name||'';
   return `<h3>${s?'수업 옮기기':'다음 PT 잡기'}</h3><div class="row" style="margin-bottom:10px">${dIn('sc-d','',{type:'date',v:defDate,w:160})}${dIn('sc-t','',{type:'time',v:defTime,w:120})}<span class="small muted sc-end">${esc(endText(dv('sc-t',defTime)))}</span>${s?`<span class="small muted">${esc(splitName(s))}</span>`:m.templates.length?dSel('sc-s',m.templates.map(t=>[t.id,t.name]),tid,{w:130}):''}</div>
-   <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
+   ${!s&&!m.templates.length&&!tutNow?(()=>{const b=dv('sc-base','');return `<div class="field" style="margin-bottom:8px"><label>루틴</label><div class="row">${chips([['','루틴 없이'],...Object.entries(BASE_ROUTINES).map(([k,r])=>[k,r.name])],b,'draftSet',{key:'sc-base'})}</div>
+     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div>${whyBox([BASE_ROUTINES[b].from+'.','잡으면 이 회원 루틴 틀에 들어갑니다.','무게·횟수는 수업 준비에서 채웁니다.'])}`:''}</div>`})():''}
+   <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':!m.templates.length&&dv('sc-base','')?'':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
    <div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}${btn(s?'옮기기':'잡기','saveSchedule',null,'primary')}</div>`;
 };
 /* 근거 창 (F41): 제목 '무게·횟수 근거', 결정 번호는 빼고(F43), 앞에 메인 종목이 없으면 '앞 종목' 줄은 안 보인다. 고를 기준이 하나뿐이면 '다른 기준으로 채워 보기'를 숨긴다 */
 const showLine=l=>!(/^앞 종목: 오늘은 이 종목 앞에 메인 0개/.test(l)&&!/엔 메인 [1-9]/.test(l));
+/* D199 마무리 '루틴 틀' 칸 (웹앱): 오늘 바뀐 종목은 끝낼 때 루틴 틀에 맞춘다. 루틴이 없던 수업은 오늘 한 종목으로 루틴을 만든다.
+   '그대로 두기'를 누르면 안 맞추고, 다시 누르면 되돌린다 */
+function tplCardWeb(s){const p=tplPlan(s);const no=s.tplAnswer==='no';
+  if(s.tplAnswer==='yes')return `<div class="card"><h2>루틴 틀</h2><div class="small">루틴 틀을 오늘 종목·순서로 고쳤어요. 바뀐 날이 남았어요.</div></div>`;
+  if(!p)return '';
+  if(p.kind==='fix')return `<div class="card ask"><h2>루틴 틀 맞추기</h2><div class="small" style="margin-bottom:6px">${no?`${esc(p.t.name)} 루틴 틀은 그대로 둬요.`:`끝내면 ${esc(p.t.name)} 루틴 틀을 오늘 종목·순서로 맞춰요. 다음 ${esc(p.t.name)}부터 이대로 채워요.`}</div>
+    ${no?'':`<div class="small" style="margin-bottom:6px">${p.diff.map(esc).join(' · ')}</div><div class="tiny muted" style="margin-bottom:6px">'오늘만' 바꾼 종목과 시간·컨디션·통증으로 뺀 종목은 루틴 틀에 넣지 않아요.</div>`}
+    <div class="row">${no?btn('맞추기','tplAnswer',{sid:s.id,v:''},'small'):btn('그대로 두기','tplAnswer',{sid:s.id,v:'no'},'small')}</div></div>`;
+  return `<div class="card ask"><h2>루틴 틀 만들기</h2><div class="small" style="margin-bottom:6px">${no?'루틴을 만들지 않아요.':`끝내면 오늘 한 종목으로 <b>${esc(p.name)}</b> 루틴을 만들어요. 다음 PT부터 이 루틴으로 종목과 무게·횟수가 채워져요.`}</div>
+    ${no?'':`<div class="small" style="margin-bottom:6px">${p.xs.map(x=>esc(EX(x.exId).name)).join(' → ')}</div>`}
+    <div class="row">${no?btn('만들기','tplAnswer',{sid:s.id,v:''},'small'):btn('만들지 않기','tplAnswer',{sid:s.id,v:'no'},'small')}</div></div>`}
 MOD.basis=o=>{
   const s=SES(o.sid), x=s.exercises.find(e=>e.uid===o.uid); const B=x.basis||{lines:[],options:[]}; const ro=s.status!=='planned';
   const names={target:'다음 목표',same:'같은 루틴 실제값',recent:'가장 최근 실제값',rule:'규칙'};
   return `<h3>${esc(EX(x.exId).name)} 무게·횟수 근거</h3><div class="small" style="margin-bottom:6px">지금 기준: <b>${names[B.mode]||'—'}</b>${x.edited?' · 직접 고친 숫자가 있어요':''}</div>
-   <ul class="small" style="padding-left:18px;margin:0 0 10px">${B.lines.filter(showLine).map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
+   <ul class="small" style="padding-left:18px;margin:0 0 10px">${B.lines.filter(showLine).map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>
    ${ro?'<div class="tiny muted">수업이 시작돼 기준을 바꿀 수 없어요.</div>':(B.options||[]).length>1?`<div class="small muted" style="margin-bottom:4px">다른 기준으로 채워 보기${x.edited?' (직접 고친 숫자는 덮어써요)':''}</div><div class="row">${B.options.map(k=>`<button class="chip${k===B.mode?' on':''}" data-act="rebasis" data-sid="${s.id}" data-uid="${x.uid}" data-v="${k}">${names[k]}</button>`).join(' ')}</div>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`;
 };
@@ -538,14 +551,14 @@ MOD.adj=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid),st=x.sets[+o
   const title=by==='cond'?'컨디션 때문에 바뀐 숫자':fromTest?'시험 세트 결과로 채운 숫자':by==='live'?'앞 세트 결과로 바뀐 숫자':'원래 숫자로 되돌린 세트';
   return `<h3>${esc(EX(x.exId).name)} ${esc(setLabel(x,+o.i))} · ${title}</h3>
    ${A.from?`<div class="row" style="margin-bottom:8px"><span class="setchip ro">원래 ${esc(fwr(A.from.w,A.from.r,x.exId))}</span><span>→</span><span class="setchip ro ${by==='cond'||by==='live'?'a-'+by:''}">지금 ${esc(fwr(st.pw,st.pr,x.exId))}</span></div>`:''}
-   <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>
-   ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${esc(noD(l))}</li>`).join('')}</ul>`:''}
+   <ul class="small" style="padding-left:18px;margin:0 0 10px">${A.lines.map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>
+   ${A.cond?`<div class="small muted">그 전에 컨디션으로 바뀐 까닭</div><ul class="small" style="padding-left:18px;margin:0 0 10px">${A.cond.map(l=>`<li>${hamHtml(l)}</li>`).join('')}</ul>`:''}
    
    <div class="row" style="justify-content:flex-end;margin-top:12px">${!st.done&&A.from&&(by==='cond'||by==='live')?btn('원래 숫자로','undoAdj',{sid:s.id,uid:x.uid,i:o.i}):''}${btn('닫기','closeModal')}</div>`};
 MOD.remove=o=>{const s=SES(o.sid),x=s.exercises.find(e=>e.uid===o.uid);
   return `<h3>${esc(EX(x.exId).name)} 빼기</h3><div class="row">${REMOVE_REASONS.map(r=>`<button class="chip" data-act="doRemove" data-v="${r}">${r}</button>`).join(' ')}</div><div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}</div>`};
 MOD.addEx=o=>{const to=UI.modal.to;const s=o.sid&&SES(o.sid);
-  return `<h3>종목 넣기</h3>${exPicker('',to,'pickSwap',s?liveEx(s).map(e=>e.exId):[],s&&M(s.memberId))}<div class="row" style="margin-top:12px"><span class="small">역할</span>${dSel('addRole',pairs(ROLES),'보조',{w:130})}</div>
+  return `<h3>종목 넣기</h3>${exPicker('',to,'pickSwap',s?liveEx(s).map(e=>e.exId):[],s&&M(s.memberId))}<div class="row" style="margin-top:12px"><span class="small">역할</span>${dSel('addRole',pairs(ROLES),s&&!liveEx(s).some(e=>e.role==='메인')?'메인':'보조',{w:130})}${s&&!liveEx(s).some(e=>e.role==='메인')?'<span class="tiny muted">오늘 첫 메인 종목이라 메인으로 골라 뒀어요</span>':''}</div>
    <div class="row" style="justify-content:flex-end;margin-top:12px">${btn('닫기','closeModal')}${btn('넣기','doAddEx',null,'primary',!to)}</div>`};
 /* 훈련 방향 창 (사용자 피드백 1차 F23): 설명 붙은 네 카드에서 고르고, '어디를?'은 골라도 되고 안 골라도 된다.
    방향은 기록부와 수업 준비에 글로 보일 뿐 무게·횟수 계산에는 쓰지 않는다(D19, 2차 피드백 때 다시 물음) */
@@ -597,11 +610,20 @@ MOD.exList=o=>{const s=SES(o.sid);const cur=UI.cur[s.id];
 
 /* 회원 넣기 창 (사용자 피드백 1차 F29): '+ 회원'을 눌러도 바로 회원을 만들지 않는다. 이름만 적으면 되고, 닫으면 아무것도 안 생긴다.
    넣으면 그 회원 기록부로 가고, 뒤로 가기는 회원 명부 하나다 */
+/* D199 회원 넣기 창: 회원 유형(선택)을 고르면 분할법을 하나 골라 두고, 넣을 때 기본 루틴 틀을 만든다. 따라 하기 중에는 안 보인다(D134 그대로) */
+function nmTypeBlock(){const tt=S.profile&&S.profile.tut;if(tt&&typeof tt==='object')return '';
+  const ty=UI.draft['nm-type']||'';const sp=UI.draft['nm-split']||TYPE_SPLIT[ty]||'';const plan=SPLIT_PLANS.find(x=>x[0]===sp);
+  return `<div class="field" style="margin-top:10px"><label>회원 유형 (선택)</label><div class="row">${chips(MEMBER_TYPES,ty,'nmType')}</div>
+   ${ty==='older'?`<div class="row" style="margin-top:6px"><span class="tiny muted">해당하면 눌러요</span>${FUNC_CHECKS.map(([k,l])=>`<button class="chip${UI.draft['nm-'+k]?' on':''}" data-act="nmChk" data-v="${k}">${l}</button>`).join('')}</div>`:''}</div>
+   ${ty?`<div class="field nm-base" style="margin-top:10px"><label>기본 루틴 틀</label><div class="row">${chips(SPLIT_PLANS.map(([id,n])=>[id,n+(id===TYPE_SPLIT[ty]?' · 추천':'')]),sp,'nmSplit')}</div>
+    ${plan?`<div class="nm-prev">${plan[2].map(k=>`<div><b>${esc(BASE_ROUTINES[k].name)}</b> <span class="small">${BASE_ROUTINES[k].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</span></div>`).join('')}</div>
+    ${whyBox([SPLIT_NOTE[sp]||'','종목은 상체·하체 밀기·당기기 묶음마다 흔한 종목을 하나씩 넣었습니다 [ACSM 2026].','무게는 비워 두고 첫 수업 시험 세트로 정합니다.',TYPE_PLAN[ty]?(TYPE_PLAN[ty].src||TYPE_PLAN[ty].note):'세트·횟수는 역할 기본값으로 채웁니다.','넣은 뒤 루틴 틀에서 바꿀 수 있습니다.'])}`:''}</div>`:''}`}
 MOD.newMember=()=>{const nm=(UI.draft['nm-name']||'').trim();
   return `<h3>회원 넣기</h3>
    <div class="field"><label>이름 <span class="bad">(필수)</span></label>${dIn('nm-name','예: 김서연',{full:1})}</div>
    <div class="field" style="margin-top:8px"><label>특이사항 (선택)</label><div class="row" style="flex-wrap:nowrap">${dSel('nm-part',[['','부위 고르기'],...pairs(CAUTION_PARTS)],'',{w:110})}${dIn('nm-caution','예: 오른쪽 무릎 굽힐 때 불편',{grow:1})}</div></div>
    <div class="field" style="margin-top:8px"><label>목표 (선택)</label>${dIn('nm-goal','예: 3개월 안에 5kg 감량',{full:1})}</div>
+   ${nmTypeBlock()}
    <div class="row" style="justify-content:flex-end;margin-top:14px">${btn('닫기','closeModal')}<button class="btn primary" data-act="addMember" id="nm-go"${nm?'':' disabled'}>넣기</button></div>`};
 /* 주의사항 부위 바꾸기 (F46) */
 MOD.cPart=o=>{const c=M(o.mid).cautions.find(c=>c.id===o.id);if(!c)return `<h3>찾을 수 없는 주의사항</h3>${btn('닫기','closeModal')}`;
