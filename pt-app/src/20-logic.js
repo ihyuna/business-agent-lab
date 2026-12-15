@@ -135,7 +135,7 @@ function removeExampleCx(){S.sessions=S.sessions.filter(s=>!s.example);S.changes
 /* ---------- D90 앞 종목 부하 · 역할이 바뀐 종목 / D91 회원별 기댓값 ----------
    트레이너: "앞 운동 볼륨에 따른 다음 종목 무게 추천", "같은 2번째 레그컬이라도 1번째가 메인 고강도였는지 워밍업이었는지",
    "워밍업으로 20kg 쓴 레그컬을 오늘 마무리로 쓸 때", "기댓값보다 안 나오는 회원이 있다면 이유를 찾을 수도".
-   숫자 기준(본세트 6개 차이, 여유 1개, ±2회)은 논문 기준 임시값이고 트레이너 답이 오면 바꾼다. 기록 숫자는 고치지 않는다. */
+   숫자 기준(본세트 6개 차이, 여유 1개, ±2회)은 기준에 없는 앱 기본값이고 트레이너 답이 오면 바꾼다. 기록 숫자는 고치지 않는다. */
 function prevCtx(list){return list.filter(e=>!['removed','swapped'].includes(e.status)).map(e=>({role:e.role,exId:e.exId,n:(e.sets||[]).filter(st=>st.kind!=='warmup').length||null}))}
 function loadOf(prev){const RS=S.settings.roles;let mains=0,work=0;const names=[];
   for(const p of prev){if(p.role==='메인'){mains++;if(p.exId)names.push(EX(p.exId).name)}if(p.role!=='워밍업')work+=p.n!=null?p.n:((RS[p.role]||RS['보조']).sets||0)}
@@ -149,15 +149,16 @@ function harderSets(sets,rir,inc){const ch=[];
     ch.push(`${from} → ${st.pw??'—'} × ${st.pr}`)}
   return ch}
 const DEV_CAUSES=['호흡','힘 쓰는 방식','신경계·집중','컨디션','통증','자세 교정 중','기타'];
-/* 기댓값용 추정 1RM: 바로 전 수업에서 이 종목 본세트(20회 이하) 가운데 가장 큰 값. 수첩은 15~20회 세트가 많아
-   10회 이하만 쓰면 거의 계산이 안 돼서 20회까지 쓰고, 10회 넘는 세트로 구했으면 hi=true로 '덜 정확'을 붙인다 */
+/* 기댓값용 추정 1RM: 바로 전 수업에서 이 종목 본세트(10회 이하) 가운데 가장 큰 값.
+   10회 이하만 쓴다 [Reynolds 2006 'no more than 10 repetitions']. 예전엔 수첩에 15~20회 세트가 많다는 까닭으로 20회까지 썼지만,
+   수첩은 근거로 쓰지 않는다(2026-12-15 이현아님) */
 function e1For(m,exId,beforeDate){
   for(const s of prevDone(m,beforeDate)){
     const x=s.exercises.find(e=>e.exId===exId&&e.status==='done'); if(!x) continue;
     let best=null;
     for(const st of x.sets){
       if(st.kind==='warmup'||st.kind==='drop') continue;
-      if(!isNum(st.aw)||!isNum(st.ar)||st.aw<=0||st.ar<1||st.ar>20) continue;
+      if(!isNum(st.aw)||!isNum(st.ar)||st.aw<=0||st.ar<1||st.ar>10) continue;
       const rir=isNum(st.rir)?st.rir:0; const e=st.aw*(1+(st.ar+rir)/30);
       if(!best||e>best.e) best={e,w:st.aw,r:st.ar,rir,date:s.date,hi:st.ar>10};
     }
@@ -309,7 +310,8 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       else{
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
-      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);}
+      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작 (앱 기본값)`);
+      const P0=TYPE_PLAN[m&&m.start&&m.start.type];if(P0&&P0.note&&['메인','보조'].includes(item.role))B.lines.push('회원 유형 '+P0.note);}
       if(WEBAPP&&!R.rounds&&TEST_ROLES.includes(item.role)){out.sets.unshift(mkSet('test',null,TEST_REPS));
         B.lines.push(`[정보 부족: 시험부터] 맨 앞 시험 세트 ${TEST_REPS}회(기본값): 맨몸이나 가벼운 무게로 동작을 먼저 봐요. 해 보고 여유 횟수를 고르면 본세트 무게 후보가 채워져요 (D175)`);}
     }
@@ -352,13 +354,13 @@ function fillExercise(m,item,date,splitId,force,prevItems){
 }
 
 /* ---------- 회원 유형과 기본 루틴 틀 (D199) ---------- */
-function typeR(m,role){const ty=m&&m.start&&m.start.type;const P=TYPE_PLAN[ty];if(!P||!['메인','보조'].includes(role))return null;
+function typeR(m,role){const ty=m&&m.start&&m.start.type;const P=TYPE_PLAN[ty];if(!P||!(P.sets||P.rmin)||!['메인','보조'].includes(role))return null;
   const R=S.settings.roles[role]||S.settings.roles['보조'];const o={...R};
-  if(P.sets)o.sets=Math.min(P.sets,R.sets);if(P.setsAdd)o.sets=Math.max(1,R.sets+P.setsAdd);if(P.rmin){o.rmin=P.rmin;o.rmax=P.rmax;o.target=P.target}
+  if(P.sets)o.sets=Math.min(P.sets,R.sets);if(P.rmin){o.rmin=P.rmin;o.rmax=P.rmax;o.target=P.target}
   if(P.rirAdd)o.rir=R.rir+P.rirAdd;if(P.rirMin!=null)o.rir=Math.max(R.rir,P.rirMin);return {R:o,src:P.src}}
 function ensureEx(id){if(S.exercises[id])return true;const e=(typeof EXERCISES!=='undefined'&&EXERCISES[id])||(typeof NEW_EX!=='undefined'&&NEW_EX[id]);if(!e)return false;S.exercises[id]={...e};fillDict({[id]:S.exercises[id]});return true}
 function baseTemplate(m,key,note,date){const b=BASE_ROUTINES[key];if(!b)return null;let name=b.name;for(let k=2;m.templates.some(t=>t.name===name);k++)name=b.name+' '+k;
-  const t={id:uid('t'),name,base:key,items:b.items.filter(([id])=>ensureEx(id)).map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:date||todayIso(),note:note||'기본 루틴 틀로 만듦 (트레이너 수첩 루틴)'}]};
+  const t={id:uid('t'),name,base:key,items:b.items.filter(([id])=>ensureEx(id)).map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:date||todayIso(),note:note||'기본 루틴 틀로 만듦 (국제 기준 동작 묶음)'}]};
   m.templates.push(t);return t}
 function applySplitPlan(m,planId){const p=SPLIT_PLANS.find(x=>x[0]===planId);if(!p)return;for(const k of p[2])baseTemplate(m,k);m.split={name:p[1]}}
 /* 루틴이 없는 수업을 끝내면 오늘 한 종목으로 루틴을 만든다. 이름은 종목 부위로 */

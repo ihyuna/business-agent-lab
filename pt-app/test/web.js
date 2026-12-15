@@ -363,15 +363,19 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    const tap=sel=>p.evaluate(s=>document.querySelector(s).click(),sel).then(()=>p.waitForTimeout(120));
    ok(!(await p.$('#app .nm-base')),'유형을 안 고르면 기본 루틴 틀 칸 없음 (지금처럼 루틴 없이)');
    await tap('#app [data-act="nmType"][data-v="older"]');ok(await p.$$eval('#app [data-act="nmChk"]',a=>a.length)===3,'고령·몸 기능 확인을 고르면 기능 확인 3개');
+   await tap('#app [data-act="nmType"][data-v="steady"]');
+   {const t=await p.textContent('#app .modal');ok(/상·하체 2분할 · 추천/.test(t)&&/바벨 스쿼트/.test(t)&&!/수첩/.test(t),'꾸준히 운동 → 상·하체 2분할 추천 (ACSM 2009 중급), 수첩 근거 없음')}
+   await tap('#app [data-act="nmType"][data-v="back"]');
+   {const t=await p.textContent('#app .modal');ok(/전신 2분할 · 추천/.test(t)&&/공인 기준이 없어요/.test(t),'쉬다가 다시 → 전신 2분할 추천 + 숫자는 안 바꾸고 다시 확인 (D175 문서)')}
    await tap('#app [data-act="nmType"][data-v="new"]');
-   {const t=await p.textContent('#app .modal');ok(/전신 2분할 · 추천/.test(t)&&/전신 A/.test(t)&&/전신 B/.test(t)&&/레그프레스/.test(t)&&!/nm-/.test(t),'처음 운동 → 전신 2분할 추천과 루틴 미리 보기 (ACSM 2009 초보 전신)')}
+   {const t=await p.textContent('#app .modal');ok(/전신 2분할 · 추천/.test(t)&&/전신 A/.test(t)&&/전신 B/.test(t)&&/레그프레스/.test(t)&&/ACSM 2026/.test(t)&&!/수첩/.test(t)&&!/nm-/.test(t),'처음 운동 → 전신 2분할 추천과 루틴 미리 보기 (ACSM 2009 초보 전신, ACSM 2026 묶음)')}
    await p.evaluate(()=>document.querySelector('#app [data-act="addMember"]').click());await p.waitForTimeout(250);
    const r=await p.evaluate(()=>{const m=__pt.S.members.find(m=>m.code==='유형A');return {type:m.start&&m.start.type,exp:m.start&&m.start.exp,split:m.split&&m.split.name,t:m.templates.map(t=>t.name+':'+t.items.map(i=>i.exId+'/'+i.role).join(',')),mid:m.id}});
-   ok(r.type==='new'&&r.exp==='new'&&r.split==='전신 2분할'&&r.t.length===2&&/^전신 A:inner\/보조,legpress\/메인/.test(r.t[0]),'넣으면 유형·운동 경험(D175)·분할법·기본 루틴 2개: '+JSON.stringify(r));
+   ok(r.type==='new'&&r.exp==='new'&&r.split==='전신 2분할'&&r.t.length===2&&/^전신 A:legpress\/메인,chestpress\/보조,seatrow\/보조,legcurl\/보조,crunchb\/마무리 털기$/.test(r.t[0]),'넣으면 유형·운동 경험(D175)·분할법·기본 루틴 2개: '+JSON.stringify(r));
    const sid=await p.evaluate(mid=>{const m=__pt.S.members.find(m=>m.id===mid);const d=__pt.S.today;return __pt.ACT.modal({type:'schedule',mid}),mid},r.mid);
    await p.evaluate(()=>document.querySelector('[data-act="saveSchedule"]').click());await p.waitForTimeout(200);
    const pl=await p.evaluate(mid=>{const s=__pt.S.sessions.filter(s=>s.memberId===mid&&s.status==='planned').slice(-1)[0];return {sid:s.id,tn:s.templateId,ex:s.exercises.map(x=>({id:x.exId,role:x.role,sets:x.sets.map(t=>t.kind+':'+t.pw+'x'+t.pr),prir:x.prir,b:(x.basis&&x.basis.lines||[]).join('|')}))}},r.mid);
-   const lp=pl.ex.find(x=>x.id==='legpress'),ln=pl.ex.find(x=>x.id==='dblat');
+   const lp=pl.ex.find(x=>x.id==='legpress'),ln=pl.ex.find(x=>x.id==='crunchb');
    ok(lp&&lp.sets.join()==='test:nullx5,working:nullx10,working:nullx10'&&lp.prir===3&&/회원 유형 처음 운동/.test(lp.b)&&/무게는 계산하지 않아요/.test(lp.b),'처음 운동 메인: 무게 비움 + 시험 세트 + 10회 × 2세트, 여유 3 '+JSON.stringify(lp&&lp.sets));
    ok(ln&&ln.role==='마무리 털기'&&!/회원 유형/.test(ln.b),'마무리 털기는 유형으로 안 바뀜');
    await p.evaluate(sid=>__pt.ACT.openSession({sid}),pl.sid);await p.waitForTimeout(200);
@@ -381,23 +385,23 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(await p.evaluate(sid=>{const x=__pt.S.sessions.find(s=>s.id===sid).exercises.find(x=>x.exId==='legpress');return x.sets.filter(t=>t.kind==='working').length===3&&x.sets.find(t=>t.kind==='working').pr===8},pl.sid),'회원 정보에서 꾸준히 운동으로 바꾸면 기록 없는 종목이 역할 기본값(3세트 × 8)으로');
    await p.evaluate(mid=>__pt.ACT.mStartType({mid,v:'new'}),r.mid);
    // 수업: 이너타이 뺌(기타), 레그 익스텐션 넣음 → 마무리 카드 → 끝내면 루틴 틀에 맞춰짐
-   await p.evaluate(sid=>{__pt.ACT.startSession({sid});const s=__pt.S.sessions.find(q=>q.id===sid);const x=s.exercises.find(e=>e.exId==='inner');x.status='removed';x.reason='기타';
+   await p.evaluate(sid=>{__pt.ACT.startSession({sid});const s=__pt.S.sessions.find(q=>q.id===sid);const x=s.exercises.find(e=>e.exId==='seatrow');x.status='removed';x.reason='기타';
      for(const e of s.exercises)if(e.status!=='removed'){e.sets.forEach(t=>{t.aw=t.kind==='test'?20:15;t.ar=t.pr;t.done=true;t.src='entered'});e.status='done'}
      __pt.UI.modal={type:'addEx',sid,to:'legext'};__pt.ACT.doAddEx();const y=s.exercises.find(e=>e.exId==='legext');y.sets.forEach(t=>{t.aw=20;t.ar=15;t.done=true});y.status='done';__pt.UI.modal=null;__pt.ACT.go({to:'summary',sid})},pl.sid);await p.waitForTimeout(200);
-   {const t=await appText(p);ok(/루틴 틀 맞추기/.test(t)&&/레그 익스텐션 넣음/.test(t)&&/이너타이 뺌/.test(t)&&!!(await p.$('#app [data-act="tplAnswer"][data-v="no"]')),'마무리: 끝내면 루틴 틀을 맞춘다는 칸 + 바뀐 것 + 그대로 두기')}
+   {const t=await appText(p);ok(/루틴 틀 맞추기/.test(t)&&/레그 익스텐션 넣음/.test(t)&&/시티드 로우 뺌/.test(t)&&!!(await p.$('#app [data-act="tplAnswer"][data-v="no"]')),'마무리: 끝내면 루틴 틀을 맞춘다는 칸 + 바뀐 것 + 그대로 두기')}
    await p.evaluate(sid=>__pt.ACT.finish({sid}),pl.sid);await p.waitForTimeout(200);
-   ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates[0].items.map(i=>i.exId).join()==='legpress,chestpress,dbsp,dblat,legext',r.mid),'끝내면 전신 A 루틴 틀이 오늘 종목대로 (이너타이 빠지고 레그 익스텐션 들어감)');
+   ok(await p.evaluate(mid=>__pt.S.members.find(m=>m.id===mid).templates[0].items.map(i=>i.exId).join()==='legpress,chestpress,legcurl,crunchb,legext',r.mid),'끝내면 전신 A 루틴 틀이 오늘 종목대로 (시티드 로우 빠지고 레그 익스텐션 들어감)');
    // 그대로 두기
    const s2=await p.evaluate(mid=>{const m=__pt.S.members.find(m=>m.id===mid);const s=__pt.S.sessions.filter(s=>s.memberId===mid&&s.status==='planned')[0]||null;return s&&s.id},r.mid);
    if(s2){await p.evaluate(sid=>{__pt.ACT.startSession({sid});const s=__pt.S.sessions.find(q=>q.id===sid);const x=s.exercises[0];x.status='removed';x.reason='기타';for(const e of s.exercises.slice(1)){e.sets.forEach(t=>{t.aw=10;t.ar=10;t.done=true});e.status='done'}__pt.ACT.tplAnswer({sid,v:'no'});__pt.ACT.finish({sid})},s2);
-     ok(await p.evaluate(([mid,sid])=>{const s=__pt.S.sessions.find(q=>q.id===sid);const t=__pt.S.members.find(m=>m.id===mid).templates.find(t=>t.id===s.templateId);return s.tplAnswer==='no'&&t.items.length===(t.base==='fullB'?4:5)},[r.mid,s2]),'그대로 두기를 누르면 루틴 틀은 안 바뀜')}
+     ok(await p.evaluate(([mid,sid])=>{const s=__pt.S.sessions.find(q=>q.id===sid);const t=__pt.S.members.find(m=>m.id===mid).templates.find(t=>t.id===s.templateId);return s.tplAnswer==='no'&&t.items.length===5},[r.mid,s2]),'그대로 두기를 누르면 루틴 틀은 안 바뀜')}
    // 루틴 없는 회원: 다음 PT 잡기에서 기본 루틴 고르기, 루틴 없이 한 수업 → 루틴 만들기
    await p.evaluate(()=>{__pt.ACT.newMember()});await p.fill('[data-d="nm-name"]','유형B');await p.evaluate(()=>document.querySelector('#app [data-act="addMember"]').click());await p.waitForTimeout(200);
    const mb=await p.evaluate(()=>__pt.S.members.find(m=>m.code==='유형B').id);ok(await p.evaluate(mb=>__pt.S.members.find(m=>m.id===mb).templates.length===0,mb),'유형 없이 넣으면 루틴 틀 없음 (D134 그대로)');
    await p.evaluate(mid=>__pt.ACT.modal({type:'schedule',mid}),mb);await p.waitForTimeout(100);
-   ok(await p.$$eval('#app [data-act="draftSet"][data-key="sc-base"]',a=>a.map(e=>e.textContent).join())==='루틴 없이,하체,밀기,당기기,상체,전신 A,전신 B','루틴 없는 회원의 다음 PT 잡기: 기본 루틴 고르기');
+   ok(await p.$$eval('#app [data-act="draftSet"][data-key="sc-base"]',a=>a.map(e=>e.textContent).join())==='루틴 없이,전신 A,전신 B,하체,상체,밀기,당기기','루틴 없는 회원의 다음 PT 잡기: 기본 루틴 고르기');
    await tap('#app [data-act="draftSet"][data-key="sc-base"][data-v="push"]');await p.evaluate(()=>document.querySelector('[data-act="saveSchedule"]').click());await p.waitForTimeout(200);
-   ok(await p.evaluate(mid=>{const m=__pt.S.members.find(m=>m.id===mid);const s=__pt.S.sessions.find(s=>s.memberId===mid&&s.status==='planned');return m.templates.length===1&&m.templates[0].name==='밀기'&&s.templateId===m.templates[0].id&&s.exercises.length===4},mb),'밀기를 고르고 잡으면 회원 루틴 틀에 밀기가 들어가고 수업 준비가 채워짐');
+   ok(await p.evaluate(mid=>{const m=__pt.S.members.find(m=>m.id===mid);const s=__pt.S.sessions.find(s=>s.memberId===mid&&s.status==='planned');return m.templates.length===1&&m.templates[0].name==='밀기'&&s.templateId===m.templates[0].id&&s.exercises.length===5},mb),'밀기를 고르고 잡으면 회원 루틴 틀에 밀기가 들어가고 수업 준비가 채워짐');
    await p.evaluate(()=>{__pt.ACT.newMember()});await p.fill('[data-d="nm-name"]','유형C');await p.evaluate(()=>document.querySelector('#app [data-act="addMember"]').click());await p.waitForTimeout(200);
    const mc=await p.evaluate(()=>__pt.S.members.find(m=>m.code==='유형C').id);await p.evaluate(mid=>__pt.ACT.modal({type:'schedule',mid}),mc);await p.evaluate(()=>document.querySelector('[data-act="saveSchedule"]').click());await p.waitForTimeout(200);
    const sc=await p.evaluate(mid=>__pt.S.sessions.find(s=>s.memberId===mid&&s.status==='planned').id,mc);

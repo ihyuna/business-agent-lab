@@ -2405,24 +2405,37 @@ const FUNC_CHECKS=[['chair','의자에서 일어설 때 손 짚음'],['balance',
    무게(kg)는 유형으로 계산하지 않는다(D175 그대로): 같은 종목 기록이 있으면 기록에서, 없으면 시험 세트에서. 기록이 생기면 기록이 앞선다 */
 const MEMBER_TYPES=[['new','처음 운동'],['back','쉬다가 다시'],['steady','꾸준히 운동'],['older','고령·몸 기능 확인']];
 const TYPE_EXP={new:'new',back:'break',steady:'steady'};
-/* 메인·보조 종목에만 쓴다. 출처: ACSM 2009(초보 8~12RM, 처음 1~3세트 p.690 / 고령 1~3세트 8~12회 p.699), AHA 2023(새 근력운동 1~3세트 8~12회),
-   NSCA 2019(노쇠 고령자는 1세트부터). 복귀는 공인된 규칙이 없어(D175) 세트를 하나 줄이고 여유를 1개 더 두는 Claude 기본값 */
+/* 근거 우선순위 (2026-12-15 이현아님): ① 첫 운동 중량 문서(D175: AHA 2023, NSCA 2019) ② 국제 기준(ACSM 2026·2009, WHO 2020)
+   ③ 신뢰할 만한 논문. 트레이너 수첩 기록은 근거로 쓰지 않는다. 기준에 없는 숫자는 '앱 기본값'으로 밝힌다.
+   메인·보조 종목에만 쓰고, 무게는 계산하지 않는다(D175).
+   - 처음 운동: AHA 2023 새 근력운동 8~12회·1~3세트 / ACSM 2026 '종목당 2세트 이상' → 2세트. 여유 +1 = ACSM 2026 2~3 RIR의 위쪽
+   - 고령: NSCA 2019 표 1 '처음·노쇠 고령자는 1세트로 시작해 2~3세트로', '처음엔 낮은 강도로 10~15회', '실패까지 가지 않는 범위'
+     / ACSM 2026 '고령자는 실패까지 드는 것을 권하지 않음' → 여유 3 이상(앱 기본값)
+   - 쉬다가 다시: 공인된 복귀 규칙이 없다(D175 문서). 공백 기간은 다시 확인하라는 알림에만 쓰고 숫자는 바꾸지 않는다 */
 const TYPE_PLAN={
-  new:{sets:2,rmin:10,rmax:12,target:10,rirAdd:1,src:'처음 운동: 10~12회 · 2세트 · 여유 1개 더 [ACSM 2009 초보 8~12RM·1~3세트, AHA 2023]'},
-  older:{sets:1,rmin:10,rmax:12,target:10,rirMin:3,src:'고령·몸 기능 확인: 1세트부터 · 10~12회 · 여유 3개 이상 [NSCA 2019 1세트부터, ACSM 2009 고령 1~3세트·8~12회]'},
-  back:{setsAdd:-1,rirAdd:1,src:'쉬다가 다시: 세트 하나 줄이고 여유 1개 더 (공인된 복귀 규칙이 없어 기본값)'},
+  new:{sets:2,rmin:8,rmax:12,target:10,rirAdd:1,src:'처음 운동: 8~12회 · 2세트 · 여유 1개 더 [AHA 2023 8~12회·1~3세트, ACSM 2026 종목당 2세트 이상·여유 2~3]'},
+  older:{sets:1,rmin:10,rmax:15,target:12,rirMin:3,src:'고령·몸 기능 확인: 1세트부터 · 10~15회 · 실패까지 안 감 [NSCA 2019 표 1, ACSM 2026]'},
+  back:{note:'쉬다가 다시: 공백 기간만으로 숫자를 정하는 공인 기준이 없어요. 쉰 이유와 지금 증상을 확인하고 시험 세트로 정해요 [D175 문서]'},
   steady:null};
-/* 기본 루틴: 트레이너 수첩 루틴 26개(회원 6명)에서 자주 나온 순서. 종목 id는 새 계정 기본 종목(BASIC_EX_IDS)에 있는 것만 쓴다 */
+/* 기본 루틴: 종목은 국제 기준의 '동작 묶음'으로 고른다. 이름 있는 종목을 정해 주는 기준은 없어서, 묶음마다 새 계정 기본 종목에서
+   흔한 것 하나를 넣고 트레이너가 바꾼다.
+   - ACSM 2026: 주 2회 이상, 큰 근육 전부. 상체·하체 × 밀기·당기기(수평·수직까지 6묶음)면 큰 근육을 다 쓴다(p.866). 먼저 하는 종목이 근력이 더 늘었다(p.855)
+   - ACSM 2009: 큰 근육 → 작은 근육, 여러 관절 → 한 관절 순서(p.692). 처음엔 주 2~3회 전신(근거 A), 중급은 주 3회 전신 또는 주 4회 상·하체(근거 B)
+   - NSCA 2019: 처음·노쇠 고령자는 머신이 좋고, 큰 근육을 여러 관절 동작으로 / ACSM 2026: 머신과 프리웨이트는 근력 차이 없음
+   - WHO 2020: 성인·고령자 모두 큰 근육 전부를 주 2회 이상 */
 const BASE_ROUTINES={
-  lower:{name:'하체',items:[['scurl','보조'],['hacksq','메인'],['legpress','보조'],['legext','마무리 털기']],from:'수첩 하체 루틴 5개 중 4개가 레그컬 → 핵스쿼트(핵프레스) → 레그프레스 → 레그 익스텐션 순서'},
-  push:{name:'밀기',items:[['incdb','메인'],['chestpress','보조'],['dbsp','보조'],['dblat','마무리 털기']],from:'수첩 밀기 루틴 3개: 인클라인 프레스 메인 → 가슴 머신 → 숄더프레스 → 사레레'},
-  pull:{name:'당기기',items:[['seatrow','메인'],['tbar','보조'],['latpd','보조'],['shrug','마무리 털기']],from:'수첩 당기기 루틴 3개: 로우 메인 → 티바로우 → 로우·랫풀다운 → 슈러그'},
-  upper:{name:'상체',items:[['seatrow','메인'],['latpd','보조'],['incdb','보조'],['dbsp','보조'],['dblat','마무리 털기']],from:'수첩 상체 루틴 2개: 로우 메인, 랫풀다운, 가슴 프레스, 숄더프레스, 사레레'},
-  fullA:{name:'전신 A',items:[['inner','보조'],['legpress','메인'],['chestpress','보조'],['dbsp','보조'],['dblat','마무리 털기']],from:'수첩 앞/뒤 루틴의 \'앞\'(이너타이 → 레그프레스 메인 → 숄더프레스 → 사레레)에 가슴 머신 하나'},
-  fullB:{name:'전신 B',items:[['scurl','보조'],['seatrow','메인'],['tbar','보조'],['latpd','보조']],from:'수첩 앞/뒤 루틴의 \'뒤\'(레그컬 → 로우 메인 → 티바로우 → 랫풀다운)'}};
-/* 분할법: 처음·고령은 전신(ACSM 2009 초보 주 2~3회 전신, 근거 A). 쉬다가 다시는 상·하체, 꾸준히는 수첩에 가장 많은 하체·밀기·당기기 (트레이너 수첩 패턴) */
+  fullA:{name:'전신 A',items:[['legpress','메인'],['chestpress','보조'],['seatrow','보조'],['legcurl','보조'],['crunchb','마무리 털기']],from:'하체 밀기 · 상체 수평 밀기 · 상체 수평 당기기 · 하체 당기기 · 복근. 모두 머신·맨몸 [ACSM 2026, NSCA 2019]'},
+  fullB:{name:'전신 B',items:[['hacksq','메인'],['latpd','보조'],['machsp','보조'],['backext','보조'],['hipabd','마무리 털기']],from:'하체 밀기 · 상체 수직 당기기 · 상체 수직 밀기 · 하체 당기기(엉덩이·허리 펴기) · 엉덩이 옆. A와 합치면 6묶음 다 [ACSM 2026]'},
+  lower:{name:'하체',items:[['squat','메인'],['rdl','보조'],['legpress','보조'],['legcurl','보조'],['calf','마무리 털기']],from:'하체 밀기 · 하체 당기기, 여러 관절 → 한 관절 순서 [ACSM 2009·2026]'},
+  upper:{name:'상체',items:[['bench','메인'],['seatrow','보조'],['dbsp','보조'],['latpd','보조'],['dblat','마무리 털기']],from:'상체 수평 밀기·당기기, 수직 밀기·당기기 [ACSM 2026], 작은 근육은 뒤로 [ACSM 2009]'},
+  push:{name:'밀기',items:[['bench','메인'],['incdb','보조'],['dbsp','보조'],['dblat','보조'],['pushdown','마무리 털기']],from:'상체 밀기(가슴·어깨·삼두), 큰 근육 → 작은 근육 [ACSM 2009]'},
+  pull:{name:'당기기',items:[['latpd','메인'],['seatrow','보조'],['dbrow','보조'],['facepull','보조'],['bicurl','마무리 털기']],from:'상체 당기기(등·뒤 어깨·이두), 큰 근육 → 작은 근육 [ACSM 2009]'}};
+/* 분할법: 처음·고령·쉬다가 다시는 전신 2분할(ACSM 2009 처음 = 운동 경험이 없거나 몇 년 쉰 사람, 주 2~3회 전신 / WHO 2020·ACSM 2026 주 2회 이상 큰 근육 전부).
+   꾸준히는 상·하체(ACSM 2009 중급 주 4회 상·하체, 개인 운동 포함). 3분할은 고를 수 있지만 추천하지 않는다:
+   PT가 주 2~3회면 부위마다 주 1회라 'ACSM 2026·WHO 2020 주 2회 이상'에 못 미친다 */
 const SPLIT_PLANS=[['full2','전신 2분할',['fullA','fullB']],['ul2','상·하체 2분할',['lower','upper']],['ppl3','3분할',['lower','push','pull']]];
-const TYPE_SPLIT={new:'full2',older:'full2',back:'ul2',steady:'ppl3'};
+const TYPE_SPLIT={new:'full2',older:'full2',back:'full2',steady:'ul2'};
+const SPLIT_NOTE={full2:'주 2~3회 전신: 처음 운동하는 회원 기준 [ACSM 2009 근거 A, WHO 2020]',ul2:'주 4회(개인 운동 포함)일 때 부위마다 주 2회 [ACSM 2009 중급]',ppl3:'PT가 주 2~3회면 부위마다 주 1회예요. 주 2회 이상 [ACSM 2026, WHO 2020]이 되려면 개인 운동을 더해야 해요'};
 /* 주의사항 부위 → 그 부위를 쓰는 종목 부위 (확인 알림만, 종목을 빼거나 숫자를 바꾸지 않는다) */
 const CAUTION_EX_PARTS={무릎:['하체'],발목:['하체'],고관절:['하체'],허리:['하체','등'],어깨:['가슴','어깨','등'],손목:['가슴','어깨','팔'],목:['어깨','등']};
 const AFTER3=[['none','없음'],['some','조금'],['hard','일상이 힘듦']];
@@ -3653,7 +3666,7 @@ function removeExampleCx(){S.sessions=S.sessions.filter(s=>!s.example);S.changes
 /* ---------- D90 앞 종목 부하 · 역할이 바뀐 종목 / D91 회원별 기댓값 ----------
    트레이너: "앞 운동 볼륨에 따른 다음 종목 무게 추천", "같은 2번째 레그컬이라도 1번째가 메인 고강도였는지 워밍업이었는지",
    "워밍업으로 20kg 쓴 레그컬을 오늘 마무리로 쓸 때", "기댓값보다 안 나오는 회원이 있다면 이유를 찾을 수도".
-   숫자 기준(본세트 6개 차이, 여유 1개, ±2회)은 논문 기준 임시값이고 트레이너 답이 오면 바꾼다. 기록 숫자는 고치지 않는다. */
+   숫자 기준(본세트 6개 차이, 여유 1개, ±2회)은 기준에 없는 앱 기본값이고 트레이너 답이 오면 바꾼다. 기록 숫자는 고치지 않는다. */
 function prevCtx(list){return list.filter(e=>!['removed','swapped'].includes(e.status)).map(e=>({role:e.role,exId:e.exId,n:(e.sets||[]).filter(st=>st.kind!=='warmup').length||null}))}
 function loadOf(prev){const RS=S.settings.roles;let mains=0,work=0;const names=[];
   for(const p of prev){if(p.role==='메인'){mains++;if(p.exId)names.push(EX(p.exId).name)}if(p.role!=='워밍업')work+=p.n!=null?p.n:((RS[p.role]||RS['보조']).sets||0)}
@@ -3667,15 +3680,16 @@ function harderSets(sets,rir,inc){const ch=[];
     ch.push(`${from} → ${st.pw??'—'} × ${st.pr}`)}
   return ch}
 const DEV_CAUSES=['호흡','힘 쓰는 방식','신경계·집중','컨디션','통증','자세 교정 중','기타'];
-/* 기댓값용 추정 1RM: 바로 전 수업에서 이 종목 본세트(20회 이하) 가운데 가장 큰 값. 수첩은 15~20회 세트가 많아
-   10회 이하만 쓰면 거의 계산이 안 돼서 20회까지 쓰고, 10회 넘는 세트로 구했으면 hi=true로 '덜 정확'을 붙인다 */
+/* 기댓값용 추정 1RM: 바로 전 수업에서 이 종목 본세트(10회 이하) 가운데 가장 큰 값.
+   10회 이하만 쓴다 [Reynolds 2006 'no more than 10 repetitions']. 예전엔 수첩에 15~20회 세트가 많다는 까닭으로 20회까지 썼지만,
+   수첩은 근거로 쓰지 않는다(2026-12-15 이현아님) */
 function e1For(m,exId,beforeDate){
   for(const s of prevDone(m,beforeDate)){
     const x=s.exercises.find(e=>e.exId===exId&&e.status==='done'); if(!x) continue;
     let best=null;
     for(const st of x.sets){
       if(st.kind==='warmup'||st.kind==='drop') continue;
-      if(!isNum(st.aw)||!isNum(st.ar)||st.aw<=0||st.ar<1||st.ar>20) continue;
+      if(!isNum(st.aw)||!isNum(st.ar)||st.aw<=0||st.ar<1||st.ar>10) continue;
       const rir=isNum(st.rir)?st.rir:0; const e=st.aw*(1+(st.ar+rir)/30);
       if(!best||e>best.e) best={e,w:st.aw,r:st.ar,rir,date:s.date,hi:st.ar>10};
     }
@@ -3827,7 +3841,8 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       else{
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
-      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);}
+      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작 (앱 기본값)`);
+      const P0=TYPE_PLAN[m&&m.start&&m.start.type];if(P0&&P0.note&&['메인','보조'].includes(item.role))B.lines.push('회원 유형 '+P0.note);}
       if(WEBAPP&&!R.rounds&&TEST_ROLES.includes(item.role)){out.sets.unshift(mkSet('test',null,TEST_REPS));
         B.lines.push(`[정보 부족: 시험부터] 맨 앞 시험 세트 ${TEST_REPS}회(기본값): 맨몸이나 가벼운 무게로 동작을 먼저 봐요. 해 보고 여유 횟수를 고르면 본세트 무게 후보가 채워져요 (D175)`);}
     }
@@ -3870,13 +3885,13 @@ function fillExercise(m,item,date,splitId,force,prevItems){
 }
 
 /* ---------- 회원 유형과 기본 루틴 틀 (D199) ---------- */
-function typeR(m,role){const ty=m&&m.start&&m.start.type;const P=TYPE_PLAN[ty];if(!P||!['메인','보조'].includes(role))return null;
+function typeR(m,role){const ty=m&&m.start&&m.start.type;const P=TYPE_PLAN[ty];if(!P||!(P.sets||P.rmin)||!['메인','보조'].includes(role))return null;
   const R=S.settings.roles[role]||S.settings.roles['보조'];const o={...R};
-  if(P.sets)o.sets=Math.min(P.sets,R.sets);if(P.setsAdd)o.sets=Math.max(1,R.sets+P.setsAdd);if(P.rmin){o.rmin=P.rmin;o.rmax=P.rmax;o.target=P.target}
+  if(P.sets)o.sets=Math.min(P.sets,R.sets);if(P.rmin){o.rmin=P.rmin;o.rmax=P.rmax;o.target=P.target}
   if(P.rirAdd)o.rir=R.rir+P.rirAdd;if(P.rirMin!=null)o.rir=Math.max(R.rir,P.rirMin);return {R:o,src:P.src}}
 function ensureEx(id){if(S.exercises[id])return true;const e=(typeof EXERCISES!=='undefined'&&EXERCISES[id])||(typeof NEW_EX!=='undefined'&&NEW_EX[id]);if(!e)return false;S.exercises[id]={...e};fillDict({[id]:S.exercises[id]});return true}
 function baseTemplate(m,key,note,date){const b=BASE_ROUTINES[key];if(!b)return null;let name=b.name;for(let k=2;m.templates.some(t=>t.name===name);k++)name=b.name+' '+k;
-  const t={id:uid('t'),name,base:key,items:b.items.filter(([id])=>ensureEx(id)).map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:date||todayIso(),note:note||'기본 루틴 틀로 만듦 (트레이너 수첩 루틴)'}]};
+  const t={id:uid('t'),name,base:key,items:b.items.filter(([id])=>ensureEx(id)).map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:date||todayIso(),note:note||'기본 루틴 틀로 만듦 (국제 기준 동작 묶음)'}]};
   m.templates.push(t);return t}
 function applySplitPlan(m,planId){const p=SPLIT_PLANS.find(x=>x[0]===planId);if(!p)return;for(const k of p[2])baseTemplate(m,k);m.split={name:p[1]}}
 /* 루틴이 없는 수업을 끝내면 오늘 한 종목으로 루틴을 만든다. 이름은 종목 부위로 */
@@ -5137,7 +5152,7 @@ MOD.schedule=o=>{
   const tid=dv('sc-s',last?nextTpl(m,last):m.templates[0]?.id); const tn=tplOf(m,tid)?.name||'';
   return `<h3>${s?'수업 옮기기':'다음 PT 잡기'}</h3><div class="row" style="margin-bottom:10px">${dIn('sc-d','',{type:'date',v:defDate,w:160})}${dIn('sc-t','',{type:'time',v:defTime,w:120})}<span class="small muted sc-end">${esc(endText(dv('sc-t',defTime)))}</span>${s?`<span class="small muted">${esc(splitName(s))}</span>`:m.templates.length?dSel('sc-s',m.templates.map(t=>[t.id,t.name]),tid,{w:130}):''}</div>
    ${!s&&!m.templates.length&&!tutNow?(()=>{const b=dv('sc-base','');return `<div class="field" style="margin-bottom:8px"><label>루틴</label><div class="row">${chips([['','루틴 없이'],...Object.entries(BASE_ROUTINES).map(([k,r])=>[k,r.name])],b,'draftSet',{key:'sc-base'})}</div>
-     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div><div class="tiny muted" style="margin-top:2px">트레이너 수첩에 자주 나온 ${esc(BASE_ROUTINES[b].name)} 루틴이에요. 잡으면 이 회원 루틴 틀에 들어가고, 무게·횟수는 수업 준비에서 채워요.</div>`:''}</div>`})():''}
+     ${b?`<div class="small" style="margin-top:6px">${BASE_ROUTINES[b].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</div><div class="tiny muted" style="margin-top:2px">${esc(BASE_ROUTINES[b].from)}. 잡으면 이 회원 루틴 틀에 들어가고, 무게·횟수는 수업 준비에서 채워요.</div>`:''}</div>`})():''}
    <div class="tiny muted" style="margin-bottom:10px">${s?'옮기면 날짜만 바뀌고 계획은 그대로예요. 옮긴 일정은 일정 화면 오른쪽 옮김에 남아요.':!m.templates.length&&dv('sc-base','')?'':m.templates.length?`잡으면 '${esc(tn)}' 루틴의 종목이 이 날 수업 준비에 미리 들어가요.`:'루틴 없이 잡아요. 종목은 수업 준비나 수업 중에 넣어요. 자주 하는 종목 묶음은 회원 기록부 위 루틴 틀에서 루틴으로 만들어 두면 저절로 들어가요.'}</div>
    <div class="row" style="justify-content:flex-end">${btn('닫기','closeModal')}${btn(s?'옮기기':'잡기','saveSchedule',null,'primary')}</div>`;
 };
@@ -5239,7 +5254,7 @@ function nmTypeBlock(){const tt=S.profile&&S.profile.tut;if(tt&&typeof tt==='obj
    ${ty==='older'?`<div class="row" style="margin-top:6px"><span class="tiny muted">해당하면 눌러요</span>${FUNC_CHECKS.map(([k,l])=>`<button class="chip${UI.draft['nm-'+k]?' on':''}" data-act="nmChk" data-v="${k}">${l}</button>`).join('')}</div>`:''}</div>
    ${ty?`<div class="field nm-base" style="margin-top:10px"><label>기본 루틴 틀</label><div class="row">${chips(SPLIT_PLANS.map(([id,n])=>[id,n+(id===TYPE_SPLIT[ty]?' · 추천':'')]),sp,'nmSplit')}</div>
     ${plan?`<div class="nm-prev">${plan[2].map(k=>`<div><b>${esc(BASE_ROUTINES[k].name)}</b> <span class="small">${BASE_ROUTINES[k].items.map(([id,r])=>esc((S.exercises[id]||EXERCISES[id]||NEW_EX[id]||{}).name||id)+(r==='메인'?' <span class="tiny muted">메인</span>':'')).join(' → ')}</span></div>`).join('')}</div>
-    <div class="tiny muted" style="margin-top:4px">트레이너 수첩에 자주 나온 루틴으로 채워요. 무게는 비워 두고 첫 수업 시험 세트로 정해요. ${esc(TYPE_PLAN[ty]?TYPE_PLAN[ty].src.replace(/ \[.*\]$/,''):'세트·횟수는 역할 기본값')}. 넣은 뒤 루틴 틀에서 바꿀 수 있어요.</div>`:''}</div>`:''}`}
+    <div class="tiny muted" style="margin-top:4px">${esc(SPLIT_NOTE[sp]||'')}. 종목은 상체·하체 밀기·당기기 묶음마다 흔한 것 하나예요 [ACSM 2026]. 무게는 비워 두고 첫 수업 시험 세트로 정해요. ${esc(TYPE_PLAN[ty]?(TYPE_PLAN[ty].src||TYPE_PLAN[ty].note):'세트·횟수는 역할 기본값')}. 넣은 뒤 루틴 틀에서 바꿀 수 있어요.</div>`:''}</div>`:''}`}
 MOD.newMember=()=>{const nm=(UI.draft['nm-name']||'').trim();
   return `<h3>회원 넣기</h3>
    <div class="field"><label>이름 <span class="bad">(필수)</span></label>${dIn('nm-name','예: 김서연',{full:1})}</div>
@@ -7398,7 +7413,7 @@ const HELP={
  today:['일정','오늘 할 PT를 시간순으로 보고, 수업 칸에서 바로 수업 준비로 가요.',['<b>가운데 수업 칸</b>을 누르면 그 회원의 수업 준비가 열려요','<b>왼쪽 캘린더</b>에서 날짜 아래에 {{dot}}처럼 점이 있으면 그날 PT가 잡혀 있다는 뜻이에요. 날짜를 누르면 그날 수업이 가운데에 나와요','<b>오른쪽 위 최근 30일 수업 현황</b>은 완료·취소·미출석 횟수예요','<b>최근 수업 기록</b>에서 수업을 누르면 그날 기록이 열려요. 완료·취소·미출석 버튼을 누르면 그 상태의 수업만 남아요','수업 칸의 {{…}}에서 수업을 옮기거나, 취소·미출석으로 남겨요'],['today','일정 화면']],
  members:['회원','회원마다 PT 일정과 운동 기록을 한곳에서 관리해요.',['{{p:+ 회원}}을 누르고 이름(또는 부르는 이름)과 목표를 적은 뒤 <b>넣기</b>를 눌러요','넣으면 그 회원의 <b>회원 기록부</b>가 바로 생겨요','회원 이름을 누르면 회원 기록부가 열려요']],
  member:['회원 기록부','회원 한 명의 정보와 기록을 한 장에서 관리해요.',['<b>Ⅰ. 회원 정보</b>에서 첫 수업, 마지막 수업, 다음 PT, 누적 수업 횟수와 회차를 봐요','<b>Ⅱ. 특이사항 · 목표</b>에 적은 주의사항과 다음에 확인할 것은 수업 준비 화면 맨 위에 저절로 떠요. 확인한 것은 지워지지 않고 <b>확인 완료</b>로 남아요','<b>Ⅲ. 운동 기록</b>에서 종목별로 최근 수업의 무게·횟수·세트를 이전 수업과 비교해요. 무게 변화 그래프는 회원에게 첫 기록보다 얼마나 늘었는지 보여 줄 때 좋아요','<b>Ⅳ. 다음 PT 계획</b>에서 다음 PT를 잡으면 고른 루틴의 종목이 수업 준비에 들어가요','<b>Ⅴ. PT 일지</b>에는 수업마다 종목이 한 줄씩, 세트가 한 칸씩 다 보여요. 수업을 누르면 그날 수업 기록지가 열려요','지난 종목을 다음 PT 계획에 그대로 넣으려면 <b>수업 기록</b>에서 수업을 펼쳐 종목을 눌러요','※ 무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요. 트레이너가 회원 상태를 보고 판단해요'],[['goal','수업 준비 맨 위'],['log0','PT 일지 한 줄'],['log2','누르면 → 수업 기록지 세트 표']]],
- templates:['루틴 틀','자주 하는 종목 묶음을 루틴으로 저장해 수업 준비 시간을 줄여요.',['{{p:+ 루틴}}으로 루틴을 만들고 이름을 적어요 (예: 하체, 밀기)','{{s:+ 종목}}으로 종목을 넣고 역할(메인·보조·마무리)과 세트 방식을 골라요','맨 위 <b>분할법</b>에 전체 구성(예: 3분할)을 적어요. 다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','회원을 넣을 때 <b>회원 유형</b>을 고르면 트레이너 수첩에 자주 나온 루틴으로 <b>기본 틀</b>이 미리 들어가요. 처음·고령은 전신 2분할, 쉬다가 다시는 상·하체, 꾸준히는 3분할을 추천해요','수업에서 종목을 넣거나 빼면 마무리에서 끝낼 때 루틴 틀도 그대로 맞춰져요. 그대로 두려면 마무리의 \'그대로 두기\'를 눌러요. \'오늘만\' 바꾼 종목과 시간·컨디션·통증으로 뺀 종목은 안 바뀌어요','무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록으로 채워져요','※ 루틴을 지워도 그 루틴으로 한 지난 수업 기록은 남아요'],['tpl','루틴 틀']],
+ templates:['루틴 틀','자주 하는 종목 묶음을 루틴으로 저장해 수업 준비 시간을 줄여요.',['{{p:+ 루틴}}으로 루틴을 만들고 이름을 적어요 (예: 하체, 밀기)','{{s:+ 종목}}으로 종목을 넣고 역할(메인·보조·마무리)과 세트 방식을 골라요','맨 위 <b>분할법</b>에 전체 구성(예: 3분할)을 적어요. 다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','회원을 넣을 때 <b>회원 유형</b>을 고르면 트레이너 수첩에 자주 나온 루틴으로 <b>기본 틀</b>이 미리 들어가요. 처음·고령·쉬다가 다시는 전신 2분할, 꾸준히는 상·하체를 추천해요. 종목은 국제 기준(ACSM 2026)의 상체·하체 밀기·당기기 묶음으로 넣어요','수업에서 종목을 넣거나 빼면 마무리에서 끝낼 때 루틴 틀도 그대로 맞춰져요. 그대로 두려면 마무리의 \'그대로 두기\'를 눌러요. \'오늘만\' 바꾼 종목과 시간·컨디션·통증으로 뺀 종목은 안 바뀌어요','무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록으로 채워져요','※ 루틴을 지워도 그 루틴으로 한 지난 수업 기록은 남아요'],['tpl','루틴 틀']],
  prep:['수업 준비','지난 수업 기록을 보고 오늘 할 무게·횟수를 정해요.',['맨 위 <b>수업 전에 볼 것</b>에는 주의사항, 다음에 확인할 것, 목표, 지난 수업 중 적혀 있는 것만 나와요. 14일 넘게 쉬었으면 <b>n일 전</b>이 주황색이에요','표는 왼쪽부터 <b>지난 수업 → 오늘 → 세트</b> 칸이에요. <b>오늘</b> 칸에는 지난번과 견준 {{up}} {{keep}} {{down}}이 보이고, 기록이 없으면 {{find}}예요','미리 채운 무게·횟수는 앱의 {{tag:제안}}이에요. <b>오늘</b> 칸을 누르면 어떤 기록을 참고했는지 보여요','숫자를 누르면 고칠 수 있고, 고친 값이 <b>오늘의 계획</b>이 돼요','기록이 없거나 14일 넘게 쉰 회원은 맨 앞에 <b>시험</b> 세트(5회)를 넣어요. 해 보고 여유 횟수를 고르면 남은 본세트(10회 이하)에 오늘 후보가 채워져요','종목 오른쪽 {{…}}을 누르면 근거 보기, 종목 바꾸기, 계획에서 빼기를 할 수 있어요','준비가 끝나면 아래 <b>수업 시작</b>을 눌러요','※ 제안은 컨디션을 \'평소\'로 보고 채워요. 무게 칸의 ?는 아직 무게를 안 정했다는 뜻이에요'],['prep','수업 준비']],
  start:['수업 시작','수업 전에 컨디션을 골라 오늘 제안을 맞춰요.',['컨디션이 나쁘면 오늘 무게·횟수 제안이 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요','<b>지난 수업 뒤</b>에서 다음 날 일상 불편을 골라요. 숫자는 앱이 바꾸지 않고 유지·감량·증량은 트레이너가 정해요','위험 신호(예상보다 심한 근육통, 뚜렷한 힘 빠짐, 콜라색 소변)를 하나라도 고르면 운동을 멈추고 바로 진료를 안내해요 (CDC)','<b>시작</b>을 누른 시각부터 수업 시계가 가요']],
  live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요','세트와 종목은 둘 다 줄을 옆으로 밀어 빨간 {{d:−}}로 빼요. 세트는 그 세트 줄, 종목은 위 종목 목록의 줄이에요. 빼고 나면 아래에서 이유를 고르거나 되돌려요']],
@@ -7408,7 +7423,7 @@ const HELP={
  history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 수업 기록지가 열려요','루틴별로 골라 볼 수 있어요','볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요'],[['log2','누르면 → 수업 기록지 세트 표']]],
  detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['<b>오늘 운동</b>은 세트마다 한 줄로 계획과 실제가 나란히 있어요. 세팅·메모·수첩 원문이 있으면 오른쪽에 메모 칸이 생겨요','<b>지난 PT 비교</b>는 같은 루틴 바로 전 수업에서 같은 종류·같은 순서 세트와 견줘요(1세트는 1세트, 백오프는 백오프). 바뀐 세트만 오늘 칸 오른쪽에 ▲/▼와 kg·회가 붙어요','뺀 종목은 − 대신 한 줄에 \'삭제 (사유)\', 바꾼 종목은 \'OO로 변경\'으로 남아요. 컨디션은 오늘 목표 아래 동그라미로, 평소와 다른 것만 색이 있어요','<b>무게 변화</b> 그래프: 선 색 = 그 세트 횟수 구간(1~5 · 6~12 · 13 이상), 점 글자 = 그날 그 종목의 역할(메인 채움 · 보조 빈 칸 · 워밍업 점선 네모), 점 위 = 횟수, 점 = 그날 가장 무거운 본세트. 점을 누르면 그날 수업 기록지','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
  search:['검색','지난 기록을 말하듯 적어서 찾아요. 문장을 회원·기간·종목 같은 찾기 조건으로 바꾸고, 저장된 기록 가운데 그 조건에 맞는 것만 보여 줘요.',SEARCH_STEPS,[['search0','찾기 전'],['search','찾은 뒤']]],
- memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요','<b>회원 유형</b>(처음 운동·쉬다가 다시·꾸준히 운동·고령·몸 기능 확인)은 기록이 없는 종목의 세트 수·횟수만 정해요. 무게는 기록이나 시험 세트에서만 나와요','<b>운동 시작 상태</b>는 첫 무게를 어느 기준으로 볼지 정하는 칸이에요. 처음·1년 이상 쉼이면 AHA 2023(1RM의 40~60%), 기능 확인에 하나라도 표시하면 NSCA 2019(노쇠 고령자 20~30%) 범위를 근거 보기에 함께 보여 줘요. 최근 14일 기록이 있을 때만 계산하고 숫자 칸은 채우지 않아요. 기능 확인은 노쇠 판정이 아니에요']],
+ memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요','<b>회원 유형</b>(처음 운동·쉬다가 다시·꾸준히 운동·고령·몸 기능 확인)은 기록이 없는 종목의 세트 수·횟수만 정해요. 쉬다가 다시는 숫자를 바꾸지 않고 다시 확인하라는 표시만 해요. 무게는 기록이나 시험 세트에서만 나와요','<b>운동 시작 상태</b>는 첫 무게를 어느 기준으로 볼지 정하는 칸이에요. 처음·1년 이상 쉼이면 AHA 2023(1RM의 40~60%), 기능 확인에 하나라도 표시하면 NSCA 2019(노쇠 고령자 20~30%) 범위를 근거 보기에 함께 보여 줘요. 최근 14일 기록이 있을 때만 계산하고 숫자 칸은 채우지 않아요. 기능 확인은 노쇠 판정이 아니에요']],
  settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요','<b>함께 부위</b>를 고르면 종목 고르기에서 그 부위 칸에도 같이 나와요. 예: 데드리프트는 하체 + 등','<b>영어 이름</b>으로도 종목을 찾을 수 있어요']]};
 /* 다른 도움말 목록: 주제마다 [이름, 하는 법, 그 화면, 결과 그림] */
 const HELP_TOPICS=[
