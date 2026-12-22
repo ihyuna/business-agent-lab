@@ -30,7 +30,7 @@ const NAV_IC={today:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
 let SEG_LAST=null;
 function tabBar(cur){const SEG=[['today','일정','tab','data-v="today"'],['members','회원','tab','data-v="members"'],['search','검색','go','data-to="search"'],['settings','설정','go','data-to="settings"']];
   const ci=SEG.findIndex(x=>x[0]===cur), from=SEG_LAST==null||ci<0?ci:SEG_LAST; SEG_LAST=ci<0?null:ci; UI.segDir=ci>=0&&from>=0?Math.sign(ci-from):0;
-  return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${kbIcon(26)}</div><div class="nav-seg" role="tablist" style="--n:${SEG.length};--i:${Math.max(0,from)}" data-i="${ci}">${ci<0?'':'<span class="seg-thumb" aria-hidden="true"></span>'}${SEG.map(([v,l,a,d])=>`<button role="tab" aria-selected="${cur===v}" aria-label="${l}" title="${l}" class="${cur===v?'on':''}" data-act="${a}" ${d}>${NAV_IC[v]}</button>`).join('')}</div><div class="nav-r">${typeof navExtra==='function'?navExtra():''}</div></nav>`}
+  return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${appLogo(30)}</div><div class="nav-seg" role="tablist" style="--n:${SEG.length};--i:${Math.max(0,from)}" data-i="${ci}">${ci<0?'':'<span class="seg-thumb" aria-hidden="true"></span>'}${SEG.map(([v,l,a,d])=>`<button role="tab" aria-selected="${cur===v}" aria-label="${l}" title="${l}" class="${cur===v?'on':''}" data-act="${a}" ${d}>${NAV_IC[v]}</button>`).join('')}</div><div class="nav-r">${typeof navExtra==='function'?navExtra():''}</div></nav>`}
 /* 파스텔 꼬리표: 같은 글자는 늘 같은 색 */
 function hueOf(t){let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return 'c'+(h%6+1)}
 const pill=(t,cls)=>`<span class="pill ${cls||hueOf(t)}">${esc(t)}</span>`;

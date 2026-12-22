@@ -256,8 +256,8 @@ function webSettingsSections(){
   };
   if(guest){ // 둘러보기 중: 계정 칸은 계정 만들기로, 로그아웃은 처음 화면으로
    o.account={ic:['user'],t:'내 계정',sub:'',
-    head:on=>`<button class="st-prof${on?' on':''}" data-act="setSec" data-v="account"><span class="st-av">${kbIcon(22)}</span><span class="st-tx"><b>둘러보기 중</b><span>계정 없이 이 기기에 저장</span></span><span class="st-chev">›</span></button>`,
-    body:()=>`<div class="st-hero"><span class="st-av big">${kbIcon(34)}</span><b>둘러보기 중</b>${S.members.length?`<span>${carryText(S.members.length,S.sessions.length,'이가')} 이 기기에 있어요</span>`:''}</div>`+
+    head:on=>`<button class="st-prof${on?' on':''}" data-act="setSec" data-v="account"><span class="st-av st-kb">${kb1Char(30)}</span><span class="st-tx"><b>둘러보기 중</b><span>계정 없이 이 기기에 저장</span></span><span class="st-chev">›</span></button>`,
+    body:()=>`<div class="st-hero"><span class="st-av big st-kb">${kb1Char(52)}</span><b>둘러보기 중</b>${S.members.length?`<span>${carryText(S.members.length,S.sessions.length,'이가')} 이 기기에 있어요</span>`:''}</div>`+
      stGroup('',stItem(stIcon('user'),'계정 만들기','계정을 만들면 지금까지 넣은 회원과 수업을 그대로 옮겨요. 다른 기기에서도 이어서 써요.',btn('계정 만들기','goAuth',{v:'signup'},'small primary'))+
        stItem(stIcon('user'),'이미 계정이 있어요','로그인하면 그 계정의 기록이 열려요. 둘러보며 넣은 기록은 이 기기에 그대로 남아요.',btn('로그인','goAuth',{v:'login'},'small')),'','둘러보기 기록은 이 기기의 이 브라우저에만 있어요.')};
    o.logout={t:'처음 화면으로',head:()=>`<button class="st-row st-out" data-act="logout"><span class="st-tx"><b>처음 화면으로</b></span></button>`}}
@@ -415,10 +415,10 @@ V.auth=()=>{
   const signup=tab==='signup';
   const fm=k=>signup?`<div class="fm" id="fm-${k}" role="alert">${esc(UI.cur['fm-'+k]||'')}</div>`:'';
   const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}${signup&&UI.cur['fm-'+k]?' bad':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
-  if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>GYMNOTE</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
+  if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${appLogo(40)}<span>GYMNOTE</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
   const gc=guestCount();
   return `<div class="lg">${gc?'<button class="au-back" data-act="tryGuest">‹ 둘러보기로 돌아가기</button>':'<button class="au-back" data-act="goLanding">‹ GYMNOTE 소개</button>'}<div class="lg-col">
-    <div class="lg-logo">${kbIcon(40)}<span>GYMNOTE</span></div>
+    <div class="lg-logo">${appLogo(40)}<span>GYMNOTE</span></div>
     <div class="lg-sub">${AUTH.mode==='cloud'?'어느 기기에서든 내 계정으로 들어가요':'이 기기 안에서 트레이너마다 계정을 나눠요'}</div>
     <div class="au-tabs"><button class="${tab==='login'?'on':''}" data-act="authTab" data-v="login">로그인</button><button class="${tab==='signup'?'on':''}" data-act="authTab" data-v="signup">계정 만들기</button></div>
     ${signup&&gc&&(gc.m||gc.s)?`<div class="au-carry">둘러보며 넣은 ${carryText(gc.m,gc.s,'은는')} 계정을 만들면 그대로 옮겨 가요.</div>`:''}
@@ -454,7 +454,7 @@ V.onboard=()=>{
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
     <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obFinish">GYMNOTE 시작하기</button></div>`;
-  return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>GYMNOTE</b></div><span></span><span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
+  return `<div class="ob"><div class="ob-top"><div class="lp-brand">${appLogo(26)}<b>GYMNOTE</b></div><span></span><span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
 };
 
 /* ---------- 안내 글 속 기호 (D132, 2026-11-30 이현아님: '기호는 앱 안 기호와 최대한 비슷하게, 어려우면 따옴표') ----------

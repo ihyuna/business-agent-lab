@@ -122,3 +122,6 @@
 #device#device.dark .st-seg{background:#2a2f37;box-shadow:none}
 #device#device.dark .st-seg button.on{background:#3a404a;box-shadow:none}
 #device#device.dark .ac-dot{background:color-mix(in srgb,var(--c) 22%,#000)}
+
+/* D221: 둘러보기 계정 = 캐릭터만 (동그라미·아이콘 칸 없이) */
+#device .st-av.st-kb,#device.apple .st-av.st-kb,#device.chart:not(.apple) .st-av.st-kb{background:none!important;box-shadow:none!important;border-radius:0}

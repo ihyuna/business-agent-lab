@@ -858,6 +858,7 @@ body.full #app .hl{outline:0!important;box-shadow:none!important;animation:none!
 .f-prog td.c{text-align:center}
 .sidenav .logo::before,#device.chart .sidenav .logo::before{display:none!important}
 .sidenav .logo .kbicon{display:block;border-radius:6px}
+.sidenav .logo .kb1i,.lg-logo .kb1i,.lp-brand .kb1i{border-radius:22%;box-shadow:0 0 0 1px rgba(0,0,0,.08)} /* D221: 흰 칸 K1 로고, 홈페이지 로고와 같은 테두리 */
 .ld-brand .kbicon{display:block}
 /* 시작 화면 (D97 → 11/18 이메일 로그인 + 아래 소셜 버튼 모양) */
 .lg{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;overflow:auto;padding:24px}
@@ -1058,6 +1059,9 @@ button.judge{border:0;cursor:pointer;font-family:inherit}
 #device#device.dark .st-seg{background:#2a2f37;box-shadow:none}
 #device#device.dark .st-seg button.on{background:#3a404a;box-shadow:none}
 #device#device.dark .ac-dot{background:color-mix(in srgb,var(--c) 22%,#000)}
+
+/* D221: 둘러보기 계정 = 캐릭터만 (동그라미·아이콘 칸 없이) */
+#device .st-av.st-kb,#device.apple .st-av.st-kb,#device.chart:not(.apple) .st-av.st-kb{background:none!important;box-shadow:none!important;border-radius:0}
 /* ---- 애플 디자인 (2026-11-23) ----
    설정 → 화면 디자인 → '애플 디자인'(UI.look 'emr')을 고르면 #device에 .apple이 붙는다.
    원칙: emilkowalski/skills 'apple-design' 스킬(MIT)에서 가져옴.
@@ -1727,6 +1731,8 @@ const KB1_GRAY='#868e96';
 const kb1Char=(px,cls='',f,c)=>`<svg class="kb1${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="22 22 156 156" aria-hidden="true">${KB1(c||KB1_GRAY,f)}</svg>`;
 const KB1_ICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="45" fill="#fff"/><g transform="translate(100 101) scale(.8) translate(-100 -103)">${KB1(KB1_GRAY)}</g></svg>`;
 const kb1Icon=px=>KB1_ICON.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon kb1i" aria-hidden="true" `);
+/* D221 (2026-12-22 이현아 '앱 내 로고가 아직 픽셀이네'): 앱 안 로고(맨 위 메뉴·로그인·처음 설정)도 앱 아이콘과 같은 K1. 옛 픽셀 아이콘 KB_SVG는 쓰지 않음 */
+const appLogo=px=>kb1Icon(px);
 'use strict';
 /* ---------- 상수 ---------- */
 const DOW=['일','월','화','수','목','금','토'];
@@ -3555,7 +3561,7 @@ const NAV_IC={today:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
 let SEG_LAST=null;
 function tabBar(cur){const SEG=[['today','일정','tab','data-v="today"'],['members','회원','tab','data-v="members"'],['search','검색','go','data-to="search"'],['settings','설정','go','data-to="settings"']];
   const ci=SEG.findIndex(x=>x[0]===cur), from=SEG_LAST==null||ci<0?ci:SEG_LAST; SEG_LAST=ci<0?null:ci; UI.segDir=ci>=0&&from>=0?Math.sign(ci-from):0;
-  return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${kbIcon(26)}</div><div class="nav-seg" role="tablist" style="--n:${SEG.length};--i:${Math.max(0,from)}" data-i="${ci}">${ci<0?'':'<span class="seg-thumb" aria-hidden="true"></span>'}${SEG.map(([v,l,a,d])=>`<button role="tab" aria-selected="${cur===v}" aria-label="${l}" title="${l}" class="${cur===v?'on':''}" data-act="${a}" ${d}>${NAV_IC[v]}</button>`).join('')}</div><div class="nav-r">${typeof navExtra==='function'?navExtra():''}</div></nav>`}
+  return `<nav class="tabbar sidenav" aria-label="메뉴"><div class="logo">${appLogo(30)}</div><div class="nav-seg" role="tablist" style="--n:${SEG.length};--i:${Math.max(0,from)}" data-i="${ci}">${ci<0?'':'<span class="seg-thumb" aria-hidden="true"></span>'}${SEG.map(([v,l,a,d])=>`<button role="tab" aria-selected="${cur===v}" aria-label="${l}" title="${l}" class="${cur===v?'on':''}" data-act="${a}" ${d}>${NAV_IC[v]}</button>`).join('')}</div><div class="nav-r">${typeof navExtra==='function'?navExtra():''}</div></nav>`}
 /* 파스텔 꼬리표: 같은 글자는 늘 같은 색 */
 function hueOf(t){let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return 'c'+(h%6+1)}
 const pill=(t,cls)=>`<span class="pill ${cls||hueOf(t)}">${esc(t)}</span>`;
@@ -4648,7 +4654,7 @@ function landingPreview(){
 const BUBBLE='<svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.2C4.6 2.2 1.2 4.9 1.2 8.3c0 2.2 1.4 4.1 3.6 5.2l-.8 3 3.4-2.2c.5.1 1 .1 1.6.1 4.4 0 7.8-2.7 7.8-6.1S13.4 2.2 9 2.2z" fill="#191919"/></svg>';
 V.landing=()=>`<div class="lg">
   <div class="lg-col">
-    <div class="lg-logo">${kbIcon(44)}<span>GYMNOTE</span></div>
+    <div class="lg-logo">${appLogo(44)}<span>GYMNOTE</span></div>
     <div class="lg-sub">PT 트레이너 전용 회원 기록</div>
     <label class="lg-f ld-f"><span>이메일</span><input type="email" autocomplete="off" placeholder="trainer@example.com" aria-label="이메일"></label>
     <label class="lg-f ld-f"><span>비밀번호</span><input type="password" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호"></label>
