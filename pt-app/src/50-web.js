@@ -139,7 +139,7 @@ function authErr(e){const m=String(e.message||e);
   if(/not confirmed/i.test(m)) return '메일함의 확인 링크를 먼저 눌러 주세요';
   if(/already registered|already exists/i.test(m)) return '이미 있는 이메일이에요. 로그인해 주세요';
   if(/rate limit/i.test(m)) return '잠깐 뒤에 다시 해 주세요';
-  if(/not authorized/i.test(m)) return '이 이메일로는 아직 메일을 보낼 수 없어요. 짐노트 관리자에게 알려 주세요';
+  if(/not authorized/i.test(m)) return '이 이메일로는 아직 메일을 보낼 수 없어요. GYMNOTE 관리자에게 알려 주세요';
   return '잘 안 됐어요: '+m}
 async function signOut(){
   if(AUTH.user&&AUTH.user.guest){LS.del('jimnote-guest-on');AUTH.user=null;S=emptyState();S._fresh=true;resetUI('landing');render({noSave:true});return} // 둘러보기 노트는 이 기기에 남는다
@@ -213,7 +213,7 @@ ON.importFile=(v,d,el)=>{
   rd.onload=()=>{
     let o=null;try{o=JSON.parse(rd.result)}catch(e){}
     const st=o&&o.app==='jimnote'?o.data:o;
-    if(!st||st.v!==3||!Array.isArray(st.members)||!Array.isArray(st.sessions)||!st.exercises){toast('짐노트 백업 파일이 아니에요');return}
+    if(!st||st.v!==3||!Array.isArray(st.members)||!Array.isArray(st.sessions)||!st.exercises){toast('GYMNOTE 백업 파일이 아니에요');return}
     if(!S._fresh) LS.set(dataKey(AUTH.user.id)+'-before-import',JSON.stringify(S));
     const prof=S.profile;S=st;delete S._fresh;S.today=realToday();S.profile=Object.assign({},st.profile||{},prof&&prof.name?prof:{});
     ensurePackages();save();
@@ -247,11 +247,11 @@ function webSettingsSections(){
      stGroup('다른 기기에서 사용하는 방법',`<div class="st-pad">${otherDevHTML()}</div>`)},
    data:{ic:['archive'],t:'백업',sub:`지금 ${storedKB()}KB`,body:()=>
      stGroup('',stItem(stIcon('download'),'백업 파일 내려받기',lb?`마지막 백업: ${esc(lb.slice(0,10))}`:'',btn('내려받기','exportData',null,'small primary'))+
-       stItem(stIcon('upload'),'백업 파일 불러오기','짐노트에서 받은 .json 파일로 기록을 바꿔요.',`<label class="btn small">불러오기<input type="file" accept="application/json,.json" data-on="importFile" style="display:none"></label>${before?btn('불러오기 전으로','undoImport',null,'small ghost'):''}`),
+       stItem(stIcon('upload'),'백업 파일 불러오기','GYMNOTE에서 받은 .json 파일로 기록을 바꿔요.',`<label class="btn small">불러오기<input type="file" accept="application/json,.json" data-on="importFile" style="display:none"></label>${before?btn('불러오기 전으로','undoImport',null,'small ghost'):''}`),
        '',cloud?'기록은 내 계정에만 저장돼요. 다른 트레이너는 볼 수 없어요.':'기록은 이 기기의 이 브라우저에만, 이 계정 몫으로 따로 저장돼요. 브라우저 기록을 지우거나 기기를 바꾸면 기록이 사라지니, 가끔 백업 파일을 받아 두세요.')+
      stGroup('',stItem(stIcon('trash','bad'),'내 기록 모두 지우기','이 계정의 회원과 수업 기록을 모두 지우고 처음 설정으로 가요. 되돌릴 수 없어요.',UI.confirmReset?`${btn('지우기','reset',null,'small danger')}${btn('아니요','confirmReset',{v:0},'small')}`:btn('지우기','confirmReset',{v:1},'small danger'),'danger'))},
-   about:{ic:['info'],t:'앱 정보',sub:`짐노트 ${APP_VER}`,body:()=>
-     stGroup('',stItem('','버전',`짐노트 ${APP_VER}`)+stItem('','화면 기준','아이패드 9세대 (1080 × 810)')+stItem('','인터넷 없이','한 번 연 뒤에는 인터넷 없이도 열려요'))},
+   about:{ic:['info'],t:'앱 정보',sub:`GYMNOTE ${APP_VER}`,body:()=>
+     stGroup('',stItem('','버전',`GYMNOTE ${APP_VER}`)+stItem('','화면 기준','아이패드 9세대 (1080 × 810)')+stItem('','인터넷 없이','한 번 연 뒤에는 인터넷 없이도 열려요'))},
    logout:{t:'로그아웃',head:()=>`<button class="st-row st-out" data-act="logout"><span class="st-tx"><b>로그아웃</b></span></button>`}
   };
   if(guest){ // 둘러보기 중: 계정 칸은 계정 만들기로, 로그아웃은 처음 화면으로
@@ -268,8 +268,8 @@ function webSettingsSections(){
 /* 소개 페이지 (D148, 2026-12-02 이현아 "이부분을 이제 방금 레퍼런스처럼 바꿀거야"):
    Woday(woday.app) 실측 구조를 따른다 — 검은 바탕 + 폭 1200·모서리 60 흰 카드, 제품 화면이 카드 끝에서 잘림,
    회색 알약 칩, 작은 카드 3개, 오른쪽 FAQ(+ → ×), 나타날 때 아래 30px에서 올라옴(약 1초).
-   Woday의 글·그림·캐릭터는 쓰지 않는다. 그림은 짐노트 실제 화면(수첩 기록, 코드 이름, test/landing-img.js).
-   짐노트에 없는 것(상, 별점, 사용자 수, 가격, 연동)은 넣지 않는다.
+   Woday의 글·그림·캐릭터는 쓰지 않는다. 그림은 GYMNOTE 실제 화면(수첩 기록, 코드 이름, test/landing-img.js).
+   GYMNOTE에 없는 것(상, 별점, 사용자 수, 가격, 연동)은 넣지 않는다.
    D150 (2026-12-02 13:42 이현아): 'PT 트레이너를 위한 AI 비서'로 소개, 기능 = 차별점(앱-정의 11-1), 근거 학술지는 literature-defaults.md에서 실제로 쓰는 두 곳, 예시 문장 없음 */
 const LW_IC={class:`<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>`,
  done:`<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>`,
@@ -288,7 +288,7 @@ const LW_FAQ=[
   ['AI 검색은 어떻게 찾나요? 회원 기록이 AI로 가나요?','검색 칸에 \'김서연 지난달 벤치프레스\'처럼 말하듯 적으면 AI가 문장을 회원·기간·종목·부위 같은 찾기 조건으로만 바꿉니다. 회원 이름은 검색할 때마다 \'회원1\' 같은 표시로 바꿔 보내고, 수업 기록과 메모는 보내지 않습니다. 기록을 찾아 보여 주는 일은 기기 안에서 하므로, 저장된 기록만 나오고 없는 기록을 만들지 않습니다. AI에 연결되지 않을 때는 규칙으로 같은 조건을 찾습니다.'],
   ['종이 수첩 기록도 옮길 수 있나요?','네. 수첩에 적은 무게·횟수·메모를 수업 기록으로 옮기면, 그 기록이 다음 PT 초안의 근거가 됩니다. 기록에 없는 숫자를 지어내 채우지 않습니다.']];
 /* 소개 페이지 v2 (2026-12-09 이현아: Woday에서 좋았던 다섯 부분을 보며 다시, 키컬러 회색).
-   Woday의 빨간 캐릭터 자리 = 회색 짐노트 케틀벨(앱 아이콘과 같은 픽셀 모양), 검은 버튼은 그대로 검정.
+   Woday의 빨간 캐릭터 자리 = 회색 GYMNOTE 케틀벨(앱 아이콘과 같은 픽셀 모양), 검은 버튼은 그대로 검정.
    첫 카드 = Woday 마지막 권유 카드 모양(가운데 제목·버튼, 큰 캐릭터 위로 실제 화면), 기능 카드 = Woday 기능 카드 모양(왼쪽 위 작은 제목, 칩, 아래로 잘린 화면; 12/09 15:49 이현아: 카드마다 케틀벨은 필요 없음),
    시작 카드 = Woday 가격 카드 모양(캐릭터가 카드 위로 고개를 내밂, 체크 목록. 가격은 없으니 넣지 않음), 자주 묻는 질문·아래 줄 = Woday 모양(아래 줄에서 큰 캐릭터가 올라옴). */
 /* 소개 페이지 v6 (D180, 2026-12-10 이현아 '넣어줘'): 깔린 홈페이지 스킬 + copywriting 스킬로 다시. 'AI'는 실제로 AI를 쓰는 기록 검색에만,
@@ -308,7 +308,7 @@ const CU_EX={
  find:['기록 찾기',[['🔍','9/15랑 9/22 수업 나란히 비교해 줘.'],['🦵','지난번 하체 뭐 했지?'],['🏋️','지난달 벤치프레스 기록 찾아 줘.'],['🔤','덤벨 벤치를 다른 이름으로 적은 기록도 같이 찾아 줘.'],['🗂️','이번 달에 등 운동 한 날만 모아 줘.']]],
  mem:['회원 관리',[['🪪','첫 수업일, 회차, 마지막 수업을 회원 기록부 맨 위에 보여 주세요.'],['📌','무릎 수술 이력은 특이사항에 넣어 둘게요.'],['📊','최근 30일 출석·미출석·취소를 한눈에 보여 주세요.'],['📒','수첩에 적어 둔 지난 기록을 옮길게요. 다음 PT 근거로 써 주세요.'],['💾','회원 기록을 파일로 내려받아 따로 보관할게요.'],['💻','아이패드랑 노트북에서 같은 기록을 열게요.']]]};
 const CU_FLOW=[['today','일정','오늘 수업과 최근 30일 출석·미출석·취소를 봅니다.','today'],['members','회원 기록부','지난 수업마다 종목별 세트와 다음 PT 계획이 표로 있습니다.','member'],['class','수업','앞 세트를 마치면 남은 세트 숫자가 다시 맞춰집니다.','live'],['done','마무리','계획한 무게와 실제로 한 무게를 한 표에 남깁니다.','summary'],['search','기록 검색','\'9/15랑 9/22 비교\'처럼 적으면 두 날짜를 나란히 놓습니다.','search']];
-/* D193 시안: 소개 영상(M5)과 같은 케틀벨 색 (청록·보라·분홍·노랑·주황·파랑 + 짐노트 회색) */
+/* D193 시안: 소개 영상(M5)과 같은 케틀벨 색 (청록·보라·분홍·노랑·주황·파랑 + GYMNOTE 회색) */
 const HP_KB=['#0b7a80','#9b51e0','#e5486f','#e0a100','#d97706','#2f7fe0','#868e96'];
 const CU_IC={'🔒':'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>','📱':'<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M11 18h2"/>','🏋️':'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>','📚':'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>','📅':'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.5v3"/>','🧪':'<path d="M9 3h6M10 3v6l-5.2 8.8A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3.2L14 9V3"/><path d="M7.5 15h9"/>','⏱️':'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2 1.5M10 3h4"/>','⚠️':'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>','😴':'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>','🔁':'<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>','✅':'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.5"/>','🩹':'<path d="M19.5 12.5 12 20l-7.5-7.5A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 7.5 6.1z"/><path d="M8 12.5h2.5l1.2-2.5 1.6 5 1.2-2.5H16"/>','🚫':'<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>','🎯':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>','🗒️':'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>','📈':'<path d="M3.5 20.5h17"/><path d="m4.5 16 5-5 3.5 3.5L20 7.5M15 7.5h5v5"/>','🙋':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>','🗓️':'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>','➡️':'<path d="M4 12h15M13 6l6 6-6 6"/>','📄':'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>','🔍':'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>','🦵':'<path d="M8 3.5h8M8 9h8M8 14.5h8M8 20h5"/><circle cx="4.5" cy="3.5" r=".6"/><circle cx="4.5" cy="9" r=".6"/><circle cx="4.5" cy="14.5" r=".6"/>','🔤':'<path d="m4 19 5-14 5 14M5.8 14h6.4M16 12.5h4M16 16.5h4"/>','🗂️':'<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>','🪪':'<rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 16a2.8 2.8 0 0 1 5.4 0M14 10h4M14 13.5h4"/>','📌':'<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5zM12 12v8.5"/>','📊':'<path d="M3.5 20.5h17M7 17v-5M12 17V7M17 17v-8"/>','📒':'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/>','💾':'<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4 17v2.5h16V17"/>','💻':'<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>'};
 const CU_TABC={prep:1,live:2,done:3,find:6,mem:0}; /* 탭마다 색 하나 (기능 구역 색과 같게) */
@@ -324,7 +324,7 @@ const cuCards=k=>{ /* 12/12 19:08 이현아 'cue 레퍼런스처럼': cue와 같
 const CU_SEC=[
  {id:'today',k:5,eb:'일정',h:'오늘 수업할 회원이 시간 순서대로 나옵니다',p:'하루는 일정에서 시작합니다. 회원을 누르면 그 회원의 수업 준비가 열립니다.',img:[['today','일정'],['members','회원 목록']],nx:'회원을 누르면',
   pts:[['오늘 PT 수업',[0,40,30],'시간 순서로 놓이고, 마지막 수업이 며칠 전인지 함께 나옵니다.'],['최근 30일',[0,88,23],'완료·취소·미출석과 출석률을 옆에서 봅니다.'],['회원 목록',[1,32,30],'회원마다 목표, 다음 PT, 마지막 수업이 한 줄입니다.']]},
- {id:'prep',k:1,eb:'수업 준비',h:'지난 기록으로 오늘 세트를 채워 둡니다',p:'종목마다 지난 수업 기록이 옆에 있고, 오늘 할 세트가 미리 들어가 있습니다.',say:'제안은 짐노트가, 확정은 트레이너가.',img:[['prep','수업 준비'],['basis','무게·횟수 근거']],nx:'\'수업 시작\'을 누르면',
+ {id:'prep',k:1,eb:'수업 준비',h:'지난 기록으로 오늘 세트를 채워 둡니다',p:'종목마다 지난 수업 기록이 옆에 있고, 오늘 할 세트가 미리 들어가 있습니다.',say:'제안은 GYMNOTE가, 확정은 트레이너가.',img:[['prep','수업 준비'],['basis','무게·횟수 근거']],nx:'\'수업 시작\'을 누르면',
   pts:[['오래 쉰 회원',[0,33,24],'마지막 수업이 14일 넘게 지났으면 날짜가 주황색으로 표시됩니다.'],['처음 하는 종목',[0,93,31],'기록이 없는 종목은 무게를 지어내지 않고 5회 시험 세트를 넣습니다.'],['근거 보기',[1,50,58],'칸을 누르면 어느 기록과 어느 연구 기준으로 이 숫자를 냈는지 나옵니다.']]},
  {id:'live',k:2,eb:'수업 중',h:'세트마다 한 번 누르면 기록이 됩니다',p:'계획대로 했으면 \'그대로\'를 누르고, 다르게 했으면 숫자만 고칩니다.',img:[['live','수업 중'],['type','시험 세트']],nx:'\'끝내기\'를 누르면',
   pts:[['컨디션',[0,10,22],'수면·피로·근육통·통증을 고르면 오늘 숫자가 맞춰집니다.'],['남은 세트',[0,80,32],'앞 세트 결과에 따라 남은 세트 숫자가 다시 맞춰집니다.'],['종목 빼기',[0,62,42],'옆으로 밀면 빠지고, 이유(시간·컨디션·통증·기타)를 남길 수 있습니다.'],['시험 세트',[1,10,32],'5회 시험 세트를 마치면 남은 세트에 후보 무게가 채워집니다.']]},
@@ -339,9 +339,9 @@ const CU_SEC=[
 const CU_TRUST=[['🙋','가입 없이 써 보기','이메일 없이 바로 시작합니다. 나중에 계정을 만들면 그동안 넣은 회원과 수업이 계정으로 옮겨집니다.'],['🔒','나만 보는 기록','회원 기록은 로그인한 트레이너 본인만 볼 수 있습니다. 같은 센터 트레이너도 열 수 없습니다.'],['📱','아이패드 홈 화면에','홈 화면에 추가하면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷이 끊겨도 열립니다.'],['💾','파일로 백업','설정 → 백업에서 회원과 수업 기록 전체를 파일 하나로 내려받고, 다시 불러옵니다.']];
 const CU_FAQ=[LW_FAQ[0],LW_FAQ[1],
  ['수업 중에 계획과 다르게 하면 어떻게 되나요?','그 세트의 무게·횟수만 고치면 실제로 한 숫자로 남고, 남은 세트가 다시 맞춰집니다. 수업 기록지에는 계획과 실제가 함께 남습니다.'],
- ['무게는 누가 정하나요?','짐노트는 지난 기록과 연구 기준으로 숫자를 제안하고 근거를 붙입니다. 세트를 확정하는 것은 트레이너입니다. \'그대로\'를 누르거나 숫자를 고친 세트만 기록이 됩니다.'],
+ ['무게는 누가 정하나요?','GYMNOTE는 지난 기록과 연구 기준으로 숫자를 제안하고 근거를 붙입니다. 세트를 확정하는 것은 트레이너입니다. \'그대로\'를 누르거나 숫자를 고친 세트만 기록이 됩니다.'],
  LW_FAQ[5],LW_FAQ[8]];
-const cuPad=([f,a],c='',mk='')=>`<div class="cu-ipad${c}"><div class="cu-scr"><img src="img/landing/${f}.jpg" alt="짐노트 ${a} 화면" loading="lazy" decoding="async">${mk}</div></div>`;
+const cuPad=([f,a],c='',mk='')=>`<div class="cu-ipad${c}"><div class="cu-scr"><img src="img/landing/${f}.jpg" alt="GYMNOTE ${a} 화면" loading="lazy" decoding="async">${mk}</div></div>`;
 const cuMk=(o,i)=>o.pts.map(([t,m],j)=>m&&m[0]===i?`<span class="cu-mk" data-n="${j+1}" style="left:${m[1]}%;top:${m[2]}%" aria-hidden="true">${j+1}</span>`:'').join('');
 const cuFeat=o=>`<section class="cu-sec cu-f" id="lw-${o.id}" style="--k:${HP_KB[o.k]}"><div class="cu-head lw-in"><span class="cu-eb">${kb1Char(22,'','base',HP_KB[o.k])}${String(CU_SEC.indexOf(o)+1).padStart(2,'0')} · ${o.eb}</span><h2>${o.h}</h2><p>${o.p}</p>${o.say?`<p class="cu-say">${o.say}</p>`:''}</div>
   <div class="cu-stage co${o.img.length>1?' two':''}${o.arrow?' arr':''} lw-in">${cuPad(o.img[0],' a',cuMk(o,0))}${o.img[1]?(o.arrow?'<span class="cu-arrow" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h32M26 4l8 8-8 8"/></svg></span>':'')+cuPad(o.img[1],' b',cuMk(o,1)):''}<svg class="cu-lines" aria-hidden="true"></svg>${o.pts.map(([t,m,d],j)=>`<div class="cu-co${m?'':' free'}" data-n="${j+1}" aria-hidden="true"><b><span class="cu-no">${j+1}</span>${t}</b><p>${d}</p></div>`).join('')}</div>
@@ -350,32 +350,32 @@ V.landing=()=>{
   const tab=UI.cur.cuTab||'prep';
   const pile=[[1,'base',120,0,-30,-3],[6,'base',120,110,-30,2],[2,'base',120,220,-30,-2],[0,'base',120,330,-30,3],[3,'base',120,55,50,4],[5,'base',120,165,50,-3],[4,'base',120,275,50,2]]; /* D195 v2 (12/12 19:04 이현아): 크기 모두 같게, 아래 넷 위에 셋이 얹힌 무더기. [색, 표정, 크기, 왼쪽, 아래, 기울기] */
   return `<div class="lw lwc scroll" data-sk="lp">
-  <header class="cu-top"><div class="cu-bar"><div class="cu-brand">${lwIcon(28)}<b>짐노트</b><span>for PT 트레이너</span></div><span class="sp"></span>
+  <header class="cu-top"><div class="cu-bar"><div class="cu-brand">${lwIcon(28)}<b>GYMNOTE</b><span>for PT 트레이너</span></div><span class="sp"></span>
     <button class="cu-link" data-act="lwAuth" data-v="login">로그인</button><button class="cu-pill sm" data-act="lwAuth" data-v="signup">계정 만들기</button></div></header>
   <section class="cu-sec cu-hero">
     <p class="cu-kick lw-in">1:1 PT 트레이너를 위한 수업 기록 앱</p>
-    <h1 class="lw-in">회원마다 다른 수업,<br>짐노트에서.</h1>
+    <h1 class="lw-in">회원마다 다른 수업,<br>GYMNOTE에서.</h1>
     <div class="lp-btns cu-btns lw-in"><button class="cu-pill" data-act="tryGuest">가입 없이 써 보기</button><button class="cu-pill o" data-act="goAuth" data-v="signup">계정 만들기</button></div>
-    <div class="cu-video lw-in" data-slot="motion"><iframe src="motion.html?embed" title="짐노트 소개 영상" loading="lazy"></iframe></div>
+    <div class="cu-video lw-in" data-slot="motion"><iframe src="motion.html?embed" title="GYMNOTE 소개 영상" loading="lazy"></iframe></div>
     <nav class="cu-toc lw-in" aria-label="기능 바로 가기">${CU_SEC.map(o=>`<button data-act="lwGo" data-v="${o.id}" style="--k:${HP_KB[o.k]}">${o.eb}</button>`).join('')}</nav>
   </section>
   ${CU_SEC.map(cuFeat).join('')}
-  <section class="cu-sec cu-exs" id="lw-feat"><div class="cu-head lw-in"><h2>트레이너는 짐노트에<br>이런 일을 시킵니다</h2><p>수업 준비부터 회원 관리까지, 단계를 고르면 그때 하는 일이 나옵니다.</p></div>
+  <section class="cu-sec cu-exs" id="lw-feat"><div class="cu-head lw-in"><h2>트레이너는 GYMNOTE에<br>이런 일을 시킵니다</h2><p>수업 준비부터 회원 관리까지, 단계를 고르면 그때 하는 일이 나옵니다.</p></div>
     <div class="cu-tabs lw-in" role="tablist">${Object.keys(CU_EX).map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="cuTab" data-v="${k}">${CU_EX[k][0]}</button>`).join('')}</div>
     <div class="cu-rows lw-in">${cuCards(tab)}</div></section>
   <section class="cu-sec" id="lw-trust"><div class="cu-head lw-in"><h2>가입 없이 시작하고,<br>기록은 내 계정에 남깁니다</h2></div>
     <div class="cu-trust lw-in">${CU_TRUST.map(([e,t,d])=>`<div class="cu-tr"><i><svg viewBox="0 0 24 24" aria-hidden="true">${CU_IC[e]}</svg></i><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div></section>
   <section class="cu-sec cu-faq" id="lw-faq"><div class="cu-head lw-in"><h2>자주 묻는 질문</h2></div>
     <div class="cu-qs">${CU_FAQ.map(([q,a])=>`<div class="lw-q"><button class="lw-qb" data-act="lwFaq" aria-expanded="false">${q}<i></i></button><div class="lw-a"><div><p>${a}</p></div></div></div>`).join('')}</div></section>
-  <section class="cu-sec"><div class="cu-cta lw-in"><div class="cu-ctxt"><h2>회원마다 다른 수업,<br><b>짐노트</b>에서.</h2>
+  <section class="cu-sec"><div class="cu-cta lw-in"><div class="cu-ctxt"><h2>회원마다 다른 수업,<br><b>GYMNOTE</b>에서.</h2>
     <div class="cu-btns"><button class="cu-pill" data-act="tryGuest">가입 없이 써 보기</button><button class="cu-pill g" data-act="goAuth" data-v="signup">계정 만들기</button><button class="cu-pill g" data-act="goAuth" data-v="login">로그인</button></div></div>
     <div class="cu-pile" aria-hidden="true">${pile.map(([c,f,px,x,y,r])=>`<span style="left:${x}px;bottom:${y}px;transform:rotate(${r}deg)">${kb1Char(px,'',f,HP_KB[c])}</span>`).join('')}</div></div></section>
-  <footer class="cu-foot"><div class="cu-f1"><span>© 2026 짐노트 · 26-2 프로젝트학기제</span><span class="sp"></span><span class="cu-ver">버전 ${APP_VER}</span></div>
+  <footer class="cu-foot"><div class="cu-f1"><span>© 2026 GYMNOTE · 26-2 프로젝트학기제</span><span class="sp"></span><span class="cu-ver">버전 ${APP_VER}</span></div>
     <div class="cu-f2"><button data-act="tryGuest">가입 없이 써 보기</button><button data-act="goAuth" data-v="signup">계정 만들기</button><button data-act="goAuth" data-v="login">로그인</button><button data-act="lwGo" data-v="faq">자주 묻는 질문</button></div></footer>
   </div>`;
 };
 ACT.cuTab=d=>{UI.cur.cuTab=d.v;const r=document.querySelector('.cu-rows'),t=document.querySelector('.cu-tabs');if(!r||!t)return render();r.innerHTML=cuCards(d.v);t.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===d.v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})};
-ACT.cuFlow=d=>{const i=+d.v;UI.cur.cuFlow=i;const box=document.querySelector('.cu-conn');if(!box)return render();box.querySelectorAll('.cu-list button').forEach((b,j)=>b.classList.toggle('on',j===i));const im=box.querySelector('.cu-cimg img');if(im){im.src=`img/landing/${CU_FLOW[i][3]}.jpg`;im.alt=`짐노트 ${CU_FLOW[i][1]} 화면`}};
+ACT.cuFlow=d=>{const i=+d.v;UI.cur.cuFlow=i;const box=document.querySelector('.cu-conn');if(!box)return render();box.querySelectorAll('.cu-list button').forEach((b,j)=>b.classList.toggle('on',j===i));const im=box.querySelector('.cu-cimg img');if(im){im.src=`img/landing/${CU_FLOW[i][3]}.jpg`;im.alt=`GYMNOTE ${CU_FLOW[i][1]} 화면`}};
 ACT.lwGo=d=>{const t=document.getElementById('lw-'+d.v);if(t){t.scrollIntoView({block:'start'});const tp=document.querySelector('.lw-top');if(tp)tp.classList.remove('open')}};
 ACT.lwAuth=d=>ACT.goAuth(d); // 위 줄·펼친 메뉴의 버튼 (본문 버튼과 구분)
 ACT.lwMenu=()=>{const t=document.querySelector('.lw-top');if(t)t.classList.toggle('open')};
@@ -415,10 +415,10 @@ V.auth=()=>{
   const signup=tab==='signup';
   const fm=k=>signup?`<div class="fm" id="fm-${k}" role="alert">${esc(UI.cur['fm-'+k]||'')}</div>`:'';
   const inp=(k,label,type,ph,ac,o={})=>`<label class="lg-f${o.eye?' pw':''}${signup&&UI.cur['fm-'+k]?' bad':''}"><span>${label}</span><input data-d="${k}"${signup&&o.chk?' data-on="auCheck"':''} type="${type==='password'&&UI.cur.pwShow?'text':type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(UI.draft[k]||'')}">${o.eye?`<button type="button" class="pw-eye${UI.cur.pwShow?' on':''}" data-act="pwShow" aria-label="${UI.cur.pwShow?'비밀번호 숨기기':'비밀번호 보기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>`:''}</label>${o.hint?`<div class="fh">${o.hint}</div>`:''}${fm(k)}`;
-  if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
+  if(tab==='newpw') return `<div class="lg"><div class="lg-col"><div class="lg-logo">${kbIcon(40)}<span>GYMNOTE</span></div><div class="lg-sub">새 비밀번호를 정해 주세요</div>${inp('au-pw','새 비밀번호','password','8자 이상','new-password',{eye:1})}${m}<button class="lg-b lg-go" data-act="setNewPw">비밀번호 바꾸기</button></div></div>`;
   const gc=guestCount();
-  return `<div class="lg">${gc?'<button class="au-back" data-act="tryGuest">‹ 둘러보기로 돌아가기</button>':'<button class="au-back" data-act="goLanding">‹ 짐노트 소개</button>'}<div class="lg-col">
-    <div class="lg-logo">${kbIcon(40)}<span>짐노트</span></div>
+  return `<div class="lg">${gc?'<button class="au-back" data-act="tryGuest">‹ 둘러보기로 돌아가기</button>':'<button class="au-back" data-act="goLanding">‹ GYMNOTE 소개</button>'}<div class="lg-col">
+    <div class="lg-logo">${kbIcon(40)}<span>GYMNOTE</span></div>
     <div class="lg-sub">${AUTH.mode==='cloud'?'어느 기기에서든 내 계정으로 들어가요':'이 기기 안에서 트레이너마다 계정을 나눠요'}</div>
     <div class="au-tabs"><button class="${tab==='login'?'on':''}" data-act="authTab" data-v="login">로그인</button><button class="${tab==='signup'?'on':''}" data-act="authTab" data-v="signup">계정 만들기</button></div>
     ${signup&&gc&&(gc.m||gc.s)?`<div class="au-carry">둘러보며 넣은 ${carryText(gc.m,gc.s,'은는')} 계정을 만들면 그대로 옮겨 가요.</div>`:''}
@@ -436,11 +436,11 @@ V.auth=()=>{
 ACT.authKey=()=>{};
 
 /* 다른 기기에서 사용하는 방법 (D136, 2026-12-01 이현아님 글 그대로): 설정 → 도움말에만 쓴다 (D137에서 처음 설정 화면은 뺌) */
-const A2HS_STEPS=`<ol class="ob-steps" id="help-a2hs"><li>사파리에서 짐노트를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 짐노트 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol>`;
+const A2HS_STEPS=`<ol class="ob-steps" id="help-a2hs"><li>사파리에서 GYMNOTE를 연 채로 위쪽 <b>공유</b> 버튼(□↑)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고 '추가'를 눌러요.</li><li>홈 화면의 GYMNOTE 아이콘으로 열면 주소창 없이 꽉 찬 화면으로 열려요.</li></ol>`;
 function otherDevHTML(){
   return `<div class="od"><p>어떤 기기에서든 상관없이 인터넷 주소로 열립니다.</p>
     <p>${AUTH.mode==='cloud'?'기록은 계정에 저장되므로 같은 이메일로 로그인하면 이어서 쓸 수 있습니다.':'지금은 기록이 이 기기에만 저장됩니다. 기기를 바꿀 때는 설정 → 백업에서 백업 파일을 옮겨 주세요.'}</p>
-    <p class="od-note">※ 아이패드 홈 화면에 짐노트 아이콘을 두는 방법은 <button class="od-link" data-act="a2hs" aria-expanded="${UI.cur.a2hs?'true':'false'}">여기를</button> 클릭</p>
+    <p class="od-note">※ 아이패드 홈 화면에 GYMNOTE 아이콘을 두는 방법은 <button class="od-link" data-act="a2hs" aria-expanded="${UI.cur.a2hs?'true':'false'}">여기를</button> 클릭</p>
     ${UI.cur.a2hs?A2HS_STEPS:''}</div>`;
 }
 ACT.a2hs=()=>{UI.cur.a2hs=!UI.cur.a2hs;render({noSave:true})};
@@ -453,8 +453,8 @@ V.onboard=()=>{
     <label class="lg-f"><span>트레이너 이름</span><input data-d="ob-name" value="${esc(name||S.profile.name||'')}" placeholder="예: 윤 트레이너"></label>
     <label class="lg-f"><span>센터 이름 (선택)</span><input data-d="ob-gym" value="${esc(UI.draft.obGym||S.profile.gym||'')}" placeholder="예: ○○ 피트니스"></label>
     ${UI.cur.obMsg?`<div class="au-msg">${esc(UI.cur.obMsg)}</div>`:''}
-    <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obFinish">짐노트 시작하기</button></div>`;
-  return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>짐노트</b></div><span></span><span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
+    <div class="ob-nav"><span></span><button class="lg-b lg-go ob-next" data-act="obFinish">GYMNOTE 시작하기</button></div>`;
+  return `<div class="ob"><div class="ob-top"><div class="lp-brand">${kbIcon(26)}<b>GYMNOTE</b></div><span></span><span class="tiny muted">${esc(AUTH.user?AUTH.user.email:'')}</span></div><div class="ob-body">${body}</div></div>`;
 };
 
 /* ---------- 안내 글 속 기호 (D132, 2026-11-30 이현아님: '기호는 앱 안 기호와 최대한 비슷하게, 어려우면 따옴표') ----------

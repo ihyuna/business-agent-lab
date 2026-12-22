@@ -14,7 +14,7 @@ const appText=p=>p.evaluate(()=>{const a=document.getElementById('app');return a
 const noDnum=async(p,where)=>{const t=await appText(p);const m=t.match(/\(D\d+|\bD\d{2,3}\)|\(O\d+/);ok(!m,'화면 글에 결정 번호 없음 · '+where+(m?' → '+t.slice(Math.max(0,m.index-30),m.index+20):''))};
 const noSplit=async(p,where)=>{const t=(await appText(p)).replace(/분할법/g,'');const i=t.indexOf('분할');ok(i<0,'화면 글에 \'분할\'은 분할법으로만 (D126) · '+where+(i>=0?' → '+t.slice(Math.max(0,i-30),i+20):''))};
 async function login(p,email,pw){if(await p.$('[data-act="goAuth"][data-v="login"]'))await p.click('[data-act="goAuth"][data-v="login"]');else await p.click('[data-act="authTab"][data-v="login"]');await p.fill('[data-d="au-email"]',email);await p.fill('[data-d="au-pw"]',pw);await p.click('[data-act="doAuth"]');await p.waitForTimeout(400)}
-async function onboard(p,start,shotPrefix){if(shotPrefix){await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});const t1=await appText(p);ok(/짐노트 시작하기/.test(t1)&&!/다른 기기에서 사용하는 방법/.test(t1)&&!(await p.$('#app .ob-dots')),'처음 설정은 이름 화면 하나로 끝남, 다른 기기 안내는 설정에만 (D137)')}
+async function onboard(p,start,shotPrefix){if(shotPrefix){await p.screenshot({path:out+'/'+shotPrefix+'-ob1.png'});const t1=await appText(p);ok(/GYMNOTE 시작하기/.test(t1)&&!/다른 기기에서 사용하는 방법/.test(t1)&&!(await p.$('#app .ob-dots')),'처음 설정은 이름 화면 하나로 끝남, 다른 기기 안내는 설정에만 (D137)')}
   await p.click('[data-act="obFinish"]');await p.waitForTimeout(250);
   if(start==='notebook')await p.evaluate(()=>{const pr=__pt.S.profile;__pt.S=__pt.notebookState();__pt.S.profile=pr;__pt.save();__pt.ACT.home()});
   if(!shotPrefix)await noCoach(p)}
@@ -239,7 +239,7 @@ async function logout(p){await p.evaluate(()=>__pt.ACT.logout());await p.waitFor
    ok(!!(await p.$('#app .tt.hello [data-act="ttStart"]'))&&/케틀벨/.test(await bub()),'케틀벨 첫 인사 · 같이 해 볼래요');
    ok(!!(await p.$('#app .tabbar .tt-gp'))&&!!(await p.$('#app .tabbar .nav-help.glow')),'맨 위 메뉴: 둘러보기 중 · ? 반짝');
    ok(!(await p.$('#app .cm')),'인사하는 동안 화면 안내 없음');await noDnum(p,'첫 인사');
-   ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.idle[data-pose="idle"] svg.k1.k1-idle .ey')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.say svg.k1-talk .mo')&&!document.querySelector('#app .tt.hello .tt-kb [data-pose="hello"]')&&document.querySelector('#app .tt.hello .tt-nm').textContent==='케틀벨'&&/짐노트 캐릭터 케틀벨/.test(document.querySelector('#app .tt.hello .tt-bub').textContent)),'첫 인사 케틀벨(K1): 가만히 있을 땐 눈 깜빡, 말할 땐 입, 이름표 케틀벨 (D198)');
+   ok(await p.evaluate(()=>!!document.querySelector('#app .tt.hello .tt-kb .kp.pre[data-pose="walk"]')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.idle[data-pose="idle"] svg.k1.k1-idle .ey')&&!!document.querySelector('#app .tt.hello .tt-kb .kp.say svg.k1-talk .mo')&&!document.querySelector('#app .tt.hello .tt-kb [data-pose="hello"]')&&document.querySelector('#app .tt.hello .tt-nm').textContent==='케틀벨'&&/GYMNOTE 캐릭터 케틀벨/.test(document.querySelector('#app .tt.hello .tt-bub').textContent)),'첫 인사 케틀벨(K1): 가만히 있을 땐 눈 깜빡, 말할 땐 입, 이름표 케틀벨 (D198)');
    await p.waitForTimeout(1800);await p.screenshot({path:out+'/t1-hello.png'});
    await p.click('[data-act="ttStart"]');await p.waitForTimeout(250);
    ok((await st(p)).route==='members'&&!(await p.$('#app .tt')),'같이 해 볼래요 → 회원 화면을 먼저 그대로 보여 줌 (D138)');await p.waitForTimeout(1500);
