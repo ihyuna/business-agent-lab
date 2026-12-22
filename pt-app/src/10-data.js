@@ -16,6 +16,8 @@ const KB1_GRAY='#868e96';
 const kb1Char=(px,cls='',f,c)=>`<svg class="kb1${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="22 22 156 156" aria-hidden="true">${KB1(c||KB1_GRAY,f)}</svg>`;
 const KB1_ICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="45" fill="#fff"/><g transform="translate(100 101) scale(.8) translate(-100 -103)">${KB1(KB1_GRAY)}</g></svg>`;
 const kb1Icon=px=>KB1_ICON.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon kb1i" aria-hidden="true" `);
+/* D221 (2026-12-22 이현아 '앱 내 로고가 아직 픽셀이네'): 앱 안 로고(맨 위 메뉴·로그인·처음 설정)도 앱 아이콘과 같은 K1. 옛 픽셀 아이콘 KB_SVG는 쓰지 않음 */
+const appLogo=px=>kb1Icon(px);
 'use strict';
 /* ---------- 상수 ---------- */
 const DOW=['일','월','화','수','목','금','토'];
