@@ -210,7 +210,7 @@ function paint(t){const g=SEG.find(x=>t>=x.a&&t<x.b)||SEG[SEG.length-1];const u=
   for(const e of [w,W3,F2])e.style.filter=bl?'url(#mb)':''}
 function build(){
 /* 바탕 어두워짐: 27~37초 cue처럼 #e4e4e4 (25.5~40.5), 하이라이트 검정 (45~50.6) */
-K(document.getElementById('dim'),'o',[[24.9,0],[25.5,.075,'io'],[50.95,.075,'l'],[50.96,0,'s']]);/* D222: PT 시작 전 0.6초 동안 서서히 회색 → 밀어 넘길 때 끊김 없음 *//* D202c: PT 시작부터 PT 종료까지 회색 */
+K(document.getElementById('dim'),'o',[[25.52,0],[25.53,.075,'s'],[50.95,.075,'l'],[50.96,0,'s']]);/* D223: 앞 화면은 끝까지 흰 바탕. 회색은 'PT 시작' 화면이 밀려 들어오면서 서서히(아래 G1) *//* D202c: PT 시작부터 PT 종료까지 회색 */
 K(document.getElementById('dark'),'o',[[0,0]]);
 K(document.getElementById('grid'),'o',[[0,1]]);
 
@@ -477,7 +477,7 @@ T2=T;Z2=[CZ,CX,CY];
 /* ================= D202 'PT 시작' (실제 시간 30.0~32.0): 흰 바탕 그대로, 옆으로 밀려 들어왔다 밀려 나감. 이때부터 캐릭터가 땀을 흘림 ================= */
 T=[];CZ=[];CX=[];CY=[];CUR=W3;
 const G1=mk('',null,{width:'1920px',height:'1080px'});K(G1,'o',[[0,1],[40,1,'l'],[40.01,0,'s']]);
-{const sh=mk('',null,{width:'1920px',height:'1080px',background:'rgba(0,0,0,.075)'},G1);CUR=G1;
+{const sh=mk('',null,{width:'1920px',height:'1080px',background:'rgba(0,0,0,.075)'},G1);K(sh,'o',[[30.0,0],[30.5,1,'io']]);CUR=G1;
  title('19:00, <em style="color:var(--hi)">PT 시작.</em>',{left:'0px',top:'230px',width:'1920px',textAlign:'center',fontSize:'128px',letterSpacing:'-2px'},30.3,null,{gap:.07});
  const sub=mk('t26','10/15 (목) 하체 · 이현아 회원',{left:'0px',top:'420px',width:'1920px',textAlign:'center',fontSize:'34px'});K(sub,'o',[[30.45,0],[30.7,1]]);K(sub,'y',[[30.45,14],[30.7,0]]);
  const k=ch(C.p3,280,960,900);sweat(k,0,99);look(k,0,0,-4);hop(k,30.7,30);hop(k,31.2,22);blink(k,30.95)}
