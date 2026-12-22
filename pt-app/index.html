@@ -1,4 +1,4 @@
-<title>짐노트 · PT 기록</title>
+<title>GYMNOTE · PT 기록</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -531,7 +531,7 @@ input,select,textarea{border-radius:6px;border-color:#dfe2e7}
 .tabbar.sidenav{left:0;right:0;top:0;bottom:auto;width:auto;height:44px;flex-direction:row;align-items:stretch;border-right:0;border-bottom:1px solid var(--line2);padding:0 10px;gap:2px;background:var(--panel)}
 .sidenav .logo{margin:auto 14px auto 4px;width:auto;height:auto;border:0;border-radius:0;font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--ink);gap:6px}
 .sidenav .logo::before{content:'';width:9px;height:18px;border-radius:5px;background:linear-gradient(var(--accent),#7a5cff)}
-.sidenav .logo::after{content:'짐노트';margin-left:0}
+.sidenav .logo::after{content:'GYMNOTE';margin-left:0}
 .tabbar.sidenav button{flex-direction:row;gap:6px;padding:0 14px;border-radius:0;font-size:13px;color:var(--muted)}
 .tabbar.sidenav button svg{width:16px;height:16px}
 .tabbar.sidenav button:hover{background:var(--soft)}
@@ -657,7 +657,7 @@ tr.click:hover td{background:var(--accent-soft)}
 /* 위쪽 메뉴 = 차트 머리 */
 #device.chart .tabbar.sidenav{background:var(--panel);border-bottom:3px double var(--ink-line)}
 #device.chart .sidenav .logo::before{background:var(--accent);border-radius:0;width:6px}
-#device.chart .sidenav .logo::after{content:'짐노트';letter-spacing:.02em}
+#device.chart .sidenav .logo::after{content:'GYMNOTE';letter-spacing:.02em}
 #device.chart .tabbar.sidenav button.on{color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 #device.chart .top{background:var(--panel);border-bottom:1.5px solid var(--ink-line)}
 #device.chart .top h1{letter-spacing:.01em}
@@ -1623,7 +1623,7 @@ body #device.chart.dark:not(.apple) .au-msg.ok{background:var(--accent-soft);col
 #device #app .timebar .tb-warn{color:var(--bad)}
 
 /* ===== D152 (2026-12-02 16:02 이현아가 보낸 '디자인 규칙') =====
-   분석: /mnt/project-files/jimnote/디자인-정리-피드백/02-디자인-규칙-적용.md. 색·글꼴은 짐노트 것(진청록, 지금 글꼴) */
+   분석: /mnt/project-files/jimnote/디자인-정리-피드백/02-디자인-규칙-적용.md. 색·글꼴은 GYMNOTE 것(진청록, 지금 글꼴) */
 /* 2장: 선택 탭 = 진한 글자 + 3px 밑줄 (색을 못 구별해도 선으로 보임) */
 #device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]).on{box-shadow:inset 0 -3px 0 var(--accent)}
 /* 2장: 탭이 넘치면 글자를 줄이지 않고 탭 줄만 가로로 스크롤 */
@@ -1709,13 +1709,13 @@ details.why .why-b>div{margin:1px 0}
 <script>
 (()=>{
 const WEBAPP=false;
-/* 앱 아이콘: 케틀벨 캐릭터 D (2026-11-17 이현아님 선택, D96; 11/18 다리 뺌). 이름 짐노트 */
-const APP_NAME='짐노트';
+/* 앱 아이콘: 케틀벨 캐릭터 D (2026-11-17 이현아님 선택, D96; 11/18 다리 뺌). 이름 GYMNOTE */
+const APP_NAME='GYMNOTE';
 const KB_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect width="16" height="16" rx="3.6" fill="#868e96"/><rect x="6" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="4" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="4" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="5" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="5" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="8" width="1.02" height="1.02" fill="#111"/><rect x="6" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="8" width="1.02" height="1.02" fill="#111"/><rect x="11" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="9" width="1.02" height="1.02" fill="#111"/><rect x="6" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="9" width="1.02" height="1.02" fill="#111"/><rect x="11" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="11" width="1.02" height="1.02" fill="#868e96"/><rect x="8" y="11" width="1.02" height="1.02" fill="#868e96"/><rect x="9" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="12" width="1.02" height="1.02" fill="#fff"/></svg>';
 /* 화면 디자인 이름 (2026-11-23 이현아님: '지금 디자인(A)' 자리에 애플 디자인을 넣는다. 지금은 이름만 바뀌고 화면은 예전 A 그대로) */
 const LOOKS=[['chart','기록부'],['emr','애플 디자인']];
 const kbIcon=px=>KB_SVG.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon" aria-hidden="true" `);
-/* D184 (2026-12-11): 새 짐노트 캐릭터 K1(cue 느낌 케틀벨, 한 색 몸 + 흰 눈 + 검은 눈동자). 앱 아이콘(icon.svg·png)과 홈페이지에만 씀.
+/* D184 (2026-12-11): 새 GYMNOTE 캐릭터 K1(cue 느낌 케틀벨, 한 색 몸 + 흰 눈 + 검은 눈동자). 앱 아이콘(icon.svg·png)과 홈페이지에만 씀.
    앱 안(kbIcon·안내 캐릭터)은 그대로. 그림 원본: /mnt/project-files/jimnote/캐릭터-cue느낌-시안/ kb2.js K1 */
 const KB1=(c,f)=>`<path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="${c}" stroke-width="20" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="${c}"/>`
   +(KB1_FACE[f]||KB1_FACE.base);
@@ -4648,7 +4648,7 @@ function landingPreview(){
 const BUBBLE='<svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.2C4.6 2.2 1.2 4.9 1.2 8.3c0 2.2 1.4 4.1 3.6 5.2l-.8 3 3.4-2.2c.5.1 1 .1 1.6.1 4.4 0 7.8-2.7 7.8-6.1S13.4 2.2 9 2.2z" fill="#191919"/></svg>';
 V.landing=()=>`<div class="lg">
   <div class="lg-col">
-    <div class="lg-logo">${kbIcon(44)}<span>짐노트</span></div>
+    <div class="lg-logo">${kbIcon(44)}<span>GYMNOTE</span></div>
     <div class="lg-sub">PT 트레이너 전용 회원 기록</div>
     <label class="lg-f ld-f"><span>이메일</span><input type="email" autocomplete="off" placeholder="trainer@example.com" aria-label="이메일"></label>
     <label class="lg-f ld-f"><span>비밀번호</span><input type="password" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호"></label>

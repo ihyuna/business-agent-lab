@@ -661,7 +661,7 @@ function landingPreview(){
 const BUBBLE='<svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.2C4.6 2.2 1.2 4.9 1.2 8.3c0 2.2 1.4 4.1 3.6 5.2l-.8 3 3.4-2.2c.5.1 1 .1 1.6.1 4.4 0 7.8-2.7 7.8-6.1S13.4 2.2 9 2.2z" fill="#191919"/></svg>';
 V.landing=()=>`<div class="lg">
   <div class="lg-col">
-    <div class="lg-logo">${kbIcon(44)}<span>짐노트</span></div>
+    <div class="lg-logo">${kbIcon(44)}<span>GYMNOTE</span></div>
     <div class="lg-sub">PT 트레이너 전용 회원 기록</div>
     <label class="lg-f ld-f"><span>이메일</span><input type="email" autocomplete="off" placeholder="trainer@example.com" aria-label="이메일"></label>
     <label class="lg-f ld-f"><span>비밀번호</span><input type="password" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호"></label>

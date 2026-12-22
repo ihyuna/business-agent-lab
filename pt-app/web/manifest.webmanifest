@@ -1,6 +1,6 @@
 {
-  "name": "짐노트 · PT 기록",
-  "short_name": "짐노트",
+  "name": "GYMNOTE · PT 기록",
+  "short_name": "GYMNOTE",
   "description": "PT 트레이너 전용 회원 기록",
   "lang": "ko",
   "start_url": "./index.html",

@@ -1,4 +1,4 @@
--- 짐노트: Supabase SQL Editor 에 붙여 넣고 Run. (2026-12-01 D135: 짐노트 프로젝트 jimnote 에 이미 넣었다. 다시 넣어도 된다)
+-- GYMNOTE: Supabase SQL Editor 에 붙여 넣고 Run. (2026-12-01 D135: GYMNOTE 프로젝트 jimnote 에 이미 넣었다. 다시 넣어도 된다)
 -- 트레이너 계정마다 기록 한 줄(data = 앱 상태 전체 JSON). 행 단위 보안으로 본인 줄만 읽고 쓸 수 있다.
 create table if not exists public.notebooks (
   user_id uuid primary key references auth.users(id) on delete cascade,
