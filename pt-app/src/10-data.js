@@ -1,10 +1,10 @@
-/* 앱 아이콘: 케틀벨 캐릭터 D (2026-11-17 이현아님 선택, D96; 11/18 다리 뺌). 이름 짐노트 */
-const APP_NAME='짐노트';
+/* 앱 아이콘: 케틀벨 캐릭터 D (2026-11-17 이현아님 선택, D96; 11/18 다리 뺌). 이름 GYMNOTE */
+const APP_NAME='GYMNOTE';
 const KB_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect width="16" height="16" rx="3.6" fill="#868e96"/><rect x="6" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="3" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="4" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="4" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="5" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="5" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="6" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="7" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="8" width="1.02" height="1.02" fill="#111"/><rect x="6" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="8" width="1.02" height="1.02" fill="#111"/><rect x="11" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="8" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="9" width="1.02" height="1.02" fill="#111"/><rect x="6" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="9" width="1.02" height="1.02" fill="#111"/><rect x="11" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="9" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="10" width="1.02" height="1.02" fill="#fff"/><rect x="3" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="11" width="1.02" height="1.02" fill="#868e96"/><rect x="8" y="11" width="1.02" height="1.02" fill="#868e96"/><rect x="9" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="12" y="11" width="1.02" height="1.02" fill="#fff"/><rect x="4" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="5" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="6" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="7" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="8" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="9" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="10" y="12" width="1.02" height="1.02" fill="#fff"/><rect x="11" y="12" width="1.02" height="1.02" fill="#fff"/></svg>';
 /* 화면 디자인 이름 (2026-11-23 이현아님: '지금 디자인(A)' 자리에 애플 디자인을 넣는다. 지금은 이름만 바뀌고 화면은 예전 A 그대로) */
 const LOOKS=[['chart','기록부'],['emr','애플 디자인']];
 const kbIcon=px=>KB_SVG.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon" aria-hidden="true" `);
-/* D184 (2026-12-11): 새 짐노트 캐릭터 K1(cue 느낌 케틀벨, 한 색 몸 + 흰 눈 + 검은 눈동자). 앱 아이콘(icon.svg·png)과 홈페이지에만 씀.
+/* D184 (2026-12-11): 새 GYMNOTE 캐릭터 K1(cue 느낌 케틀벨, 한 색 몸 + 흰 눈 + 검은 눈동자). 앱 아이콘(icon.svg·png)과 홈페이지에만 씀.
    앱 안(kbIcon·안내 캐릭터)은 그대로. 그림 원본: /mnt/project-files/jimnote/캐릭터-cue느낌-시안/ kb2.js K1 */
 const KB1=(c,f)=>`<path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="${c}" stroke-width="20" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="${c}"/>`
   +(KB1_FACE[f]||KB1_FACE.base);
@@ -16,6 +16,8 @@ const KB1_GRAY='#868e96';
 const kb1Char=(px,cls='',f,c)=>`<svg class="kb1${cls?' '+cls:''}" width="${px}" height="${px}" viewBox="22 22 156 156" aria-hidden="true">${KB1(c||KB1_GRAY,f)}</svg>`;
 const KB1_ICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="45" fill="#fff"/><g transform="translate(100 101) scale(.8) translate(-100 -103)">${KB1(KB1_GRAY)}</g></svg>`;
 const kb1Icon=px=>KB1_ICON.replace('<svg ',`<svg width="${px}" height="${px}" class="kbicon kb1i" aria-hidden="true" `);
+/* D221 (2026-12-22 이현아 '앱 내 로고가 아직 픽셀이네'): 앱 안 로고(맨 위 메뉴·로그인·처음 설정)도 앱 아이콘과 같은 K1. 옛 픽셀 아이콘 KB_SVG는 쓰지 않음 */
+const appLogo=px=>kb1Icon(px);
 'use strict';
 /* ---------- 상수 ---------- */
 const DOW=['일','월','화','수','목','금','토'];
@@ -30,6 +32,44 @@ const PAIN3=[['none','없음'],['mild','약간'],['notable','뚜렷']];
    kg은 계산하지 않는다. kg은 같은 종목의 최근 기록이나 당일 시험 세트로만 낸다 */
 const START_EXP=[['new','처음·1년 이상 쉼'],['break','몇 주~몇 달 쉼'],['steady','꾸준히 함']];
 const FUNC_CHECKS=[['chair','의자에서 일어설 때 손 짚음'],['balance','균형이 불안함'],['fall','최근 1년 안에 넘어짐']];
+/* 회원 유형 4가지와 기본 루틴 틀 (D199, 2026-12-15 이현아 '처음부터 루틴 틀을 짜서 시작하는 건 에바, 유형을 새 회원 만들 때 고르고 기본 틀을 잡아 줘').
+   유형은 D175의 초보·고령·복귀 + 꾸준히. 유형은 '기록 없는 종목'의 세트 수·횟수·여유 횟수와 처음 분할법만 정한다.
+   무게(kg)는 유형으로 계산하지 않는다(D175 그대로): 같은 종목 기록이 있으면 기록에서, 없으면 시험 세트에서. 기록이 생기면 기록이 앞선다 */
+const MEMBER_TYPES=[['new','처음 운동'],['back','쉬다가 다시'],['steady','꾸준히 운동'],['older','고령·몸 기능 확인']];
+const TYPE_EXP={new:'new',back:'break',steady:'steady'};
+/* 근거 우선순위 (2026-12-15 이현아님): ① 첫 운동 중량 문서(D175: AHA 2023, NSCA 2019) ② 국제 기준(ACSM 2026·2009, WHO 2020)
+   ③ 신뢰할 만한 논문. 트레이너 수첩 기록은 근거로 쓰지 않는다. 기준에 없는 숫자는 '앱 기본값'으로 밝힌다.
+   메인·보조 종목에만 쓰고, 무게는 계산하지 않는다(D175).
+   - 처음 운동: AHA 2023 새 근력운동 8~12회·1~3세트 / ACSM 2026 '종목당 2세트 이상' → 2세트. 여유 +1 = ACSM 2026 2~3 RIR의 위쪽
+   - 고령: NSCA 2019 표 1 '처음·노쇠 고령자는 1세트로 시작해 2~3세트로', '처음엔 낮은 강도로 10~15회', '실패까지 가지 않는 범위'
+     / ACSM 2026 '고령자는 실패까지 드는 것을 권하지 않음' → 여유 3 이상(앱 기본값)
+   - 쉬다가 다시: 공인된 복귀 규칙이 없다(D175 문서). 공백 기간은 다시 확인하라는 알림에만 쓰고 숫자는 바꾸지 않는다 */
+const TYPE_PLAN={
+  new:{sets:2,rmin:8,rmax:12,target:10,rirAdd:1,src:'처음 운동: 8~12회 · 2세트 · 여유 1개 더 [AHA 2023 8~12회·1~3세트, ACSM 2026 종목당 2세트 이상·여유 2~3]'},
+  older:{sets:1,rmin:10,rmax:15,target:12,rirMin:3,src:'고령·몸 기능 확인: 1세트부터 · 10~15회 · 실패까지 안 감 [NSCA 2019 표 1, ACSM 2026]'},
+  back:{note:'쉬다가 다시: 공백 기간만으로 숫자를 정하는 공인 기준이 없습니다. 쉰 이유와 지금 증상을 확인하고 시험 세트로 정합니다 [D175 문서].'},
+  steady:null};
+/* 기본 루틴: 종목은 국제 기준의 '동작 묶음'으로 고른다. 이름 있는 종목을 정해 주는 기준은 없어서, 묶음마다 새 계정 기본 종목에서
+   흔한 것 하나를 넣고 트레이너가 바꾼다.
+   - ACSM 2026: 주 2회 이상, 큰 근육 전부. 상체·하체 × 밀기·당기기(수평·수직까지 6묶음)면 큰 근육을 다 쓴다(p.866). 먼저 하는 종목이 근력이 더 늘었다(p.855)
+   - ACSM 2009: 큰 근육 → 작은 근육, 여러 관절 → 한 관절 순서(p.692). 처음엔 주 2~3회 전신(근거 A), 중급은 주 3회 전신 또는 주 4회 상·하체(근거 B)
+   - NSCA 2019: 처음·노쇠 고령자는 머신이 좋고, 큰 근육을 여러 관절 동작으로 / ACSM 2026: 머신과 프리웨이트는 근력 차이 없음
+   - WHO 2020: 성인·고령자 모두 큰 근육 전부를 주 2회 이상 */
+const BASE_ROUTINES={
+  fullA:{name:'전신 A',items:[['legpress','메인'],['chestpress','보조'],['seatrow','보조'],['legcurl','보조'],['crunchb','마무리 털기']],from:'하체 밀기 · 상체 수평 밀기 · 상체 수평 당기기 · 하체 당기기 · 복근. 모두 머신·맨몸 [ACSM 2026, NSCA 2019]'},
+  fullB:{name:'전신 B',items:[['hacksq','메인'],['latpd','보조'],['machsp','보조'],['backext','보조'],['hipabd','마무리 털기']],from:'하체 밀기 · 상체 수직 당기기 · 상체 수직 밀기 · 하체 당기기(엉덩이·허리 펴기) · 엉덩이 옆. A와 합치면 6묶음 다 [ACSM 2026]'},
+  lower:{name:'하체',items:[['squat','메인'],['rdl','보조'],['legpress','보조'],['legcurl','보조'],['calf','마무리 털기']],from:'하체 밀기 · 하체 당기기, 여러 관절 → 한 관절 순서 [ACSM 2009·2026]'},
+  upper:{name:'상체',items:[['bench','메인'],['seatrow','보조'],['dbsp','보조'],['latpd','보조'],['dblat','마무리 털기']],from:'상체 수평 밀기·당기기, 수직 밀기·당기기 [ACSM 2026], 작은 근육은 뒤로 [ACSM 2009]'},
+  push:{name:'밀기',items:[['bench','메인'],['incdb','보조'],['dbsp','보조'],['dblat','보조'],['pushdown','마무리 털기']],from:'상체 밀기(가슴·어깨·삼두), 큰 근육 → 작은 근육 [ACSM 2009]'},
+  pull:{name:'당기기',items:[['latpd','메인'],['seatrow','보조'],['dbrow','보조'],['facepull','보조'],['bicurl','마무리 털기']],from:'상체 당기기(등·뒤 어깨·이두), 큰 근육 → 작은 근육 [ACSM 2009]'}};
+/* 분할법: 처음·고령·쉬다가 다시는 전신 2분할(ACSM 2009 처음 = 운동 경험이 없거나 몇 년 쉰 사람, 주 2~3회 전신 / WHO 2020·ACSM 2026 주 2회 이상 큰 근육 전부).
+   꾸준히는 상·하체(ACSM 2009 중급 주 4회 상·하체, 개인 운동 포함). 3분할은 고를 수 있지만 추천하지 않는다:
+   PT가 주 2~3회면 부위마다 주 1회라 'ACSM 2026·WHO 2020 주 2회 이상'에 못 미친다 */
+const SPLIT_PLANS=[['full2','전신 2분할',['fullA','fullB']],['ul2','상·하체 2분할',['lower','upper']],['ppl3','3분할',['lower','push','pull']]];
+const TYPE_SPLIT={new:'full2',older:'full2',back:'full2',steady:'ul2'};
+const SPLIT_NOTE={full2:'처음 운동하는 회원은 주 2~3회 전신을 권합니다 [ACSM 2009 근거 A, WHO 2020].',ul2:'주 4회(개인 운동 포함)면 부위마다 주 2회가 됩니다 [ACSM 2009 중급].',ppl3:'PT가 주 2~3회면 부위마다 주 1회입니다. 주 2회 이상 [ACSM 2026, WHO 2020]이 되려면 개인 운동을 더해야 합니다.'};
+/* 주의사항 부위 → 그 부위를 쓰는 종목 부위 (확인 알림만, 종목을 빼거나 숫자를 바꾸지 않는다) */
+const CAUTION_EX_PARTS={무릎:['하체'],발목:['하체'],고관절:['하체'],허리:['하체','등'],어깨:['가슴','어깨','등'],손목:['가슴','어깨','팔'],목:['어깨','등']};
 const AFTER3=[['none','없음'],['some','조금'],['hard','일상이 힘듦']];
 const RED_FLAGS=[['sore','예상보다 심한 근육통'],['weak','뚜렷한 힘 빠짐'],['urine','콜라색 소변']];
 const TEST_REPS=5, CUR_E1_DAYS=14, TEST_ROLES=['메인','보조'];

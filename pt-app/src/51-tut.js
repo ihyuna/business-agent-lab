@@ -12,14 +12,21 @@
 /* 케틀벨 동작 (D143): 그림 자료와 kbSprite 는 51-kb.js. 말풍선 하나에 층을 겹쳐 둔다.
    pre(먼저 잠깐: 걸어 들어옴 · 만세) → say(글씨가 나오는 동안: 옆으로 서서 말하기 · 뒤돌아 화면 가리키기) → idle(다 나오면: 앞을 보고 눈 깜빡).
    첫 인사는 걸어 들어와 손을 흔들고, 따라 하기가 다 끝나면 작은 폭죽. 그림자: 노랑 아우라(D141, tut.css .tt-kb) */
-/* 짐선생(D154): 같은 층 구조. 옆에는 늘 케틀벨 펫이 뽀잉뽀잉 뛴다(.kb-petw) */
-function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${kbSprite(pose)}</div>`, pet=`<div class="kb-petw">${petSprite()}</div>`;
-  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('talk','say')+L('idle','idle')+pet; // 손 흔들기 뺌, 기본 모습으로 (12/03 10:50 이현아)
-  if(o.kbPose==='party') return L('yay','main')+pet; // 폭죽 동작은 뺐다(12/03), 만세로
-  const say=o.kbSay==='look'?'talk':(o.kbSay||'talk'); // 뒤돌아 가리키기는 뺐다(12/03)
-  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')+pet}
-/* 옆·뒤 그림이 바라볼 쪽: 말하기는 말풍선 쪽, 가리키기는 밝힌 곳 쪽. 자리를 옮긴 뒤(첫 인사·도움말) 다시 부른다 */
-// 짐선생은 늘 왼쪽 아래에서 앞이나 뒤를 보므로(D154) 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
+/* 케틀벨 (D198, 2026-12-14 이현아 '튜토리얼을 홈페이지와 맞춰', 'A', '이름은 GYMNOTE 캐릭터 케틀벨', '표정은 최소한'):
+   짐선생·펫 대신 홈페이지와 같은 K1 회색 케틀벨(흰 스티커 테두리) 하나. 표정은 둘만: 가만히 있을 때 눈 깜빡, 글이 나오는 동안 입이 움직인다.
+   층 구조(pre → say → idle)는 그대로 두고 그림만 바꿨다. 짐선생·펫 그림 자료(51-kb.js)는 지우지 않고 남겨 둔다 */
+const K1C='#868e96';
+const K1_BODY=`<path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M62 100 C60 30 140 30 138 100" fill="none" stroke="${K1C}" stroke-width="20" stroke-linecap="round"/><path d="M50 170 C32 136 40 90 100 82 C160 90 168 136 150 170 Q146 176 136 176 L64 176 Q54 176 50 170 Z" fill="${K1C}"/>`;
+const K1_EYES=`<g class="ey"><ellipse cx="76" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="78.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/><ellipse cx="124" cy="128" rx="18.2" ry="21.5" fill="#fff"/><ellipse cx="126.5" cy="130.5" rx="9.9" ry="13.2" fill="#16181b"/></g>`;
+const K1_SHUT=`<g class="sh"><path d="M60 131 Q76 139 92 131M108 131 Q124 139 140 131" fill="none" stroke="#16181b" stroke-width="7" stroke-linecap="round"/></g>`;
+const K1_MOUTH=`<ellipse class="mo" cx="100" cy="158" rx="7" ry="5.5" fill="#16181b"/>`;
+const k1Svg=pose=>`<svg class="k1 ${pose==='talk'?'k1-talk':'k1-idle'}" viewBox="14 14 172 172" width="100%" height="100%" aria-hidden="true">${K1_BODY}${K1_EYES}${K1_SHUT}${pose==='talk'?K1_MOUTH:''}</svg>`;
+function kbHTML(o,isNew,yay){const L=(pose,c)=>`<div class="kp ${c}" data-pose="${pose}">${k1Svg(pose)}</div>`;
+  if(o.kbPose==='hello') return (isNew?L('walk','pre'):'')+L('talk','say')+L('idle','idle');
+  if(o.kbPose==='party') return L('yay','main');
+  const say=o.kbSay==='look'?'talk':(o.kbSay||'talk');
+  return (isNew&&yay?L('yay','pre'):isNew&&o.cls==='first'?L('walk','pre'):'')+L(say,'say')+L('idle','idle')}
+// 케틀벨은 늘 말풍선 왼쪽에서 앞을 보므로 좌우를 뒤집을 일이 없다. 부르는 곳은 그대로 둔다
 function kbFace(){}
 
 /* 말풍선 글씨 빠른 타이핑 (D143, "케틀벨 말풍선의 글씨는 좀 빠른 타이핑으로 … 글씨가 나오는 중 아무데나 누르면 글씨가 전부 채워지게").
@@ -144,7 +151,7 @@ function ttDraw(o){
   const isNew=!!o.key&&UI.ttLast!==o.key, yay=isNew&&o.prog!=null&&UI.kbProg!=null&&o.prog>UI.kbProg; if(o.prog!=null)UI.kbProg=o.prog;
   if(!o.kbSay&&h&&!fc&&o.block===false&&o.cls!=='first')o.kbSay='look'; // 밝힌 곳을 설명할 땐 뒤돌아 그곳을 가리킨다
   const dock=!o.noKb; // 짐선생 말풍선은 늘 화면 아래에 붙는다(D154). ? 도움말(noKb)만 예전 자리
-  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">짐선생</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
+  inner+=`<div class="tt-bub" style="width:${bw}px">${dock?'<span class="tt-nm">케틀벨</span>':''}${symFill(o.html)}${skip}</div>${o.noKb?'':`<div class="tt-kb">${kbHTML(o,isNew,yay)}</div>`}`+(fc?fingerHTML(fc[0],fc[1],o.finger):'');
   d.innerHTML=inner; app.appendChild(d);
   if(dock){d.classList.add('dock');ttDock(d,o,h,fc,W,H);
     if(o.el&&o.finger==='tap')o.el.classList.add('tt-demo');
@@ -191,7 +198,7 @@ function ttDock(d,o,h,fc,W,H){
   const L=cost(lo)===0||cost(lo)<=cost(hi)?lo:hi; d.classList.toggle('dock-top',L===hi);
   bub.style.left=bx+'px'; bub.style.top=L.by+'px';
   bub.style.setProperty('--ay',Math.max(14,Math.min(bh-30,L.kt+kw*.3-L.by))+'px');
-  if(kb){kb.style.width=kw+'px';kb.style.left='12px';kb.style.top=L.kt+'px';kb.style.setProperty('--pw',pw+'px')}
+  if(kb){const k=Math.min(150,bx-20);kb.style.width=k+'px';kb.style.left=(bx-k-6)+'px';kb.style.top=Math.max(50,L.by+bh-k-4)+'px'} // 케틀벨은 말풍선 바로 왼쪽, 아래 끝을 맞춘다 (D198)
 }
 /* 말풍선 밖(밝힌 버튼 포함)을 누르면 (D138 → D142, 2026-12-01 이현아님): 말풍선과 케틀벨을 거두고 그 화면을 그대로 보여 준다.
    다음 화면으로 넘어가는 버튼만 화면 안내와 같은 코치마크(밝힌 테두리 + 작은 카드)로 짚고, 손가락이 그 버튼을 계속 눌러 보인다(버튼도 같이 눌림).
@@ -457,7 +464,7 @@ function tutWrap(t,s,r,onS,modal){
 }
 function drawHello(){
   const P=S.profile; const nm=P.name?esc(P.name)+'님':'트레이너님'; const empty=!S.members.length;
-  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 짐노트의 <b>짐선생</b>이에요. 옆에서 뛰는 건 제 짝꿍 케틀벨이고요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
+  ttDraw({dim:true,cls:'hello',key:'hello',w:390,kb:136,kbPose:'hello',at:null,html:`<p>안녕하세요, ${nm}! 👋 저는 GYMNOTE 캐릭터 <b>케틀벨</b>이에요. 수첩에 적던 무게·횟수·메모를 여기 모아 두면, <mark>다음 수업 준비를 제가 같이 챙겨 드려요.</mark></p>
    <p>처음엔 기능이 많아 보여도, 익숙해지면 수첩을 넘길 일이 없어질 거예요. 모르는 게 생기면 언제든 <mark>오른쪽 위</mark> {{?}}를 눌러 주세요. 제가 나와서 그 화면을 알려 드릴게요.</p>
    <div class="btns">${empty||UI.tutAgain?`<button class="tt-b l" data-act="ttSolo">혼자 둘러볼게요</button><span class="sp"></span><button class="tt-b" data-act="ttStart">같이 해 볼래요</button>`:`<span class="sp"></span><button class="tt-b" data-act="ttSolo">알겠어요</button>`}</div>
    ${isGuest()?'<p class="sm">여기서 넣는 회원과 수업은 연습용이 아니라 그대로 남아요. 나중에 계정을 만들면 그대로 옮겨 가요.</p>':''}`});
@@ -559,7 +566,7 @@ const HELP={
  today:['일정','오늘 할 PT를 시간순으로 보고, 수업 칸에서 바로 수업 준비로 가요.',['<b>가운데 수업 칸</b>을 누르면 그 회원의 수업 준비가 열려요','<b>왼쪽 캘린더</b>에서 날짜 아래에 {{dot}}처럼 점이 있으면 그날 PT가 잡혀 있다는 뜻이에요. 날짜를 누르면 그날 수업이 가운데에 나와요','<b>오른쪽 위 최근 30일 수업 현황</b>은 완료·취소·미출석 횟수예요','<b>최근 수업 기록</b>에서 수업을 누르면 그날 기록이 열려요. 완료·취소·미출석 버튼을 누르면 그 상태의 수업만 남아요','수업 칸의 {{…}}에서 수업을 옮기거나, 취소·미출석으로 남겨요'],['today','일정 화면']],
  members:['회원','회원마다 PT 일정과 운동 기록을 한곳에서 관리해요.',['{{p:+ 회원}}을 누르고 이름(또는 부르는 이름)과 목표를 적은 뒤 <b>넣기</b>를 눌러요','넣으면 그 회원의 <b>회원 기록부</b>가 바로 생겨요','회원 이름을 누르면 회원 기록부가 열려요']],
  member:['회원 기록부','회원 한 명의 정보와 기록을 한 장에서 관리해요.',['<b>Ⅰ. 회원 정보</b>에서 첫 수업, 마지막 수업, 다음 PT, 누적 수업 횟수와 회차를 봐요','<b>Ⅱ. 특이사항 · 목표</b>에 적은 주의사항과 다음에 확인할 것은 수업 준비 화면 맨 위에 저절로 떠요. 확인한 것은 지워지지 않고 <b>확인 완료</b>로 남아요','<b>Ⅲ. 운동 기록</b>에서 종목별로 최근 수업의 무게·횟수·세트를 이전 수업과 비교해요. 무게 변화 그래프는 회원에게 첫 기록보다 얼마나 늘었는지 보여 줄 때 좋아요','<b>Ⅳ. 다음 PT 계획</b>에서 다음 PT를 잡으면 고른 루틴의 종목이 수업 준비에 들어가요','<b>Ⅴ. PT 일지</b>에는 수업마다 종목이 한 줄씩, 세트가 한 칸씩 다 보여요. 수업을 누르면 그날 수업 기록지가 열려요','지난 종목을 다음 PT 계획에 그대로 넣으려면 <b>수업 기록</b>에서 수업을 펼쳐 종목을 눌러요','※ 무게·횟수가 늘거나 준 까닭은 앱이 판단하지 않아요. 트레이너가 회원 상태를 보고 판단해요'],[['goal','수업 준비 맨 위'],['log0','PT 일지 한 줄'],['log2','누르면 → 수업 기록지 세트 표']]],
- templates:['루틴 틀','자주 하는 종목 묶음을 루틴으로 저장해 수업 준비 시간을 줄여요.',['{{p:+ 루틴}}으로 루틴을 만들고 이름을 적어요 (예: 하체, 밀기)','{{s:+ 종목}}으로 종목을 넣고 역할(메인·보조·마무리)과 세트 방식을 골라요','맨 위 <b>분할법</b>에 전체 구성(예: 3분할)을 적어요. 다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록으로 채워져요','※ 루틴을 지워도 그 루틴으로 한 지난 수업 기록은 남아요'],['tpl','루틴 틀']],
+ templates:['루틴 틀','자주 하는 종목 묶음을 루틴으로 저장해 수업 준비 시간을 줄여요.',['{{p:+ 루틴}}으로 루틴을 만들고 이름을 적어요 (예: 하체, 밀기)','{{s:+ 종목}}으로 종목을 넣고 역할(메인·보조·마무리)과 세트 방식을 골라요','맨 위 <b>분할법</b>에 전체 구성(예: 3분할)을 적어요. 다음 PT를 잡으면 루틴 순서대로 다음 루틴이 골라져요','회원을 넣을 때 <b>회원 유형</b>을 고르면 트레이너 수첩에 자주 나온 루틴으로 <b>기본 틀</b>이 미리 들어가요. 처음·고령·쉬다가 다시는 전신 2분할, 꾸준히는 상·하체를 추천해요. 종목은 국제 기준(ACSM 2026)의 상체·하체 밀기·당기기 묶음으로 넣어요','수업에서 종목을 넣거나 빼면 마무리에서 끝낼 때 루틴 틀도 그대로 맞춰져요. 그대로 두려면 마무리의 \'그대로 두기\'를 눌러요. \'오늘만\' 바꾼 종목과 시간·컨디션·통증으로 뺀 종목은 안 바뀌어요','무게·횟수는 여기서 안 정해요. 수업 준비에서 지난 기록으로 채워져요','※ 루틴을 지워도 그 루틴으로 한 지난 수업 기록은 남아요'],['tpl','루틴 틀']],
  prep:['수업 준비','지난 수업 기록을 보고 오늘 할 무게·횟수를 정해요.',['맨 위 <b>수업 전에 볼 것</b>에는 주의사항, 다음에 확인할 것, 목표, 지난 수업 중 적혀 있는 것만 나와요. 14일 넘게 쉬었으면 <b>n일 전</b>이 주황색이에요','표는 왼쪽부터 <b>지난 수업 → 오늘 → 세트</b> 칸이에요. <b>오늘</b> 칸에는 지난번과 견준 {{up}} {{keep}} {{down}}이 보이고, 기록이 없으면 {{find}}예요','미리 채운 무게·횟수는 앱의 {{tag:제안}}이에요. <b>오늘</b> 칸을 누르면 어떤 기록을 참고했는지 보여요','숫자를 누르면 고칠 수 있고, 고친 값이 <b>오늘의 계획</b>이 돼요','기록이 없거나 14일 넘게 쉰 회원은 맨 앞에 <b>시험</b> 세트(5회)를 넣어요. 해 보고 여유 횟수를 고르면 남은 본세트(10회 이하)에 오늘 후보가 채워져요','종목 오른쪽 {{…}}을 누르면 근거 보기, 종목 바꾸기, 계획에서 빼기를 할 수 있어요','준비가 끝나면 아래 <b>수업 시작</b>을 눌러요','※ 제안은 컨디션을 \'평소\'로 보고 채워요. 무게 칸의 ?는 아직 무게를 안 정했다는 뜻이에요'],['prep','수업 준비']],
  start:['수업 시작','수업 전에 컨디션을 골라 오늘 제안을 맞춰요.',['컨디션이 나쁘면 오늘 무게·횟수 제안이 조금 가벼워져요. 통증은 숫자를 바꾸지 않아요','<b>지난 수업 뒤</b>에서 다음 날 일상 불편을 골라요. 숫자는 앱이 바꾸지 않고 유지·감량·증량은 트레이너가 정해요','위험 신호(예상보다 심한 근육통, 뚜렷한 힘 빠짐, 콜라색 소변)를 하나라도 고르면 운동을 멈추고 바로 진료를 안내해요 (CDC)','<b>시작</b>을 누른 시각부터 수업 시계가 가요']],
  live:['수업 중','세트마다 한 번씩 누르면 기록이 쌓여요.',['계획대로 했으면 <b>그대로</b>만 눌러요','다르면 그 자리에서 숫자를 고쳐요. 남은 세트가 다시 맞춰지고 {{live:보라색}}으로 보여요','시간이 빠듯하면 뺄 수 있는 종목에 표시가 붙어요','세트와 종목은 둘 다 줄을 옆으로 밀어 빨간 {{d:−}}로 빼요. 세트는 그 세트 줄, 종목은 위 종목 목록의 줄이에요. 빼고 나면 아래에서 이유를 고르거나 되돌려요']],
@@ -569,11 +576,11 @@ const HELP={
  history:['수업 기록','이 회원의 모든 수업 기록이에요.',['확인하고 싶은 수업을 누르면 그날 수업 기록지가 열려요','루틴별로 골라 볼 수 있어요','볼륨은 무게 × 횟수를 모두 더한 값이에요(워밍업은 빼고, 한쪽 무게는 두 배로). 종목마다 kg·lb·칸이 섞여 있어서 같은 회원의 주별 흐름을 볼 때만 써요'],[['log2','누르면 → 수업 기록지 세트 표']]],
  detail:['수업 기록지','그날 한 종목별 세트와 메모예요.',['<b>오늘 운동</b>은 세트마다 한 줄로 계획과 실제가 나란히 있어요. 세팅·메모·수첩 원문이 있으면 오른쪽에 메모 칸이 생겨요','<b>지난 PT 비교</b>는 같은 루틴 바로 전 수업에서 같은 종류·같은 순서 세트와 견줘요(1세트는 1세트, 백오프는 백오프). 바뀐 세트만 오늘 칸 오른쪽에 ▲/▼와 kg·회가 붙어요','뺀 종목은 − 대신 한 줄에 \'삭제 (사유)\', 바꾼 종목은 \'OO로 변경\'으로 남아요. 컨디션은 오늘 목표 아래 동그라미로, 평소와 다른 것만 색이 있어요','<b>무게 변화</b> 그래프: 선 색 = 그 세트 횟수 구간(1~5 · 6~12 · 13 이상), 점 글자 = 그날 그 종목의 역할(메인 채움 · 보조 빈 칸 · 워밍업 점선 네모), 점 위 = 횟수, 점 = 그날 가장 무거운 본세트. 점을 누르면 그날 수업 기록지','수첩 숫자 그대로이고, 오르고 내린 까닭은 앱이 판단하지 않아요']],
  search:['검색','지난 기록을 말하듯 적어서 찾아요. 문장을 회원·기간·종목 같은 찾기 조건으로 바꾸고, 저장된 기록 가운데 그 조건에 맞는 것만 보여 줘요.',SEARCH_STEPS,[['search0','찾기 전'],['search','찾은 뒤']]],
- memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요','<b>운동 시작 상태</b>는 첫 무게를 어느 기준으로 볼지 정하는 칸이에요. 처음·1년 이상 쉼이면 AHA 2023(1RM의 40~60%), 기능 확인에 하나라도 표시하면 NSCA 2019(노쇠 고령자 20~30%) 범위를 근거 보기에 함께 보여 줘요. 최근 14일 기록이 있을 때만 계산하고 숫자 칸은 채우지 않아요. 기능 확인은 노쇠 판정이 아니에요']],
- settings:['설정','짐노트를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요','<b>함께 부위</b>를 고르면 종목 고르기에서 그 부위 칸에도 같이 나와요. 예: 데드리프트는 하체 + 등','<b>영어 이름</b>으로도 종목을 찾을 수 있어요']]};
+ memberEdit:['회원 정보','회원의 기본 정보를 고쳐요.',['이름, 목표, 몸 기록을 고쳐요','이름은 회원을 알아볼 수 있게 적어요. 이 계정에서만 보여요','<b>회원 유형</b>(처음 운동·쉬다가 다시·꾸준히 운동·고령·몸 기능 확인)은 기록이 없는 종목의 세트 수·횟수만 정해요. 쉬다가 다시는 숫자를 바꾸지 않고 다시 확인하라는 표시만 해요. 무게는 기록이나 시험 세트에서만 나와요','<b>운동 시작 상태</b>는 첫 무게를 어느 기준으로 볼지 정하는 칸이에요. 처음·1년 이상 쉼이면 AHA 2023(1RM의 40~60%), 기능 확인에 하나라도 표시하면 NSCA 2019(노쇠 고령자 20~30%) 범위를 근거 보기에 함께 보여 줘요. 최근 14일 기록이 있을 때만 계산하고 숫자 칸은 채우지 않아요. 기능 확인은 노쇠 판정이 아니에요']],
+ settings:['설정','GYMNOTE를 내게 맞춰요.',['왼쪽에서 고르면 오른쪽에 그 설정이 열려요','<b>백업</b>에서 내 기록 전체를 파일로 받아 둬요','<b>운동 종목</b>에서 종목의 다른 이름을 넣으면 검색에서 같이 찾아요','<b>함께 부위</b>를 고르면 종목 고르기에서 그 부위 칸에도 같이 나와요. 예: 데드리프트는 하체 + 등','<b>영어 이름</b>으로도 종목을 찾을 수 있어요']]};
 /* 다른 도움말 목록: 주제마다 [이름, 하는 법, 그 화면, 결과 그림] */
 const HELP_TOPICS=[
- ['start','처음 사용하기',['짐노트는 <b>회원 기록부 → 수업 준비 → 수업 → 기록</b>이 다시 다음 수업 준비로 이어지는 수첩이에요','회원 넣기 → PT 잡기 → 수업 → 마무리 순서로 써요','자주 하는 종목은 회원 기록부 위 <b>루틴 틀</b>에 묶어 두면 PT를 잡을 때 종목이 저절로 들어가요','아래 <b>따라 하기 처음부터</b>로 수업 한 번을 처음부터 끝까지 다시 해 볼 수 있어요'],null,null],
+ ['start','처음 사용하기',['GYMNOTE는 <b>회원 기록부 → 수업 준비 → 수업 → 기록</b>이 다시 다음 수업 준비로 이어지는 수첩이에요','회원 넣기 → PT 잡기 → 수업 → 마무리 순서로 써요','자주 하는 종목은 회원 기록부 위 <b>루틴 틀</b>에 묶어 두면 PT를 잡을 때 종목이 저절로 들어가요','아래 <b>따라 하기 처음부터</b>로 수업 한 번을 처음부터 끝까지 다시 해 볼 수 있어요'],null,null],
  ['member','회원 넣고 관리하기',['회원 탭에서 {{p:+ 회원}}을 누르고, 이름과 목표를 적은 뒤 <b>넣기</b>를 눌러요','회원 이름을 누르면 회원 기록부가 열려요','주의사항·다음에 확인할 것을 적으면 수업 준비 맨 위에 떠요. 확인해도 지워지지 않고 <b>확인 완료</b>에 남아요','<b>PT 연장</b>은 등록 횟수를 늘리는 곳이에요. 수업 일정을 잡는 건 <b>다음 PT 잡기</b>예요'],'members',['goal','수업 준비 맨 위']],
  ['schedule','PT 일정 잡기',['회원 기록부 <b>Ⅳ. 다음 PT 계획</b>에서 <b>다음 PT 잡기</b>를 눌러요','날짜·시간·루틴을 고르면 일정 화면과 캘린더에 수업이 생겨요. 캘린더에는 날짜 아래 {{dot}}처럼 점으로 보여요','고른 루틴의 종목이 그 수업 준비에 미리 들어가요','수업 칸의 {{…}}에서 옮기기·취소·미출석을 남겨요'],'today',['today','일정 화면']],
  ['prep','수업 준비하기',['일정에서 수업 칸을 누르면 수업 준비가 열려요','미리 채운 무게·횟수는 지난 기록과 정한 계산식으로 나온 {{tag:제안}}이에요','<b>근거 보기</b>로 어떤 기록을 참고했는지 보고, 숫자를 눌러 <b>오늘의 계획</b>으로 고쳐요','수업 중 실제로 한 값은 <b>실제 기록</b>으로 따로 남아요'],null,['prep','수업 준비']],
@@ -606,3 +613,34 @@ ACT.helpGo=d=>{UI.help=false;if(d.v==='settings')go('settings');else if(d.v==='s
 ACT.helpTut=()=>{UI.kbProg=null;UI.help=false;UI.first=null;UI.cm=null;S.profile.tut=null;S.profile.hello=false;UI.helloAgain=true;UI.tutAgain=true;save();home('today')};
 ACT.helpA2hs=()=>{UI.help=false;go('settings');ACT.setSec&&ACT.setSec({v:'guide'})};
 ACT.helpCoach=()=>{const k=coachKey();UI.help=false;UI.first=null;UI.cm={key:k,i:0,on:true};render()};
+/* 튜토리얼 중에도 화면을 내려 볼 수 있게: 막(.tt-blk/.tt-dim) 위에서 굴리거나 끌면 뒤 화면이 내려가고,
+   밝힌 곳 · 손가락 · 짚는 카드는 그 화면을 따라 같이 움직인다 (D198, 2026-12-14 이현아 '내리면 내려지게, 눌러야 하는 게 따라 올라가야') */
+(function(){
+  let st=null;
+  const scOf=e=>e&&e.closest?e.closest('[data-sk],.scroll'):null;
+  const under=(x,y)=>document.elementsFromPoint(x,y).find(e=>e.closest('#app')&&!e.closest('.tt,.cm,.tt-strip'));
+  const mainSc=()=>[...document.querySelectorAll('#app [data-sk],#app .scroll')].filter(e=>e.scrollHeight>e.clientHeight+2&&!e.closest('.tt')).sort((a,b)=>b.clientHeight*b.clientWidth-a.clientHeight*a.clientWidth)[0]||null;
+  function init(tt){const hole=tt.querySelector('.tt-hole,.cm-hole');
+    if(!hole){st={tt,sc:null};return}
+    const r=hole.getBoundingClientRect();const sc=scOf(under(r.left+r.width/2,r.top+r.height/2));
+    st={tt,hole,sc,base:sc?sc.scrollTop:0,top0:parseFloat(hole.style.top)||0,
+      blks:[...tt.querySelectorAll(':scope>.tt-blk:not(.hole)')],
+      movers:[...tt.querySelectorAll('.tt-blk.hole,.tt-finger,.tt-rip,.cm-card')].map(m=>[m,parseFloat(m.style.top)||0])}}
+  function follow(){if(!st||!st.sc||!st.hole||!st.tt.isConnected)return;
+    const app=document.getElementById('app');const W=app.offsetWidth,H=app.offsetHeight;
+    const dy=st.sc.scrollTop-st.base, y=st.top0-dy;
+    st.hole.style.top=y+'px'; st.movers.forEach(([m,t])=>m.style.top=(t-dy)+'px');
+    const x=parseFloat(st.hole.style.left)||0,w=st.hole.offsetWidth,h=st.hole.offsetHeight;
+    const R=[[0,0,W,Math.max(0,y)],[0,y+h,W,H-y-h],[0,y,x,h],[x+w,y,W-x-w,h]];
+    st.blks.forEach((b,i)=>{const q=R[i];if(!q)return;b.style.left=q[0]+'px';b.style.top=q[1]+'px';b.style.width=Math.max(0,q[2])+'px';b.style.height=Math.max(0,q[3])+'px'})}
+  document.addEventListener('scroll',e=>{if(st&&e.target===st.sc)follow()},true);
+  const target=(x,y)=>(st&&st.sc)||scOf(under(x,y))||mainSc();
+  const over=t=>{if(!t.closest)return false;if(t.closest('.tt-blk,.tt-dim,.tt-kb'))return true;const b=t.closest('.tt .tt-bub,.tt .cm-card');return !!b&&b.scrollHeight<=b.clientHeight+1};
+  document.addEventListener('wheel',e=>{if(!over(e.target))return;
+    const sc=target(e.clientX,e.clientY);if(!sc)return;sc.scrollTop+=e.deltaY*(e.deltaMode===1?16:1);e.preventDefault()},{capture:true,passive:false});
+  let tch=null,eat=false;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];tch=over(e.target)&&t?{y:t.clientY,sc:target(t.clientX,t.clientY),moved:0}:null},{capture:true,passive:true});
+  document.addEventListener('touchmove',e=>{if(!tch||!tch.sc)return;const y=e.touches[0].clientY;tch.sc.scrollTop+=tch.y-y;tch.moved+=Math.abs(tch.y-y);tch.y=y;if(tch.moved>6)eat=true;e.preventDefault()},{capture:true,passive:false});
+  document.addEventListener('click',e=>{if(eat){eat=false;if(e.target.closest&&e.target.closest('.tt-blk,.tt-dim')){e.stopPropagation();e.preventDefault()}}},true);
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.classList&&n.classList.contains('tt'))init(n)}).observe(document.documentElement,{childList:true,subtree:true});
+})();

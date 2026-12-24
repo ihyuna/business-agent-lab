@@ -31,6 +31,15 @@ const upcoming=mid=>msessions(mid).find(s=>s.status==='planned'||s.status==='in_
 const tplOf=(m,tid)=>m.templates.find(t=>t.id===tid);
 const splitName=(s)=>{const m=M(s.memberId);return tplOf(m,s.templateId)?.name||s.splitName||'루틴 없음'};
 /* 화면 글에서 결정 번호(D숫자)를 뺀다 (사용자 피드백 1차 F43). 예전에 저장된 근거 줄에도 쓴다 */
+/* 근거 글 (2026-12-16 이현아님 '근거 문장 단위 줄바꿈 하고 ~해요 어미보다 ~합니다·습니다'): 문장마다 나누고 ~요 어미를 ~습니다로.
+   예전에 저장된 근거 줄에도 쓰려고 보여 줄 때 바꾼다. 숫자 속 마침표(12.5)는 나누지 않는다 */
+const HAM_END=[['아니에요','아닙니다'],['않아요','않습니다'],['없어요','없습니다'],['주세요','주십시오'],['이에요','입니다'],['예요','입니다'],['해요','합니다'],['돼요','됩니다'],['봐요','봅니다'],['줘요','줍니다'],['둬요','둡니다'],['바꿔요','바꿉니다'],['채워져요','채워집니다'],['채워요','채웁니다'],['앞서요','앞섭니다'],['늘려요','늘립니다'],['맞춰요','맞춥니다'],['써요','씁니다'],['만들어요','만듭니다'],['들어가요','들어갑니다'],['나와요','나옵니다'],['나요','납니다'],['가요','갑니다'],['와요','옵니다'],['줄여요','줄입니다'],['올려요','올립니다'],['내려요','내립니다'],['따라가요','따라갑니다'],['골라요','고릅니다'],['적어요','적습니다'],['남겨요','남깁니다'],['보여요','보입니다'],['넣어요','넣습니다'],['빼요','뺍니다']];
+function hamSentence(t){t=t.replace(/([가-힣])어요(?=$|[\s.,)\]:])/g,(m,c)=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k%28===20?c+'습니다':m});
+  for(const [a,b] of HAM_END)t=t.replace(new RegExp(a+'(?=$|[\\s.,)\\]:])','g'),b);return t}
+function hamLines(t){return String(t??'').split(/(?<=[^0-9]\.)\s+(?=\S)/).map(x=>hamSentence(x.trim())).filter(Boolean)}
+const hamHtml=t=>hamLines(noD(t)).map(esc).join('<br>');
+function whyBox(lines,label){const ls=lines.flatMap(l=>hamLines(l));if(!ls.length)return '';
+  return `<details class="why"><summary>${esc(label||'근거')}</summary><div class="why-b">${ls.map(l=>`<div>${esc(l)}</div>`).join('')}</div></details>`}
 const noD=t=>String(t??'').replace(/\s*\((?:논문 기준 임시값, )?D\d+\)/g,'').replace(/,\s*D\d+\)/g,')').replace(/논문 기준 임시값/g,'기본값').replace(/같은 분할/g,'같은 루틴');
 const hasAct=x=>x.sets.some(st=>st.aw!=null||st.ar!=null);
 const liveEx=s=>s.exercises.filter(x=>x.status!=='removed'&&x.status!=='swapped');
@@ -135,7 +144,7 @@ function removeExampleCx(){S.sessions=S.sessions.filter(s=>!s.example);S.changes
 /* ---------- D90 앞 종목 부하 · 역할이 바뀐 종목 / D91 회원별 기댓값 ----------
    트레이너: "앞 운동 볼륨에 따른 다음 종목 무게 추천", "같은 2번째 레그컬이라도 1번째가 메인 고강도였는지 워밍업이었는지",
    "워밍업으로 20kg 쓴 레그컬을 오늘 마무리로 쓸 때", "기댓값보다 안 나오는 회원이 있다면 이유를 찾을 수도".
-   숫자 기준(본세트 6개 차이, 여유 1개, ±2회)은 논문 기준 임시값이고 트레이너 답이 오면 바꾼다. 기록 숫자는 고치지 않는다. */
+   숫자 기준(본세트 6개 차이, 여유 1개, ±2회)은 기준에 없는 앱 기본값이고 트레이너 답이 오면 바꾼다. 기록 숫자는 고치지 않는다. */
 function prevCtx(list){return list.filter(e=>!['removed','swapped'].includes(e.status)).map(e=>({role:e.role,exId:e.exId,n:(e.sets||[]).filter(st=>st.kind!=='warmup').length||null}))}
 function loadOf(prev){const RS=S.settings.roles;let mains=0,work=0;const names=[];
   for(const p of prev){if(p.role==='메인'){mains++;if(p.exId)names.push(EX(p.exId).name)}if(p.role!=='워밍업')work+=p.n!=null?p.n:((RS[p.role]||RS['보조']).sets||0)}
@@ -149,15 +158,16 @@ function harderSets(sets,rir,inc){const ch=[];
     ch.push(`${from} → ${st.pw??'—'} × ${st.pr}`)}
   return ch}
 const DEV_CAUSES=['호흡','힘 쓰는 방식','신경계·집중','컨디션','통증','자세 교정 중','기타'];
-/* 기댓값용 추정 1RM: 바로 전 수업에서 이 종목 본세트(20회 이하) 가운데 가장 큰 값. 수첩은 15~20회 세트가 많아
-   10회 이하만 쓰면 거의 계산이 안 돼서 20회까지 쓰고, 10회 넘는 세트로 구했으면 hi=true로 '덜 정확'을 붙인다 */
+/* 기댓값용 추정 1RM: 바로 전 수업에서 이 종목 본세트(10회 이하) 가운데 가장 큰 값.
+   10회 이하만 쓴다 [Reynolds 2006 'no more than 10 repetitions']. 예전엔 수첩에 15~20회 세트가 많다는 까닭으로 20회까지 썼지만,
+   수첩은 근거로 쓰지 않는다(2026-12-15 이현아님) */
 function e1For(m,exId,beforeDate){
   for(const s of prevDone(m,beforeDate)){
     const x=s.exercises.find(e=>e.exId===exId&&e.status==='done'); if(!x) continue;
     let best=null;
     for(const st of x.sets){
       if(st.kind==='warmup'||st.kind==='drop') continue;
-      if(!isNum(st.aw)||!isNum(st.ar)||st.aw<=0||st.ar<1||st.ar>20) continue;
+      if(!isNum(st.aw)||!isNum(st.ar)||st.aw<=0||st.ar<1||st.ar>10) continue;
       const rir=isNum(st.rir)?st.rir:0; const e=st.aw*(1+(st.ar+rir)/30);
       if(!best||e>best.e) best={e,w:st.aw,r:st.ar,rir,date:s.date,hi:st.ar>10};
     }
@@ -300,9 +310,17 @@ function fillExercise(m,item,date,splitId,force,prevItems){
       B.lines.push(`목표 ${R.target}회·여유 ${R.rir}회 → ${Math.round(e1.e*10)/10} ÷ (1 + ${R.target+R.rir}/30) = ${Math.round(e1.e/(1+(R.target+R.rir)/30)*10)/10} → 눈금 ${inc}에 맞춰 ${w}`);
       B.lines.push('공식: 무게 × (1 + (횟수 + 여유 횟수) ÷ 30), 10회 이하 세트만 (기본값)');
     } else {
+      /* D199: 기록이 없는 종목은 회원 유형으로 세트 수·횟수·여유만 정한다(무게는 비움, 시험 세트에서) */
+      const T=typeR(m,item.role);
+      if(T){const RR=T.R;out.sets=[];for(let i=0;i<RR.sets;i++)out.sets.push(mkSet('working',null,RR.target));B.tag='무게 찾기';out.prir=Math.max(R.rir+1,RR.rir);
+        B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
+        B.lines.push(`회원 유형 ${T.src} → ${RR.rmin}~${RR.rmax}회 가운데 ${RR.target}회 × ${RR.sets}세트, 목표 여유 ${out.prir}회`);
+        B.lines.push('유형은 세트 수·횟수만 정하고 무게는 계산하지 않습니다. 기록이 생기면 기록이 앞섭니다.');}
+      else{
       out.sets=ruleSets(null); B.tag='무게 찾기'; out.prir=R.rir+1;
       B.lines.push('이 회원의 이 종목 기록이 없거나 10회 이하 세트가 없어 무게를 비워 둠');
-      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작`);
+      B.lines.push(`횟수는 역할(${item.role}) 기준 ${R.target}회, 목표 여유 횟수는 1 높여 ${R.rir+1}회로 가볍게 시작 (앱 기본값)`);
+      const P0=TYPE_PLAN[m&&m.start&&m.start.type];if(P0&&P0.note&&['메인','보조'].includes(item.role))B.lines.push('회원 유형 '+P0.note);}
       if(WEBAPP&&!R.rounds&&TEST_ROLES.includes(item.role)){out.sets.unshift(mkSet('test',null,TEST_REPS));
         B.lines.push(`[정보 부족: 시험부터] 맨 앞 시험 세트 ${TEST_REPS}회(기본값): 맨몸이나 가벼운 무게로 동작을 먼저 봐요. 해 보고 여유 횟수를 고르면 본세트 무게 후보가 채워져요 (D175)`);}
     }
@@ -344,6 +362,31 @@ function fillExercise(m,item,date,splitId,force,prevItems){
   return out;
 }
 
+/* ---------- 회원 유형과 기본 루틴 틀 (D199) ---------- */
+function typeR(m,role){const ty=m&&m.start&&m.start.type;const P=TYPE_PLAN[ty];if(!P||!(P.sets||P.rmin)||!['메인','보조'].includes(role))return null;
+  const R=S.settings.roles[role]||S.settings.roles['보조'];const o={...R};
+  if(P.sets)o.sets=Math.min(P.sets,R.sets);if(P.rmin){o.rmin=P.rmin;o.rmax=P.rmax;o.target=P.target}
+  if(P.rirAdd)o.rir=R.rir+P.rirAdd;if(P.rirMin!=null)o.rir=Math.max(R.rir,P.rirMin);return {R:o,src:P.src}}
+function ensureEx(id){if(S.exercises[id])return true;const e=(typeof EXERCISES!=='undefined'&&EXERCISES[id])||(typeof NEW_EX!=='undefined'&&NEW_EX[id]);if(!e)return false;S.exercises[id]={...e};fillDict({[id]:S.exercises[id]});return true}
+function baseTemplate(m,key,note,date){const b=BASE_ROUTINES[key];if(!b)return null;let name=b.name;for(let k=2;m.templates.some(t=>t.name===name);k++)name=b.name+' '+k;
+  const t={id:uid('t'),name,base:key,items:b.items.filter(([id])=>ensureEx(id)).map(([exId,role])=>({exId,role,structure:'스트레이트'})),versions:[{date:date||todayIso(),note:note||'기본 루틴 틀로 만듦 (국제 기준 동작 묶음)'}]};
+  m.templates.push(t);return t}
+function applySplitPlan(m,planId){const p=SPLIT_PLANS.find(x=>x[0]===planId);if(!p)return;for(const k of p[2])baseTemplate(m,k);m.split={name:p[1]}}
+/* 루틴이 없는 수업을 끝내면 오늘 한 종목으로 루틴을 만든다. 이름은 종목 부위로 */
+function guessTplName(xs){const ps=[...new Set(xs.map(x=>EX(x.exId).part||'기타'))];
+  if(ps.every(p=>p==='하체'))return '하체';if(ps.every(p=>['가슴','어깨','팔'].includes(p)))return '밀기';if(ps.every(p=>['등','팔'].includes(p)))return '당기기';
+  if(ps.every(p=>['가슴','어깨','팔','등'].includes(p)))return '상체';return '전신'}
+function tplFromToday(m,s,xs,name){let n=name||guessTplName(xs);const b=n;for(let k=2;m.templates.some(t=>t.name===n);k++)n=b+' '+k;
+  const t={id:uid('t'),name:n,items:xs.map(x=>({exId:x.exId,role:x.role,structure:x.structure||'스트레이트'})),versions:[{date:s.date,note:`${md(s.date)} 수업에서 한 종목으로 만듦`}]};m.templates.push(t);return t}
+/* 마무리에서 루틴 틀을 어떻게 할지 (웹앱): 다르면 끝낼 때 오늘 것으로 맞춘다. 트레이너가 '그대로 두기'를 누르면 안 맞춘다 */
+function tplPlan(s){const m=M(s.memberId);const t=tplOf(m,s.templateId);
+  if(t){if(!differsFromTemplate(s))return null;const before=t.items.map(i=>i.exId),after=todayItems(s).map(x=>x.exId);
+    const diff=[...after.filter(id=>!before.includes(id)).map(id=>`${EX(id).name} 넣음`),...before.filter(id=>!after.includes(id)).map(id=>`${EX(id).name} 뺌`)];
+    if(!diff.length)diff.push('순서 바뀜');return {kind:'fix',t,diff}}
+  const xs=todayItems(s).filter(x=>x.status!=='removed'&&x.sets.some(st=>st.done));return xs.length?{kind:'make',name:guessTplName(xs),xs}:null}
+function applyTplPlan(s){if(s.tplAnswer)return;const m=M(s.memberId);const p=tplPlan(s);if(!p)return;
+  if(p.kind==='fix'){s.tplPrev=clone(p.t.items);answerTemplate(s,'yes');s.tplAnswer='auto'}
+  else{const t=tplFromToday(m,s,p.xs);s.templateId=t.id;s.tplAnswer='made'}}
 /* 앱이 처음 낸 제안 (D175: 최초 추천값 · 트레이너가 고친 계획 · 실제를 남긴다) */
 const sugOf=sets=>sets.map(st=>[st.kind,st.pw,st.pr]);
 function planExercise(m,item,date,splitId,prevItems,force){
@@ -483,6 +526,7 @@ function finishSession(s){
     if(x.setting||x.note){const p=m.exMemos[x.exId]||{};m.exMemos[x.exId]={setting:x.setting||p.setting||'',memo:x.note||p.memo||'',date:s.date}}
     const t=nx.targets[x.exId]; if(t&&(t.w!=null||t.r!=null||(t.text||'').trim())) s.nextTargets[x.exId]={w:t.w??null,r:t.r??null,text:(t.text||'').trim()};
   }
+  if(WEBAPP) applyTplPlan(s); // D199: 오늘 바뀐 종목을 루틴 틀에 맞춘다(그대로 두기를 누르지 않았으면)
   s.status='completed'; s.endedAt=new Date().toISOString();
   return nx.np.on&&(nx.np.tid||!m.templates.length)?createPlanned(m,nx.np.date||addDays(s.date,7),nx.np.time,nx.np.tid||''):null;
 }

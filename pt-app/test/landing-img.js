@@ -31,6 +31,11 @@ const web=path.resolve(__dirname,'../web'), dir=path.join(web,'img/landing');fs.
   await p.evaluate(sid=>__pt.ACT.go({to:'live',sid}),sid);await p.waitForTimeout(200);await shot('live');
   const done=await p.evaluate(mid=>{const ss=__pt.S.sessions.filter(s=>s.memberId===mid&&s.status==='completed');return ss.length?ss[ss.length-1].id:null},m2);
   if(done){await p.evaluate(sid=>__pt.ACT.go({to:'summary',sid}),done);await shot('summary');}
+  /* D195 홈페이지 구역별 그림 (2026-12-12): 근거 창, 회원 안내서, 회원 목록 */
+  /* 회원 안내서: 끝난 수업은 go()가 '수업 상세'로 보내므로, 찍을 때만 화면 이름을 바로 넣는다 (기록은 그대로) */
+  if(done){await p.evaluate(sid=>{__pt.UI.route={name:'show',sid};__pt.ACT.a2hs();__pt.ACT.a2hs()},done);await shot('show');}
+  await p.evaluate(sid=>{__pt.ACT.openSession({sid});const s=__pt.S.sessions.find(x=>x.id===sid);const x=s.exercises.find(e=>e.status!=='removed')||s.exercises[0];__pt.ACT.basis({sid,uid:x.uid})},sid);await shot('basis');
+  await p.evaluate(()=>{__pt.UI.modal=null;__pt.ACT.go({to:'members'})});await shot('members');
   // AI 기록 검색 (2026-12-02): 두 날짜 나란히 보기. 검색 칸 글자도 임시 이름으로
   await p.evaluate(()=>{__pt.UI.search='';__pt.UI.sr=null;__pt.ACT.go({to:'search'})});await p.waitForTimeout(250);
   await p.fill('#app input[data-on="search"]','이00_3 9/15랑 9/22 비교');await p.press('#app input[data-on="search"]','Enter');await p.waitForTimeout(300);

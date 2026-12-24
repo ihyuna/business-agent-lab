@@ -47,7 +47,7 @@
 #device #app .timebar .tb-warn{color:var(--bad)}
 
 /* ===== D152 (2026-12-02 16:02 이현아가 보낸 '디자인 규칙') =====
-   분석: /mnt/project-files/jimnote/디자인-정리-피드백/02-디자인-규칙-적용.md. 색·글꼴은 짐노트 것(진청록, 지금 글꼴) */
+   분석: /mnt/project-files/jimnote/디자인-정리-피드백/02-디자인-규칙-적용.md. 색·글꼴은 GYMNOTE 것(진청록, 지금 글꼴) */
 /* 2장: 선택 탭 = 진한 글자 + 3px 밑줄 (색을 못 구별해도 선으로 보임) */
 #device #app :is(.chip[data-act="recentTab"],.chip[data-act="pickHist"],.chip[data-act="pickTpl"],.chip[data-act="exPart"],.chip[data-act="pickRt"],.chip[data-act="pickRtPer"],.chip[data-act="pickRtRole"],.chip[data-act="pickShow"],.chip[data-act="musRange"]).on{box-shadow:inset 0 -3px 0 var(--accent)}
 /* 2장: 탭이 넘치면 글자를 줄이지 않고 탭 줄만 가로로 스크롤 */
@@ -115,3 +115,17 @@
 .es-tb .es-cp{display:block;margin-top:4px;font-size:12px}
 .es-cpa{margin:14px 0 12px}
 .es-tb .lnk,.es-cpa .lnk{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:2px 0;cursor:pointer}
+/* D199 회원 유형·기본 루틴 틀 */
+#app .caut-tag{color:var(--cond);font-weight:600}
+#app .nm-prev{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
+#app .tpl-base{margin-bottom:10px;line-height:1.5}
+/* 근거 토글 (2026-12-16): ▾를 누르면 근거 문장이 한 줄씩 펼쳐진다 */
+details.why{margin-top:6px;font-size:12px;color:var(--muted)}
+details.why>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--muted);user-select:none}
+details.why>summary::-webkit-details-marker{display:none}
+details.why>summary::after{content:'▾';font-size:11px;transition:transform .15s}
+details.why[open]>summary::after{transform:rotate(180deg)}
+details.why .why-b{margin-top:4px;line-height:1.55}
+details.why .why-b>div{margin:1px 0}
+.tpl-base details.why{display:inline-block;margin:0 0 0 6px;vertical-align:middle}
+.tpl-base details.why[open]{display:block;margin:6px 0 0}
