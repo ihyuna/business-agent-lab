@@ -233,3 +233,149 @@ body.lwon{margin:0!important}body.lwon #shell{padding:0!important;gap:0!importan
 .cu-nx b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:590;color:var(--k2);background:color-mix(in srgb,var(--k2) 9%,#fff)}
 .cu-nx b::after{content:'↓';font-weight:400}
 .cu-f+.cu-f{padding-top:28px}
+
+/* 기능 흐름 겹친 카드 */
+.cu-car{padding-top:56px;overflow:hidden}
+.cu-cnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:var(--cu-w);margin:0 auto}
+.cu-cnav button{height:34px;padding:0 14px;border:1px solid rgba(0,0,0,.1);border-radius:999px;background:#fff;font-size:13px;font-weight:590;color:var(--cu-mute);cursor:pointer}
+.cu-cnav button.on{background:var(--k);border-color:var(--k);color:#fff}
+.cu-cbar{max-width:240px;height:3px;border-radius:2px;background:#eceef1;margin:14px auto 28px;overflow:hidden}.cu-cbar i{display:block;height:100%;width:0;background:#868e96}
+.cu-cars{display:grid;max-width:var(--cu-w);margin:0 auto;touch-action:pan-y;user-select:none}
+.cu-slide{grid-area:1/1;align-self:start;background:#fff;border:1px solid #eceff3;border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,.06);padding:40px 32px 32px!important;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;transform-origin:center top}
+.cu-slide:not(.on){box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.cu-slide:not(.on)>*{opacity:0;transition:opacity .2s}
+.cu-slide.on>*{opacity:1;transition:opacity .3s .1s}
+.cu-slide .cu-nx{margin-top:24px}
+.cu-cbtn{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.cu-cbtn button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#fff;font-size:22px;line-height:1;color:var(--cu-ink);cursor:pointer}
+@container (max-width:720px){.cu-slide{padding:24px 14px 18px!important;border-radius:20px}.cu-cnav button{height:30px;padding:0 10px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.cu-slide,.cu-slide>*{transition:none!important}}
+/* 회원 유형 인포 (12/30 v5, 두 가지 시안 a·b) */
+.cu-tybox{max-width:var(--cu-w);margin:0 auto;border-radius:24px;border:1px solid #eceff3;padding:40px;box-sizing:border-box;background-color:#fbfcfd;background-image:linear-gradient(rgba(112,143,183,.16) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(112,143,183,.16) 1.5px,transparent 1.5px),linear-gradient(rgba(112,143,183,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(112,143,183,.07) 1px,transparent 1px);background-size:96px 96px,96px 96px,24px 24px,24px 24px}
+.cu-tya{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cu-tac{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.06);display:flex;flex-direction:column}
+.cu-tac .tp{background:var(--k);color:#fff;display:flex;align-items:center;gap:8px;padding:14px 16px}.cu-tac .tp b{font-size:16px;font-weight:650}
+.cu-tac .bd{flex:1;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.cu-tac .ev em{display:block;font-style:normal;font-size:20px;font-weight:700;color:var(--k);letter-spacing:-.3px}
+.cu-tac .ev p,.cu-tac .ev2{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--cu-ink);font-weight:510}
+.cu-tac .ap{border-top:1px dashed #e3e6ea;padding:12px 16px;font-size:13px;font-weight:590;color:var(--cu-mute)}
+.cu-tyf{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cu-tyf li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.cu-tyf li span{flex:none;width:28px;height:28px;border-radius:50%;background:#e9ecef;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650}
+.cu-tyf li b{display:block;font-size:15px;font-weight:650;color:var(--cu-ink)}.cu-tyf li i{display:block;font-style:normal;font-size:12px;color:var(--cu-mute);margin-top:2px}
+.cu-tyf li.dk{background:#1a1a19}.cu-tyf li.dk span{background:#fff;color:#1a1a19}.cu-tyf li.dk b{color:#fff}.cu-tyf li.dk i{color:#c9cdd2}
+.cu-tyfi{margin:12px 0 0;text-align:center;font-size:13px;color:var(--cu-mute)}
+@container (max-width:1100px){.cu-tya{grid-template-columns:repeat(2,1fr)}}
+@container (max-width:720px){.cu-tybox{padding:16px 12px}.cu-tya{grid-template-columns:1fr}.cu-tyf{grid-template-columns:1fr}}
+/* 카드 넘김: 오른쪽에서 들어와 왼쪽으로 빠짐 */
+@keyframes cuIn{from{transform:translateX(70%);opacity:0}to{transform:none;opacity:1}}
+@keyframes cuOut{from{transform:none;opacity:1}to{transform:translateX(-70%);opacity:0}}
+@keyframes cuRin{from{transform:translateX(-70%);opacity:0}to{transform:none;opacity:1}}
+@keyframes cuRout{from{transform:none;opacity:1}to{transform:translateX(70%);opacity:0}}
+.cu-slide.in{animation:cuIn .55s cubic-bezier(.2,.7,.2,1) both}.cu-slide.out{animation:cuOut .5s cubic-bezier(.4,0,.6,1) both}
+.cu-slide.rin{animation:cuRin .55s cubic-bezier(.2,.7,.2,1) both}.cu-slide.rout{animation:cuRout .5s cubic-bezier(.4,0,.6,1) both}
+.cu-slide.out>*,.cu-slide.rout>*{opacity:1!important}
+.cu-cars{cursor:grab}.cu-cars.drag{cursor:grabbing}.cu-cars img{-webkit-user-drag:none;user-select:none;pointer-events:none}
+/* v6 (12/30 15:08 '너무 쨍해'): 색은 케틀벨과 얇은 선만, 글자는 검정·회색 */
+.cu-tac{box-shadow:0 2px 10px rgba(0,0,0,.04);border:1px solid #eef0f2}
+.cu-tac .tp{background:color-mix(in srgb,var(--k) 6%,#fff);color:var(--cu-ink);border-bottom:2px solid color-mix(in srgb,var(--k) 45%,#fff)}
+.cu-tac .tp b{color:var(--cu-ink)}
+.cu-tac .ev em{font-size:17px;color:var(--cu-ink);font-weight:700}
+.cu-tac .ev p,.cu-tac .ev2{color:#55585d;font-weight:500}
+.cu-tac .ap{color:#868e96;font-weight:510}
+.cu-tyf li.dk{background:#fff;border:1.5px solid #1a1a19}.cu-tyf li.dk span{background:#1a1a19;color:#fff}.cu-tyf li.dk b{color:var(--cu-ink)}.cu-tyf li.dk i{color:var(--cu-mute)}
+/* v7 (12/31 13:30 이현아 '모눈 배경 필요 없음, 홈페이지 안 요소로, 선도 굳이'): 모눈 칸·색 선·점선 뺌 */
+.cu-ty .cu-tybox{background:none;border:none;padding:0;border-radius:0}
+.cu-tac .tp{border-bottom:none;background:#f6f7f9}
+.cu-tac .ap{border-top:none;padding-top:0}
+.cu-tac{border:1px solid #eceef1;box-shadow:none}
+.cu-tyf li{background:#f6f7f9;box-shadow:none}
+.cu-tyf li.dk{background:#f6f7f9;border:none}
+.cu-ty .cu-tyfi{margin-top:18px}
+/* v8: 카드는 짧게, 누르면 자주 묻는 질문의 유형별 답 */
+button.cu-tac{font:inherit;text-align:left;cursor:pointer;padding:0;transition:border-color .2s,transform .2s}
+button.cu-tac:hover{border-color:#cfd3d8;transform:translateY(-2px)}
+.cu-tac .bd{gap:4px;padding:18px 16px 8px}
+.cu-tac .bd em{display:block;font-style:normal;font-size:20px;font-weight:700;color:var(--cu-ink);letter-spacing:-.3px}
+.cu-tac .bd p{margin:10px 0 0;font-size:14px;color:#55585d;font-weight:510}
+.cu-tac .mo{display:block;padding:8px 16px 16px;font-size:13px;font-weight:590;color:#868e96}
+.cu-tyqa{margin:0;display:grid;grid-template-columns:84px 1fr;gap:8px 14px}
+.cu-tyqa dt{font-size:13px;font-weight:650;color:var(--cu-ink);padding-top:2px}
+.cu-tyqa dd{margin:0;font-size:15px;line-height:1.6;color:#55585d}
+@container (max-width:720px){.cu-tyqa{grid-template-columns:1fr;gap:2px}.cu-tyqa dd{margin-bottom:8px}}
+.cu-tyqa{padding-bottom:20px}
+/* v9 (12/31 13:52): 큰 질문 안 유형 소질문, 인포 조금 진하게, 카드 사이 흐름 */
+.lwc .cu-subq{padding:0 0 12px 16px;border-left:2px solid #eceef1;margin-bottom:16px}
+.lwc .lw-q.sub{border-bottom:1px solid rgba(0,0,0,.06)}.lwc .lw-q.sub:last-child{border-bottom:none}
+.lwc .lw-q.sub>.lw-qb{padding:14px 0;font-size:15px;font-weight:590}
+.lwc .lw-q.sub .cu-tyqa{padding:2px 0 16px}
+.cu-tac{border:1px solid color-mix(in srgb,var(--k) 22%,#fff)!important}
+.cu-tac .tp{background:color-mix(in srgb,var(--k) 13%,#fff)!important;padding:16px}
+.cu-tac .tp b{color:color-mix(in srgb,var(--k) 75%,#000)!important;font-size:17px}
+.cu-tac .bd em{font-size:21px}
+.cu-tac .bd p{display:inline-block;align-self:flex-start;margin-top:12px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:650;color:color-mix(in srgb,var(--k) 80%,#000);background:color-mix(in srgb,var(--k) 10%,#fff)}
+.cu-tac .mo{color:color-mix(in srgb,var(--k) 75%,#000)}
+button.cu-tac:hover{border-color:color-mix(in srgb,var(--k) 50%,#fff)!important}
+.cu-tyf li{background:#f1f3f5!important}.cu-tyf li span{background:#fff}.cu-tyf li.dk span{background:#1a1a19;color:#fff}
+.cu-slide .cu-nx{display:none}
+.cu-cflow{grid-area:1/1;z-index:40;align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;opacity:0;background:#fff;border-radius:20px;padding:16px 22px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.cu-cflow span{font-size:15px;color:var(--cu-mute);font-weight:510}
+.cu-cflow b{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;font-size:16px;font-weight:650;color:var(--k2);background:color-mix(in srgb,var(--k2) 10%,#fff)}
+.cu-cflow b::after{content:'→';font-weight:400}
+@keyframes cuFlow{0%{opacity:0;transform:translateY(8px)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
+.cu-cflow.show{animation:cuFlow 1.3s ease both}
+.cu-slide.in,.cu-slide.rin{animation-delay:.45s!important;animation-duration:.6s!important}
+.cu-slide.out,.cu-slide.rout{animation-duration:.4s!important}
+.cu-cbtn{align-items:center}
+.cu-cbtn .nxt{width:auto!important;height:40px;border-radius:999px!important;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-size:14px!important;color:var(--cu-mute)}
+.cu-cbtn .nxt b{color:var(--k2);font-weight:650}.cu-cbtn .nxt b::after{content:' →';font-weight:400}
+.lwc .lw-q.sub:not(.open)>.lw-a{grid-template-rows:0fr}
+.lwc .lw-q.sub:not(.open)>.lw-qb i::after{transform:rotate(90deg)}
+.cu-cars::before{content:'';grid-area:1/1;z-index:35;background:rgba(255,255,255,0);pointer-events:none;transition:background .3s}
+.cu-cars:has(.cu-cflow.show)::before{animation:cuVeil 1.3s ease both}
+@keyframes cuVeil{0%{background:rgba(255,255,255,0)}18%,70%{background:rgba(255,255,255,.85)}100%{background:rgba(255,255,255,0)}}
+.cu-cars{position:relative;z-index:0;isolation:isolate}
+/* 12/31 14:45 이현아 '저 점선도 꽤 좋았어': 카드 사이 흐름을 예전 점선 연결 모양으로 (옆으로 넘기니 가로) */
+.cu-cflow{flex-direction:row;gap:14px;background:none;box-shadow:none;padding:0}
+.cu-cflow i{display:block;width:90px;height:0;border-top:1.5px dashed #c9d0da}
+.cu-cflow span{font-size:15px}
+.cu-cflow b{height:34px;font-size:15px}
+.cu-cbtn .nxt{border:none!important;background:none!important;gap:10px}
+.cu-cbtn .nxt::before,.cu-cbtn .nxt::after{content:'';width:28px;border-top:1.5px dashed #c9d0da}
+/* 12/31 15:31 '중복': 영상 아래 칩을 빼고, 넘김 카드 칩을 그 모양(유형 색 글씨·테두리)으로 */
+.cu-car{padding-top:32px}
+.cu-cnav button{height:36px;padding:0 16px;font-size:14px;color:var(--k);border-color:color-mix(in srgb,var(--k) 30%,#fff)}
+.cu-cnav button:hover{background:color-mix(in srgb,var(--k) 8%,#fff)}
+.cu-cnav button.on{background:var(--k);border-color:var(--k);color:#fff}
+.cu-hero{padding-bottom:16px!important}
+/* 12/31 17:46 이현아 '마우스가 올라가면 더 드라마틱하게, 누를 수 있다는 걸 알게' */
+button.cu-tac{transition:transform .3s cubic-bezier(.2,.8,.2,1.2),box-shadow .3s,opacity .3s,border-color .3s!important}
+.cu-tac .tp{transition:background .3s}.cu-tac .tp svg{transition:transform .3s}
+.cu-tac .mo{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:4px 16px 16px;padding:8px 14px;border-radius:999px;transition:background .3s,color .3s}
+.cu-tac .mo::after{content:'';}
+@media (hover:hover){
+ .cu-tya:has(button.cu-tac:hover) button.cu-tac:not(:hover){opacity:.55;transform:scale(.97)}
+ button.cu-tac:hover{transform:translateY(-12px) scale(1.04)!important;border-color:var(--k)!important;box-shadow:0 22px 44px color-mix(in srgb,var(--k) 28%,transparent)!important;z-index:2}
+ button.cu-tac:hover .tp{background:color-mix(in srgb,var(--k) 26%,#fff)!important}
+ button.cu-tac:hover .tp svg{animation:cuHop .6s ease}
+ button.cu-tac:hover .mo{background:var(--k);color:#fff!important}
+}
+@keyframes cuHop{0%,100%{transform:none}35%{transform:translateY(-8px) scale(1.06,.94)}60%{transform:translateY(0) scale(.96,1.04)}}
+button.cu-tac:active{transform:translateY(-4px) scale(.99)!important}
+button.cu-tac:focus-visible{outline:3px solid color-mix(in srgb,var(--k) 50%,#fff);outline-offset:3px}
+/* 12/31 17:52 이현아 '요소들이 너무 가까워, 여백 늘려줘' */
+.cu-sec{padding-top:120px;padding-bottom:120px}
+.cu-hero{padding-top:96px}
+.cu-car{padding-top:56px!important;padding-bottom:140px}
+.cu-cbar{margin:18px auto 40px}
+.cu-cbtn{margin-top:32px}
+.cu-f .cu-head,.cu-head{margin-bottom:56px}
+.cu-tya{gap:24px}
+.cu-tyf{margin-top:40px;gap:20px}
+.cu-ty .cu-tyfi{margin-top:24px}
+.cu-tac .bd{padding:24px 20px 12px}.cu-tac .tp{padding:18px 20px}.cu-tac .mo{margin:8px 20px 20px}
+.lwc .lw-qb{padding:30px 0 29px}
+.lwc .cu-subin{margin:0 0 16px;font-size:15px;line-height:1.6;color:#55585d}
+.lwc .cu-subq{margin-bottom:28px;padding-left:20px}
+.lwc .lw-q.sub>.lw-qb{padding:18px 0}
+@container (max-width:720px){.cu-sec{padding-top:72px;padding-bottom:72px}.cu-car{padding-bottom:80px}.cu-tya{gap:16px}}
